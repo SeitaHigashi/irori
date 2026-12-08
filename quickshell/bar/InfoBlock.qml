@@ -52,7 +52,7 @@ Island {
     Btn { code: 0xF0349; on: root.popup === "launcher"; onClicked: root.launcherClicked() }
     Btn {
       code: 0xF00F0
-      text: Qt.locale("ja_JP").toString(clock.date, "M/d ddd")
+      text: Qt.locale("en_US").toString(clock.date, "ddd M/d")
       on: root.popup === "calendar"
       onClicked: root.calendarClicked()
     }

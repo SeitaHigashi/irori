@@ -3,8 +3,8 @@ import Quickshell
 import qs
 import qs.services
 
-// Right: network, volume, battery (if any), clock, power button.
-// Click on the island toggles the network popup; the power button opens the power menu.
+// Right: network, bluetooth (if on), volume, battery (if any), clock, power button.
+// Click on the island toggles the Control Center; the power button opens the power menu.
 Island {
   id: root
   signal clicked()
@@ -28,6 +28,11 @@ Island {
           : [0xF091F, 0xF0922, 0xF0925, 0xF0928][Math.min(3, Math.floor(Network.strength / 25))]
     }
     Label { text: Network.label; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+  }
+  Icon {
+    visible: Controls.btOn
+    anchors.verticalCenter: parent.verticalCenter
+    code: Controls.btDevice ? 0xF00B1 : 0xF00AF
   }
   Row {
     spacing: 6

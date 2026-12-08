@@ -16,14 +16,14 @@ Popup {
   readonly property color seed: Theme.accent
   readonly property bool genContainer: ThemeGen.auto && ThemeGen.previewPath === ThemeGen.wallpaper && !!ThemeGen.previewContainer
   readonly property color container: genContainer ? ThemeGen.previewContainer : Theme.accentContainer
-  readonly property string current: ThemeGen.wallpaper.split("/").pop().replace(/\.[^.]*$/, "") || "なし"
+  readonly property string current: ThemeGen.wallpaper.split("/").pop().replace(/\.[^.]*$/, "") || "none"
 
   onOpenChanged: if (open && !ThemeGen.previewPath && ThemeGen.wallpaper) ThemeGen.preview(ThemeGen.wallpaper)
 
   Item {
     width: parent.width
     height: 18
-    Label { text: "壁紙とテーマ"; font.weight: Font.DemiBold; font.letterSpacing: 0.78 }
+    Label { text: "Wallpaper"; font.weight: Font.DemiBold; font.letterSpacing: 0.78 }
     Label {
       anchors.right: parent.right
       text: "~/Pictures/wallpapers"
@@ -80,7 +80,7 @@ Popup {
 
   Label {
     visible: Wallpaper.model.count === 0
-    text: "~/Pictures/wallpapers に画像がありません"
+    text: "No images in ~/Pictures/wallpapers"
     font.pixelSize: 12
     color: Theme.fgDim
   }
@@ -90,12 +90,7 @@ Popup {
   Item {
     width: parent.width
     height: 36
-    Column {
-      anchors.verticalCenter: parent.verticalCenter
-      spacing: 2
-      Label { text: "壁紙からテーマを自動生成"; font.weight: Font.DemiBold }
-      Label { text: "matugen で主色を抽出し、白基調のまま差し色だけ変える"; font.pixelSize: 12; color: Qt.rgba(0, 0, 0, 0.6) }
-    }
+    Label { anchors.verticalCenter: parent.verticalCenter; text: "Theme from wallpaper"; font.weight: Font.DemiBold }
     Rectangle {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }
       width: 44; height: 26; radius: 13
@@ -144,7 +139,7 @@ Popup {
       x: 10
       anchors.verticalCenter: parent.verticalCenter
       spacing: 8
-      Label { text: "プレビュー"; font.pixelSize: 11; color: Qt.rgba(0, 0, 0, 0.6); anchors.verticalCenter: parent.verticalCenter }
+      Label { text: "Preview"; font.pixelSize: 11; color: Qt.rgba(0, 0, 0, 0.6); anchors.verticalCenter: parent.verticalCenter }
       Rectangle {
         width: 22; height: 22; radius: 11; color: root.seed
         Label { anchors.centerIn: parent; text: "2"; color: "white"; font.pixelSize: 11; font.weight: Font.DemiBold }
@@ -161,17 +156,10 @@ Popup {
     }
     Label {
       anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-      text: "適用中: " + root.current + " · awww 0.6s fade"
+      text: root.current
       font.pixelSize: 11
       color: Qt.rgba(0, 0, 0, 0.6)
     }
   }
 
-  Label {
-    width: parent.width
-    horizontalAlignment: Text.AlignHCenter
-    text: "サムネイルを選ぶとすぐに壁紙とテーマが切り替わります。カーソルを外すと閉じます"
-    font.pixelSize: 11
-    color: Qt.rgba(0, 0, 0, 0.6)
-  }
 }

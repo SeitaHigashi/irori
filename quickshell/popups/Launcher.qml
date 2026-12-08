@@ -33,8 +33,8 @@ Popup {
     try { const v = Function("return (" + e + ")")(); return Number.isFinite(v) ? String(+v.toPrecision(12)) : ""; }
     catch (_) { return ""; }
   }
-  readonly property var rows: mode === "cmd" ? (q.length > 1 ? [{ name: q.slice(1).trim(), desc: "シェルで実行", letter: ">" }] : [])
-    : mode === "calc" ? (calc ? [{ name: calc, desc: "Enter でコピー", letter: "=" }] : [])
+  readonly property var rows: mode === "cmd" ? (q.length > 1 ? [{ name: q.slice(1).trim(), desc: "Run in shell", letter: ">" }] : [])
+    : mode === "calc" ? (calc ? [{ name: calc, desc: "Enter to copy", letter: "=" }] : [])
     : apps.map(a => ({ name: a.name, desc: a.genericName || a.comment || "", letter: a.name.charAt(0), entry: a }))
 
   onRowsChanged: sel = 0
@@ -66,7 +66,7 @@ Popup {
       selectByMouse: true
       Text {
         visible: !input.text
-        text: "アプリを検索"
+        text: "Search apps"
         font: input.font
         color: Theme.fgDim
       }
@@ -130,23 +130,8 @@ Popup {
   Label {
     visible: root.rows.length === 0 && root.q !== ""
     leftPadding: 4
-    text: root.mode === "calc" ? "計算式を入力" : root.mode === "cmd" ? "実行するコマンドを入力" : "見つかりません"
+    text: root.mode === "calc" ? "Type an expression" : root.mode === "cmd" ? "Type a command" : "No matches"
     font.pixelSize: 12
     color: Theme.fgDim
-  }
-
-  Item {
-    width: parent.width
-    height: 20
-    Row {
-      x: 4
-      anchors.bottom: parent.bottom
-      spacing: 14
-      Repeater {
-        model: ["↑↓ 選択", "Enter 起動", "> でコマンド実行", "= で計算"]
-        Label { required property string modelData; text: modelData; font.pixelSize: 11; color: Theme.fgDim }
-      }
-    }
-    Label { anchors { right: parent.right; rightMargin: 4; bottom: parent.bottom } text: "Esc 閉じる"; font.pixelSize: 11; color: Theme.fgDim }
   }
 }

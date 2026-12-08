@@ -24,7 +24,7 @@ PanelWindow {
 
   property bool shown: false
   property var peekBlocks: ({})
-  property string popup: ""   // "", "net", "power", "picker", "launcher", "calendar"
+  property string popup: ""   // "", "control", "power", "picker", "launcher", "calendar"
   function toggle(name) { popup = popup === name ? "" : name; }
   readonly property bool fullscreen: monitor?.activeWorkspace?.hasFullscreen ?? false
   // The launcher is opened from the keyboard, so it keeps the bar up without hover.
@@ -118,13 +118,13 @@ PanelWindow {
       x: parent.width - width
       show: bar.shown || !!bar.peekBlocks.right
       powerOpen: bar.popup === "power"
-      onClicked: bar.toggle("net")
+      onClicked: bar.toggle("control")
       onPowerClicked: bar.toggle("power")
 
       panels: [
-        NetworkPopup {
+        ControlCenter {
           x: parent.width - width
-          open: bar.popup === "net"
+          open: bar.popup === "control"
         },
         PowerMenu {
           x: parent.width - width

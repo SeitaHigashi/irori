@@ -9,6 +9,7 @@
   programs.ydotool.enable = true;
   programs.hyprlock.enable = true;   # power menu "lock" (also sets up its PAM service)
   environment.systemPackages = with pkgs; [ quickshell wayvnc grim slurp wtype jq foot swww matugen
+    hyprsunset brightnessctl   # Control Center: night light, brightness
     (mpv.override { scripts = [ mpvScripts.mpris ]; })  # MPRIS test player
   ];
   fonts.packages = with pkgs; [ inter nerd-fonts.jetbrains-mono ];
@@ -27,10 +28,22 @@
         "media.class" = "Audio/Sink";
         "audio.position" = "FL,FR";
       };
+    } {
+      # Null mic, so the Control Center microphone tile has a default source.
+      factory = "adapter";
+      args = {
+        "factory.name" = "support.null-audio-sink";
+        "node.name" = "null-source";
+        "node.description" = "Null Input";
+        "media.class" = "Audio/Source";   # not /Virtual: Quickshell gives those no `audio`
+        "audio.position" = "FL,FR";
+      };
     }];
   };
   networking.networkmanager.enable = true;
   services.upower.enable = true;
+  services.power-profiles-daemon.enable = true;   # Control Center power profiles
+  hardware.bluetooth.enable = true;   # no adapter in the VM; the tile shows "No adapter"
   environment.etc."hypr/hyprland.conf".source = ./hyprland.conf;
 
   # uid 1000 = host seita, so the 9p-shared quickshell dir is writable from both sides.

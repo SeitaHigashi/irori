@@ -18,11 +18,11 @@ Popup {
   property string armed: ""
 
   readonly property var items: [
-    { id: "lock", label: "ロック", key: "L", icon: 0xF033E, cmd: ["hyprlock"] },
-    { id: "suspend", label: "スリープ", key: "S", icon: 0xF04B2, cmd: ["systemctl", "suspend"] },
-    { id: "logout", label: "ログアウト", key: "E", icon: 0xF0343, cmd: null },
-    { id: "reboot", label: "再起動", key: "R", icon: 0xF0709, cmd: ["systemctl", "reboot"], danger: true },
-    { id: "poweroff", label: "シャットダウン", key: "P", icon: 0xF0425, cmd: ["systemctl", "poweroff"], danger: true }
+    { id: "lock", label: "Lock", key: "L", icon: 0xF033E, cmd: ["hyprlock"] },
+    { id: "suspend", label: "Suspend", key: "S", icon: 0xF04B2, cmd: ["systemctl", "suspend"] },
+    { id: "logout", label: "Log out", key: "E", icon: 0xF0343, cmd: null },
+    { id: "reboot", label: "Restart", key: "R", icon: 0xF0709, cmd: ["systemctl", "reboot"], danger: true },
+    { id: "poweroff", label: "Shut down", key: "P", icon: 0xF0425, cmd: ["systemctl", "poweroff"], danger: true }
   ]
 
   function press(it) {
@@ -47,7 +47,7 @@ Popup {
   readonly property string uptimeText: {
     const s = parseFloat(uptime.text()) || 0;
     const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-    return "稼働 " + (d ? d + "日 " + h + "時間" : h ? h + "時間 " + m + "分" : m + "分");
+    return "up " + (d ? d + "d " + h + "h" : h ? h + "h " + m + "m" : m + "m");
   }
 
   Item {
@@ -56,7 +56,7 @@ Popup {
     Label {
       x: 10
       anchors.verticalCenter: parent.verticalCenter
-      text: "電源"
+      text: "Power"
       font.pixelSize: 12
       font.weight: Font.DemiBold
       font.letterSpacing: 0.72
@@ -113,7 +113,7 @@ Popup {
       width: parent.width - 20
       wrapMode: Text.Wrap
       anchors.verticalCenter: parent.verticalCenter
-      text: "もう一度押すと " + (root.items.find(i => i.id === root.armed)?.label ?? "") + " します（5秒で取消）"
+      text: "Press again to " + (root.items.find(i => i.id === root.armed)?.label ?? "")
       font.pixelSize: 12
       color: "#8A2E24"
     }

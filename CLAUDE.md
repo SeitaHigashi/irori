@@ -40,6 +40,10 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `state/
   Popups go in `Island.panels`; the open one grows the island, so there is no gap to bridge.
 - Launcher: `qs ipc call launcher toggle`, bound to Super (release) and ALT+Space (Windows eats Super over VNC).
   `>` runs a shell command, `=` evaluates arithmetic and Enter copies it. Calendar has no event source yet.
+- Control Center (click the right island): tiles and sliders backed by `services/Controls.qml` (Wi-Fi via
+  Networking, Bluetooth, hyprsunset night light, brightnessctl) and `Audio` (null sink + null mic in the guest).
+  DND is a bare flag (no notification daemon); the VM has no Bluetooth adapter or backlight, so those show
+  "No adapter" / no brightness slider.
 - Power menu: lock = hyprlock (guest user `dev`, password `dev`; ssh stays key-only). The bar grabs the keyboard
   (Exclusive) only while the power menu or launcher is open; OnDemand misses the click that opens it.
 - Don't loop a very short mpv track (e.g. lavfi `sine` without a real duration): it spins mpv, floods MPRIS

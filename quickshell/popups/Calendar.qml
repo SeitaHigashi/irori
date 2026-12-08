@@ -4,7 +4,7 @@ import qs
 import qs.bar
 
 // Month view opened from the date chip in the center island. Week starts on Monday.
-// ponytail: no event source yet (the design's "予定" list); add one with a calendar backend.
+// ponytail: no event source yet (the design's events list); add one with a calendar backend.
 Popup {
   id: root
   width: 380
@@ -44,8 +44,8 @@ Popup {
     Column {
       anchors.verticalCenter: parent.verticalCenter
       spacing: 2
-      Label { text: Qt.locale("ja_JP").toString(root.today, "dddd"); font.pixelSize: 12; color: Theme.fgDim }
-      Label { text: root.first.getFullYear() + "年" + (root.first.getMonth() + 1) + "月"; font.pixelSize: 18; font.weight: Font.DemiBold }
+      Label { text: Qt.locale("en_US").toString(root.today, "dddd"); font.pixelSize: 12; color: Theme.fgDim }
+      Label { text: Qt.locale("en_US").toString(root.first, "MMMM yyyy"); font.pixelSize: 18; font.weight: Font.DemiBold }
     }
     Row {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }
@@ -61,7 +61,7 @@ Popup {
     spacing: 2
     readonly property real cell: (parent.width - 6 * spacing) / 7
     Repeater {
-      model: ["月", "火", "水", "木", "金", "土", "日"]
+      model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
       Label {
         required property string modelData
         required property int index

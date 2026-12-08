@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import qs.services
 
-// Light tokens from the design doc ("壁紙とテーマ自動生成"). Only accent follows the wallpaper.
+// Light tokens from the design doc ("Theme from wallpaper"). Only accent follows the wallpaper.
 Singleton {
   readonly property color surface: Qt.rgba(1, 1, 1, 0.72)
   readonly property color fg: "#111111"
