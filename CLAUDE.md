@@ -39,11 +39,22 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `state/
   concave fillets are a thick ring clipped to 14px (QtQuick.Shapes `PathArc` came out convex and was dropped).
   Popups go in `Island.panels`; the open one grows the island, so there is no gap to bridge.
 - Launcher: `qs ipc call launcher toggle`, bound to Super (release) and ALT+Space (Windows eats Super over VNC).
-  `>` runs a shell command, `=` evaluates arithmetic and Enter copies it. Calendar has no event source yet.
+  `>` runs a shell command, `=` evaluates arithmetic and Enter copies it. Clipboard: Super+V / ALT+V; capture: Print.
 - Control Center (click the right island): tiles and sliders backed by `services/Controls.qml` (Wi-Fi via
   Networking, Bluetooth, hyprsunset night light, brightnessctl) and `Audio` (null sink + null mic in the guest).
-  DND is a bare flag (no notification daemon); the VM has no Bluetooth adapter or backlight, so those show
+  DND lives in `Notifications`; the VM has no Bluetooth adapter or backlight, so those show
   "No adapter" / no brightness slider.
+- Notifications: Quickshell is the daemon (`services/Notifications.qml`; never run mako/dunst). Toast hangs
+  from the top-right while the right island is hidden; hovering it must not count as bar hover (Bar.held).
+  `keepOnReload` survives `qs` config reloads, not `qsdev reload` (process restart). Test: `notify-send -A reply=Reply`.
+- Capture: grim/slurp + wf-recorder (`services/Capture.qml`). wf-recorder only writes on screen damage and x264
+  buffers, so a static VM screen shows ~0 KB for a while. ~/Pictures is root-owned (wallpapers mount): the
+  output dirs come from tmpfiles. Clipboard = cliphist (`wl-paste --watch` in hyprland.conf).
+- Polkit agent = `popups/Polkit.qml`; test with `qsdev hypr dispatch exec "'pkexec touch /root/x'"` (password `dev`).
+- Privacy dots use `PwNode.type` (`properties` is empty for untracked nodes). Tray menus need
+  `//@ pragma UseQApplication` alone on shell.qml line 1 (a trailing comment breaks it).
+- Calendar events: Notion via curl (`services/NotionCalendar.qml`); settings in ~/.local/state/qs/calendar.json,
+  token in ~/.config/qs/notion-token or libsecret (the VM has no secret service), cache ~/.cache/qs-calendar.json.
 - Power menu: lock = hyprlock (guest user `dev`, password `dev`; ssh stays key-only). The bar grabs the keyboard
   (Exclusive) only while the power menu or launcher is open; OnDemand misses the click that opens it.
 - Don't loop a very short mpv track (e.g. lavfi `sine` without a real duration): it spins mpv, floods MPRIS

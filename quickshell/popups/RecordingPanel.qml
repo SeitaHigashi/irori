@@ -1,0 +1,47 @@
+import QtQuick
+import qs
+import qs.bar
+import qs.services
+
+// Opened from the REC chip in the right island while recording.
+Popup {
+  id: root
+  signal closeRequested()
+  width: 360
+  spacing: 12
+
+  Row {
+    spacing: 10
+    Label { id: big; text: Capture.clock; font.family: Theme.mono; font.pixelSize: 28; font.weight: Font.Medium }
+    Label {
+      anchors.baseline: big.baseline
+      text: [Capture.area, Capture.resolution.replace("x", "×"), Capture.sizeText].join(" · ")
+      font.pixelSize: 12
+      color: Qt.rgba(0, 0, 0, 0.6)
+    }
+  }
+  Label {
+    width: parent.width
+    elide: Text.ElideMiddle
+    text: Capture.path.replace(/^\/home\/[^/]+/, "~")
+    font.family: Theme.mono
+    font.pixelSize: 11
+    color: Qt.rgba(0, 0, 0, 0.6)
+  }
+  // ponytail: shows what is being recorded; wf-recorder can't switch devices mid-recording.
+  // The design's live toggle needs muting wf-recorder's Pipewire stream.
+  Row {
+    width: parent.width
+    spacing: 8
+    Toggle { width: (parent.width - 8) / 2; enabled: false; text: "System audio"; on: Capture.audio }
+    Toggle { width: (parent.width - 8) / 2; enabled: false; text: "Microphone"; on: Capture.mic && !Capture.audio }
+  }
+  Rectangle {
+    width: parent.width
+    height: 40
+    radius: 10
+    color: "#B03A2E"
+    Label { anchors.centerIn: parent; text: "Stop and save"; font.pixelSize: 13; font.weight: Font.DemiBold; color: "white" }
+    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.closeRequested(); Capture.stop(); } }
+  }
+}

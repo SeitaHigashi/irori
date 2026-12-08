@@ -18,11 +18,12 @@ Item {
     for (const p of holder.children) if (p.open) return p;
     return null;
   }
+  property int rowHeight: Theme.islandHeight   // toast / OSD / polkit put their whole content in the row
   readonly property int fillet: 14
   readonly property real rowWidth: row.implicitWidth + leftPad + rightPad
 
   width: Math.max(rowWidth, openPanel ? openPanel.width : 0)
-  height: Theme.islandHeight + (openPanel ? openPanel.implicitHeight + 1 : 0)
+  height: rowHeight + (openPanel ? openPanel.implicitHeight + 1 : 0)
   Behavior on width { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
   Behavior on height { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
 
@@ -72,7 +73,7 @@ Item {
 
   Row {
     id: row
-    height: Theme.islandHeight
+    height: island.rowHeight
     x: island.edge === 1 ? island.width - island.rightPad - implicitWidth
      : island.edge === -1 ? island.leftPad
      : Math.round((island.width - island.rowWidth) / 2) + island.leftPad
@@ -81,14 +82,14 @@ Item {
 
   Rectangle {
     visible: island.openPanel !== null
-    y: Theme.islandHeight
+    y: island.rowHeight
     width: island.width
     height: 1
     color: Theme.outline
   }
   Item {
     id: holder
-    y: Theme.islandHeight + 1
+    y: island.rowHeight + 1
     width: island.width
     height: island.height - y
     clip: true

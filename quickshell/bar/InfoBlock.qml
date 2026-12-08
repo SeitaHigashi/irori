@@ -3,7 +3,7 @@ import Quickshell
 import qs
 import qs.services
 
-// Center: wallpaper / launcher / calendar buttons | media. Peek shows a compact NOW PLAYING.
+// Center: wallpaper / launcher / clipboard / capture / calendar buttons | media. Peek shows a compact NOW PLAYING.
 Island {
   id: root
   property bool compact: false
@@ -11,6 +11,8 @@ Island {
   signal wallpaperHovered()
   signal launcherClicked()
   signal calendarClicked()
+  signal clipboardClicked()
+  signal captureClicked()
   readonly property bool wallpaperHover: wpHover.hovered
 
   leftPad: compact ? 14 : 3
@@ -50,10 +52,12 @@ Island {
       HoverHandler { id: wpHover; onHoveredChanged: if (hovered) root.wallpaperHovered() }
     }
     Btn { code: 0xF0349; on: root.popup === "launcher"; onClicked: root.launcherClicked() }
+    Btn { code: 0xF014C; on: root.popup === "clipboard"; onClicked: root.clipboardClicked() }
+    Btn { code: 0xF0100; on: root.popup === "capture"; onClicked: root.captureClicked() }
     Btn {
       code: 0xF00F0
       text: Qt.locale("en_US").toString(clock.date, "ddd M/d")
-      on: root.popup === "calendar"
+      on: root.popup === "calendar" || root.popup === "calsettings"
       onClicked: root.calendarClicked()
     }
   }

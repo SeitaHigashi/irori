@@ -97,9 +97,9 @@ Popup {
     Tile {
       code: 0xF0F65
       label: "Do Not Disturb"
-      on: Controls.dnd
+      on: Notifications.dnd
       sub: on ? "On" : "Off"
-      onToggled: Controls.dnd = !on
+      onToggled: Notifications.dnd = !on
     }
     Tile {
       code: 0xF0599

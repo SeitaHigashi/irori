@@ -21,9 +21,6 @@ Singleton {
   readonly property bool airplane: !wifiOn && !btOn
   function setAirplane(on) { setWifi(!on); setBt(!on); }
 
-  // ponytail: no notification daemon yet; DND is only a flag for one to read.
-  property bool dnd: false
-
   // Night light: hyprsunset runs only while on (killed when `running` drops).
   property bool night: false
   readonly property int nightK: 4500

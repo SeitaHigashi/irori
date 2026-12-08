@@ -4,10 +4,10 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
-// Event bus for Peek and the launcher. Each Bar keeps its own state and listens here.
+// Event bus for Peek and keyboard-opened panels. Each Bar keeps its own state and listens here.
 Singleton {
   signal peekRequested(string monitor, string block)
-  signal launcherRequested(string monitor)
+  signal panelRequested(string monitor, string name)
 
   // Services fire change handlers while they bind on startup; don't Peek for those.
   readonly property double startedAt: Date.now()
@@ -17,9 +17,10 @@ Singleton {
     peekRequested(monitor ?? Hyprland.focusedMonitor?.name ?? "", block);
   }
 
-  // `qs ipc call launcher toggle` (bound to Super in hyprland.conf) opens it on the focused monitor.
-  IpcHandler {
-    target: "launcher"
-    function toggle(): void { launcherRequested(Hyprland.focusedMonitor?.name ?? ""); }
-  }
+  // `qs ipc call <launcher|clipboard|capture> toggle` (Super, Super+V, Print in hyprland.conf)
+  // toggles that panel on the focused monitor.
+  function request(name) { panelRequested(Hyprland.focusedMonitor?.name ?? "", name); }
+  IpcHandler { target: "launcher"; function toggle(): void { request("launcher"); } }
+  IpcHandler { target: "clipboard"; function toggle(): void { request("clipboard"); } }
+  IpcHandler { target: "capture"; function toggle(): void { request("capture"); } }
 }

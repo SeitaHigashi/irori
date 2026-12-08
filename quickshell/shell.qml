@@ -1,8 +1,13 @@
+//@ pragma UseQApplication
+// UseQApplication: tray menus (SystemTrayItem.display) are platform menus.
 import QtQuick
 import Quickshell
 import qs.bar
+import qs.popups
 
 ShellRoot {
+  Polkit {}   // one agent, shown on the focused monitor
+
   Variants {
     model: Quickshell.screens
 

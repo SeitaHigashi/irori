@@ -10,6 +10,9 @@
   programs.hyprlock.enable = true;   # power menu "lock" (also sets up its PAM service)
   environment.systemPackages = with pkgs; [ quickshell wayvnc grim slurp wtype jq foot swww matugen
     hyprsunset brightnessctl   # Control Center: night light, brightness
+    cliphist wl-clipboard wf-recorder libnotify   # clipboard history, capture, notify-send
+    curl libsecret             # Notion calendar sync (secret-tool for the token)
+    networkmanagerapplet       # nm-applet: a tray item to test the tray with
     (mpv.override { scripts = [ mpvScripts.mpris ]; })  # MPRIS test player
   ];
   fonts.packages = with pkgs; [ inter nerd-fonts.jetbrains-mono ];
@@ -43,7 +46,10 @@
   networking.networkmanager.enable = true;
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;   # Control Center power profiles
-  hardware.bluetooth.enable = true;   # no adapter in the VM; the tile shows "No adapter"
+  hardware.bluetooth.enable = true;
+  security.polkit.enable = true;   # Quickshell is the agent (popups/Polkit.qml)
+  # IME indicator in the right island reads fcitx5-remote.
+  i18n.inputMethod = { enable = true; type = "fcitx5"; fcitx5.addons = [ pkgs.fcitx5-mozc ]; };   # no adapter in the VM; the tile shows "No adapter"
   environment.etc."hypr/hyprland.conf".source = ./hyprland.conf;
 
   # uid 1000 = host seita, so the 9p-shared quickshell dir is writable from both sides.
@@ -58,6 +64,11 @@
     ];
   };
   security.sudo.wheelNeedsPassword = false;
+  # ~/Pictures is created root-owned by the wallpapers mount; capture output needs dirs of its own.
+  systemd.tmpfiles.rules = [
+    "d /home/dev/Pictures/Screenshots 0755 dev users -"
+    "d /home/dev/Videos/Recordings 0755 dev users -"
+  ];
   services.openssh = { enable = true; settings.PasswordAuthentication = false; };
 
   services.greetd = {

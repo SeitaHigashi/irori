@@ -1,0 +1,59 @@
+import QtQuick
+import qs
+import qs.bar
+import qs.services
+
+// Opened from the bell in the right island: history (newest first), DND, Clear all.
+Popup {
+  id: root
+  width: 380
+  spacing: 10
+
+  onOpenChanged: if (open) Notifications.markRead()
+
+  component Chip: Rectangle {
+    property string text
+    property bool on: false
+    signal clicked()
+    width: lbl.implicitWidth + 20
+    height: 26
+    radius: 7
+    color: on ? Theme.accent : Theme.subtle
+    Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: 11; color: parent.on ? "white" : Theme.fg }
+    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+  }
+
+  Item {
+    width: parent.width
+    height: 26
+    Row {
+      anchors.verticalCenter: parent.verticalCenter
+      spacing: 8
+      Label { text: "Notifications"; font.pixelSize: 14; font.weight: Font.DemiBold }
+      Label { anchors.baseline: parent.children[0].baseline; text: Notifications.list.length + " new"; font.pixelSize: 11; color: Theme.fgDim }
+    }
+    Row {
+      anchors.right: parent.right
+      spacing: 8
+      Chip { text: "Do Not Disturb"; on: Notifications.dnd; onClicked: Notifications.dnd = !Notifications.dnd }
+      Chip { text: "Clear all"; onClicked: Notifications.clearAll() }
+    }
+  }
+
+  // ponytail: no scrolling; the panel grows with the list. Cap or add a Flickable if it gets long.
+  Repeater {
+    model: Notifications.list.slice(0, 6)
+    NotificationCard { required property var modelData; notif: modelData }
+  }
+
+  Label {
+    visible: Notifications.list.length === 0
+    width: parent.width
+    topPadding: 24
+    bottomPadding: 24
+    horizontalAlignment: Text.AlignHCenter
+    text: "No notifications"
+    font.pixelSize: 12
+    color: Theme.fgDim
+  }
+}
