@@ -1,31 +1,96 @@
 import QtQuick
 import qs
 
-// Rounded translucent container; slides up and fades out when !show.
-Rectangle {
+// Island hanging from the top screen edge: square top, rounded bottom, concave fillets where
+// it meets an edge. edge: 0 = free (center), -1 / 1 = flush with the left / right screen edge.
+// `panels` holds popups; the open one extends the island downward under a hairline.
+Item {
   id: island
   property bool show: true
+  property int edge: 0
   property int leftPad: 12
   property int rightPad: 12
   property alias spacing: row.spacing
   default property alias content: row.data
+  property alias panels: holder.data
 
-  implicitWidth: row.implicitWidth + leftPad + rightPad
-  implicitHeight: Theme.islandHeight
-  radius: Theme.radius
-  color: Theme.surface
-  border.color: Theme.outline
-  border.width: 1
+  readonly property Item openPanel: {
+    for (const p of holder.children) if (p.open) return p;
+    return null;
+  }
+  readonly property int fillet: 14
+  readonly property real rowWidth: row.implicitWidth + leftPad + rightPad
 
-  y: show ? Theme.marginTop : -height - 4
+  width: Math.max(rowWidth, openPanel ? openPanel.width : 0)
+  height: Theme.islandHeight + (openPanel ? openPanel.implicitHeight + 1 : 0)
+  Behavior on width { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
+  Behavior on height { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
+
+  y: show ? 0 : -height - fillet - 2
   opacity: show ? 1 : 0
   Behavior on y { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
   Behavior on opacity { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
 
+  // Top edge (and the flush side) pushed off-screen so only the free corners are rounded.
+  Rectangle {
+    readonly property int r: island.openPanel ? 18 : 14
+    x: island.edge === -1 ? -r : 0
+    y: -r
+    width: island.width + (island.edge !== 0 ? r : 0)
+    height: island.height + r
+    radius: r
+    color: Theme.surface
+    border.color: Theme.outline
+    border.width: 1
+  }
+
+  // Concave corner: a 14px box minus a quarter circle, drawn as a thick ring clipped to the box.
+  // mirror false: circle centered at the box's bottom-left, so the fill hugs the top-right corner.
+  component Fillet: Item {
+    property bool mirror: false
+    width: island.fillet
+    height: island.fillet
+    clip: true
+    Rectangle {
+      readonly property int f: island.fillet
+      readonly property int b: island.fillet   // > f*(sqrt2-1), so the ring covers the whole box
+      x: (parent.mirror ? f : 0) - (f + b)
+      y: f - (f + b)
+      width: 2 * (f + b)
+      height: width
+      radius: f + b
+      color: "transparent"
+      border.width: b
+      border.color: Theme.surface
+    }
+  }
+  // Each overlaps the island by 1px to hide its outline where the two surfaces join.
+  Fillet { visible: island.edge !== -1; x: 1 - width }                          // top, left of the island
+  Fillet { visible: island.edge !== 1; x: island.width - 1; mirror: true }       // top, right of the island
+  Fillet { visible: island.edge === -1; y: island.height - 1; mirror: true }     // below, along the left edge
+  Fillet { visible: island.edge === 1; x: island.width - width; y: island.height - 1 }
+
   Row {
     id: row
-    x: island.leftPad
-    anchors.verticalCenter: parent.verticalCenter
+    height: Theme.islandHeight
+    x: island.edge === 1 ? island.width - island.rightPad - implicitWidth
+     : island.edge === -1 ? island.leftPad
+     : Math.round((island.width - island.rowWidth) / 2) + island.leftPad
     spacing: 8
+  }
+
+  Rectangle {
+    visible: island.openPanel !== null
+    y: Theme.islandHeight
+    width: island.width
+    height: 1
+    color: Theme.outline
+  }
+  Item {
+    id: holder
+    y: Theme.islandHeight + 1
+    width: island.width
+    height: island.height - y
+    clip: true
   }
 }

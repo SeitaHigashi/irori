@@ -7,29 +7,31 @@ import qs.state
 import qs.popups
 
 // One per screen. States: Hidden (nothing), Peek (changed blocks for peekMs), Shown (hover).
+// Popups live inside the islands (Island.panels) and extend them downward.
 PanelWindow {
   id: bar
   property bool triggerHovered: false
   readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
 
   anchors { top: true; left: true; right: true }
-  implicitHeight: 560   // islands + room for the popups; everything outside `mask` is click-through
+  implicitHeight: 560   // islands + room for the open panels; everything outside `mask` is click-through
   exclusionMode: ExclusionMode.Ignore
   color: "transparent"
   WlrLayershell.namespace: "qs-bar"
   WlrLayershell.layer: WlrLayer.Overlay
-  // Grab keys only while the power menu is open (L/S/E/R/P/Esc); OnDemand misses the click that opened it.
-  WlrLayershell.keyboardFocus: popup === "power" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  // Grab keys only while a keyboard-driven panel is open; OnDemand misses the click that opened it.
+  WlrLayershell.keyboardFocus: popup === "power" || popup === "launcher" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
   property bool shown: false
   property var peekBlocks: ({})
-  property string popup: ""   // "", "net", "picker", "power"
+  property string popup: ""   // "", "net", "power", "picker", "launcher", "calendar"
   function toggle(name) { popup = popup === name ? "" : name; }
   readonly property bool fullscreen: monitor?.activeWorkspace?.hasFullscreen ?? false
-  readonly property bool hovered: triggerHovered || hover.hovered
+  // The launcher is opened from the keyboard, so it keeps the bar up without hover.
+  readonly property bool held: triggerHovered || hover.hovered || popup === "launcher"
 
-  onHoveredChanged: {
-    if (hovered) { shown = true; hideTimer.stop(); }
+  onHeldChanged: {
+    if (held) { shown = true; hideTimer.stop(); }
     else hideTimer.restart();
   }
   Timer {
@@ -38,7 +40,7 @@ PanelWindow {
     onTriggered: { bar.shown = false; bar.popup = ""; }
   }
   // Picker closes once the cursor has left both it and its opener button.
-  readonly property bool pickerHeld: popup === "picker" && (picker.hovered || center.wallpaperHover || bridgeHover.hovered)
+  readonly property bool pickerHeld: popup === "picker" && (picker.hovered || center.wallpaperHover)
   onPickerHeldChanged: if (pickerHeld) pickerTimer.stop(); else if (popup === "picker") pickerTimer.restart();
   Timer { id: pickerTimer; interval: Theme.hideMs; onTriggered: if (bar.popup === "picker") bar.popup = "" }
   Timer { id: peekTimer; interval: Theme.peekMs; onTriggered: bar.peekBlocks = ({}) }
@@ -52,6 +54,7 @@ PanelWindow {
   Connections {
     target: BarState
     function onPeekRequested(monitor, block) { if (monitor === bar.monitor?.name) bar.peek(block); }
+    function onLauncherRequested(monitor) { if (monitor === bar.monitor?.name) bar.toggle("launcher"); }
   }
 
   readonly property int activeWs: monitor?.activeWorkspace?.id ?? 0
@@ -67,10 +70,6 @@ PanelWindow {
     Region { item: left.show ? left : null }
     Region { item: center.show ? center : null }
     Region { item: right.show ? right : null }
-    Region { item: bar.popup === "net" ? net : null }
-    Region { item: bar.popup === "picker" ? picker : null }
-    Region { item: bar.popup === "picker" ? pickerBridge : null }
-    Region { item: bar.popup === "power" ? power : null }
   }
 
   Item {
@@ -79,52 +78,60 @@ PanelWindow {
 
     WorkspaceBlock {
       id: left
-      x: 12
+      x: 0
       monitor: bar.monitor
       prevWs: bar.prevWs
       show: bar.shown || !!bar.peekBlocks.left
       compact: !bar.shown
     }
+
     InfoBlock {
       id: center
       x: Math.round((parent.width - width) / 2)
       show: bar.shown || !!bar.peekBlocks.center
       compact: !bar.shown
-      pickerOpen: bar.popup === "picker"
+      popup: bar.popup
       onWallpaperHovered: bar.popup = "picker"
+      onLauncherClicked: bar.toggle("launcher")
+      onCalendarClicked: bar.toggle("calendar")
+
+      panels: [
+        WallpaperPicker {
+          id: picker
+          x: Math.round((parent.width - width) / 2)
+          open: bar.popup === "picker"
+        },
+        Launcher {
+          x: Math.round((parent.width - width) / 2)
+          open: bar.popup === "launcher"
+          onCloseRequested: bar.popup = ""
+        },
+        Calendar {
+          x: Math.round((parent.width - width) / 2)
+          open: bar.popup === "calendar"
+        }
+      ]
     }
+
     UtilityBlock {
       id: right
-      x: parent.width - width - 12
+      x: parent.width - width
       show: bar.shown || !!bar.peekBlocks.right
       powerOpen: bar.popup === "power"
       onClicked: bar.toggle("net")
       onPowerClicked: bar.toggle("power")
-    }
 
-    NetworkPopup {
-      id: net
-      x: parent.width - width - 12
-      y: Theme.marginTop + Theme.islandHeight + 8
-      open: bar.popup === "net"
-    }
-    WallpaperPicker {
-      id: picker
-      x: Math.round((parent.width - width) / 2)
-      y: Theme.marginTop + Theme.islandHeight + 8
-      open: bar.popup === "picker"
-    }
-    Item {
-      id: pickerBridge   // the gap between island and picker counts as "on the picker"
-      x: picker.x; y: picker.y - height; width: picker.width; height: 8
-      HoverHandler { id: bridgeHover }
-    }
-    PowerMenu {
-      id: power
-      x: parent.width - width - 12
-      y: Theme.marginTop + Theme.islandHeight + 8
-      open: bar.popup === "power"
-      onCloseRequested: bar.popup = ""
+      panels: [
+        NetworkPopup {
+          x: parent.width - width
+          open: bar.popup === "net"
+        },
+        PowerMenu {
+          x: parent.width - width
+          open: bar.popup === "power"
+          onCloseRequested: bar.popup = ""
+        }
+      ]
     }
   }
 }

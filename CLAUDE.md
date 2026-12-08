@@ -24,7 +24,7 @@ Rendering: virgl on the GTX 1660 SUPER (`renderD128`, 04:00.0); the 3060 Ti is l
 
 The bar follows the design doc https://claude.ai/artifact/Rq3sPihacsUWLrFUq2jdNE and the canvas
 https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `state/BarState.qml` (Peek bus),
-`services/` (singletons), `bar/` (windows + islands), `popups/` (cards drawn inside the bar window).
+`services/` (singletons), `bar/` (windows + islands), `popups/` (panels an island shows below its row).
 
 - QML property names starting with `on` + capital (`onSurface`) are parsed as signal handlers: use `fg`/`fgDim`.
 - `Quickshell.Networking` exports a `Network` type that shadows `services/Network`; import it `as QsNet`.
@@ -33,8 +33,14 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `state/
   `.colors.<name>.light.color`.
 - Sample wallpapers live in `wallpapers/` (gitignored, 9p-mounted at the guest's `~/Pictures/wallpapers`).
 - Test events: `wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.4` (null sink), mpv with the MPRIS script for media,
-  `hyprctl dispatch workspace N`; hover with `qsdev hypr dispatch movecursor X 0`.
+  `hyprctl dispatch workspace N`. A warp alone (`hyprctl dispatch movecursor X Y`) doesn't update Quickshell
+  hover inside a surface; follow it with a real 1px move (`ydotool mousemove -x 1 -y 0`).
+- Islands hang from the top edge (`bar/Island.qml`): the top/flush sides are pushed off-screen and the
+  concave fillets are a thick ring clipped to 14px (QtQuick.Shapes `PathArc` came out convex and was dropped).
+  Popups go in `Island.panels`; the open one grows the island, so there is no gap to bridge.
+- Launcher: `qs ipc call launcher toggle`, bound to Super (release) and ALT+Space (Windows eats Super over VNC).
+  `>` runs a shell command, `=` evaluates arithmetic and Enter copies it. Calendar has no event source yet.
 - Power menu: lock = hyprlock (guest user `dev`, password `dev`; ssh stays key-only). The bar grabs the keyboard
-  (Exclusive) only while the menu is open; OnDemand misses the click that opens it.
+  (Exclusive) only while the power menu or launcher is open; OnDemand misses the click that opens it.
 - Don't loop a very short mpv track (e.g. lavfi `sine` without a real duration): it spins mpv, floods MPRIS
   and slows Quickshell animations to a crawl until `qsdev reload`.

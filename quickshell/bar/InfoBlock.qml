@@ -3,12 +3,14 @@ import Quickshell
 import qs
 import qs.services
 
-// Center: wallpaper button | media (or date + clock). Peek shows a compact NOW PLAYING.
+// Center: wallpaper / launcher / calendar buttons | media. Peek shows a compact NOW PLAYING.
 Island {
   id: root
   property bool compact: false
-  property bool pickerOpen: false
+  property string popup: ""   // Bar.popup, to light up the matching button
   signal wallpaperHovered()
+  signal launcherClicked()
+  signal calendarClicked()
   readonly property bool wallpaperHover: wpHover.hovered
 
   leftPad: compact ? 14 : 3
@@ -17,18 +19,46 @@ Island {
 
   SystemClock { id: clock; precision: SystemClock.Minutes }
 
-  // Wallpaper / theme picker opener (not shown in Peek).
-  Rectangle {
-    visible: !root.compact
-    width: 26; height: 26; radius: 9
+  component Btn: Rectangle {
+    property bool on: false
+    property int code
+    property string text: ""
+    signal clicked()
+    width: text ? lbl.implicitWidth + 30 : 26
+    height: 26
+    radius: 9
     anchors.verticalCenter: parent.verticalCenter
-    color: root.pickerOpen ? Theme.accent : Theme.subtle
-    Icon { anchors.centerIn: parent; code: 0xF02E9; font.pixelSize: 14; color: root.pickerOpen ? "white" : Theme.fg }
-    HoverHandler { id: wpHover; onHoveredChanged: if (hovered) root.wallpaperHovered() }
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.wallpaperHovered() }
+    color: on ? Theme.accent : Theme.subtle
+    Row {
+      anchors.centerIn: parent
+      spacing: 6
+      Icon { code: parent.parent.code; font.pixelSize: parent.parent.text ? 13 : 14; color: parent.parent.on ? "white" : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+      Label { id: lbl; visible: !!text; text: parent.parent.text; font.pixelSize: 12; font.weight: Font.Medium; color: parent.parent.on ? "white" : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+    }
+    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+  }
+
+  // Openers (not shown in Peek). Wallpaper opens on hover, the others on click.
+  Row {
+    visible: !root.compact
+    spacing: 4
+    anchors.verticalCenter: parent.verticalCenter
+    Btn {
+      code: 0xF02E9
+      on: root.popup === "picker"
+      onClicked: root.wallpaperHovered()
+      HoverHandler { id: wpHover; onHoveredChanged: if (hovered) root.wallpaperHovered() }
+    }
+    Btn { code: 0xF0349; on: root.popup === "launcher"; onClicked: root.launcherClicked() }
+    Btn {
+      code: 0xF00F0
+      text: Qt.locale("ja_JP").toString(clock.date, "M/d ddd")
+      on: root.popup === "calendar"
+      onClicked: root.calendarClicked()
+    }
   }
   Rectangle {
-    visible: !root.compact
+    visible: !root.compact && Media.player !== null
     width: 1; height: 16
     anchors.verticalCenter: parent.verticalCenter
     color: Qt.rgba(0, 0, 0, 0.12)
@@ -83,22 +113,5 @@ Island {
     color: "transparent"
     Icon { anchors.centerIn: parent; code: 0xF04AD; font.pixelSize: 14 }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.next() }
-  }
-
-  // No player: date + clock
-  Label {
-    visible: Media.player === null
-    anchors.verticalCenter: parent.verticalCenter
-    leftPadding: 4
-    text: Qt.locale("ja_JP").toString(clock.date, "M月d日 (ddd)")
-    color: Theme.fgDim
-  }
-  Label {
-    visible: Media.player === null
-    anchors.verticalCenter: parent.verticalCenter
-    rightPadding: 8
-    text: Qt.formatDateTime(clock.date, "HH:mm")
-    font.family: Theme.mono
-    font.weight: Font.Medium
   }
 }

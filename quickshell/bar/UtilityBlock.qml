@@ -11,6 +11,7 @@ Island {
   signal powerClicked()
   property bool powerOpen: false
 
+  edge: 1
   leftPad: 14
   rightPad: 3
   spacing: 14
@@ -63,7 +64,8 @@ Island {
   MouseArea {
     parent: root
     z: -1   // below the row, so the power button gets its own clicks
-    anchors.fill: parent
+    width: parent.width
+    height: Theme.islandHeight   // the row only, not the open panel
     cursorShape: Qt.PointingHandCursor
     onClicked: root.clicked()
   }

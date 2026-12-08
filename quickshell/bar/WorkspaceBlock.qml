@@ -10,6 +10,7 @@ Island {
   property int prevWs: 0
   readonly property var list: Workspaces.forMonitor(monitor?.name)
 
+  edge: -1
   spacing: 6
 
   Repeater {
