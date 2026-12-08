@@ -1,14 +1,17 @@
-import Quickshell
 import QtQuick
+import Quickshell
+import qs.bar
 
-PanelWindow {
-  anchors { top: true; left: true; right: true }
-  implicitHeight: 32
-  color: "#1e1e2e"
+ShellRoot {
+  Variants {
+    model: Quickshell.screens
 
-  Text {
-    anchors.centerIn: parent
-    color: "#cdd6f4"
-    text: "qs-dev"
+    Scope {
+      id: perScreen
+      required property var modelData
+
+      Trigger { id: trigger; screen: perScreen.modelData }
+      Bar { screen: perScreen.modelData; triggerHovered: trigger.hovered }
+    }
   }
 }

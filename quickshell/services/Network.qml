@@ -1,0 +1,20 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Networking
+import qs.state
+
+// Quickshell.Networking (NetworkManager backend) replaces the doc's nmcli Process.
+Singleton {
+  readonly property var devices: Networking.devices?.values ?? []
+  readonly property var wifi: devices.find(d => d.type === DeviceType.Wifi) ?? null
+  readonly property var wired: devices.find(d => d.type === DeviceType.Wired && d.connected) ?? null
+  readonly property var wifiNet: wifi?.networks.values.find(n => n.connected) ?? null
+
+  readonly property bool connected: wifiNet !== null || wired !== null
+  readonly property bool isWifi: wifiNet !== null
+  readonly property int strength: Math.round((wifiNet?.signalStrength ?? 0) * 100)
+  readonly property string label: wifiNet?.name ?? (wired ? "有線" : "未接続")
+
+  onLabelChanged: BarState.peek("right")
+}

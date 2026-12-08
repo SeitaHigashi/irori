@@ -2,16 +2,42 @@
 {
   system.stateVersion = "26.05";
   networking.hostName = "qs-dev";
+  time.timeZone = "Asia/Tokyo";
 
   programs.hyprland.enable = true;
   hardware.graphics.enable = true;
   programs.ydotool.enable = true;
-  environment.systemPackages = with pkgs; [ quickshell wayvnc grim slurp wtype jq foot ];
+  programs.hyprlock.enable = true;   # power menu "lock" (also sets up its PAM service)
+  environment.systemPackages = with pkgs; [ quickshell wayvnc grim slurp wtype jq foot swww matugen
+    (mpv.override { scripts = [ mpvScripts.mpris ]; })  # MPRIS test player
+  ];
+  fonts.packages = with pkgs; [ inter nerd-fonts.jetbrains-mono ];
+  # swww ships as awww (renamed upstream). Data sources for the bar: Pipewire (volume),
+  # NetworkManager (Quickshell.Networking), UPower (battery; none in the VM).
+  services.pipewire = {
+    enable = true;
+    pulse.enable = true;
+    # The VM has no sound card; a null sink gives the bar a default sink with a volume.
+    extraConfig.pipewire."10-null-sink"."context.objects" = [{
+      factory = "adapter";
+      args = {
+        "factory.name" = "support.null-audio-sink";
+        "node.name" = "null-sink";
+        "node.description" = "Null Output";
+        "media.class" = "Audio/Sink";
+        "audio.position" = "FL,FR";
+      };
+    }];
+  };
+  networking.networkmanager.enable = true;
+  services.upower.enable = true;
   environment.etc."hypr/hyprland.conf".source = ./hyprland.conf;
 
   # uid 1000 = host seita, so the 9p-shared quickshell dir is writable from both sides.
   users.users.dev = {
     isNormalUser = true;
+    # Throwaway VM password so hyprlock (power menu "lock") can be unlocked; ssh stays key-only.
+    initialPassword = "dev";
     uid = 1000;
     extraGroups = [ "wheel" "ydotool" ];
     openssh.authorizedKeys.keys = [
@@ -19,7 +45,7 @@
     ];
   };
   security.sudo.wheelNeedsPassword = false;
-  services.openssh.enable = true;
+  services.openssh = { enable = true; settings.PasswordAuthentication = false; };
 
   services.greetd = {
     enable = true;
@@ -35,6 +61,11 @@
     sharedDirectories.qs = {
       source = "/home/seita/src/qs-dev/quickshell";
       target = "/home/dev/.config/quickshell";
+    };
+    # Sample wallpapers for the picker (generated on the host, not committed).
+    sharedDirectories.wallpapers = {
+      source = "/home/seita/src/qs-dev/wallpapers";
+      target = "/home/dev/Pictures/wallpapers";
     };
     forwardPorts = [
       { from = "host"; host.address = "127.0.0.1"; host.port = 2222; guest.port = 22; }

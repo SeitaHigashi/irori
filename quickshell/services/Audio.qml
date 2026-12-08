@@ -1,0 +1,18 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Services.Pipewire
+import qs.state
+
+Singleton {
+  readonly property PwNode sink: Pipewire.defaultAudioSink
+  readonly property bool ready: sink?.ready ?? false
+  readonly property int percent: Math.round((sink?.audio?.volume ?? 0) * 100)
+  readonly property bool muted: sink?.audio?.muted ?? false
+
+  onPercentChanged: if (ready) BarState.peek("right")
+  onMutedChanged: if (ready) BarState.peek("right")
+
+  // Node properties (volume) are only populated for tracked objects.
+  PwObjectTracker { objects: [Audio.sink] }
+}

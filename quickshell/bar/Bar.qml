@@ -1,0 +1,130 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Hyprland
+import qs
+import qs.state
+import qs.popups
+
+// One per screen. States: Hidden (nothing), Peek (changed blocks for peekMs), Shown (hover).
+PanelWindow {
+  id: bar
+  property bool triggerHovered: false
+  readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
+
+  anchors { top: true; left: true; right: true }
+  implicitHeight: 560   // islands + room for the popups; everything outside `mask` is click-through
+  exclusionMode: ExclusionMode.Ignore
+  color: "transparent"
+  WlrLayershell.namespace: "qs-bar"
+  WlrLayershell.layer: WlrLayer.Overlay
+  // Grab keys only while the power menu is open (L/S/E/R/P/Esc); OnDemand misses the click that opened it.
+  WlrLayershell.keyboardFocus: popup === "power" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+  property bool shown: false
+  property var peekBlocks: ({})
+  property string popup: ""   // "", "net", "picker", "power"
+  function toggle(name) { popup = popup === name ? "" : name; }
+  readonly property bool fullscreen: monitor?.activeWorkspace?.hasFullscreen ?? false
+  readonly property bool hovered: triggerHovered || hover.hovered
+
+  onHoveredChanged: {
+    if (hovered) { shown = true; hideTimer.stop(); }
+    else hideTimer.restart();
+  }
+  Timer {
+    id: hideTimer
+    interval: Theme.hideMs
+    onTriggered: { bar.shown = false; bar.popup = ""; }
+  }
+  // Picker closes once the cursor has left both it and its opener button.
+  readonly property bool pickerHeld: popup === "picker" && (picker.hovered || center.wallpaperHover || bridgeHover.hovered)
+  onPickerHeldChanged: if (pickerHeld) pickerTimer.stop(); else if (popup === "picker") pickerTimer.restart();
+  Timer { id: pickerTimer; interval: Theme.hideMs; onTriggered: if (bar.popup === "picker") bar.popup = "" }
+  Timer { id: peekTimer; interval: Theme.peekMs; onTriggered: bar.peekBlocks = ({}) }
+
+  // Peek is suppressed over fullscreen windows; hover still works (Overlay layer).
+  function peek(block) {
+    if (fullscreen) return;
+    peekBlocks = Object.assign({}, peekBlocks, { [block]: true });
+    peekTimer.restart();
+  }
+  Connections {
+    target: BarState
+    function onPeekRequested(monitor, block) { if (monitor === bar.monitor?.name) bar.peek(block); }
+  }
+
+  readonly property int activeWs: monitor?.activeWorkspace?.id ?? 0
+  property int lastWs: 0
+  property int prevWs: 0
+  onActiveWsChanged: {
+    prevWs = lastWs;
+    lastWs = activeWs;
+    if (prevWs > 0) BarState.peek("left", monitor.name);
+  }
+
+  mask: Region {
+    Region { item: left.show ? left : null }
+    Region { item: center.show ? center : null }
+    Region { item: right.show ? right : null }
+    Region { item: bar.popup === "net" ? net : null }
+    Region { item: bar.popup === "picker" ? picker : null }
+    Region { item: bar.popup === "picker" ? pickerBridge : null }
+    Region { item: bar.popup === "power" ? power : null }
+  }
+
+  Item {
+    anchors.fill: parent
+    HoverHandler { id: hover }
+
+    WorkspaceBlock {
+      id: left
+      x: 12
+      monitor: bar.monitor
+      prevWs: bar.prevWs
+      show: bar.shown || !!bar.peekBlocks.left
+      compact: !bar.shown
+    }
+    InfoBlock {
+      id: center
+      x: Math.round((parent.width - width) / 2)
+      show: bar.shown || !!bar.peekBlocks.center
+      compact: !bar.shown
+      pickerOpen: bar.popup === "picker"
+      onWallpaperHovered: bar.popup = "picker"
+    }
+    UtilityBlock {
+      id: right
+      x: parent.width - width - 12
+      show: bar.shown || !!bar.peekBlocks.right
+      powerOpen: bar.popup === "power"
+      onClicked: bar.toggle("net")
+      onPowerClicked: bar.toggle("power")
+    }
+
+    NetworkPopup {
+      id: net
+      x: parent.width - width - 12
+      y: Theme.marginTop + Theme.islandHeight + 8
+      open: bar.popup === "net"
+    }
+    WallpaperPicker {
+      id: picker
+      x: Math.round((parent.width - width) / 2)
+      y: Theme.marginTop + Theme.islandHeight + 8
+      open: bar.popup === "picker"
+    }
+    Item {
+      id: pickerBridge   // the gap between island and picker counts as "on the picker"
+      x: picker.x; y: picker.y - height; width: picker.width; height: 8
+      HoverHandler { id: bridgeHover }
+    }
+    PowerMenu {
+      id: power
+      x: parent.width - width - 12
+      y: Theme.marginTop + Theme.islandHeight + 8
+      open: bar.popup === "power"
+      onCloseRequested: bar.popup = ""
+    }
+  }
+}

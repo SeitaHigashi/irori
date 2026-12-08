@@ -19,3 +19,22 @@ Rendering: virgl on the GTX 1660 SUPER (`renderD128`, 04:00.0); the 3060 Ti is l
 
 `qsdev up` boots (rebuilds if the guest changed — reboot the VM to apply), `qsdev down` powers off,
 `qsdev ssh <cmd>` runs a guest command. People connect with a VNC viewer to `<host tailnet name>:5900`.
+
+## Shell layout and gotchas
+
+The bar follows the design doc https://claude.ai/artifact/Rq3sPihacsUWLrFUq2jdNE and the canvas
+https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `state/BarState.qml` (Peek bus),
+`services/` (singletons), `bar/` (windows + islands), `popups/` (cards drawn inside the bar window).
+
+- QML property names starting with `on` + capital (`onSurface`) are parsed as signal handlers: use `fg`/`fgDim`.
+- `Quickshell.Networking` exports a `Network` type that shadows `services/Network`; import it `as QsNet`.
+- swww is packaged as `awww` / `awww-daemon` (renamed upstream).
+- matugen 4 prompts for a source color without a tty: pass `--source-color-index 0`; colors are at
+  `.colors.<name>.light.color`.
+- Sample wallpapers live in `wallpapers/` (gitignored, 9p-mounted at the guest's `~/Pictures/wallpapers`).
+- Test events: `wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.4` (null sink), mpv with the MPRIS script for media,
+  `hyprctl dispatch workspace N`; hover with `qsdev hypr dispatch movecursor X 0`.
+- Power menu: lock = hyprlock (guest user `dev`, password `dev`; ssh stays key-only). The bar grabs the keyboard
+  (Exclusive) only while the menu is open; OnDemand misses the click that opens it.
+- Don't loop a very short mpv track (e.g. lavfi `sine` without a real duration): it spins mpv, floods MPRIS
+  and slows Quickshell animations to a crawl until `qsdev reload`.

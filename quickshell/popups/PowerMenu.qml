@@ -1,0 +1,121 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Hyprland
+import qs
+import qs.bar
+
+// Opened from the power button at the right end of the right island.
+// Reboot / poweroff need a second press within 5 s; keys L S E R P, Esc closes.
+Popup {
+  id: root
+  signal closeRequested()
+  width: 260
+  pad: 8
+  spacing: 2
+
+  readonly property color danger: "#B03A2E"
+  property string armed: ""
+
+  readonly property var items: [
+    { id: "lock", label: "ロック", key: "L", icon: 0xF033E, cmd: ["hyprlock"] },
+    { id: "suspend", label: "スリープ", key: "S", icon: 0xF04B2, cmd: ["systemctl", "suspend"] },
+    { id: "logout", label: "ログアウト", key: "E", icon: 0xF0343, cmd: null },
+    { id: "reboot", label: "再起動", key: "R", icon: 0xF0709, cmd: ["systemctl", "reboot"], danger: true },
+    { id: "poweroff", label: "シャットダウン", key: "P", icon: 0xF0425, cmd: ["systemctl", "poweroff"], danger: true }
+  ]
+
+  function press(it) {
+    if (it.danger && armed !== it.id) { armed = it.id; disarm.restart(); return; }
+    armed = "";
+    closeRequested();
+    if (it.cmd) Quickshell.execDetached(it.cmd);
+    else Hyprland.dispatch("exit");
+  }
+
+  onOpenChanged: { armed = ""; if (open) { uptime.reload(); forceActiveFocus(); } }
+  Timer { id: disarm; interval: 5000; onTriggered: root.armed = "" }
+
+  focus: open
+  Keys.onPressed: event => {
+    if (event.key === Qt.Key_Escape) { root.closeRequested(); event.accepted = true; return; }
+    const it = items.find(i => i.key === event.text.toUpperCase());
+    if (it) { root.press(it); event.accepted = true; }
+  }
+
+  FileView { id: uptime; path: "/proc/uptime" }
+  readonly property string uptimeText: {
+    const s = parseFloat(uptime.text()) || 0;
+    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    return "稼働 " + (d ? d + "日 " + h + "時間" : h ? h + "時間 " + m + "分" : m + "分");
+  }
+
+  Item {
+    width: parent.width
+    height: 30
+    Label {
+      x: 10
+      anchors.verticalCenter: parent.verticalCenter
+      text: "電源"
+      font.pixelSize: 12
+      font.weight: Font.DemiBold
+      font.letterSpacing: 0.72
+    }
+    Label {
+      anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+      text: root.uptimeText
+      font.family: Theme.mono
+      font.pixelSize: 11
+      color: Theme.fgDim
+    }
+  }
+
+  Repeater {
+    model: root.items
+
+    Rectangle {
+      id: row
+      required property var modelData
+      readonly property bool on: root.armed === modelData.id
+      width: parent.width
+      height: 40
+      radius: 8
+      color: on ? root.danger : hoverRow.hovered ? Theme.subtle : "transparent"
+
+      HoverHandler { id: hoverRow }
+      Row {
+        x: 10
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 10
+        Icon { code: row.modelData.icon; color: row.on ? "white" : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+        Label { text: row.modelData.label; color: row.on ? "white" : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+      }
+      Label {
+        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+        text: row.modelData.key
+        font.family: Theme.mono
+        font.pixelSize: 11
+        color: row.on ? Qt.rgba(1, 1, 1, 0.8) : Qt.rgba(0, 0, 0, 0.5)
+      }
+      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.press(row.modelData) }
+    }
+  }
+
+  Rectangle {
+    visible: root.armed !== ""
+    width: parent.width
+    height: note.implicitHeight + 16
+    radius: 8
+    color: Qt.rgba(176 / 255, 58 / 255, 46 / 255, 0.1)
+    Label {
+      id: note
+      x: 10
+      width: parent.width - 20
+      wrapMode: Text.Wrap
+      anchors.verticalCenter: parent.verticalCenter
+      text: "もう一度押すと " + (root.items.find(i => i.id === root.armed)?.label ?? "") + " します（5秒で取消）"
+      font.pixelSize: 12
+      color: "#8A2E24"
+    }
+  }
+}
