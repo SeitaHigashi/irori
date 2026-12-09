@@ -34,6 +34,9 @@ designed behaviour and dev-VM tooling (`qs-dev.nix`, `hyprland.conf`) are exempt
 3. `qsdev log [n]` for errors, `qsdev shot [path]` then Read the PNG (default `~/share/out/qs-dev/`).
 4. `qsdev click x y` / `type text` / `key name` / `ipc ...` / `hypr ...` to exercise it.
 
+Lint: `nix run .#qmllint` from the repo root (`ci/qmllint.sh` builds the `qs` module's qmldirs in a temp dir);
+CI runs it on pushes / PRs touching `quickshell/` and fails only on syntax errors (warnings become annotations).
+
 `qsdev up` boots (rebuilds if the guest changed — reboot the VM to apply), `qsdev down` powers off,
 `qsdev ssh <cmd>` runs a guest command. People connect with a VNC viewer to `<host tailnet name>:5900`.
 
