@@ -217,14 +217,14 @@ PanelWindow {
       x: parent.width - width
       active: bar.focused && !bar.shown && !bar.peekBlocks.right && !Capture.recording && !bar.quiet
     }
-    // Hidden + playing: a 96×3 sliver of the center island keeps waving.
+    // Hidden + playing: a 288×3 sliver of the center island keeps waving.
     Island {
       x: Math.round((parent.width - width) / 2)
-      leftPad: 48
-      rightPad: 48
+      leftPad: 144
+      rightPad: 144
       rowHeight: 3
       fillet: 4
-      waveAmp: 4
+      waveAmp: 8
       wave: Visualizer.vals
       show: Visualizer.active && Config.s.vizSliver && !center.show && !osd.show && !bar.quiet && Visualizer.vals.length > 1
     }
