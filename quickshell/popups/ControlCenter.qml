@@ -5,8 +5,10 @@ import qs.bar
 import qs.services
 
 // Opened by clicking the right island: quick toggles, volume / brightness, battery, power profile.
+// The gear in its header opens irori Settings.
 Popup {
   id: root
+  signal settingsRequested()
   width: 340
   spacing: 12
 
@@ -75,6 +77,19 @@ Popup {
     }
   }
 
+  Item {
+    width: parent.width
+    height: 28
+    Label { anchors.verticalCenter: parent.verticalCenter; text: "irori"; font.pixelSize: 13; font.weight: Font.DemiBold }
+    Rectangle {
+      anchors.right: parent.right
+      width: 28; height: 28; radius: 8
+      color: Theme.subtle
+      Icon { anchors.centerIn: parent; code: 0xF0493; font.pixelSize: 14 }
+      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.settingsRequested() }
+    }
+  }
+
   Grid {
     id: grid
     width: parent.width
@@ -99,7 +114,7 @@ Popup {
       label: "Do Not Disturb"
       on: Notifications.dnd
       sub: on ? "On" : "Off"
-      onToggled: Notifications.dnd = !on
+      onToggled: Notifications.setDnd(!on)
     }
     Tile {
       code: 0xF0599
@@ -142,7 +157,7 @@ Popup {
     width: parent.width
     height: 26
     Label { anchors.verticalCenter: parent.verticalCenter; text: "Audio visualizer"; font.pixelSize: 12; font.weight: Font.DemiBold }
-    Switch { anchors.right: parent.right; on: ThemeGen.visualizer; onToggled: ThemeGen.setVisualizer(!on) }
+    Switch { anchors.right: parent.right; on: Config.s.visualizer; onToggled: Config.set("visualizer", !on) }
   }
 
   Rectangle { width: parent.width; height: 1; color: Theme.outline }

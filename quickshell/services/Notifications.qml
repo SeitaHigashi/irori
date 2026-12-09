@@ -2,13 +2,15 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import qs
 
 // Quickshell is the notification daemon (don't run mako / dunst / swaync: same D-Bus name).
 // History = server.trackedNotifications; `toast` is the one shown in the top-right corner.
 Singleton {
   id: root
 
-  property bool dnd: false
+  readonly property bool dnd: Config.s.dnd
+  function setDnd(on) { Config.set("dnd", on); }
   property int unread: 0
   property var toast: null
   property var queue: []
@@ -40,8 +42,11 @@ Singleton {
       n.tracked = true;
       root.times = Object.assign({}, root.times, { [n.id]: Date.now() });
       root.unread++;
-      // DND keeps it in the panel only; critical still pops.
-      if (root.dnd && n.urgency !== NotificationUrgency.Critical) return;
+      // History limit: drop the oldest beyond it.
+      const all = server.trackedNotifications.values;
+      for (let i = 0; i < all.length - Config.s.history; i++) all[i].dismiss();
+      // DND keeps it in the panel only; critical still pops unless "Allow critical when quiet" is off.
+      if (root.dnd && !(Config.s.critical && n.urgency === NotificationUrgency.Critical)) return;
       if (!root.toast) root.toast = n;
       else root.queue = root.queue.concat([n]);
       n.closed.connect(() => {

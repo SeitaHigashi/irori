@@ -41,7 +41,7 @@ Item {
   // Top edge (and the flush side) pushed off-screen so only the free corners are rounded.
   Rectangle {
     visible: !island.waving
-    readonly property int r: island.openPanel ? 18 : 14
+    readonly property int r: Theme.islandRadius + (island.openPanel ? 4 : 0)
     x: island.edge === -1 ? -r : 0
     y: -r
     width: island.width + (island.edge !== 0 ? r : 0)
@@ -64,7 +64,7 @@ Item {
     }
   }
   function wavePath() {
-    const W = width, H = height, N = wave.length, r = Math.min(14, H / 2);
+    const W = width, H = height, N = wave.length, r = Math.min(Theme.islandRadius, H / 2);
     const x0 = r, st = (W - 2 * r) / (N - 1);
     const p = wave.map((v, i) => [x0 + i * st, H + v * waveAmp * Math.sin(Math.PI * i / (N - 1))]);
     let d = `M 0 -2 L 0 ${H - r} Q 0 ${H} ${x0} ${H}`;

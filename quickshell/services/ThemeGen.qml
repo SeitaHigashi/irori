@@ -2,15 +2,16 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 
-// Wallpaper -> accent via matugen; persisted in ~/.cache/qs-theme.json.
+// Wallpaper -> accent via matugen; persisted in Config (~/.config/irori/settings.json).
 Singleton {
   id: root
 
-  readonly property string accent: store.auto ? store.accent : store.manualAccent
-  property alias auto: store.auto
-  property alias wallpaper: store.wallpaper
-  readonly property bool visualizer: store.visualizer
+  readonly property var store: Config.s
+  readonly property string accent: store.themeWall ? store.accent : store.manualAccent
+  readonly property bool auto: store.themeWall
+  readonly property string wallpaper: store.wallpaper
   readonly property var targets: store.targets   // ThemeSync target name -> on
 
   // Preview for the picker: primary/container of the highlighted wallpaper, not yet applied.
@@ -32,25 +33,20 @@ Singleton {
   function apply(path) {
     swww.command = ["awww", "img", path, "--transition-type", "fade", "--transition-duration", "0.6"];
     swww.running = true;
-    store.wallpaper = path;
+    Config.set("wallpaper", path);
     if (path === previewPath && previewPrimary) commit();
     else { pendingCommit = true; preview(path); }
   }
 
   property bool pendingCommit: false
   function commit() {
-    store.accent = previewPrimary;
+    Config.set("accent", previewPrimary);
     pendingCommit = false;
-    file.writeAdapter();
     ThemeSync.run();
   }
 
-  function setAuto(on) { store.auto = on; file.writeAdapter(); }
-  function setVisualizer(on) { store.visualizer = on; file.writeAdapter(); }
-  function setTarget(name, on) {
-    store.targets = Object.assign({}, store.targets, { [name]: on });
-    file.writeAdapter();
-  }
+  function setAuto(on) { Config.set("themeWall", on); }
+  function setTarget(name, on) { Config.set("targets", Object.assign({}, store.targets, { [name]: on })); }
 
   Process {
     id: gen
@@ -66,19 +62,4 @@ Singleton {
   }
 
   Process { id: swww }
-
-  FileView {
-    id: file
-    path: Quickshell.env("HOME") + "/.cache/qs-theme.json"
-    printErrors: false   // missing on first run; writeAdapter() creates it
-    JsonAdapter {
-      id: store
-      property bool auto: true
-      property string accent: "#3D5A80"
-      property string manualAccent: "#3D5A80"   // used when auto is off
-      property string wallpaper: ""
-      property bool visualizer: true
-      property var targets: ({ "Hyprland borders": true, "GTK": true, "Qt": true, "Terminal": true, "Neovim": true, "VS Code": false })
-    }
-  }
 }

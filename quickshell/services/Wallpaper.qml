@@ -2,9 +2,10 @@ pragma Singleton
 import QtQuick
 import Qt.labs.folderlistmodel
 import Quickshell
+import qs
 
 Singleton {
-  readonly property string dir: Quickshell.env("HOME") + "/Pictures/wallpapers"
+  readonly property string dir: Config.expand(Config.s.wallpaperDir)   // Settings > Appearance
 
   readonly property FolderListModel model: FolderListModel {
     folder: "file://" + Wallpaper.dir

@@ -35,7 +35,7 @@ Popup {
     Row {
       anchors.right: parent.right
       spacing: 8
-      Chip { text: "Do Not Disturb"; on: Notifications.dnd; onClicked: Notifications.dnd = !Notifications.dnd }
+      Chip { text: "Do Not Disturb"; on: Notifications.dnd; onClicked: Notifications.setDnd(!Notifications.dnd) }
       Chip { text: "Clear all"; onClicked: Notifications.clearAll() }
     }
   }

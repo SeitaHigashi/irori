@@ -41,7 +41,8 @@ Popup {
 
   Process {
     id: list
-    command: ["cliphist", "list"]
+    // Trims the history to "Clipboard history size" (newest first) before listing it.
+    command: ["sh", "-c", 'cliphist list | tail -n +$(($1 + 1)) | cliphist delete; cliphist list', "sh", String(Config.s.clipSize)]
     stdout: StdioCollector {
       onStreamFinished: root.entries = text.split("\n").filter(l => l).map(l => {
         const tab = l.indexOf("\t");

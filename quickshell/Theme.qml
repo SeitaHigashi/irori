@@ -3,9 +3,10 @@ import QtQuick
 import Quickshell
 import qs.services
 
-// Light tokens from the design doc ("Theme from wallpaper"). Only accent follows the wallpaper.
+// Light tokens from the design doc ("Theme from wallpaper"). Accent follows the wallpaper;
+// surface opacity, island radius and timings come from the Settings panel (Config).
 Singleton {
-  readonly property color surface: Qt.rgba(1, 1, 1, 0.72)
+  readonly property color surface: Qt.rgba(1, 1, 1, Config.s.opacity)
   readonly property color fg: "#111111"
   readonly property color fgDim: Qt.rgba(0, 0, 0, 0.55)
   readonly property color outline: Qt.rgba(0, 0, 0, 0.08)
@@ -16,12 +17,13 @@ Singleton {
   readonly property int islandHeight: 32
   readonly property int marginTop: 6
   readonly property int radius: 12
-  readonly property int triggerHeight: 2   // 1–4; raise if the VM cursor can't reach row 0
+  readonly property int triggerHeight: Config.s.trigger   // 1–4; raise if the VM cursor can't reach row 0
   readonly property int centerMaxWidth: 480
 
-  readonly property int animMs: 220
-  readonly property int peekMs: 2500
-  readonly property int hideMs: 400
+  readonly property int islandRadius: Config.s.radius   // island bottom corners; +4 with a panel open
+  readonly property int animMs: ({ Reduced: 0, Normal: 220, Fast: 140 })[Config.s.motion] ?? 220
+  readonly property int peekMs: Config.s.peek
+  readonly property int hideMs: Config.s.hideDelay
 
   readonly property string font: "Inter"
   readonly property string mono: "JetBrainsMono Nerd Font"

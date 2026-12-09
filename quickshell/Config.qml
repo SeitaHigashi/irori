@@ -1,0 +1,84 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Every user setting, in ~/.config/irori/settings.json (no secrets). The Settings panel and the
+// services write through set(); hand edits apply live (watchChanges). Caches go to ~/.cache/irori/.
+Singleton {
+  id: root
+  readonly property string dir: Quickshell.env("HOME") + "/.config/irori"
+  readonly property string path: dir + "/settings.json"
+  readonly property string cacheDir: Quickshell.env("HOME") + "/.cache/irori"
+  property alias s: store
+
+  function set(key, value) { store[key] = value; file.writeAdapter(); }
+  // "~/x" -> "$HOME/x" for shell commands.
+  function expand(p) { return p.replace(/^~(?=\/|$)/, Quickshell.env("HOME")); }
+
+  // First run: seed settings.json from the pre-irori files (theme cache, calendar state).
+  Process {
+    running: true
+    command: ["sh", "-c", `
+      mkdir -p "$1" "$2"; [ -e "$3" ] && exit 0
+      t=$(cat ~/.cache/qs-theme.json 2>/dev/null) || t={}
+      c=$(cat ~/.local/state/qs/calendar.json 2>/dev/null) || c={}
+      jq -n --argjson t "$t" --argjson c "$c" '{themeWall: $t.auto, accent: $t.accent, manualAccent: $t.manualAccent,
+        wallpaper: $t.wallpaper, visualizer: $t.visualizer, targets: $t.targets, calDb: $c.dbId,
+        calDateProp: $c.dateProp, calTitleProp: $c.titleProp, calInterval: $c.interval}
+        | with_entries(select(.value != null))' > "$3.new" && mv "$3.new" "$3"
+    `, "sh", root.dir, root.cacheDir, root.path]
+    onExited: file.reload()
+  }
+
+  FileView {
+    id: file
+    path: root.path
+    blockLoading: true
+    watchChanges: true
+    printErrors: false   // missing on first run; the first set() creates it
+    onFileChanged: reload()
+    JsonAdapter {
+      id: store
+      // General
+      property bool autoHide: true
+      property int trigger: 2          // px, 1 / 2 / 4
+      property int hideDelay: 400      // ms
+      property int peek: 2500          // ms
+      property bool emptyShow: true
+      property bool fsSuppress: true
+      // Appearance
+      property bool themeWall: true
+      property string accent: "#3D5A80"         // last wallpaper-generated accent
+      property string manualAccent: "#3D5A80"   // used when themeWall is off
+      property string wallpaper: ""
+      property var targets: ({ "Hyprland borders": true, "GTK": true, "Qt": true, "Terminal": true, "Neovim": true, "VS Code": false })
+      property real opacity: 0.72
+      property int radius: 14
+      property string motion: "Normal"   // Reduced / Normal / Fast
+      // Islands: element name -> shown (missing = shown)
+      property var islands: ({})
+      // Media & visualizer
+      property bool visualizer: true
+      property string vizAmp: "Medium"
+      property bool vizSliver: true
+      property int vizFps: 30
+      // Notifications
+      property bool dnd: false
+      property bool critical: true
+      property int toast: 5000           // ms
+      property int history: 100
+      // Integrations
+      property int clipSize: 200
+      property string shotDir: "~/Pictures/Screenshots"
+      property string wallpaperDir: "~/Pictures/wallpapers"
+      property string calDb: ""
+      property string calDateProp: "Date"
+      property string calTitleProp: "Name"
+      property string calInterval: "5 min"
+    }
+  }
+
+  function island(name) { return store.islands[name] !== false; }
+  function setIsland(name, on) { set("islands", Object.assign({}, store.islands, { [name]: on })); }
+}

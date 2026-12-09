@@ -15,6 +15,7 @@ Island {
   signal captureClicked()
   signal mediaClicked()
   readonly property bool wallpaperHover: wpHover.hovered
+  readonly property bool media: Media.player !== null && Config.island("Now playing")
 
   leftPad: compact ? 14 : 3
   rightPad: compact ? 14 : 6
@@ -47,15 +48,17 @@ Island {
     spacing: 4
     anchors.verticalCenter: parent.verticalCenter
     Btn {
+      visible: Config.island("Wallpaper button")
       code: 0xF02E9
       on: root.popup === "picker"
       onClicked: root.wallpaperHovered()
       HoverHandler { id: wpHover; onHoveredChanged: if (hovered) root.wallpaperHovered() }
     }
-    Btn { code: 0xF0349; on: root.popup === "launcher"; onClicked: root.launcherClicked() }
-    Btn { code: 0xF014C; on: root.popup === "clipboard"; onClicked: root.clipboardClicked() }
-    Btn { code: 0xF0100; on: root.popup === "capture"; onClicked: root.captureClicked() }
+    Btn { visible: Config.island("Launcher button"); code: 0xF0349; on: root.popup === "launcher"; onClicked: root.launcherClicked() }
+    Btn { visible: Config.island("Clipboard button"); code: 0xF014C; on: root.popup === "clipboard"; onClicked: root.clipboardClicked() }
+    Btn { visible: Config.island("Capture button"); code: 0xF0100; on: root.popup === "capture"; onClicked: root.captureClicked() }
     Btn {
+      visible: Config.island("Date and calendar")
       code: 0xF00F0
       text: Qt.locale("en_US").toString(clock.date, "ddd M/d")
       on: root.popup === "calendar" || root.popup === "calsettings"
@@ -63,16 +66,16 @@ Island {
     }
   }
   Rectangle {
-    visible: !root.compact && Media.player !== null
+    visible: !root.compact && root.media
     width: 1; height: 16
     anchors.verticalCenter: parent.verticalCenter
     color: Qt.rgba(0, 0, 0, 0.12)
   }
 
   // Media
-  Icon { visible: Media.player !== null; code: 0xF075A; font.pixelSize: 14; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+  Icon { visible: root.media; code: 0xF075A; font.pixelSize: 14; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
   Label {
-    visible: root.compact
+    visible: root.compact && root.media
     anchors.verticalCenter: parent.verticalCenter
     text: "NOW PLAYING"
     font.pixelSize: 11
@@ -81,7 +84,7 @@ Island {
     color: Qt.rgba(0, 0, 0, 0.6)
   }
   Label {
-    visible: Media.player !== null
+    visible: root.media
     anchors.verticalCenter: parent.verticalCenter
     width: Math.min(implicitWidth, 200)
     elide: Text.ElideRight
@@ -91,7 +94,7 @@ Island {
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.mediaClicked() }
   }
   Label {
-    visible: Media.player !== null && Media.artist !== ""
+    visible: root.media && Media.artist !== ""
     anchors.verticalCenter: parent.verticalCenter
     width: Math.min(implicitWidth, 120)
     elide: Text.ElideRight
@@ -99,14 +102,14 @@ Island {
     color: Theme.fgDim
   }
   Rectangle {
-    visible: Media.player !== null && !root.compact
+    visible: root.media && !root.compact
     width: 72; height: 3; radius: 2
     anchors.verticalCenter: parent.verticalCenter
     color: Qt.rgba(0, 0, 0, 0.1)
     Rectangle { width: parent.width * Media.progress; height: 3; radius: 2; color: Theme.accent }
   }
   Rectangle {
-    visible: Media.player !== null && !root.compact
+    visible: root.media && !root.compact
     width: 26; height: 26; radius: 8
     anchors.verticalCenter: parent.verticalCenter
     color: Theme.subtle
@@ -114,7 +117,7 @@ Island {
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.togglePlaying() }
   }
   Rectangle {
-    visible: Media.player !== null && !root.compact
+    visible: root.media && !root.compact
     width: 26; height: 26; radius: 8
     anchors.verticalCenter: parent.verticalCenter
     color: "transparent"

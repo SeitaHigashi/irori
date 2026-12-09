@@ -28,7 +28,7 @@ Rendering: virgl on the GTX 1660 SUPER (`renderD128`, 04:00.0); the 3060 Ti is l
 ## Shell layout and gotchas
 
 The bar follows the design doc https://claude.ai/artifact/Rq3sPihacsUWLrFUq2jdNE and the canvas
-https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `state/BarState.qml` (Peek bus),
+https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config.qml` (settings), `state/BarState.qml` (Peek bus),
 `services/` (singletons), `bar/` (windows + islands), `popups/` (panels an island shows below its row).
 
 - QML property names starting with `on` + capital (`onSurface`) are parsed as signal handlers: use `fg`/`fgDim`.
@@ -58,8 +58,16 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `state/
 - Polkit agent = `popups/Polkit.qml`; test with `qsdev hypr dispatch exec "'pkexec touch /root/x'"` (password `dev`).
 - Privacy dots use `PwNode.type` (`properties` is empty for untracked nodes). Tray menus need
   `//@ pragma UseQApplication` alone on shell.qml line 1 (a trailing comment breaks it).
-- Calendar events: Notion via curl (`services/NotionCalendar.qml`); settings in ~/.local/state/qs/calendar.json,
-  token in ~/.config/qs/notion-token or libsecret (the VM has no secret service), cache ~/.cache/qs-calendar.json.
+- Calendar events: Notion via curl (`services/NotionCalendar.qml`); settings in Config (`cal*` keys), edited in
+  Settings > Integrations (`CalendarSettings.qml` embedded; the calendar's gear opens that section),
+  token in ~/.config/qs/notion-token or libsecret (the VM has no secret service), cache ~/.cache/irori/calendar.json.
+- Settings: every user setting is in `~/.config/irori/settings.json` via `Config.qml` (FileView + JsonAdapter,
+  `watchChanges`, so hand edits apply live); write with `Config.set(key, value)`. A missing file is seeded once from
+  the old ~/.cache/qs-theme.json and ~/.local/state/qs/calendar.json (left in place). Caches go to ~/.cache/irori/.
+  Panel = `popups/Settings.qml`, a center-island panel opened by the Control Center gear or `qsdev ipc settings toggle`;
+  the bar window grows to the full screen height while it is open (dim layer, click outside / Esc closes).
+  Folder rows (Wallpaper folder, Screenshot folder) are text fields: Enter or leaving the field saves, Esc reverts.
+  On the VM, moving the wallpaper folder off ~/Pictures/wallpapers hides the 9p-mounted samples.
 - Power menu: lock = hyprlock (guest user `dev`, password `dev`; ssh stays key-only). The bar grabs the keyboard
   (Exclusive) only while the power menu or launcher is open; OnDemand misses the click that opens it.
 - Don't loop a very short mpv track (e.g. lavfi `sine` without a real duration): it spins mpv, floods MPRIS

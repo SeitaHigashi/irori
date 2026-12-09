@@ -3,14 +3,14 @@ import qs
 import qs.services
 import qs.popups
 
-// Newest notification, hanging from the top-right corner. 5 s (critical stays) with a
+// Newest notification, hanging from the top-right corner. Toast duration from Config (critical stays) with a
 // countdown bar; hovering pauses it. Timing out only hides the toast: it stays in the panel.
 Island {
   id: root
   property bool active: true   // false = this screen doesn't show toasts right now
   readonly property var notif: Notifications.toast
   readonly property bool critical: notif?.urgency === 2   // NotificationUrgency.Critical
-  readonly property int timeoutMs: 5000
+  readonly property int timeoutMs: Config.s.toast
   readonly property bool hovered: hover.hovered
 
   edge: 1

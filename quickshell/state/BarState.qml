@@ -17,10 +17,11 @@ Singleton {
     peekRequested(monitor ?? Hyprland.focusedMonitor?.name ?? "", block);
   }
 
-  // `qs ipc call <launcher|clipboard|capture> toggle` (Super, Super+V, Print in hyprland.conf)
+  // `qs ipc call <launcher|clipboard|capture|settings> toggle` (Super, Super+V, Print in hyprland.conf)
   // toggles that panel on the focused monitor.
   function request(name) { panelRequested(Hyprland.focusedMonitor?.name ?? "", name); }
   IpcHandler { target: "launcher"; function toggle(): void { request("launcher"); } }
   IpcHandler { target: "clipboard"; function toggle(): void { request("clipboard"); } }
   IpcHandler { target: "capture"; function toggle(): void { request("capture"); } }
+  IpcHandler { target: "settings"; function toggle(): void { request("settings"); } }
 }

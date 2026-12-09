@@ -26,7 +26,7 @@ Popup {
     Label { text: "Wallpaper"; font.weight: Font.DemiBold; font.letterSpacing: 0.78 }
     Label {
       anchors.right: parent.right
-      text: "~/Pictures/wallpapers"
+      text: Config.s.wallpaperDir
       font.family: Theme.mono
       font.pixelSize: 11
       color: Theme.fgDim
@@ -80,7 +80,7 @@ Popup {
 
   Label {
     visible: Wallpaper.model.count === 0
-    text: "No images in ~/Pictures/wallpapers"
+    text: "No images in " + Config.s.wallpaperDir
     font.pixelSize: 12
     color: Theme.fgDim
   }
@@ -102,7 +102,7 @@ Popup {
       model: [
         { name: "primary", color: root.seed, val: String(root.seed).toUpperCase() },
         { name: "container", color: root.container, val: root.genContainer ? ThemeGen.previewContainer.toUpperCase() : "accent α.14" },
-        { name: "surface", color: Theme.surface, val: "#FFFFFF α.72" },
+        { name: "surface", color: Theme.surface, val: "#FFFFFF α" + Config.s.opacity.toFixed(2).slice(1) },
         { name: "onSurface", color: Theme.fg, val: "#111111" },
         { name: "outline", color: Theme.outline, val: "#000 α.08" }
       ]

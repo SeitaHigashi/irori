@@ -26,7 +26,7 @@ Popup {
   Item {
     width: parent.width
     height: 16
-    Label { text: root.isRec ? "~/Videos/Recordings" : "~/Pictures/Screenshots"; font.family: Theme.mono; font.pixelSize: 12; color: Qt.rgba(0, 0, 0, 0.6) }
+    Label { text: root.isRec ? "~/Videos/Recordings" : Config.s.shotDir; font.family: Theme.mono; font.pixelSize: 12; color: Qt.rgba(0, 0, 0, 0.6) }
     Label { anchors.right: parent.right; text: "Copy to clipboard"; font.pixelSize: 12; color: Qt.rgba(0, 0, 0, 0.6) }
   }
   Rectangle {

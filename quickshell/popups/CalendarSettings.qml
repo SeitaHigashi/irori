@@ -3,11 +3,13 @@ import qs
 import qs.bar
 import qs.services
 
-// Notion connection for the calendar, opened from its gear. Test = GET the database,
-// Save = store the settings (+ a newly typed token in libsecret) and sync.
+// Notion connection for the calendar, shown in irori Settings > Integrations (embedded: no back
+// button, Save stays put). Test = GET the database, Save = store the settings (+ a newly typed
+// token in libsecret) and sync.
 Popup {
   id: root
   signal backRequested()
+  property bool embedded: false
   width: 420
   pad: 16
   spacing: 14
@@ -27,16 +29,14 @@ Popup {
   }
 
   function save() {
-    cfg.dbId = dbId.text.trim();
-    cfg.dateProp = dateProp.text.trim() || "Date";
-    cfg.titleProp = titleProp.text.trim() || "Name";
-    cfg.interval = interval;
+    NotionCalendar.configure({ dbId: dbId.text.trim(), dateProp: dateProp.text.trim() || "Date", titleProp: titleProp.text.trim() || "Name", interval: interval });
     if (token.text) NotionCalendar.saveToken(token.text.trim());
     else NotionCalendar.sync();
-    backRequested();
+    if (!embedded) backRequested();
   }
   function test() {
-    cfg.dbId = dbId.text.trim();   // the test reads the DB id from the settings env
+    // the test reads the DB id from the settings env
+    NotionCalendar.configure({ dbId: dbId.text.trim(), dateProp: cfg.dateProp, titleProp: cfg.titleProp, interval: cfg.interval });
     NotionCalendar.test(token.text.trim());
   }
 
@@ -85,12 +85,13 @@ Popup {
     width: parent.width
     height: 30
     Rectangle {
+      visible: !root.embedded
       width: 30; height: 30; radius: 8
       color: Qt.rgba(0, 0, 0, 0.05)
       Icon { anchors.centerIn: parent; code: 0xF0141; font.pixelSize: 14 }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.backRequested() }
     }
-    Label { x: 40; anchors.verticalCenter: parent.verticalCenter; text: "Notion"; font.pixelSize: 16; font.weight: Font.DemiBold }
+    Label { x: root.embedded ? 0 : 40; anchors.verticalCenter: parent.verticalCenter; text: root.embedded ? "Notion calendar" : "Notion"; font.pixelSize: root.embedded ? 13 : 16; font.weight: Font.DemiBold }
     Rectangle {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }
       width: statusLbl.implicitWidth + 16; height: 22; radius: 11

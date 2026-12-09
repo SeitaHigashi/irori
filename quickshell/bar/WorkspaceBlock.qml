@@ -14,7 +14,7 @@ Island {
   spacing: 6
 
   Repeater {
-    model: root.compact ? [] : root.list
+    model: root.compact || !Config.island("Workspaces") ? [] : root.list
 
     Rectangle {
       required property var modelData
@@ -62,7 +62,7 @@ Island {
   }
 
   Label {
-    visible: !root.compact
+    visible: !root.compact && Config.island("Monitor name")
     anchors.verticalCenter: parent.verticalCenter
     leftPadding: 4
     text: root.monitor?.name ?? ""

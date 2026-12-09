@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 
 // Screenshots (grim + slurp) and recordings (wf-recorder). Both land in a file and the clipboard.
 Singleton {
@@ -37,11 +38,12 @@ Singleton {
 
   // The panel closes first (sleep) so it isn't in the shot.
   function screenshot(area) {
-    Quickshell.execDetached(["sh", "-c", "sleep 0.3; AREA=" + area + "\n" + geomSh + `
-      dir=$HOME/Pictures/Screenshots; mkdir -p "$dir"
+    // $1 = the folder; read before geomSh reuses the positional args.
+    Quickshell.execDetached(["sh", "-c", "sleep 0.3; dir=$1; AREA=" + area + "\n" + geomSh + `
+      mkdir -p "$dir"
       f="$dir/$(date +%F_%H-%M-%S).png"
       grim "$@" "$f" && wl-copy -t image/png < "$f" && notify-send -a Screenshot "Screenshot saved" "$f"
-    `]);
+    `, "sh", Config.expand(Config.s.shotDir)]);
   }
 
   function record(area) {

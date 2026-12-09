@@ -65,17 +65,17 @@ Island {
 
   // Privacy: orange = microphone in use, red = camera / screen share. REC replaces it.
   Row {
-    visible: !Capture.recording && (Privacy.mic || Privacy.video)
+    visible: !Capture.recording && (Privacy.mic || Privacy.video) && Config.island("Privacy indicators")
     spacing: 4
     anchors.verticalCenter: parent.verticalCenter
     Rectangle { visible: Privacy.mic; width: 8; height: 8; radius: 4; color: "#D9822B" }
     Rectangle { visible: Privacy.video; width: 8; height: 8; radius: 4; color: root.red }
   }
 
-  Tray { visible: !root.recOnly && items.length > 0; anchors.verticalCenter: parent.verticalCenter }
+  Tray { visible: !root.recOnly && items.length > 0 && Config.island("System tray"); anchors.verticalCenter: parent.verticalCenter }
 
   Rectangle {
-    visible: !root.recOnly && Ime.present
+    visible: !root.recOnly && Ime.present && Config.island("Input method")
     width: 20; height: 20; radius: 5
     anchors.verticalCenter: parent.verticalCenter
     color: "transparent"
@@ -97,7 +97,7 @@ Island {
     Label { text: Network.label; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
   }
   Icon {
-    visible: !root.recOnly && Controls.btOn
+    visible: !root.recOnly && Controls.btOn && Config.island("Bluetooth")
     anchors.verticalCenter: parent.verticalCenter
     code: Controls.btDevice ? 0xF00B1 : 0xF00AF
   }
@@ -112,7 +112,7 @@ Island {
     Label { text: Audio.ready ? Audio.percent + "%" : "—"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
   }
   Row {
-    visible: !root.recOnly && Battery.present
+    visible: !root.recOnly && Battery.present && Config.island("Battery")
     spacing: 6
     anchors.verticalCenter: parent.verticalCenter
     Icon { code: 0xF0079; anchors.verticalCenter: parent.verticalCenter }
@@ -127,7 +127,7 @@ Island {
   }
 
   IconBtn {
-    visible: !root.recOnly
+    visible: !root.recOnly && Config.island("Notifications")
     code: 0xF009A
     on: root.popup === "notif"
     onClicked: root.bellClicked()

@@ -2,39 +2,33 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 
 // Calendar events from a Notion database (POST /v1/databases/{id}/query) via curl.
 // Token: ~/.config/qs/notion-token if present (agenix / sops target), else libsecret
 // (`secret-tool lookup service qs-notion`). It never sits in the settings JSON or a command line.
-// Results are cached in ~/.cache/qs-calendar.json, which is what the calendar shows (works offline).
+// Results are cached in ~/.cache/irori/calendar.json, which is what the calendar shows (works offline).
 Singleton {
   id: root
 
   readonly property string home: Quickshell.env("HOME")
   readonly property string tokenFile: home + "/.config/qs/notion-token"
-  readonly property string cacheFile: home + "/.cache/qs-calendar.json"
+  readonly property string cacheFile: Config.cacheDir + "/calendar.json"
   readonly property var intervals: ({ "1 min": 60, "5 min": 300, "15 min": 900, "1 h": 3600 })
 
   property bool hasToken: false
   property string status: ""     // "", "ok", "error: …"
   readonly property bool connected: status === "ok"
 
-  // Settings (no secrets) in ~/.local/state/qs/calendar.json.
-  FileView {
-    id: settingsFile
-    path: root.home + "/.local/state/qs/calendar.json"
-    blockLoading: true
-    printErrors: false
-    onAdapterUpdated: writeAdapter()
-    JsonAdapter {
-      id: cfg
-      property string dbId: ""
-      property string dateProp: "Date"
-      property string titleProp: "Name"
-      property string interval: "5 min"
-    }
+  // Settings (no secrets) live in Config (~/.config/irori/settings.json).
+  readonly property var settings: ({ dbId: Config.s.calDb, dateProp: Config.s.calDateProp, titleProp: Config.s.calTitleProp, interval: Config.s.calInterval })
+  readonly property var cfg: settings
+  function configure(c) {
+    Config.s.calDb = c.dbId;
+    Config.s.calDateProp = c.dateProp;
+    Config.s.calTitleProp = c.titleProp;
+    Config.set("calInterval", c.interval);
   }
-  readonly property alias settings: cfg
 
   // { "yyyy-MM-dd": [{ t: "19:00" | "All day", title }] }, sorted by time.
   readonly property var events: {
@@ -126,7 +120,7 @@ Singleton {
     id: probe
     running: true
     environment: ({ TOKEN_FILE: root.tokenFile })
-    command: ["sh", "-c", 'mkdir -p "$HOME/.local/state/qs"; [ -s "$TOKEN_FILE" ] || secret-tool lookup service qs-notion >/dev/null 2>&1']
+    command: ["sh", "-c", '[ -s "$TOKEN_FILE" ] || secret-tool lookup service qs-notion >/dev/null 2>&1']
     onExited: code => { root.hasToken = code === 0; root.sync(); }
   }
 
