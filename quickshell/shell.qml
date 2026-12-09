@@ -16,7 +16,7 @@ ShellRoot {
       required property var modelData
 
       Trigger { id: trigger; screen: perScreen.modelData }
-      Bar { screen: perScreen.modelData; triggerHovered: trigger.hovered }
+      Bar { screen: perScreen.modelData; triggerHovered: trigger.hovered; triggerX: trigger.hoverX }
     }
   }
 }

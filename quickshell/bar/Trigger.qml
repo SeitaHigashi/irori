@@ -6,6 +6,7 @@ import qs
 // Invisible strip along the top edge; hovering it shows the bar.
 PanelWindow {
   readonly property alias hovered: hover.hovered
+  readonly property real hoverX: hover.point.position.x   // picks the third under Reveal: Per island
 
   anchors { top: true; left: true; right: true }
   implicitHeight: Theme.triggerHeight

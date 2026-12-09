@@ -42,6 +42,7 @@ Singleton {
       id: store
       // General
       property bool autoHide: true
+property string reveal: "All islands"   // or "Per island": the top edge in thirds, one island each
       property int trigger: 2          // px, 1 / 2 / 4
       property int hideDelay: 400      // ms
       property int peek: 2500          // ms

@@ -12,6 +12,7 @@ import qs.services
 PanelWindow {
   id: bar
   property bool triggerHovered: false
+  property real triggerX: 0
   readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
 
   anchors { top: true; left: true; right: true }
@@ -44,7 +45,45 @@ PanelWindow {
   readonly property bool pinned: (!Config.s.autoHide && !fullscreen) || (empty && Config.s.emptyShow)
   readonly property bool up: shown || pinned
 
+  // Reveal: Per island. The trigger is split into thirds and each island has its own hold and
+  // hide delay; Peek, toast, OSD and REC are unchanged. Pinned bars keep all three up.
+  readonly property bool perIsland: Config.s.reveal === "Per island" && !pinned
+  readonly property string zone: !triggerHovered ? ""
+    : triggerX < width / 3 ? "left" : triggerX < width * 2 / 3 ? "center" : "right"
+  function over(i) {
+    const p = hover.point.position;
+    return hover.hovered && p.x >= i.x && p.x < i.x + i.width && p.y < i.y + i.height;
+  }
+  readonly property var centerPopups: ["picker", "launcher", "calendar", "calsettings", "clipboard", "media", "capture", "settings"]
+  component Reveal: Item {
+    property bool held
+    property bool shown
+    property var popups: []
+    onHeldChanged: if (held) { shown = true; delay.stop(); } else delay.restart();
+    Timer {
+      id: delay
+      interval: Theme.hideMs
+      onTriggered: { parent.shown = false; if (parent.popups.includes(bar.popup)) bar.popup = ""; }
+    }
+  }
+  Reveal { id: revL; held: bar.perIsland && (bar.zone === "left" || bar.over(left)) }
+  Reveal {
+    id: revC
+    popups: bar.centerPopups
+    held: bar.perIsland && (bar.zone === "center" || bar.over(center) || (bar.popup === "picker" && picker.hovered)
+      || ["launcher", "clipboard", "capture", "settings"].includes(bar.popup))
+  }
+  Reveal {
+    id: revR
+    popups: ["control", "power", "notif", "rec"]
+    held: bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered))
+  }
+  readonly property bool shownL: perIsland ? revL.shown : shown
+  readonly property bool shownC: perIsland ? revC.shown : shown
+  readonly property bool shownR: perIsland ? revR.shown : shown
+
   onHeldChanged: {
+    if (perIsland) return;
     if (held) { shown = true; hideTimer.stop(); }
     else hideTimer.restart();
   }
@@ -107,16 +146,16 @@ PanelWindow {
       x: 0
       monitor: bar.monitor
       prevWs: bar.prevWs
-      show: bar.up || !!bar.peekBlocks.left
-      compact: !bar.up
+      show: bar.shownL || bar.pinned || !!bar.peekBlocks.left
+      compact: !(bar.shownL || bar.pinned)
     }
 
     InfoBlock {
       id: center
       x: Math.round((parent.width - width) / 2)
       // On an empty desktop the OSD takes its place while it shows.
-      show: bar.shown || !!bar.peekBlocks.center || (bar.pinned && !osd.show)
-      compact: !bar.up
+      show: bar.shownC || !!bar.peekBlocks.center || (bar.pinned && !osd.show)
+      compact: !(bar.shownC || bar.pinned)
       popup: bar.popup
       wave: Visualizer.active && !bar.quiet ? Visualizer.vals : []
       waveAmp: Visualizer.amp
@@ -179,8 +218,8 @@ PanelWindow {
       x: parent.width - width
       // A recording keeps it up; with the bar hidden it shrinks to REC + Stop.
       // On an empty desktop a toast takes its place while it shows.
-      show: bar.shown || !!bar.peekBlocks.right || Capture.recording || (bar.pinned && !toast.show)
-      recOnly: !bar.up && !bar.peekBlocks.right
+      show: bar.shownR || !!bar.peekBlocks.right || Capture.recording || (bar.pinned && !toast.show)
+      recOnly: !(bar.shownR || bar.pinned) && !bar.peekBlocks.right
       popup: bar.popup
       onClicked: bar.toggle("control")
       onPowerClicked: bar.toggle("power")
@@ -215,7 +254,7 @@ PanelWindow {
     Toast {
       id: toast
       x: parent.width - width
-      active: bar.focused && !bar.shown && !bar.peekBlocks.right && !Capture.recording && !bar.quiet
+      active: bar.focused && !bar.shownR && !bar.peekBlocks.right && !Capture.recording && !bar.quiet
     }
     // Hidden + playing: a 288×3 sliver of the center island keeps waving.
     Island {
@@ -231,7 +270,7 @@ PanelWindow {
     Osd {
       id: osd
       x: Math.round((parent.width - width) / 2)
-      allowed: bar.focused && !bar.shown && !bar.quiet
+      allowed: bar.focused && !bar.shownC && !bar.quiet
     }
   }
 }

@@ -41,6 +41,7 @@ Item {
   readonly property var sections: ({
     "General": [
       sw("autoHide", "Auto-hide", "Show islands only on hover or events"),
+      seg("reveal", "Reveal", same(["All islands", "Per island"]), "Per island: the top edge is split into thirds"),
       seg("trigger", "Hover trigger", [["1px", 1], ["2px", 2], ["4px", 4]], "Height of the top-edge strip"),
       seg("hideDelay", "Hide delay", [["200ms", 200], ["400ms", 400], ["800ms", 800]]),
       seg("peek", "Peek duration", [["1.5s", 1500], ["2.5s", 2500], ["4s", 4000]], "How long event peeks stay"),
@@ -182,7 +183,8 @@ Item {
         Segmented {
           visible: row.r.t === "seg"
           anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-          width: (row.r.opts?.length ?? 0) * 64
+          // Long labels ("Per island") get wider segments so the text keeps its padding.
+          width: (row.r.opts?.length ?? 0) * ((row.r.opts ?? []).some(o => String(o[0]).length > 6) ? 88 : 64)
           options: (row.r.opts ?? []).map(o => o[0])
           value: (row.r.opts ?? []).find(o => o[1] === Config.s[row.r.k])?.[0] ?? ""
           onPicked: name => Config.set(row.r.k, row.r.opts.find(o => o[0] === name)[1])
