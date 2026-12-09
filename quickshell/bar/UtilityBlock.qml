@@ -5,7 +5,9 @@ import qs.services
 
 // Right: [REC] privacy dot, tray, IME, network, bluetooth (if on), volume, battery (if any), clock,
 // bell, power. Click on the island toggles the Control Center; bell / power / REC open their panels.
-// While recording the island stays up; with the bar hidden it shows only REC, Stop and the clock.
+// While recording the island stays up; with the bar hidden it shows only REC, the clock and power.
+// No Stop there: reaching for it hovers the island, which expands it and swaps in the REC chip;
+// stopping is "Stop and save" in the REC panel.
 // Edge islands "Vertical": the same items in one column, reversed so power stays at the corner,
 // values under their icons, and the panels open to the left of the column.
 Island {
@@ -67,7 +69,7 @@ Island {
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
-    // Recording: bare "● REC mm:ss" + Stop while hidden, a chip opening the details when shown.
+    // Recording: bare "● REC mm:ss" while hidden, a chip opening the details when shown.
     Rectangle {
       visible: Capture.recording
       readonly property bool chip: !root.recOnly
@@ -89,14 +91,16 @@ Island {
       }
       MouseArea { anchors.fill: parent; enabled: parent.chip; cursorShape: Qt.PointingHandCursor; onClicked: root.recClicked() }
     }
-    Rectangle {
-      visible: root.recOnly
-      width: root.vertical ? 40 : stopLbl.implicitWidth + 20
-      height: 24; radius: 7
-      color: root.red
-      Label { id: stopLbl; anchors.centerIn: parent; text: "Stop"; font.pixelSize: 11; font.weight: Font.DemiBold; color: "white" }
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Capture.stop() }
-    }
+    // Stop while hidden: unreachable (hovering expands the island and hides it). Way back: restore this
+    // block; with Edge islands "Vertical", arrange() puts it above REC.
+    // Rectangle {
+    //   visible: root.recOnly
+    //   width: root.vertical ? 40 : stopLbl.implicitWidth + 20
+    //   height: 24; radius: 7
+    //   color: root.red
+    //   Label { id: stopLbl; anchors.centerIn: parent; text: "Stop"; font.pixelSize: 11; font.weight: Font.DemiBold; color: "white" }
+    //   MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Capture.stop() }
+    // }
 
     // Privacy: orange = microphone in use, red = camera / screen share. REC replaces it.
     Row {
