@@ -15,6 +15,18 @@ The VM keeps its tooling name `qs-dev`: host side (the `qsdev` wrapper, 5900 on 
 Disk image and VM log: `~/.local/state/qs-dev/` (delete `qs-dev.qcow2` to reset the guest).
 Rendering: virgl on the GTX 1660 SUPER (`renderD128`, 04:00.0); the 3060 Ti is left to the LLMs.
 
+## Design first, then code (standing rule, 2026-12-09)
+
+Every change to the shell's look or behaviour goes through the design before any QML:
+
+1. Update the design doc (https://claude.ai/artifact/Rq3sPihacsUWLrFUq2jdNE, via the Claude Docs connector)
+   and the canvas artboards (https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o) for the request.
+2. Show the user what changed there and wait for their OK.
+3. Only then implement in `quickshell/` to match, and verify in the VM.
+
+This holds for small tweaks too (sizes, amplitudes, a new setting row). Pure bug fixes that keep the
+designed behaviour and dev-VM tooling (`qs-dev.nix`, `hyprland.conf`) are exempt.
+
 ## Work loop
 
 1. Edit QML in `quickshell/` on the host.
