@@ -6,6 +6,8 @@ import qs.services
 // Right: [REC] privacy dot, tray, IME, network, bluetooth (if on), volume, battery (if any), clock,
 // bell, power. Click on the island toggles the Control Center; bell / power / REC open their panels.
 // While recording the island stays up; with the bar hidden it shows only REC, Stop and the clock.
+// Edge islands "Vertical": the same items in one column, reversed so power stays at the corner,
+// values under their icons, and the panels open to the left of the column.
 Island {
   id: root
   signal clicked()
@@ -14,13 +16,15 @@ Island {
   signal recClicked()
   property string popup: ""     // Bar.popup, to light up the matching button
   property bool recOnly: false
+  readonly property bool vertical: Config.s.edgeLayout === "Vertical"
 
   readonly property color red: "#B03A2E"
 
   edge: 1
-  leftPad: Capture.recording && !recOnly ? 4 : 14
-  rightPad: 3
-  spacing: 14
+  leftPad: vertical ? 4 : Capture.recording && !recOnly ? 4 : 14
+  rightPad: vertical ? 4 : 3
+  rowHeight: vertical ? grid.implicitHeight : Theme.islandHeight
+  panelBeside: vertical
 
   SystemClock { id: clock; precision: SystemClock.Minutes }
 
@@ -29,124 +33,150 @@ Island {
     property bool on: false
     signal clicked()
     width: 26; height: 26; radius: 9
-    anchors.verticalCenter: parent.verticalCenter
     color: on ? Theme.accent : Theme.subtle
     Icon { anchors.centerIn: parent; code: parent.code; font.pixelSize: 14; color: parent.on ? "white" : Theme.fg }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
-
-  // Recording: bare "● REC mm:ss" + Stop while hidden, a chip opening the details when shown.
-  Rectangle {
-    visible: Capture.recording
-    readonly property bool chip: !root.recOnly
-    readonly property bool open: root.popup === "rec"
-    width: recRow.implicitWidth + (chip ? 20 : 0)
-    height: 26; radius: 9
-    anchors.verticalCenter: parent.verticalCenter
-    color: !chip ? "transparent" : open ? root.red : Qt.rgba(0.69, 0.23, 0.18, 0.12)
-    Row {
-      id: recRow
-      anchors.centerIn: parent
-      spacing: 6
-      Rectangle { width: 8; height: 8; radius: 4; anchors.verticalCenter: parent.verticalCenter; color: parent.parent.open ? "white" : root.red }
-      Label { text: "REC"; font.pixelSize: 12; font.weight: Font.DemiBold; color: parent.parent.open ? "white" : root.red; anchors.verticalCenter: parent.verticalCenter }
-      Label { text: Capture.clock; font.family: Theme.mono; font.pixelSize: 12; font.weight: Font.Medium; color: parent.parent.open ? "white" : root.red; anchors.verticalCenter: parent.verticalCenter }
+  // Icon + value: side by side, or the value under the icon in the column.
+  component Pair: Grid {
+    property alias code: ic.code
+    property alias text: lbl.text
+    columns: root.vertical ? 1 : 2
+    spacing: root.vertical ? 1 : 6
+    horizontalItemAlignment: Grid.AlignHCenter
+    verticalItemAlignment: Grid.AlignVCenter
+    Icon { id: ic }
+    Label {
+      id: lbl
+      width: root.vertical ? Math.min(implicitWidth, 40) : implicitWidth
+      elide: Text.ElideRight
+      horizontalAlignment: Text.AlignHCenter
+      font.pixelSize: root.vertical ? 11 : 12
     }
-    MouseArea { anchors.fill: parent; enabled: parent.chip; cursorShape: Qt.PointingHandCursor; onClicked: root.recClicked() }
-  }
-  Rectangle {
-    visible: root.recOnly
-    width: stopLbl.implicitWidth + 20; height: 24; radius: 7
-    anchors.verticalCenter: parent.verticalCenter
-    color: root.red
-    Label { id: stopLbl; anchors.centerIn: parent; text: "Stop"; font.pixelSize: 11; font.weight: Font.DemiBold; color: "white" }
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Capture.stop() }
   }
 
-  // Privacy: orange = microphone in use, red = camera / screen share. REC replaces it.
-  Row {
-    visible: !Capture.recording && (Privacy.mic || Privacy.video) && Config.island("Privacy indicators")
-    spacing: 4
+  // Declared in the horizontal order; arrange() reverses it for the column.
+  Grid {
+    id: grid
     anchors.verticalCenter: parent.verticalCenter
-    Rectangle { visible: Privacy.mic; width: 8; height: 8; radius: 4; color: "#D9822B" }
-    Rectangle { visible: Privacy.video; width: 8; height: 8; radius: 4; color: root.red }
-  }
+    columns: root.vertical ? 1 : 99
+    width: root.vertical ? 40 : implicitWidth
+    topPadding: root.vertical ? 6 : 0
+    bottomPadding: root.vertical ? 6 : 0
+    spacing: root.vertical ? 10 : 14
+    horizontalItemAlignment: Grid.AlignHCenter
+    verticalItemAlignment: Grid.AlignVCenter
 
-  Tray { visible: !root.recOnly && items.length > 0 && Config.island("System tray"); anchors.verticalCenter: parent.verticalCenter }
+    // Recording: bare "● REC mm:ss" + Stop while hidden, a chip opening the details when shown.
+    Rectangle {
+      visible: Capture.recording
+      readonly property bool chip: !root.recOnly
+      readonly property bool open: root.popup === "rec"
+      width: root.vertical ? 40 : recRow.implicitWidth + (chip ? 20 : 0)
+      height: root.vertical ? recRow.implicitHeight + 10 : 26
+      radius: 9
+      color: !chip ? "transparent" : open ? root.red : Qt.rgba(0.69, 0.23, 0.18, 0.12)
+      Grid {
+        id: recRow
+        anchors.centerIn: parent
+        columns: root.vertical ? 1 : 3
+        spacing: root.vertical ? 2 : 6
+        horizontalItemAlignment: Grid.AlignHCenter
+        verticalItemAlignment: Grid.AlignVCenter
+        Rectangle { width: 8; height: 8; radius: 4; color: parent.parent.open ? "white" : root.red }
+        Label { text: "REC"; font.pixelSize: root.vertical ? 11 : 12; font.weight: Font.DemiBold; color: parent.parent.open ? "white" : root.red }
+        Label { text: Capture.clock; font.family: Theme.mono; font.pixelSize: root.vertical ? 11 : 12; font.weight: Font.Medium; color: parent.parent.open ? "white" : root.red }
+      }
+      MouseArea { anchors.fill: parent; enabled: parent.chip; cursorShape: Qt.PointingHandCursor; onClicked: root.recClicked() }
+    }
+    Rectangle {
+      visible: root.recOnly
+      width: root.vertical ? 40 : stopLbl.implicitWidth + 20
+      height: 24; radius: 7
+      color: root.red
+      Label { id: stopLbl; anchors.centerIn: parent; text: "Stop"; font.pixelSize: 11; font.weight: Font.DemiBold; color: "white" }
+      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Capture.stop() }
+    }
 
-  Rectangle {
-    visible: !root.recOnly && Ime.present && Config.island("Input method")
-    width: 20; height: 20; radius: 5
-    anchors.verticalCenter: parent.verticalCenter
-    color: "transparent"
-    border.color: Qt.rgba(0, 0, 0, 0.3)
-    Label { anchors.centerIn: parent; text: Ime.active ? "あ" : "A"; font.pixelSize: 11; font.weight: Font.DemiBold }
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ime.toggle() }
-  }
+    // Privacy: orange = microphone in use, red = camera / screen share. REC replaces it.
+    Row {
+      visible: !Capture.recording && (Privacy.mic || Privacy.video) && Config.island("Privacy indicators")
+      spacing: 4
+      Rectangle { visible: Privacy.mic; width: 8; height: 8; radius: 4; color: "#D9822B" }
+      Rectangle { visible: Privacy.video; width: 8; height: 8; radius: 4; color: root.red }
+    }
 
-  Row {
-    visible: !root.recOnly
-    spacing: 6
-    anchors.verticalCenter: parent.verticalCenter
-    Icon {
-      anchors.verticalCenter: parent.verticalCenter
+    Tray { visible: !root.recOnly && items.length > 0 && Config.island("System tray"); vertical: root.vertical }
+
+    Rectangle {
+      visible: !root.recOnly && Ime.present && Config.island("Input method")
+      width: 20; height: 20; radius: 5
+      color: "transparent"
+      border.color: Qt.rgba(0, 0, 0, 0.3)
+      Label { anchors.centerIn: parent; text: Ime.active ? "あ" : "A"; font.pixelSize: 11; font.weight: Font.DemiBold }
+      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ime.toggle() }
+    }
+
+    Pair {
+      visible: !root.recOnly
       code: !Network.connected ? 0xF092D
           : !Network.isWifi ? 0xF0200
           : [0xF091F, 0xF0922, 0xF0925, 0xF0928][Math.min(3, Math.floor(Network.strength / 25))]
+      text: Network.label
     }
-    Label { text: Network.label; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
-  }
-  Icon {
-    visible: !root.recOnly && Controls.btOn && Config.island("Bluetooth")
-    anchors.verticalCenter: parent.verticalCenter
-    code: Controls.btDevice ? 0xF00B1 : 0xF00AF
-  }
-  Row {
-    visible: !root.recOnly
-    spacing: 6
-    anchors.verticalCenter: parent.verticalCenter
     Icon {
-      anchors.verticalCenter: parent.verticalCenter
-      code: Audio.muted ? 0xF075F : Audio.percent < 34 ? 0xF057F : Audio.percent < 67 ? 0xF0580 : 0xF057E
+      visible: !root.recOnly && Controls.btOn && Config.island("Bluetooth")
+      code: Controls.btDevice ? 0xF00B1 : 0xF00AF
     }
-    Label { text: Audio.ready ? Audio.percent + "%" : "—"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
-  }
-  Row {
-    visible: !root.recOnly && Battery.present && Config.island("Battery")
-    spacing: 6
-    anchors.verticalCenter: parent.verticalCenter
-    Icon { code: 0xF0079; anchors.verticalCenter: parent.verticalCenter }
-    Label { text: Battery.percent + "%"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
-  }
-  Label {
-    anchors.verticalCenter: parent.verticalCenter
-    text: Qt.formatDateTime(clock.date, "HH:mm")
-    font.family: Theme.mono
-    font.pixelSize: 12
-    font.weight: Font.Medium
+    Pair {
+      visible: !root.recOnly
+      code: Audio.muted ? 0xF075F : Audio.percent < 34 ? 0xF057F : Audio.percent < 67 ? 0xF0580 : 0xF057E
+      text: Audio.ready ? Audio.percent + "%" : "—"
+    }
+    Pair {
+      visible: !root.recOnly && Battery.present && Config.island("Battery")
+      code: 0xF0079
+      text: Battery.percent + "%"
+    }
+    Label {
+      text: Qt.formatDateTime(clock.date, "HH:mm")
+      font.family: Theme.mono
+      font.pixelSize: 12
+      font.weight: Font.Medium
+    }
+
+    IconBtn {
+      visible: !root.recOnly && Config.island("Notifications")
+      code: 0xF009A
+      on: root.popup === "notif"
+      onClicked: root.bellClicked()
+      Rectangle {
+        visible: Notifications.unread > 0
+        x: parent.width - width - 2
+        y: 2
+        width: Math.max(14, badge.implicitWidth + 6); height: 14; radius: 7
+        color: Theme.accent
+        Label { id: badge; anchors.centerIn: parent; text: Notifications.unread; font.pixelSize: 9; font.weight: Font.Bold; color: "white" }
+      }
+    }
+    IconBtn { code: 0xF0425; on: root.popup === "power"; onClicked: root.powerClicked() }
   }
 
-  IconBtn {
-    visible: !root.recOnly && Config.island("Notifications")
-    code: 0xF009A
-    on: root.popup === "notif"
-    onClicked: root.bellClicked()
-    Rectangle {
-      visible: Notifications.unread > 0
-      x: parent.width - width - 2
-      y: 2
-      width: Math.max(14, badge.implicitWidth + 6); height: 14; radius: 7
-      color: Theme.accent
-      Label { id: badge; anchors.centerIn: parent; text: Notifications.unread; font.pixelSize: 9; font.weight: Font.Bold; color: "white" }
-    }
+  // Grid lays its children out in list order, so the column reverses the declared order.
+  property var order: []
+  function arrange() {
+    if (order.length === 0) order = Array.from(grid.children);
+    grid.children = vertical ? order.slice().reverse() : order;
   }
-  IconBtn { code: 0xF0425; on: root.popup === "power"; onClicked: root.powerClicked() }
+  Component.onCompleted: arrange()
+  onVerticalChanged: arrange()
 
   MouseArea {
     parent: root
     z: -1   // below the row, so the buttons get their own clicks
-    width: parent.width
-    height: Theme.islandHeight   // the row only, not the open panel
+    x: root.width - root.rowWidth
+    width: root.rowWidth
+    height: root.rowHeight   // the row only, not the open panel
     cursorShape: Qt.PointingHandCursor
     onClicked: root.clicked()
   }

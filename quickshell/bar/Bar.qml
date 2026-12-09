@@ -18,7 +18,8 @@ PanelWindow {
   anchors { top: true; left: true; right: true }
   // Islands + room for the open panels; everything outside `mask` is click-through.
   // Settings dims the whole screen, so the window grows to it while that panel is open.
-  implicitHeight: popup === "settings" ? screen.height : 560
+  // Edge islands "Vertical": the stacked right island + its panel can pass 560px.
+  implicitHeight: popup === "settings" ? screen.height : Math.max(560, right.height + 40)
   exclusionMode: ExclusionMode.Ignore
   color: "transparent"
   WlrLayershell.namespace: "qs-bar"

@@ -21,6 +21,9 @@ Item {
   }
   property int rowHeight: Theme.islandHeight   // toast / OSD / polkit put their whole content in the row
   property int fillet: 14
+  // Edge islands "Vertical" (right island): the open panel sits to the left of the column, not under it.
+  property bool panelBeside: false
+  readonly property bool side: panelBeside && openPanel !== null
   // Audio wave (Visualizer.vals, 0..1): with 2+ values and no open panel the bottom edge ripples
   // downward by up to waveAmp px; the ends are pinned by a sine envelope so the corners stay put.
   property var wave: []
@@ -28,8 +31,11 @@ Item {
   readonly property bool waving: wave.length > 1 && !openPanel && edge === 0
   readonly property real rowWidth: row.implicitWidth + leftPad + rightPad
 
-  width: Math.ceil(Math.max(rowWidth, openPanel ? openPanel.width : 0))   // whole px: a fractional width left the fillet half over the outline
-  height: rowHeight + (openPanel ? openPanel.implicitHeight + 1 : 0)
+  // `side` can update after openPanel goes null, so each branch reads openPanel through a guard.
+  readonly property real panelW: openPanel ? openPanel.width : 0
+  readonly property real panelH: openPanel ? openPanel.implicitHeight : 0
+  width: Math.ceil(side ? rowWidth + panelW + 1 : Math.max(rowWidth, panelW))   // whole px: a fractional width left the fillet half over the outline
+  height: side ? Math.max(rowHeight, panelH) : rowHeight + (openPanel ? panelH + 1 : 0)
   Behavior on width { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
   Behavior on height { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
 
@@ -125,15 +131,16 @@ Item {
 
   Rectangle {
     visible: island.openPanel !== null
-    y: island.rowHeight
-    width: island.width
-    height: 1
+    x: island.side ? island.width - island.rowWidth - 1 : 0
+    y: island.side ? 0 : island.rowHeight
+    width: island.side ? 1 : island.width
+    height: island.side ? island.height : 1
     color: Theme.outline
   }
   Item {
     id: holder
-    y: island.rowHeight + 1
-    width: island.width
+    y: island.side ? 0 : island.rowHeight + 1
+    width: island.side ? island.width - island.rowWidth - 1 : island.width
     height: island.height - y
     clip: true
   }

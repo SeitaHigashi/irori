@@ -88,6 +88,9 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   and slows Quickshell animations to a crawl until `qsdev reload`.
 - Reveal (`Config.s.reveal`): "Per island" splits the trigger into thirds (`Trigger.hoverX`) and gives each island its own
   hold + hide delay (`Bar.qml` `Reveal` revL/revC/revR, `shownL/C/R`); pinned bars and Peek/toast/OSD/REC are unchanged.
+- Edge islands (`Config.s.edgeLayout`): "Vertical" stacks the left / right island contents in one column (island shape
+  unchanged). Blocks lay out with `Grid` (`columns` 1 or 99), so their children carry no vertical anchors; the right
+  island reverses its children (`arrange()`) so power stays at the corner and opens its panels to the left (`Island.panelBeside`).
 - Empty desktop (no window on the monitor's active workspace, `toplevels` empty): all three islands stay up
   (`Bar.empty`); a toast / the OSD swaps in for the right / center island while it shows.
 - Visualizer: cava (raw ascii on stdout, config on stdin) runs only while enabled + playing + not fullscreen;

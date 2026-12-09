@@ -57,6 +57,7 @@ property string reveal: "All islands"   // or "Per island": the top edge in thir
       property real opacity: 0.72
       property int radius: 14
       property string motion: "Normal"   // Reduced / Normal / Fast
+      property string edgeLayout: "Horizontal"   // or "Vertical": left / right island contents in one column
       // Islands: element name -> shown (missing = shown)
       property var islands: ({})
       // Media & visualizer

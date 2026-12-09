@@ -5,8 +5,13 @@ import Quickshell.Services.SystemTray
 import qs
 
 // System tray: the first two items, the rest behind a chevron. Left click activates, right click menu.
-Row {
+// `vertical` (Edge islands "Vertical") stacks them in a column.
+Grid {
   id: root
+  property bool vertical: false
+  columns: vertical ? 1 : 99
+  horizontalItemAlignment: Grid.AlignHCenter
+  verticalItemAlignment: Grid.AlignVCenter
   readonly property var items: SystemTray.items.values
   property bool expanded: false
   visible: items.length > 0
@@ -18,7 +23,6 @@ Row {
       id: it
       required property var modelData
       width: 16; height: 16
-      anchors.verticalCenter: parent.verticalCenter
       IconImage { anchors.fill: parent; source: it.modelData.icon }
       MouseArea {
         anchors.fill: parent
@@ -37,7 +41,6 @@ Row {
   Rectangle {
     visible: root.items.length > 2
     width: 18; height: 18; radius: 5
-    anchors.verticalCenter: parent.verticalCenter
     color: chevHover.hovered ? Theme.subtle : "transparent"
     Icon { anchors.centerIn: parent; code: root.expanded ? 0xF0143 : 0xF0140; font.pixelSize: 13 }
     HoverHandler { id: chevHover }
