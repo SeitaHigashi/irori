@@ -28,7 +28,7 @@ Item {
   readonly property bool waving: wave.length > 1 && !openPanel && edge === 0
   readonly property real rowWidth: row.implicitWidth + leftPad + rightPad
 
-  width: Math.max(rowWidth, openPanel ? openPanel.width : 0)
+  width: Math.ceil(Math.max(rowWidth, openPanel ? openPanel.width : 0))   // whole px: a fractional width left the fillet half over the outline
   height: rowHeight + (openPanel ? openPanel.implicitHeight + 1 : 0)
   Behavior on width { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
   Behavior on height { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
@@ -38,31 +38,6 @@ Item {
   Behavior on y { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
   Behavior on opacity { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
 
-  // Top edge (and the flush side) pushed off-screen so only the free corners are rounded.
-  Rectangle {
-    visible: !island.waving
-    readonly property int r: Theme.islandRadius + (island.openPanel ? 4 : 0)
-    x: island.edge === -1 ? -r : 0
-    y: -r
-    width: island.width + (island.edge !== 0 ? r : 0)
-    height: island.height + r
-    radius: r
-    color: Theme.surface
-    border.color: Theme.outline
-    border.width: 1
-  }
-
-  // Waving: the same surface drawn as one path whose bottom edge follows `wave`.
-  Shape {
-    visible: island.waving
-    preferredRendererType: Shape.CurveRenderer
-    ShapePath {
-      fillColor: Theme.surface
-      strokeColor: Theme.outline
-      strokeWidth: 1
-      PathSvg { path: island.waving ? island.wavePath() : "" }
-    }
-  }
   function wavePath() {
     const W = width, H = height, N = wave.length, r = Math.min(Theme.islandRadius, H / 2);
     const x0 = r, st = (W - 2 * r) / (N - 1);
@@ -73,31 +48,71 @@ Item {
     return d + ` L ${p[N - 1][0]} ${p[N - 1][1]} Q ${W} ${H} ${W} ${H - r} L ${W} -2 Z`;
   }
 
-  // Concave corner: a 14px box minus a quarter circle, drawn as a thick ring clipped to the box.
-  // mirror false: circle centered at the box's bottom-left, so the fill hugs the top-right corner.
-  component Fillet: Item {
-    property bool mirror: false
-    width: island.fillet
-    height: island.fillet
-    clip: true
-    Rectangle {
-      readonly property int f: island.fillet
-      readonly property int b: island.fillet   // > f*(sqrt2-1), so the ring covers the whole box
-      x: (parent.mirror ? f : 0) - (f + b)
-      y: f - (f + b)
-      width: 2 * (f + b)
-      height: width
-      radius: f + b
-      color: "transparent"
-      border.width: b
-      border.color: Theme.surface
+  // The surface pieces overlap by 1px to hide outlines at their joins. Drawn translucent, each
+  // overlap doubled the alpha into a bright seam at the fillets, so they are painted opaque in one
+  // layer and the surface alpha is applied to the layer as a whole.
+  readonly property color solid: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 1)
+  Item {
+    x: -island.fillet
+    width: island.width + 2 * island.fillet
+    height: island.height + Math.max(island.fillet, island.waveAmp) + 2
+    opacity: Theme.surface.a
+    layer.enabled: true
+    Item {
+      x: island.fillet
+        // Top edge (and the flush side) pushed off-screen so only the free corners are rounded.
+        Rectangle {
+          visible: !island.waving
+          readonly property int r: Theme.islandRadius + (island.openPanel ? 4 : 0)
+          x: island.edge === -1 ? -r : 0
+          y: -r
+          width: island.width + (island.edge !== 0 ? r : 0)
+          height: island.height + r
+          radius: r
+          color: island.solid
+          border.color: Theme.outline
+          border.width: 1
+        }
+
+        // Waving: the same surface drawn as one path whose bottom edge follows `wave`.
+        Shape {
+          visible: island.waving
+          preferredRendererType: Shape.CurveRenderer
+          ShapePath {
+            fillColor: island.solid
+            strokeColor: Theme.outline
+            strokeWidth: 1
+            PathSvg { path: island.waving ? island.wavePath() : "" }
+          }
+        }
+
+        // Concave corner: a 14px box minus a quarter circle, drawn as a thick ring clipped to the box.
+        // mirror false: circle centered at the box's bottom-left, so the fill hugs the top-right corner.
+        component Fillet: Item {
+          property bool mirror: false
+          width: island.fillet
+          height: island.fillet
+          clip: true
+          Rectangle {
+            readonly property int f: island.fillet
+            readonly property int b: island.fillet   // > f*(sqrt2-1), so the ring covers the whole box
+            x: (parent.mirror ? f : 0) - (f + b)
+            y: f - (f + b)
+            width: 2 * (f + b)
+            height: width
+            radius: f + b
+            color: "transparent"
+            border.width: b
+            border.color: island.solid
+          }
+        }
+        // Each overlaps the island by 1px to hide its outline where the two surfaces join.
+        Fillet { visible: island.edge !== -1; x: 1 - width }                          // top, left of the island
+        Fillet { visible: island.edge !== 1; x: island.width - 1; mirror: true }       // top, right of the island
+        Fillet { visible: island.edge === -1; y: island.height - 1; mirror: true }     // below, along the left edge
+        Fillet { visible: island.edge === 1; x: island.width - width; y: island.height - 1 }
     }
   }
-  // Each overlaps the island by 1px to hide its outline where the two surfaces join.
-  Fillet { visible: island.edge !== -1; x: 1 - width }                          // top, left of the island
-  Fillet { visible: island.edge !== 1; x: island.width - 1; mirror: true }       // top, right of the island
-  Fillet { visible: island.edge === -1; y: island.height - 1; mirror: true }     // below, along the left edge
-  Fillet { visible: island.edge === 1; x: island.width - width; y: island.height - 1 }
 
   Row {
     id: row

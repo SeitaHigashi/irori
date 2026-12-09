@@ -42,6 +42,8 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   hover inside a surface; follow it with a real 1px move (`ydotool mousemove -x 1 -y 0`).
 - Islands hang from the top edge (`bar/Island.qml`): the top/flush sides are pushed off-screen and the
   concave fillets are a thick ring clipped to 14px (QtQuick.Shapes `PathArc` came out convex and was dropped).
+  The surface pieces overlap by 1px, so they are drawn opaque in one `layer` with the surface alpha on the layer
+  (translucent overlaps showed as a bright seam at the corners); island width is rounded to whole px.
   Popups go in `Island.panels`; the open one grows the island, so there is no gap to bridge.
 - Launcher: `qs ipc call launcher toggle`, bound to Super (release) and ALT+Space (Windows eats Super over VNC).
   `>` runs a shell command, `=` evaluates arithmetic and Enter copies it. Clipboard: Super+V / ALT+V; capture: Print.
