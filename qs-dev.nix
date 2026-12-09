@@ -88,12 +88,12 @@
     diskSize = 8192;
     graphics = true;  # false adds -nographic, which overrides -display egl-headless
     sharedDirectories.qs = {
-      source = "/home/seita/src/qs-dev/quickshell";
+      source = "/home/seita/src/irori/quickshell";
       target = "/home/dev/.config/quickshell";
     };
     # Sample wallpapers for the picker (generated on the host, not committed).
     sharedDirectories.wallpapers = {
-      source = "/home/seita/src/qs-dev/wallpapers";
+      source = "/home/seita/src/irori/wallpapers";
       target = "/home/dev/Pictures/wallpapers";
     };
     forwardPorts = [

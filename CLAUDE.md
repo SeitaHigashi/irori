@@ -1,11 +1,16 @@
-# qs-dev
+# irori
 
-Guest side of a Hyprland + Quickshell dev VM. Host side (the `qsdev` wrapper, 5900 on tailscale0)
-is `~/.dotfiles/seita-nixos-baremetal/modules/qs-dev.nix`; this flake is referenced by path only.
+A Quickshell shell for Hyprland: three islands hang from the top edge and drop down only on hover or
+an event (workspace switch, track change, notification), in translucent white with an accent taken
+from the wallpaper. The shell itself is `quickshell/`; the rest is the dev VM it is built in.
 
-- `qs-dev.nix` — guest NixOS config (`nixosConfigurations.qs-dev`); nixpkgs pinned to the host's rev.
+- `quickshell/` — the shell (Quickshell QML), 9p-mounted at the guest's `~/.config/quickshell`.
+- `qs-dev.nix` — guest NixOS config of the dev VM (`nixosConfigurations.qs-dev`); nixpkgs pinned to the host's rev.
 - `hyprland.conf` — guest Hyprland config (mod = ALT), starts `qs` and `wayvnc 0.0.0.0 5900`.
-- `quickshell/` — the Quickshell config, 9p-mounted at the guest's `~/.config/quickshell`.
+
+The VM keeps its tooling name `qs-dev`: host side (the `qsdev` wrapper, 5900 on tailscale0) is
+`~/.dotfiles/seita-nixos-baremetal/modules/qs-dev.nix`, which references this flake by path only.
+`~/src/qs-dev` is a compatibility symlink to `~/src/irori` for anything still using the old path.
 
 Disk image and VM log: `~/.local/state/qs-dev/` (delete `qs-dev.qcow2` to reset the guest).
 Rendering: virgl on the GTX 1660 SUPER (`renderD128`, 04:00.0); the 3060 Ti is left to the LLMs.
