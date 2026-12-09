@@ -14,6 +14,7 @@
     curl libsecret             # Notion calendar sync (secret-tool for the token)
     networkmanagerapplet       # nm-applet: a tray item to test the tray with
     (mpv.override { scripts = [ mpvScripts.mpris ]; })  # MPRIS test player
+    cava                       # audio visualizer (services/Visualizer.qml)
   ];
   fonts.packages = with pkgs; [ inter nerd-fonts.jetbrains-mono ];
   # swww ships as awww (renamed upstream). Data sources for the bar: Pipewire (volume),
@@ -47,6 +48,8 @@
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;   # Control Center power profiles
   hardware.bluetooth.enable = true;
+  # ThemeSync writes qt5ct/qt6ct color schemes; Qt apps read them through the qtct platform theme.
+  qt = { enable = true; platformTheme = "qt5ct"; };
   security.polkit.enable = true;   # Quickshell is the agent (popups/Polkit.qml)
   # IME indicator in the right island reads fcitx5-remote.
   i18n.inputMethod = { enable = true; type = "fcitx5"; fcitx5.addons = [ pkgs.fcitx5-mozc ]; };   # no adapter in the VM; the tile shows "No adapter"
@@ -64,8 +67,10 @@
     ];
   };
   security.sudo.wheelNeedsPassword = false;
-  # ~/Pictures is created root-owned by the wallpapers mount; capture output needs dirs of its own.
+  # ~/Pictures and ~/.config are created root-owned by the 9p mounts; capture output and ThemeSync
+  # (matugen writing ~/.config/gtk-4.0 etc.) need them to be the user's.
   systemd.tmpfiles.rules = [
+    "d /home/dev/.config 0755 dev users -"
     "d /home/dev/Pictures/Screenshots 0755 dev users -"
     "d /home/dev/Videos/Recordings 0755 dev users -"
   ];

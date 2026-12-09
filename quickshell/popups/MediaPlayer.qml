@@ -1,0 +1,133 @@
+import QtQuick
+import Quickshell.Widgets
+import Quickshell.Services.Mpris
+import qs
+import qs.bar
+import qs.services
+
+// Opened by clicking the track title in the center island: artwork, seek bar, transport,
+// and a player switcher when more than one MPRIS player is around.
+// ponytail: artwork loads straight from trackArtUrl (Qt fetches http too); cache it under
+// ~/.cache/qs-art/ if some player hands out URLs Image can't load.
+Popup {
+  id: root
+  readonly property var p: Media.player
+  width: 360
+  pad: 20
+  spacing: 14
+
+  component Btn: Rectangle {
+    property int code
+    property int size: 32
+    property bool on: false
+    signal clicked()
+    width: size; height: size; radius: size / 4
+    color: on ? Theme.accentContainer : "transparent"
+    Icon { anchors.centerIn: parent; code: parent.code; font.pixelSize: parent.size > 32 ? 18 : 14 }
+    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+  }
+
+  ClippingRectangle {
+    anchors.horizontalCenter: parent.horizontalCenter
+    width: 220; height: 220; radius: 14
+    color: Theme.subtle
+    Icon { anchors.centerIn: parent; visible: art.status !== Image.Ready; code: 0xF075A; font.pixelSize: 48; color: Theme.fgDim }
+    Image {
+      id: art
+      anchors.fill: parent
+      source: root.p?.trackArtUrl ?? ""
+      sourceSize: Qt.size(440, 440)
+      fillMode: Image.PreserveAspectCrop
+      asynchronous: true
+    }
+  }
+
+  Column {
+    width: parent.width
+    spacing: 3
+    Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Media.title || "Nothing playing"; font.pixelSize: 16; font.weight: Font.DemiBold }
+    Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Media.artist; font.pixelSize: 13; color: Qt.rgba(0, 0, 0, 0.6) }
+  }
+
+  Column {
+    width: parent.width
+    spacing: 6
+    Rectangle {
+      width: parent.width; height: 4; radius: 2
+      color: Qt.rgba(0, 0, 0, 0.1)
+      Rectangle { width: parent.width * Media.progress; height: 4; radius: 2; color: Theme.accent }
+      MouseArea {
+        anchors.fill: parent
+        anchors.margins: -6   // easier to hit than 4px
+        enabled: root.p?.canSeek ?? false
+        cursorShape: Qt.PointingHandCursor
+        onClicked: mouse => root.p.position = Math.max(0, Math.min(1, (mouse.x - 6) / (width - 12))) * root.p.length
+      }
+    }
+    Item {
+      width: parent.width; height: 14
+      Label { text: Media.time(root.p?.position ?? 0); font.family: Theme.mono; font.pixelSize: 11; color: Qt.rgba(0, 0, 0, 0.6) }
+      Label { anchors.right: parent.right; text: Media.time(root.p?.length ?? 0); font.family: Theme.mono; font.pixelSize: 11; color: Qt.rgba(0, 0, 0, 0.6) }
+    }
+  }
+
+  Row {
+    anchors.horizontalCenter: parent.horizontalCenter
+    spacing: 14
+    Btn {
+      anchors.verticalCenter: parent.verticalCenter
+      code: 0xF049D
+      on: root.p?.shuffle ?? false
+      opacity: root.p?.shuffleSupported ? 1 : 0.4
+      onClicked: if (root.p?.shuffleSupported) root.p.shuffle = !root.p.shuffle
+    }
+    Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AE; onClicked: root.p?.previous() }
+    Rectangle {
+      width: 52; height: 52; radius: 26
+      color: Theme.accent
+      Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: 22; color: "white" }
+      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.p?.togglePlaying() }
+    }
+    Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AD; onClicked: root.p?.next() }
+    Btn {
+      anchors.verticalCenter: parent.verticalCenter
+      readonly property int loop: root.p?.loopState ?? MprisLoopState.None
+      code: loop === MprisLoopState.Track ? 0xF0458 : 0xF0456
+      on: loop !== MprisLoopState.None
+      opacity: root.p?.loopSupported ? 1 : 0.4
+      // None -> Playlist -> Track -> None
+      onClicked: if (root.p?.loopSupported) root.p.loopState = loop === MprisLoopState.None ? MprisLoopState.Playlist
+        : loop === MprisLoopState.Playlist ? MprisLoopState.Track : MprisLoopState.None
+    }
+  }
+
+  Rectangle { visible: Media.players.length > 1; width: parent.width; height: 1; color: Theme.outline }
+  Item {
+    visible: Media.players.length > 1
+    width: parent.width
+    height: 32
+    Label { anchors.verticalCenter: parent.verticalCenter; text: "Playing on"; font.pixelSize: 12; color: Qt.rgba(0, 0, 0, 0.6) }
+    Rectangle {
+      anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+      width: seg.implicitWidth + 6; height: 32; radius: 9
+      color: Qt.rgba(0, 0, 0, 0.05)
+      Row {
+        id: seg
+        x: 3; y: 3
+        spacing: 4
+        Repeater {
+          model: Media.players
+          Rectangle {
+            required property var modelData
+            readonly property bool on: modelData === root.p
+            width: name.implicitWidth + 20; height: 26; radius: 7
+            color: on ? "white" : "transparent"
+            border.color: on ? Qt.rgba(0, 0, 0, 0.12) : "transparent"
+            Label { id: name; anchors.centerIn: parent; text: parent.modelData.identity || "Player"; font.pixelSize: 11; color: parent.on ? Theme.fg : Qt.rgba(0, 0, 0, 0.6) }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.pinned = parent.modelData }
+          }
+        }
+      }
+    }
+  }
+}

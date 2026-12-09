@@ -91,19 +91,7 @@ Popup {
     width: parent.width
     height: 36
     Label { anchors.verticalCenter: parent.verticalCenter; text: "Theme from wallpaper"; font.weight: Font.DemiBold }
-    Rectangle {
-      anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-      width: 44; height: 26; radius: 13
-      color: ThemeGen.auto ? root.seed : Qt.rgba(0, 0, 0, 0.2)
-      Rectangle {
-        x: ThemeGen.auto ? parent.width - width - 3 : 3
-        y: 3
-        width: 20; height: 20; radius: 10
-        color: "white"
-        Behavior on x { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
-      }
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ThemeGen.setAuto(!ThemeGen.auto) }
-    }
+    Switch { anchors { right: parent.right; verticalCenter: parent.verticalCenter } on: ThemeGen.auto; onToggled: ThemeGen.setAuto(!on) }
   }
 
   Row {
@@ -125,6 +113,34 @@ Popup {
         Rectangle { width: parent.width; height: 40; radius: 8; color: parent.modelData.color; border.color: Qt.rgba(0, 0, 0, 0.1) }
         Label { text: parent.modelData.name; font.pixelSize: 11; font.weight: Font.DemiBold }
         Label { text: parent.modelData.val; font.family: Theme.mono; font.pixelSize: 10; color: Qt.rgba(0, 0, 0, 0.6) }
+      }
+    }
+  }
+
+  // Where else the scheme goes (ThemeSync); Shell is always on. Toggling a target re-runs the sync.
+  Column {
+    width: parent.width
+    spacing: 8
+    Label { text: "Apply to"; font.pixelSize: 12; font.weight: Font.DemiBold }
+    Flow {
+      width: parent.width
+      spacing: 6
+      Repeater {
+        model: ThemeSync.names
+        Rectangle {
+          required property string modelData
+          readonly property bool on: ThemeSync.on(modelData)
+          width: chip.implicitWidth + 24; height: 28; radius: 14
+          color: on ? root.seed : "transparent"
+          border.color: on ? root.seed : Qt.rgba(0, 0, 0, 0.2)
+          Label { id: chip; anchors.centerIn: parent; text: parent.modelData; font.pixelSize: 12; color: parent.on ? "white" : Theme.fg }
+          MouseArea {
+            anchors.fill: parent
+            enabled: parent.modelData !== "Shell"
+            cursorShape: Qt.PointingHandCursor
+            onClicked: { ThemeGen.setTarget(parent.modelData, !parent.on); ThemeSync.run(); }
+          }
+        }
       }
     }
   }

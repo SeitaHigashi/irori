@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import qs
 
 // Island hanging from the top screen edge: square top, rounded bottom, concave fillets where
@@ -19,7 +20,12 @@ Item {
     return null;
   }
   property int rowHeight: Theme.islandHeight   // toast / OSD / polkit put their whole content in the row
-  readonly property int fillet: 14
+  property int fillet: 14
+  // Audio wave (Visualizer.vals, 0..1): with 2+ values and no open panel the bottom edge ripples
+  // downward by up to waveAmp px; the ends are pinned by a sine envelope so the corners stay put.
+  property var wave: []
+  property real waveAmp: 5
+  readonly property bool waving: wave.length > 1 && !openPanel && edge === 0
   readonly property real rowWidth: row.implicitWidth + leftPad + rightPad
 
   width: Math.max(rowWidth, openPanel ? openPanel.width : 0)
@@ -34,6 +40,7 @@ Item {
 
   // Top edge (and the flush side) pushed off-screen so only the free corners are rounded.
   Rectangle {
+    visible: !island.waving
     readonly property int r: island.openPanel ? 18 : 14
     x: island.edge === -1 ? -r : 0
     y: -r
@@ -43,6 +50,27 @@ Item {
     color: Theme.surface
     border.color: Theme.outline
     border.width: 1
+  }
+
+  // Waving: the same surface drawn as one path whose bottom edge follows `wave`.
+  Shape {
+    visible: island.waving
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {
+      fillColor: Theme.surface
+      strokeColor: Theme.outline
+      strokeWidth: 1
+      PathSvg { path: island.waving ? island.wavePath() : "" }
+    }
+  }
+  function wavePath() {
+    const W = width, H = height, N = wave.length, r = Math.min(14, H / 2);
+    const x0 = r, st = (W - 2 * r) / (N - 1);
+    const p = wave.map((v, i) => [x0 + i * st, H + v * waveAmp * Math.sin(Math.PI * i / (N - 1))]);
+    let d = `M 0 -2 L 0 ${H - r} Q 0 ${H} ${x0} ${H}`;
+    for (let i = 1; i < N; i++)
+      d += ` Q ${p[i - 1][0]} ${p[i - 1][1]} ${(p[i - 1][0] + p[i][0]) / 2} ${(p[i - 1][1] + p[i][1]) / 2}`;
+    return d + ` L ${p[N - 1][0]} ${p[N - 1][1]} Q ${W} ${H} ${W} ${H - r} L ${W} -2 Z`;
   }
 
   // Concave corner: a 14px box minus a quarter circle, drawn as a thick ring clipped to the box.

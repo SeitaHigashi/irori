@@ -26,7 +26,7 @@ PanelWindow {
 
   property bool shown: false
   property var peekBlocks: ({})
-  // "", "control", "power", "notif", "rec", "picker", "launcher", "clipboard", "capture", "calendar", "calsettings"
+  // "", "control", "power", "notif", "rec", "picker", "launcher", "clipboard", "capture", "calendar", "calsettings", "media"
   property string popup: ""
   function toggle(name) { popup = popup === name ? "" : name; }
   readonly property bool fullscreen: monitor?.activeWorkspace?.hasFullscreen ?? false
@@ -34,6 +34,9 @@ PanelWindow {
   // Hovering a toast keeps the toast (paused), not the bar.
   readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered) || ["launcher", "clipboard", "capture"].includes(popup)
   readonly property bool focused: Hyprland.focusedMonitor === monitor
+  // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
+  readonly property bool empty: (monitor?.activeWorkspace?.toplevels?.values.length ?? 1) === 0
+  readonly property bool up: shown || empty
 
   onHeldChanged: {
     if (held) { shown = true; hideTimer.stop(); }
@@ -88,21 +91,24 @@ PanelWindow {
       x: 0
       monitor: bar.monitor
       prevWs: bar.prevWs
-      show: bar.shown || !!bar.peekBlocks.left
-      compact: !bar.shown
+      show: bar.up || !!bar.peekBlocks.left
+      compact: !bar.up
     }
 
     InfoBlock {
       id: center
       x: Math.round((parent.width - width) / 2)
-      show: bar.shown || !!bar.peekBlocks.center
-      compact: !bar.shown
+      // On an empty desktop the OSD takes its place while it shows.
+      show: bar.shown || !!bar.peekBlocks.center || (bar.empty && !osd.show)
+      compact: !bar.up
       popup: bar.popup
+      wave: Visualizer.active && !bar.fullscreen ? Visualizer.vals : []
       onWallpaperHovered: bar.popup = "picker"
       onLauncherClicked: bar.toggle("launcher")
       onCalendarClicked: bar.popup = bar.popup === "calendar" || bar.popup === "calsettings" ? "" : "calendar"
       onClipboardClicked: bar.toggle("clipboard")
       onCaptureClicked: bar.toggle("capture")
+      onMediaClicked: bar.toggle("media")
 
       panels: [
         WallpaperPicker {
@@ -130,6 +136,10 @@ PanelWindow {
           open: bar.popup === "clipboard"
           onCloseRequested: bar.popup = ""
         },
+        MediaPlayer {
+          x: Math.round((parent.width - width) / 2)
+          open: bar.popup === "media"
+        },
         CapturePanel {
           x: Math.round((parent.width - width) / 2)
           open: bar.popup === "capture"
@@ -142,8 +152,9 @@ PanelWindow {
       id: right
       x: parent.width - width
       // A recording keeps it up; with the bar hidden it shrinks to REC + Stop.
-      show: bar.shown || !!bar.peekBlocks.right || Capture.recording
-      recOnly: !bar.shown && !bar.peekBlocks.right
+      // On an empty desktop a toast takes its place while it shows.
+      show: bar.shown || !!bar.peekBlocks.right || Capture.recording || (bar.empty && !toast.show)
+      recOnly: !bar.up && !bar.peekBlocks.right
       popup: bar.popup
       onClicked: bar.toggle("control")
       onPowerClicked: bar.toggle("power")
@@ -172,12 +183,23 @@ PanelWindow {
       ]
     }
 
-    // Toasts and the OSD take the place of the right / center island while those are hidden,
+    // Toasts and the OSD take the place of the right / center island unless the bar is shown,
     // on the focused monitor only; neither shows over a fullscreen window (like Peek).
     Toast {
       id: toast
       x: parent.width - width
-      active: bar.focused && !right.show && !bar.fullscreen
+      active: bar.focused && !bar.shown && !bar.peekBlocks.right && !Capture.recording && !bar.fullscreen
+    }
+    // Hidden + playing: a 96×3 sliver of the center island keeps waving.
+    Island {
+      x: Math.round((parent.width - width) / 2)
+      leftPad: 48
+      rightPad: 48
+      rowHeight: 3
+      fillet: 4
+      waveAmp: 4
+      wave: Visualizer.vals
+      show: Visualizer.active && !center.show && !osd.show && !bar.fullscreen && Visualizer.vals.length > 1
     }
     Osd {
       id: osd

@@ -10,6 +10,8 @@ Singleton {
   readonly property string accent: store.auto ? store.accent : store.manualAccent
   property alias auto: store.auto
   property alias wallpaper: store.wallpaper
+  readonly property bool visualizer: store.visualizer
+  readonly property var targets: store.targets   // ThemeSync target name -> on
 
   // Preview for the picker: primary/container of the highlighted wallpaper, not yet applied.
   property string previewPath: ""
@@ -40,9 +42,15 @@ Singleton {
     store.accent = previewPrimary;
     pendingCommit = false;
     file.writeAdapter();
+    ThemeSync.run();
   }
 
   function setAuto(on) { store.auto = on; file.writeAdapter(); }
+  function setVisualizer(on) { store.visualizer = on; file.writeAdapter(); }
+  function setTarget(name, on) {
+    store.targets = Object.assign({}, store.targets, { [name]: on });
+    file.writeAdapter();
+  }
 
   Process {
     id: gen
@@ -69,6 +77,8 @@ Singleton {
       property string accent: "#3D5A80"
       property string manualAccent: "#3D5A80"   // used when auto is off
       property string wallpaper: ""
+      property bool visualizer: true
+      property var targets: ({ "Hyprland borders": true, "GTK": true, "Qt": true, "Terminal": true, "Neovim": true, "VS Code": false })
     }
   }
 }

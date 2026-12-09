@@ -3,7 +3,7 @@ import Quickshell
 import qs
 import qs.services
 
-// Center: wallpaper / launcher / clipboard / capture / calendar buttons | media. Peek shows a compact NOW PLAYING.
+// Center: wallpaper / launcher / clipboard / capture / calendar buttons | media (title opens the player). Peek shows a compact NOW PLAYING.
 Island {
   id: root
   property bool compact: false
@@ -13,6 +13,7 @@ Island {
   signal calendarClicked()
   signal clipboardClicked()
   signal captureClicked()
+  signal mediaClicked()
   readonly property bool wallpaperHover: wpHover.hovered
 
   leftPad: compact ? 14 : 3
@@ -86,6 +87,8 @@ Island {
     elide: Text.ElideRight
     text: Media.title
     font.weight: Font.Medium
+    color: root.popup === "media" ? Theme.accent : Theme.fg
+    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.mediaClicked() }
   }
   Label {
     visible: Media.player !== null && Media.artist !== ""

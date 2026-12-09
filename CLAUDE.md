@@ -59,3 +59,12 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `state/
   (Exclusive) only while the power menu or launcher is open; OnDemand misses the click that opens it.
 - Don't loop a very short mpv track (e.g. lavfi `sine` without a real duration): it spins mpv, floods MPRIS
   and slows Quickshell animations to a crawl until `qsdev reload`.
+- Empty desktop (no window on the monitor's active workspace, `toplevels` empty): all three islands stay up
+  (`Bar.empty`); a toast / the OSD swaps in for the right / center island while it shows.
+- Visualizer: cava (raw ascii on stdout, config on stdin) runs only while enabled + playing + not fullscreen;
+  `Island.wave` redraws the island as one `Shape` path with a wavy bottom. Hidden: a 96×3 sliver keeps waving.
+  Test audio: an mpv-rendered file (`~/tone.sh` in the guest); lavfi sources report a growing length and can't seek.
+- Media player: click the track title. Artwork = `trackArtUrl` (mpv-mpris picks up `cover.jpg` beside the file).
+- ThemeSync (`services/ThemeSync.qml`, templates in `quickshell/matugen/templates/`): one `matugen image` with a
+  generated config of the enabled "Apply to" targets; Hyprland borders via `hyprctl keyword`. ~/.config is root-owned
+  by the 9p mount on a fresh guest (tmpfiles fixes it after a reboot).

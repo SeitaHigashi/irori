@@ -138,6 +138,13 @@ Popup {
     onMoved: v => Controls.setBrightness(v)
   }
 
+  Item {
+    width: parent.width
+    height: 26
+    Label { anchors.verticalCenter: parent.verticalCenter; text: "Audio visualizer"; font.pixelSize: 12; font.weight: Font.DemiBold }
+    Switch { anchors.right: parent.right; on: ThemeGen.visualizer; onToggled: ThemeGen.setVisualizer(!on) }
+  }
+
   Rectangle { width: parent.width; height: 1; color: Theme.outline }
 
   Item {

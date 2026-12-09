@@ -1,0 +1,8 @@
+{
+  "name": "matugen-theme",
+  "displayName": "Matugen",
+  "publisher": "local",
+  "version": "0.0.1",
+  "engines": { "vscode": "^1.60.0" },
+  "contributes": { "themes": [{ "label": "Matugen", "uiTheme": "vs", "path": "./themes/matugen-color-theme.json" }] }
+}

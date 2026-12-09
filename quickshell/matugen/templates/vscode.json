@@ -1,0 +1,19 @@
+{
+  "name": "Matugen",
+  "type": "light",
+  "colors": {
+    "editor.background": "{{colors.surface.light.hex}}",
+    "editor.foreground": "{{colors.on_surface.light.hex}}",
+    "editor.selectionBackground": "{{colors.primary_container.light.hex}}",
+    "editorCursor.foreground": "{{colors.primary.light.hex}}",
+    "activityBar.background": "{{colors.surface_container.light.hex}}",
+    "activityBar.foreground": "{{colors.primary.light.hex}}",
+    "sideBar.background": "{{colors.surface_container_low.light.hex}}",
+    "statusBar.background": "{{colors.primary.light.hex}}",
+    "statusBar.foreground": "{{colors.on_primary.light.hex}}",
+    "titleBar.activeBackground": "{{colors.surface_container.light.hex}}",
+    "focusBorder": "{{colors.primary.light.hex}}",
+    "button.background": "{{colors.primary.light.hex}}",
+    "button.foreground": "{{colors.on_primary.light.hex}}"
+  }
+}
