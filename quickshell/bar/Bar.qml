@@ -51,10 +51,11 @@ PanelWindow {
   // An island revealed from a side edge keeps only itself up, not the whole bar.
   // A function, not a property: as a property `held` could read it stale when hover flips and latch `shown`.
   function sideOnly() { return !shown && ((revL.shown && over(left)) || (revR.shown && over(right))); }
-  // Control Center edit mode keeps its island up (the bar too if it was shown), so a drag can't fold
-  // the panel away; revR covers Per island and the side-edge reveal.
+  // Control Center edit mode keeps its island up, so a drag can't fold the panel away: the hide timer
+  // waits for it to end (not `held`, which would loop through `shown`); revR covers Per island and
+  // the side-edge reveal.
   readonly property bool ccEditing: popup === "control" && controlCenter.editing
-  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup) || (ccEditing && shown)
+  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup)
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
   readonly property bool empty: (monitor?.activeWorkspace?.toplevels?.values.length ?? 1) === 0
@@ -123,8 +124,9 @@ PanelWindow {
   Timer {
     id: hideTimer
     interval: Theme.hideMs
-    onTriggered: { bar.shown = false; bar.popup = ""; }
+    onTriggered: { if (!bar.ccEditing) { bar.shown = false; bar.popup = ""; } }
   }
+  onCcEditingChanged: if (!ccEditing && !held && !perIsland && shown) hideTimer.restart()
   // Picker closes once the cursor has left both it and its opener button.
   readonly property bool pickerHeld: popup === "picker" && (picker.hovered || center.wallpaperHover)
   onPickerHeldChanged: if (pickerHeld) pickerTimer.stop(); else if (popup === "picker") pickerTimer.restart();

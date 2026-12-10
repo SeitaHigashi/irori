@@ -62,7 +62,7 @@ Popup {
     color: lit ? Theme.accent : Theme.subtle
     border.width: editing ? 1 : 0
     border.color: Qt.rgba(0, 0, 0, 0.18)
-    Icon { visible: tile.editing; x: 6; anchors.verticalCenter: parent.verticalCenter; code: 0xF01DF; font.pixelSize: 14; color: Theme.fgDim }   // drag-vertical
+    Icon { visible: tile.editing; x: 6; anchors.verticalCenter: parent.verticalCenter; code: 0xF01DD; font.pixelSize: 14; color: Theme.fgDim }   // drag-vertical
     Icon { x: tile.editing ? 22 : 12; anchors.verticalCenter: parent.verticalCenter; code: tile.code; font.pixelSize: 16; color: tile.lit ? "white" : tile.on ? Theme.accent : Theme.fg }
     Column {
       x: tile.editing ? 46 : 38

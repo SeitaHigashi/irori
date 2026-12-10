@@ -19,7 +19,7 @@ Item {
   property var temp: null   // the order while a row is dragged
   readonly property var list: temp ?? Config.ordered(group)
   readonly property var all: head.concat(Config.defaults[group] ?? [], tail)
-  implicitHeight: top + all.length * rowH
+  implicitHeight: head0 + all.length * rowH
 
   Label {
     anchors.bottom: reset.bottom
@@ -73,7 +73,7 @@ Item {
         id: gripIcon
         x: 2
         anchors.verticalCenter: parent.verticalCenter
-        code: row.locked ? 0xF033E : 0xF01DF   // lock / drag-vertical
+        code: row.locked ? 0xF033E : 0xF01DD   // lock / drag-vertical
         font.pixelSize: row.locked ? 12 : 16
         color: Theme.fgDim
       }
