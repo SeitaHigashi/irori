@@ -186,7 +186,7 @@ Island {
     if (declared.length === 0) declared = Array.from(grid.children);
     else for (const it of grid.children) if (!declared.includes(it)) declared.push(it);   // never drop a child
     const list = Config.arrange(declared, "right");
-    grid.children = vertical ? list.reverse() : list;
+    Config.restack(vertical ? list.reverse() : list);
   }
   Component.onCompleted: { ready = true; arrange(); }
   onVerticalChanged: arrange()

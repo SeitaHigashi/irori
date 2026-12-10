@@ -155,7 +155,7 @@ Island {
     if (!ready) return;
     if (declared.length === 0) declared = Array.from(contentRow.children);
     else for (const it of contentRow.children) if (!declared.includes(it)) declared.push(it);   // never drop a child
-    contentRow.children = Config.arrange(declared, "center");
+    Config.restack(Config.arrange(declared, "center"));
   }
   Component.onCompleted: { ready = true; arrange(); }
   onUserOrderChanged: arrange()

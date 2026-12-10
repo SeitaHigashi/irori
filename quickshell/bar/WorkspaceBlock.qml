@@ -115,7 +115,7 @@ Island {
     if (!ready) return;
     if (declared.length === 0) declared = Array.from(grid.children);
     else for (const it of grid.children) if (!declared.includes(it)) declared.push(it);   // never drop a child
-    grid.children = Config.arrange(declared, "left");
+    Config.restack(Config.arrange(declared, "left"));
   }
   Component.onCompleted: { ready = true; arrange(); }
   onUserOrderChanged: arrange()

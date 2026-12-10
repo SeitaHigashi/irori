@@ -126,4 +126,10 @@ Singleton {
     const queue = names.filter(n => byName[n]).map(n => byName[n]);
     return items.map(it => byName[it.objectName] ? queue.shift() : it);
   }
+  // Put siblings in `list` order by restacking them (stackAfter) rather than assigning `children`:
+  // a reassigned list reparents every child, and done before the window first shows it left the
+  // islands' contents laid out but never drawn. Positioners follow the sibling order.
+  function restack(list) {
+    for (let i = 1; i < list.length; i++) list[i].stackAfter(list[i - 1]);
+  }
 }
