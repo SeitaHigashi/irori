@@ -21,12 +21,14 @@ ShellRoot {
       Trigger { id: sideL; edge: "left"; screen: perScreen.modelData; visible: Config.s.edgeLayout === "Vertical" }
       Trigger { id: sideR; edge: "right"; screen: perScreen.modelData; visible: Config.s.edgeLayout === "Vertical" }
       Bar {
+        id: bar
         screen: perScreen.modelData
         triggerHovered: trigger.hovered
         triggerX: trigger.hoverX
         sideL: sideL.visible && sideL.hovered
         sideR: sideR.visible && sideR.hovered
       }
+      WaveSliver { screen: perScreen.modelData; want: bar.sliver; minWidth: bar.centerMin }
     }
   }
 }

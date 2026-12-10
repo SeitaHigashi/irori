@@ -14,6 +14,7 @@ Singleton {
   readonly property string title: player?.trackTitle ?? ""
   readonly property string artist: player?.trackArtist ?? ""
   readonly property bool playing: player?.isPlaying ?? false
+  property int viewers: 0   // Viewer count: progress bars / the media panel on screen
   readonly property real progress: player && player.length > 0 ? player.position / player.length : 0
 
   function time(s) {
@@ -23,9 +24,10 @@ Singleton {
 
   onTitleChanged: if (title) BarState.peek("center")
 
-  // MprisPlayer.position is not pushed; poll it while playing.
+  // MprisPlayer.position is not pushed; poll it while playing and something shows it.
+  onViewersChanged: if (viewers > 0 && player) player.positionChanged()
   Timer {
-    running: root.playing
+    running: root.playing && root.viewers > 0
     interval: 1000
     repeat: true
     onTriggered: root.player.positionChanged()

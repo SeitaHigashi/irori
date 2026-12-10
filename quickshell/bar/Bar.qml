@@ -145,6 +145,9 @@ PanelWindow {
     function onPanelRequested(monitor, name) { if (monitor === bar.monitor?.name) bar.toggle(name); }
   }
 
+  // Hidden + playing: a 288×3 sliver of the center island keeps waving (WaveSliver, its own small window).
+  readonly property bool sliver: Visualizer.active && Config.s.vizSliver && !center.show && !osd.show && !quiet
+
   readonly property int activeWs: monitor?.activeWorkspace?.id ?? 0
   property int lastWs: 0
   property int prevWs: 0
@@ -207,7 +210,8 @@ PanelWindow {
       show: bar.shownC || !!bar.peekBlocks.center || (bar.pinned && !osd.show)
       compact: !(bar.shownC || bar.pinned)
       popup: bar.popup
-      wave: Visualizer.active && !bar.quiet ? Visualizer.vals : []
+      // Only while on screen (until faded out): a hidden island would rebuild its path every frame.
+      wave: Visualizer.active && !bar.quiet && center.opacity > 0 ? Visualizer.vals : []
       waveAmp: Visualizer.amp
       onWallpaperHovered: bar.popup = "picker"
       onLauncherClicked: bar.toggle("launcher")
@@ -304,18 +308,6 @@ PanelWindow {
       id: toast
       x: parent.width - width
       active: bar.focused && !bar.shownR && !bar.peekBlocks.right && !Capture.recording && !bar.quiet
-    }
-    // Hidden + playing: a 288×3 sliver of the center island keeps waving.
-    Island {
-      x: Math.round((parent.width - width) / 2)
-      leftPad: 144
-      rightPad: 144
-      minWidth: bar.centerMin
-      rowHeight: 3
-      fillet: 4
-      waveAmp: 8
-      wave: Visualizer.vals
-      show: Visualizer.active && Config.s.vizSliver && !center.show && !osd.show && !bar.quiet && Visualizer.vals.length > 1
     }
     Osd {
       id: osd
