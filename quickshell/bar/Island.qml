@@ -131,9 +131,10 @@ Item {
     spacing: 8
   }
 
+  // Side panels open away from the screen edge: left of the right island, right of the left one.
   Rectangle {
     visible: island.openPanel !== null
-    x: island.side ? island.width - island.rowWidth - 1 : 0
+    x: !island.side ? 0 : island.edge === -1 ? island.rowWidth : island.width - island.rowWidth - 1
     y: island.side ? 0 : island.rowHeight
     width: island.side ? 1 : island.width
     height: island.side ? island.height : 1
@@ -141,6 +142,7 @@ Item {
   }
   Item {
     id: holder
+    x: island.side && island.edge === -1 ? island.rowWidth + 1 : 0
     y: island.side ? 0 : island.rowHeight + 1
     width: island.side ? island.width - island.rowWidth - 1 : island.width
     height: island.height - y

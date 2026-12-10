@@ -33,14 +33,15 @@ PanelWindow {
 
   property bool shown: false
   property var peekBlocks: ({})
-  // The open panel ("" = none): one of centerPopups / rightPopups.
+  // The open panel ("" = none): one of leftPopups / centerPopups / rightPopups.
   property string popup: ""
   // Panel names, by the island that shows them.
   readonly property var centerPopups: ["picker", "launcher", "calendar", "clipboard", "media", "capture", "settings"]
   readonly property var rightPopups: ["control", "power", "notif", "rec"]
+  readonly property var leftPopups: ["overview"]
   // Panels that take the keyboard (wantsKeys), and those that keep the bar up without hover (held).
-  readonly property var keyPopups: ["power", "launcher", "clipboard", "settings"]
-  readonly property var heldPopups: ["launcher", "clipboard", "capture", "settings"]
+  readonly property var keyPopups: ["power", "launcher", "clipboard", "settings", "overview"]
+  readonly property var heldPopups: ["launcher", "clipboard", "capture", "settings", "overview"]
   function toggle(name) { popup = popup === name ? "" : name; }
   readonly property bool fullscreen: monitor?.activeWorkspace?.hasFullscreen ?? false
   // "Quiet in fullscreen": no Peek, toast, OSD or visualizer over a fullscreen window.
@@ -90,7 +91,8 @@ PanelWindow {
   }
   Reveal {
     id: revL
-    held: (bar.perIsland && (bar.zone === "left" || bar.over(left)))
+    popups: bar.leftPopups
+    held: (bar.perIsland && (bar.zone === "left" || bar.over(left) || bar.leftPopups.includes(bar.popup)))
       || (bar.sideReveal && (bar.sideL || (revL.shown && bar.over(left))))
   }
   Reveal {
@@ -146,6 +148,9 @@ PanelWindow {
     if (prevWs > 0) BarState.peek("left", monitor.name);
   }
 
+  // Stay Awake (Controls.inhibit): idle-inhibit on this surface; hypridle etc. honour it.
+  IdleInhibitor { window: bar; enabled: Controls.inhibit }
+
   mask: Region {
     Region { item: dim.visible ? dim : null }
     Region { item: left.show ? left : null }
@@ -175,6 +180,17 @@ PanelWindow {
       prevWs: bar.prevWs
       show: bar.shownL || bar.pinned || !!bar.peekBlocks.left
       compact: !(bar.shownL || bar.pinned)
+      onOverviewClicked: bar.toggle("overview")
+
+      panels: [
+        Overview {
+          monitor: bar.monitor
+          screenW: bar.width
+          screenH: bar.screen.height
+          open: bar.popup === "overview"
+          onCloseRequested: bar.popup = ""
+        }
+      ]
     }
 
     InfoBlock {

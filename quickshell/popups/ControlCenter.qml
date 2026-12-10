@@ -21,8 +21,9 @@ Popup {
     property string label
     property string sub
     property bool on
+    property bool wide: false
     signal toggled()
-    width: (grid.width - grid.spacing) / 2
+    width: wide ? grid.width : (grid.width - grid.spacing) / 2
     height: 48
     radius: 10
     color: on ? Theme.accent : Theme.subtle
@@ -137,6 +138,14 @@ Popup {
       on: Audio.micOn
       sub: !Audio.source ? "No input" : on ? (Audio.source.description || "On") : "Muted"
       onToggled: Audio.setMic(!on)
+    }
+    Tile {
+      wide: true   // the seventh tile: alone on its row
+      code: 0xF0176
+      label: "Stay Awake"
+      on: Controls.inhibit
+      sub: Controls.awake ? "On" : Controls.awakeMedia ? "Playing" : "Off"
+      onToggled: Controls.awake = !Controls.awake
     }
   }
 
