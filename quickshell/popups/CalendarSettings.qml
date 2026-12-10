@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs
 import qs.bar
@@ -41,6 +42,7 @@ Popup {
   }
 
   component Field: Rectangle {
+    id: field
     property alias text: ti.text
     property int echoMode: TextInput.Normal
     property int rightInset: 0   // room for a trailing button
@@ -65,7 +67,7 @@ Popup {
       selectByMouse: true
       Keys.onReturnPressed: root.save()
       Keys.onEscapePressed: root.backRequested()
-      Text { visible: !ti.text; text: parent.parent.placeholder; font: ti.font; color: Qt.rgba(0, 0, 0, 0.4) }
+      Text { visible: !ti.text; text: field.placeholder; font: ti.font; color: Qt.rgba(0, 0, 0, 0.4) }
     }
   }
   component Caption: Label { font.pixelSize: 12; font.weight: Font.DemiBold }
