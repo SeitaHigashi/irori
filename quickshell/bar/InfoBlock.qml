@@ -147,11 +147,16 @@ Island {
   readonly property var userOrder: Config.ordered("center")
   // Shown elements in display order, for the hairlines around the media group.
   readonly property var shown: userOrder.filter(n => n === "Now playing" ? media : Config.island(n))
+  // Not before completion: the first read of Config (or its file) can fire onUserOrderChanged while
+  // the children are still being created, and a partial `declared` would drop the rest for good.
+  property bool ready: false
   property var declared: []
   function arrange() {
+    if (!ready) return;
     if (declared.length === 0) declared = Array.from(contentRow.children);
+    else for (const it of contentRow.children) if (!declared.includes(it)) declared.push(it);   // never drop a child
     contentRow.children = Config.arrange(declared, "center");
   }
-  Component.onCompleted: arrange()
+  Component.onCompleted: { ready = true; arrange(); }
   onUserOrderChanged: arrange()
 }

@@ -106,12 +106,17 @@ Island {
   }
 
   // The user's order (Settings > Islands); Peek's "prev → active" keeps its place.
+  // Not before completion: the first read of Config (or its file) can fire onUserOrderChanged while
+  // the children are still being created, and a partial `declared` would drop the rest for good.
+  property bool ready: false
   property var declared: []
   readonly property var userOrder: Config.ordered("left")
   function arrange() {
+    if (!ready) return;
     if (declared.length === 0) declared = Array.from(grid.children);
+    else for (const it of grid.children) if (!declared.includes(it)) declared.push(it);   // never drop a child
     grid.children = Config.arrange(declared, "left");
   }
-  Component.onCompleted: arrange()
+  Component.onCompleted: { ready = true; arrange(); }
   onUserOrderChanged: arrange()
 }

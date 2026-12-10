@@ -176,14 +176,19 @@ Island {
 
   // Grid lays its children out in list order: the user's order (Settings > Islands; REC and power
   // keep their places), reversed in the column. Runs only when the order or the layout changes.
+  // Not before completion: the first read of Config (or its file) can fire onUserOrderChanged while
+  // the children are still being created, and a partial `declared` would drop the rest for good.
+  property bool ready: false
   property var declared: []
   readonly property var userOrder: Config.ordered("right")
   function arrange() {
+    if (!ready) return;
     if (declared.length === 0) declared = Array.from(grid.children);
+    else for (const it of grid.children) if (!declared.includes(it)) declared.push(it);   // never drop a child
     const list = Config.arrange(declared, "right");
     grid.children = vertical ? list.reverse() : list;
   }
-  Component.onCompleted: arrange()
+  Component.onCompleted: { ready = true; arrange(); }
   onVerticalChanged: arrange()
   onUserOrderChanged: arrange()
 
