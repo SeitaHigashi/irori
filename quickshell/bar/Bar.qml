@@ -20,9 +20,10 @@ PanelWindow {
 
   anchors { top: true; left: true; right: true }
   // Islands + room for the open panels; everything outside `mask` is click-through.
-  // Settings dims the whole screen, so the window grows to it while that panel is open.
+  // A panel that stays open (held, or Control Center edit mode) closes on a click outside it, so the
+  // window grows to the whole screen while one is open (Settings also dims it).
   // Edge islands "Vertical": the stacked right island + its panel can pass 560px.
-  implicitHeight: popup === "settings" ? screen.height : Math.max(560, right.height + 40)
+  implicitHeight: catchOutside ? screen.height : Math.max(560, right.height + 40)
   exclusionMode: ExclusionMode.Ignore
   color: "transparent"
   WlrLayershell.namespace: "qs-bar"
@@ -86,6 +87,9 @@ PanelWindow {
   // waits for it to end (not `held`, which would loop through `shown`); revR covers Per island and
   // the side-edge reveal.
   readonly property bool ccEditing: popup === "control" && controlCenter.editing
+  // Outside clicks close these panels and don't reach the app; other panels let them through and
+  // close on their own once the pointer has left.
+  readonly property bool catchOutside: heldPopups.includes(popup) || ccEditing
   readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup) || remoteOpen
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
@@ -202,7 +206,7 @@ PanelWindow {
   IdleInhibitor { window: bar; enabled: Controls.inhibit }
 
   mask: Region {
-    Region { item: dim.visible ? dim : null }
+    Region { item: outside.visible ? outside : null }
     Region { item: left.show ? left : null }
     Region { item: center.show ? center : null }
     Region { item: right.show ? right : null }
@@ -214,12 +218,13 @@ PanelWindow {
     anchors.fill: parent
     HoverHandler { id: hover }
 
-    // Behind the Settings panel; a click outside it closes it.
+    // Behind the islands while a panel that stays open is up: a click outside closes it (and ends
+    // Control Center edit mode). Dimmed only for Settings. Islands keep their own clicks (Island.qml).
     Rectangle {
-      id: dim
+      id: outside
       anchors.fill: parent
-      visible: bar.popup === "settings"
-      color: Qt.rgba(0, 0, 0, 0.12)
+      visible: bar.catchOutside
+      color: bar.popup === "settings" ? Qt.rgba(0, 0, 0, 0.12) : "transparent"
       MouseArea { anchors.fill: parent; onClicked: bar.popup = "" }
     }
 

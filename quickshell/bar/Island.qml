@@ -17,6 +17,10 @@ Item {
   default property alias content: row.data
   readonly property alias contentRow: row   // InfoBlock reorders its children
   property alias panels: holder.data
+  // Click on the row's empty space (not on a button): edge islands toggle their main panel
+  // (left: Overview, right: Control Center). The center island leaves it off.
+  signal clicked()
+  property bool rowClick: false
 
   readonly property Item openPanel: {
     for (const p of holder.children) if (p.open) return p;
@@ -122,6 +126,20 @@ Item {
         Fillet { visible: island.edge === -1; y: island.height - 1; mirror: true }     // below, along the left edge
         Fillet { visible: island.edge === 1; x: island.width - width; y: island.height - 1 }
     }
+  }
+
+  // Clicks on the island's own surface never fall through to what is behind it (the outside-click
+  // layer, Settings' dim): empty space in an open panel does nothing. Below the row and the panels.
+  MouseArea { z: -2; anchors.fill: parent }
+  // The row strip (above the panel's hairline, or the column when the panel opens beside it).
+  MouseArea {
+    z: -1
+    enabled: island.rowClick
+    x: island.side ? island.width - island.rowWidth : 0
+    width: island.side ? island.rowWidth : island.width
+    height: island.rowHeight
+    cursorShape: Qt.PointingHandCursor
+    onClicked: island.clicked()
   }
 
   Row {
