@@ -142,6 +142,7 @@ PanelWindow {
     held: (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
       || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
       || bar.ccEditing || (bar.perIsland && bar.remoteOpen && bar.rightPopups.includes(bar.popup))
+      || ((bar.perIsland || bar.sideReveal) && bar.heldPopups.includes(bar.popup) && bar.rightPopups.includes(bar.popup))
   }
   readonly property bool shownL: perIsland ? revL.shown : shown || revL.shown
   readonly property bool shownC: perIsland ? revC.shown : shown
