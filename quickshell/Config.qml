@@ -61,8 +61,11 @@ Singleton {
       property string centerWidth: "Fit"   // or "1/3 screen": center island (and its visualizer) at least a third of the screen wide
       // Islands: element name -> shown (missing = shown)
       property var islands: ({})
-      // Element order per island ("left" / "center" / "right"): names from `defaults` (missing = default order)
+      // Element order per island ("left" / "center" / "right") and of the Control Center "tiles":
+      // names from `defaults` (missing = default order)
       property var order: ({})
+      // Control Center tiles and rows: name -> shown (missing = shown)
+      property var controls: ({})
       // Media & visualizer
       property bool visualizer: true
       property string vizAmp: "Medium"
@@ -92,7 +95,8 @@ Singleton {
   readonly property var defaults: ({
     "left": ["Workspaces", "Monitor name"],
     "center": ["Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
-    "right": ["Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"]
+    "right": ["Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"],
+    "tiles": ["Wi‑Fi", "Bluetooth", "Do Not Disturb", "Night Light", "Airplane", "Microphone", "Stay Awake"]
   })
   // The saved order of `group`: unknown names dropped, names it lacks (added later) at their default place.
   function ordered(group) {
@@ -105,6 +109,8 @@ Singleton {
     });
     return out;
   }
+  function control(name) { return root.s.controls[name] !== false; }
+  function setControl(name, on) { root.set("controls", Object.assign({}, root.s.controls, { [name]: on })); }
   function setOrder(group, list) { root.set("order", Object.assign({}, root.s.order, { [group]: list })); }
   function resetOrder(group) {
     const o = Object.assign({}, root.s.order);
