@@ -8,7 +8,7 @@ import Quickshell.Io
 // User plugins: ~/.config/irori/plugins/<id>/plugin.json + QML. Read once at startup and on
 // rescan() (Settings > Plugins, `qs ipc call plugins rescan`); the folder is not watched.
 // A plugin is off until switched on (Config.s.plugins[id] = true); IRORI_NO_PLUGINS=1 loads none.
-// Parts are keyed "<id>/<name>": island elements join Config.defaults.left/center/right, tiles
+// Parts are keyed "<id>/<name>" ("<id>/tile:<name>" for tiles): island elements join Config.defaults.left/center/right, tiles
 // join Config.defaults.tiles, panels join Bar's panel registry. Every part gets a PluginApi.
 // Power: nothing of a plugin is created while it is off; panels and tiles only while on screen.
 Singleton {
@@ -81,8 +81,12 @@ Singleton {
       if (typeof it.name !== "string" || !/^[\w .-]+$/.test(it.name)) { p.error = `bad name "${it.name}"`; return p; }
       if (it.kind !== "tile" && !where) { p.error = `${it.name}: island must be left, center or right`; return p; }
       if (!rel(it.source)) { p.error = `${it.name}: source must be a .qml file in the plugin`; return p; }
+      if (p.items.some(o => (o.kind === "tile") === (it.kind === "tile") && o.name === it.name)) {
+        p.error = `${it.name}: two items with this name`; return p;
+      }
       p.items.push({
-        kind: it.kind, name: it.name, key: id + "/" + it.name, plugin: id,
+        // Tiles get their own key space ("<id>/tile:<name>"), so a tile may share its element's name.
+        kind: it.kind, name: it.name, key: id + "/" + (it.kind === "tile" ? "tile:" : "") + it.name, plugin: id,
         island: it.kind === "tile" ? "right" : it.island, url: "file://" + dir + it.source,
         panel: typeof it.panel === "string" ? id + "/" + it.panel : "",
         keys: it.keys === true, held: it.held === true
