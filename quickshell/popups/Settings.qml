@@ -62,7 +62,8 @@ Item {
       sw("visualizer", "Audio visualizer", "Island edge follows the music"),
       seg("vizAmp", "Amplitude", same(["Low", "Medium", "High"])),
       sw("vizSliver", "Sliver when hidden", "Thin wave at the top edge while playing"),
-      seg("vizFps", "Frame rate", same([30, 60]), "Lower uses less battery")
+      seg("vizFps", "Frame rate", same([30, 60]), "Lower uses less battery"),
+      sw("awakeMedia", "Stay awake while playing", "No screen-off or sleep while media plays")
     ],
     "Notifications": [
       sw("dnd", "Do Not Disturb"),

@@ -94,6 +94,14 @@ Island {
       MouseArea { anchors.fill: parent; enabled: parent.chip; cursorShape: Qt.PointingHandCursor; onClicked: root.recClicked() }
     }
 
+    // Stay Awake: a cup while idle is inhibited (only while the island is shown, never a peek).
+    Icon {
+      objectName: "Stay awake"
+      visible: !root.recOnly && Controls.inhibit && Config.island("Stay awake")
+      code: 0xF0176
+      color: Theme.accent
+    }
+
     // Privacy: orange = microphone in use, red = camera / screen share. REC replaces it.
     Row {
       objectName: "Privacy indicators"

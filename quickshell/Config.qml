@@ -68,6 +68,7 @@ Singleton {
       property string vizAmp: "Medium"
       property bool vizSliver: true
       property int vizFps: 30
+      property bool awakeMedia: false
       // Notifications
       property bool dnd: false
       property bool critical: true
@@ -91,7 +92,7 @@ Singleton {
   readonly property var defaults: ({
     "left": ["Workspaces", "Monitor name"],
     "center": ["Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
-    "right": ["Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"]
+    "right": ["Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"]
   })
   // The saved order of `group`: unknown names dropped, names it lacks (added later) at their default place.
   function ordered(group) {

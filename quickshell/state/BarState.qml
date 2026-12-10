@@ -25,4 +25,5 @@ Singleton {
   IpcHandler { target: "clipboard"; function toggle(): void { root.request("clipboard"); } }
   IpcHandler { target: "capture"; function toggle(): void { root.request("capture"); } }
   IpcHandler { target: "settings"; function toggle(): void { root.request("settings"); } }
+  IpcHandler { target: "overview"; function toggle(): void { root.request("overview"); } }
 }
