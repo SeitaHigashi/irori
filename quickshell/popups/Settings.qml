@@ -75,6 +75,7 @@ Item {
       seg("clipSize", "Clipboard history size", same([100, 200, 500])),
       dir("shotDir", "Screenshot folder")
     ],
+    "Plugins": [],   // PluginList below the title
     "About": [
       { t: "text", label: "Version", value: "irori 0.1.0" },
       { t: "text", label: "Quickshell", value: root.qsVersion },
@@ -268,6 +269,86 @@ Item {
         color: Theme.subtle
         Label { id: editLbl; anchors.centerIn: parent; text: "Edit"; font.pixelSize: 12 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("control-edit") }
+      }
+    }
+
+    // Plugins: one row per plugin folder, with its parts and an on/off switch (or its error).
+    Item {
+      visible: root.sec === "Plugins"
+      width: parent.width
+      height: 40
+      Label {
+        width: parent.width - pluginBtns.width - 12
+        anchors.verticalCenter: parent.verticalCenter
+        wrapMode: Text.WordWrap
+        text: Plugins.off ? "IRORI_NO_PLUGINS=1 is set: no plugin is loaded."
+          : "Plugins run with your rights. Turn on only ones you trust. " + Plugins.dir.replace(Quickshell.env("HOME"), "~") + "/"
+        font.pixelSize: 11
+        color: Theme.fgDim
+      }
+      Row {
+        id: pluginBtns
+        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+        spacing: 6
+        Repeater {
+          model: [["Open folder", () => Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && xdg-open "$1"', "sh", Plugins.dir])],
+                  ["Rescan", () => Plugins.rescan()]]
+          Rectangle {
+            required property var modelData
+            width: btnLbl.implicitWidth + 24; height: 30; radius: 8
+            color: Theme.subtle
+            Label { id: btnLbl; anchors.centerIn: parent; text: parent.modelData[0]; font.pixelSize: 12 }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.modelData[1]() }
+          }
+        }
+      }
+    }
+    Label {
+      visible: root.sec === "Plugins" && !Plugins.off && Plugins.found.length === 0
+      topPadding: 12
+      text: "No plugins yet. Put one in the folder above and press Rescan."
+      font.pixelSize: 12
+      color: Theme.fgDim
+    }
+    Repeater {
+      model: root.sec === "Plugins" ? Plugins.found : []
+      Item {
+        id: prow
+        required property var modelData
+        readonly property string err: Plugins.errorOf(modelData.id)
+        readonly property string parts: {
+          const names = { left: "Left island", center: "Center island", right: "Right island" };
+          const out = [];
+          for (const it of modelData.items) {
+            const n = it.kind === "island" ? names[it.island] : it.kind === "tile" ? "Tile" : "Panel";
+            if (!out.includes(n)) out.push(n);
+          }
+          return out.join(" · ");
+        }
+        width: parent.width
+        height: 52
+        Icon { anchors.verticalCenter: parent.verticalCenter; code: 0xF0431; font.pixelSize: 15; color: Theme.fgDim }
+        Column {
+          x: 26
+          anchors.verticalCenter: parent.verticalCenter
+          width: parent.width - x - 60
+          spacing: 2
+          Label { text: prow.modelData.name; font.pixelSize: 13; font.weight: Font.Medium }
+          Label {
+            width: parent.width
+            elide: Text.ElideRight
+            text: prow.err || prow.parts
+            font.pixelSize: 11
+            color: prow.err ? "#B3261E" : Theme.fgDim
+          }
+        }
+        Switch {
+          visible: !prow.modelData.error && !Plugins.off
+          anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+          on: Plugins.isOn(prow.modelData.id)
+          onToggled: Plugins.setOn(prow.modelData.id, !on)
+        }
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.rgba(0, 0, 0, 0.06) }
       }
     }
 

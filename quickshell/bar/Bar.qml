@@ -33,16 +33,42 @@ PanelWindow {
 
   property bool shown: false
   property var peekBlocks: ({})
-  // The open panel ("" = none): one of leftPopups / centerPopups / rightPopups.
+  // The open panel ("" = none): a name in `panels`.
   property string popup: ""
-  // Panel names, by the island that shows them.
-  readonly property var centerPopups: ["picker", "launcher", "calendar", "clipboard", "media", "capture", "settings"]
-  readonly property var rightPopups: ["control", "power", "notif", "rec"]
-  readonly property var leftPopups: ["overview"]
-  // Panels that take the keyboard (wantsKeys), and those that keep the bar up without hover (held).
-  readonly property var keyPopups: ["power", "launcher", "clipboard", "settings", "overview"]
-  readonly property var heldPopups: ["launcher", "clipboard", "capture", "settings", "overview"]
-  function toggle(name) { popup = popup === name ? "" : name; }
+  // Panel registry: name -> the island that shows it, whether it takes the keyboard (keys: wantsKeys)
+  // and whether it keeps the bar up without hover (held). Enabled plugins' panels ("<id>/<name>",
+  // PluginPanel in each island) follow the built-in ones.
+  readonly property var builtinPanels: ({
+    "overview": { island: "left", keys: true, held: true },
+    "picker": { island: "center" },
+    "launcher": { island: "center", keys: true, held: true },
+    "calendar": { island: "center" },
+    "clipboard": { island: "center", keys: true, held: true },
+    "media": { island: "center" },
+    "capture": { island: "center", held: true },
+    "settings": { island: "center", keys: true, held: true },
+    "control": { island: "right" },
+    "power": { island: "right", keys: true },
+    "notif": { island: "right" },
+    "rec": { island: "right" }
+  })
+  readonly property var panels: {
+    const o = Object.assign({}, builtinPanels);
+    for (const k of Plugins.keys("panel")) {
+      const p = Plugins.part(k);
+      o[k] = { island: p.island, keys: p.keys, held: p.held };
+    }
+    return o;
+  }
+  function panelNames(test) { return Object.keys(panels).filter(n => test(panels[n])); }
+  readonly property var leftPopups: panelNames(p => p.island === "left")
+  readonly property var centerPopups: panelNames(p => p.island === "center")
+  readonly property var rightPopups: panelNames(p => p.island === "right")
+  readonly property var keyPopups: panelNames(p => !!p.keys)
+  readonly property var heldPopups: panelNames(p => !!p.held)
+  // A plugin switched off (or rescanned away) takes its open panel with it.
+  onPanelsChanged: if (popup && !panels[popup]) popup = ""
+  function toggle(name) { if (panels[name]) popup = popup === name ? "" : name; }
   readonly property bool fullscreen: monitor?.activeWorkspace?.hasFullscreen ?? false
   // "Quiet in fullscreen": no Peek, toast, OSD or visualizer over a fullscreen window.
   readonly property bool quiet: fullscreen && Config.s.fsSuppress
@@ -143,6 +169,7 @@ PanelWindow {
     target: BarState
     function onPeekRequested(monitor, block) { if (monitor === bar.monitor?.name) bar.peek(block); }
     function onPanelRequested(monitor, name) { if (monitor === bar.monitor?.name) bar.toggle(name); }
+    function onPanelSet(monitor, name) { if (monitor === bar.monitor?.name && (!name || bar.panels[name])) bar.popup = name; }
   }
 
   // Hidden + playing: a 288×3 sliver of the center island keeps waving (WaveSliver, its own small window).
@@ -185,6 +212,7 @@ PanelWindow {
     WorkspaceBlock {
       id: left
       x: 0
+      monitorName: bar.monitor?.name ?? ""
       monitor: bar.monitor
       prevWs: bar.prevWs
       show: bar.shownL || bar.pinned || !!bar.peekBlocks.left
@@ -198,6 +226,17 @@ PanelWindow {
           screenH: bar.screen.height
           open: bar.popup === "overview"
           onCloseRequested: bar.popup = ""
+        },
+        Repeater {
+          model: Plugins.keys("panel", "left")
+          PluginPanel {
+            required property string modelData
+            key: modelData
+            monitorName: bar.monitor?.name ?? ""
+            x: 0
+            open: bar.popup === modelData
+            onCloseRequested: bar.popup = ""
+          }
         }
       ]
     }
@@ -205,6 +244,7 @@ PanelWindow {
     InfoBlock {
       id: center
       x: Math.round((parent.width - width) / 2)
+      monitorName: bar.monitor?.name ?? ""
       minWidth: bar.centerMin
       // On an empty desktop the OSD takes its place while it shows.
       show: bar.shownC || !!bar.peekBlocks.center || (bar.pinned && !osd.show)
@@ -261,6 +301,17 @@ PanelWindow {
             bar.popup = name === "control-edit" ? "control" : name;
             if (name === "control-edit") controlCenter.editing = true;
           }
+        },
+        Repeater {
+          model: Plugins.keys("panel", "center")
+          PluginPanel {
+            required property string modelData
+            key: modelData
+            monitorName: bar.monitor?.name ?? ""
+            x: Math.round((parent.width - width) / 2)
+            open: bar.popup === modelData
+            onCloseRequested: bar.popup = ""
+          }
         }
       ]
     }
@@ -268,6 +319,7 @@ PanelWindow {
     UtilityBlock {
       id: right
       x: parent.width - width
+      monitorName: bar.monitor?.name ?? ""
       // A recording keeps it up; with the bar hidden it shrinks to REC, the clock and power.
       // On an empty desktop a toast takes its place while it shows.
       show: bar.shownR || !!bar.peekBlocks.right || Capture.recording || (bar.pinned && !toast.show)
@@ -298,6 +350,17 @@ PanelWindow {
           x: parent.width - width
           open: bar.popup === "rec" && Capture.recording
           onCloseRequested: bar.popup = ""
+        },
+        Repeater {
+          model: Plugins.keys("panel", "right")
+          PluginPanel {
+            required property string modelData
+            key: modelData
+            monitorName: bar.monitor?.name ?? ""
+            x: parent.width - width
+            open: bar.popup === modelData
+            onCloseRequested: bar.popup = ""
+          }
         }
       ]
     }

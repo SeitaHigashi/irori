@@ -1,0 +1,142 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQml
+import Quickshell
+import Quickshell.Io
+
+// User plugins: ~/.config/irori/plugins/<id>/plugin.json + QML. Read once at startup and on
+// rescan() (Settings > Plugins, `qs ipc call plugins rescan`); the folder is not watched.
+// A plugin is off until switched on (Config.s.plugins[id] = true); IRORI_NO_PLUGINS=1 loads none.
+// Parts are keyed "<id>/<name>": island elements join Config.defaults.left/center/right, tiles
+// join Config.defaults.tiles, panels join Bar's panel registry. Every part gets a PluginApi.
+// Power: nothing of a plugin is created while it is off; panels and tiles only while on screen.
+Singleton {
+  id: root
+  readonly property int apiVersion: 1
+  readonly property string dir: Config.dir + "/plugins"
+  readonly property bool off: Quickshell.env("IRORI_NO_PLUGINS") === "1"
+
+  // Every plugin found: { id, name, dir, error, items: [part], state: url | "" }
+  property var found: []
+  // Load errors seen by hosts, "<id>/<name>" or "<id>" -> message.
+  property var errors: ({})
+
+  function isOn(id) { return !off && Config.s.plugins[id] === true; }
+  function setOn(id, on) { Config.set("plugins", Object.assign({}, Config.s.plugins, { [id]: on })); }
+
+  // Parts of enabled plugins, by key.
+  readonly property var parts: {
+    const out = {};
+    for (const p of found) if (!p.error && isOn(p.id)) for (const it of p.items) out[it.key] = it;
+    return out;
+  }
+  function part(key) { return parts[key] ?? null; }
+  // Keys of one kind ("island" / "tile" / "panel"), in plugin then file order; `island` filters.
+  function keys(kind, island) {
+    return Object.values(parts).filter(it => it.kind === kind && (island === undefined || it.island === island)).map(it => it.key);
+  }
+  function label(key) { return parts[key]?.name ?? key; }
+  function plugin(id) { return found.find(p => p.id === id) ?? null; }
+
+  // Per-plugin settings in settings.json ("pluginSettings": { id: { key: value } }).
+  function setSetting(id, key, value) {
+    const all = Object.assign({}, Config.s.pluginSettings);
+    all[id] = Object.assign({}, all[id] ?? {}, { [key]: value });
+    Config.set("pluginSettings", all);
+  }
+
+  // A host could not load a part (the QML error is also in the qs log).
+  function report(key, url) {
+    const c = Qt.createComponent(url);
+    const msg = (c.errorString() || "failed to load").trim().split("\n")[0].replace(/^.*\/plugins\/[^/]+\//, "");
+    c.destroy();
+    errors = Object.assign({}, errors, { [key]: msg });
+  }
+  function errorOf(id) {
+    const p = plugin(id);
+    if (p?.error) return p.error;
+    const k = Object.keys(errors).find(k => k === id || k.startsWith(id + "/"));
+    return k ? errors[k] : "";
+  }
+
+  // On-screen parts per plugin, for the State object's api.active.
+  property var seen: ({})
+  function count(id, d) { seen = Object.assign({}, seen, { [id]: Math.max(0, (seen[id] ?? 0) + d) }); }
+
+  function validate(dir, m) {
+    const id = dir.replace(/\/$/, "").split("/").pop();
+    const p = { id, name: m?.name || id, dir, error: "", items: [], state: "" };
+    const rel = s => typeof s === "string" && /^[\w.\/-]+\.qml$/.test(s) && !s.split("/").includes("..");
+    if (!m || typeof m !== "object") { p.error = "plugin.json is not valid JSON"; return p; }
+    if (m.id !== undefined && m.id !== id) { p.error = `id "${m.id}" does not match the folder name`; return p; }
+    if (m.api !== root.apiVersion) { p.error = `api ${m.api ?? "(none)"} is not supported (irori has ${root.apiVersion})`; return p; }
+    if (m.state !== undefined) {
+      if (!rel(m.state)) { p.error = `state: "${m.state}" is not a .qml file in the plugin`; return p; }
+      p.state = "file://" + dir + m.state;
+    }
+    for (const it of Array.isArray(m.items) ? m.items : []) {
+      const where = ["left", "center", "right"].includes(it.island);
+      if (!["island", "tile", "panel"].includes(it.kind)) { p.error = `unknown kind "${it.kind}"`; return p; }
+      if (typeof it.name !== "string" || !/^[\w .-]+$/.test(it.name)) { p.error = `bad name "${it.name}"`; return p; }
+      if (it.kind !== "tile" && !where) { p.error = `${it.name}: island must be left, center or right`; return p; }
+      if (!rel(it.source)) { p.error = `${it.name}: source must be a .qml file in the plugin`; return p; }
+      p.items.push({
+        kind: it.kind, name: it.name, key: id + "/" + it.name, plugin: id,
+        island: it.kind === "tile" ? "right" : it.island, url: "file://" + dir + it.source,
+        panel: typeof it.panel === "string" ? id + "/" + it.panel : "",
+        keys: it.keys === true, held: it.held === true
+      });
+    }
+    if (!p.items.length) p.error = "no items";
+    return p;
+  }
+
+  function rescan() { errors = ({}); scan.running = true; }
+  Process {
+    id: scan
+    running: !root.off
+    // One line per folder: its path, a tab, then plugin.json on one line ("" if unreadable).
+    command: ["sh", "-c", `for d in "$1"/*/; do [ -f "$d/plugin.json" ] || continue
+      printf '%s\\t' "$d"; jq -c . "$d/plugin.json" 2>/dev/null || echo; done`, "sh", root.dir]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const out = [];
+        for (const line of text.split("\n")) {
+          if (!line.includes("\t")) continue;
+          const [d, json] = [line.slice(0, line.indexOf("\t")), line.slice(line.indexOf("\t") + 1)];
+          let m = null;
+          try { m = JSON.parse(json); } catch (e) {}
+          out.push(root.validate(d, m));
+        }
+        root.found = out.sort((a, b) => a.id.localeCompare(b.id));
+      }
+    }
+  }
+
+  // One State object per enabled plugin that declares one, shared by all its parts and monitors.
+  property var states: ({})
+  function stateOf(id) { return states[id] ?? null; }
+  Instantiator {
+    model: root.found.filter(p => !p.error && p.state && root.isOn(p.id))
+    delegate: QtObject {
+      id: holder
+      required property var modelData
+      property var api: PluginApi { pluginId: holder.modelData.id; active: (root.seen[holder.modelData.id] ?? 0) > 0 }
+      property var obj: null
+      Component.onCompleted: {
+        const c = Qt.createComponent(modelData.state);
+        if (c.status !== Component.Ready) { root.report(modelData.id, modelData.state); return; }
+        obj = c.createObject(holder, { api });
+        if (!obj) root.report(modelData.id, modelData.state);
+        else root.states = Object.assign({}, root.states, { [modelData.id]: obj });
+      }
+      Component.onDestruction: {
+        const s = Object.assign({}, root.states);
+        delete s[modelData.id];
+        root.states = s;
+        obj?.destroy();
+      }
+    }
+  }
+}

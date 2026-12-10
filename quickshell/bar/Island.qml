@@ -9,6 +9,7 @@ import qs
 Item {
   id: island
   property bool show: true
+  property string monitorName: ""   // for plugin elements (api.monitor)
   property int edge: 0
   property int leftPad: 12
   property int rightPad: 12

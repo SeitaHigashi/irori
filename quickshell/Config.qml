@@ -85,6 +85,9 @@ Singleton {
       property string calDateProp: "Date"
       property string calTitleProp: "Name"
       property string calInterval: "5 min"
+      // Plugins: id -> on (missing = off), and each plugin's own settings (id -> { key: value })
+      property var plugins: ({})
+      property var pluginSettings: ({})
     }
   }
 
@@ -92,11 +95,18 @@ Singleton {
   function setIsland(name, on) { root.set("islands", Object.assign({}, root.s.islands, { [name]: on })); }
 
   // Reorderable elements per group, in the default order (Settings > Islands lists these).
-  readonly property var defaults: ({
+  // Enabled plugins' elements and tiles ("<id>/<name>") follow the built-in ones, so they start last.
+  readonly property var builtins: ({
     "left": ["Workspaces", "Monitor name"],
     "center": ["Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
     "right": ["Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"],
     "tiles": ["Wi‑Fi", "Bluetooth", "Do Not Disturb", "Night Light", "Airplane", "Microphone", "Stay Awake"]
+  })
+  readonly property var defaults: ({
+    "left": builtins.left.concat(Plugins.keys("island", "left")),
+    "center": builtins.center.concat(Plugins.keys("island", "center")),
+    "right": builtins.right.concat(Plugins.keys("island", "right")),
+    "tiles": builtins.tiles.concat(Plugins.keys("tile"))
   })
   // The saved order of `group`: unknown names dropped, names it lacks (added later) at their default place.
   function ordered(group) {

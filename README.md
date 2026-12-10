@@ -55,7 +55,8 @@ layerrule = match:namespace qs-bar, blur on
 layerrule = match:namespace qs-bar, ignore_alpha 0.1
 ```
 
-IPC targets: `launcher`, `clipboard`, `capture`, `settings` (for example `qs ipc call settings toggle`).
+IPC targets: `launcher`, `clipboard`, `capture`, `settings` (for example `qs ipc call settings toggle`), and
+`plugins` (`toggle <id>/<panel>`, `rescan`).
 
 ## Settings
 
@@ -64,6 +65,53 @@ Control Center), or edit the file by hand: changes apply live. Caches go to `~/.
 
 The Notion calendar token is kept in `~/.config/qs/notion-token` or libsecret, never in settings.json.
 
+## Plugins
+
+A plugin is a folder in `~/.config/irori/plugins/<id>/` with a `plugin.json` and QML files. It can add island
+elements, Control Center tiles and panels that open under an island. New plugins are off: switch them on in
+Settings > Plugins. Plugins run with your rights, so install only ones you trust. `IRORI_NO_PLUGINS=1` starts
+the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodoro) for a complete one.
+
+```json
+{
+  "id": "pomodoro", "name": "Pomodoro", "api": 1,
+  "state": "State.qml",
+  "items": [
+    { "kind": "island", "island": "right", "name": "Pomodoro", "source": "Widget.qml", "panel": "Timer" },
+    { "kind": "tile", "name": "Pomodoro", "source": "Tile.qml" },
+    { "kind": "panel", "island": "right", "name": "Timer", "source": "Panel.qml", "keys": false, "held": false }
+  ]
+}
+```
+
+- `id` must match the folder name. `island` is `left`, `center` or `right`.
+- `island` items show in the island and in Settings > Islands, where they can be reordered and hidden. With
+  `panel`, a click toggles that panel. An element can set `shown: false` to hide itself.
+- `tile` items give `code` (a Material Design Icons code point in the Nerd Font), `on`, `sub` and `toggle()`;
+  irori draws the tile.
+- `panel` items open under their island, 260–560px wide. `keys: true` gives them the keyboard (Esc closes),
+  `held: true` keeps them open without hover. Open one with `qs ipc call plugins toggle pomodoro/Timer`.
+- `state` (optional) is one object shared by all of the plugin's parts on every monitor.
+
+Every part declares `required property var api`:
+
+| Member | Meaning |
+| --- | --- |
+| `active` | The part is on screen. Run timers and processes only while it is true. |
+| `compact`, `vertical` | The island shows its Peek form; the element sits in the 40px Vertical column. |
+| `theme` | `accent`, `fg`, `fgDim`, `subtle`, `outline`, `font`, `mono`, `radius`, `animMs`, `islandHeight` |
+| `settings`, `set(key, value)` | The plugin's own settings (`pluginSettings.<id>` in settings.json). |
+| `state` | The plugin's `state` object, if any. |
+| `togglePanel(name)`, `openPanel(name)`, `closePanel()` | The plugin's panels (name defaults to the element's `panel`). |
+| `panelOpen` | The element's panel is open. |
+| `peek()` | Shows the part's island for the Peek duration. Call it when something changes, not on a timer. |
+| `dir`, `monitor` | The plugin folder and the monitor name. |
+
+Power: parts of a plugin that is off are never created, a panel exists only while it is open, and a tile only
+while the Control Center is open. Island elements stay loaded, so tick only while `api.active`; prefer
+events (`--watch` style commands, D-Bus, `FileView.watchChanges`) to polling. Plugin list changes apply on
+Rescan; edits to a plugin's QML apply after the shell restarts.
+
 ## Layout
 
 ```
@@ -71,6 +119,7 @@ quickshell/          the shell
   shell.qml          entry point
   Theme.qml          design tokens
   Config.qml         settings (reads and writes settings.json)
+  Plugins.qml        plugin loader; PluginApi.qml is what a plugin sees
   state/             event bus (Peek)
   services/          singletons (audio, notifications, media, theme generation, ...)
   bar/               windows and islands
@@ -79,6 +128,7 @@ quickshell/          the shell
 qs-dev.nix           dev VM (guest NixOS config)
 hyprland.conf        Hyprland config for the dev VM (mod = ALT)
 flake.nix            nixosConfigurations.qs-dev
+examples/plugins/    sample plugins
 ```
 
 ## Development

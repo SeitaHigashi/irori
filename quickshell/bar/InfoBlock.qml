@@ -57,6 +57,8 @@ Island {
       anchors.verticalCenter: parent?.verticalCenter
       sourceComponent: root.parts[modelData] ?? null
       visible: item?.shown ?? false   // each part sets `shown`
+      // A plugin element ("<id>/<name>") is a PluginElement instead.
+      Component.onCompleted: if (!root.parts[modelData]) setSource(Qt.resolvedUrl("PluginElement.qml"), { key: modelData, island: root })
     }
   }
   readonly property var parts: ({
