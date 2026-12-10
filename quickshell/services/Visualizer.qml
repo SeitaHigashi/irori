@@ -18,8 +18,9 @@ Singleton {
   readonly property real amp: ({ Low: 3, Medium: 5, High: 8 })[Config.s.vizAmp] ?? 5   // px
   readonly property int fps: Config.s.vizFps
   property var vals: []   // 0..1, smoothed; [] = flat
+  property var smooth: []   // unquantized smoothing state
 
-  onActiveChanged: if (!active) vals = []
+  onActiveChanged: if (!active) vals = smooth = []
 
   Process {
     running: root.active
@@ -40,8 +41,12 @@ EOF`]
       onRead: line => {
         const t = line.split(";").filter(s => s !== "").map(s => Math.min(1, s / 100));
         if (t.length < 2) return;
-        const v = root.vals.length === t.length ? root.vals : t.map(() => 0);
-        root.vals = t.map((x, i) => v[i] + (x - v[i]) * 0.5);
+        const v = root.smooth.length === t.length ? root.smooth : t.map(() => 0);
+        root.smooth = t.map((x, i) => v[i] + (x - v[i]) * 0.5);
+        // Redraw only when the wave moves by a visible amount (1/32 of the amplitude, under 0.3px):
+        // a steady or silent signal stops repainting the island instead of redrawing the same shape.
+        const q = root.smooth.map(x => Math.round(x * 32) / 32);
+        if (q.length !== root.vals.length || q.some((x, i) => x !== root.vals[i])) root.vals = q;
       }
     }
   }
