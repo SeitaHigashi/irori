@@ -12,7 +12,7 @@ Item {
   id: root
   property bool open: false
   signal closeRequested()
-  signal panelRequested(string name)   // "picker" from the Appearance link row
+  signal panelRequested(string name)   // "picker" (Appearance link row), "control-edit" (Islands)
 
   width: 820
   implicitHeight: 780 - Theme.islandHeight - 1
@@ -249,6 +249,26 @@ Item {
       IslandOrder { width: islandCols.colW; group: "left"; title: "LEFT" }
       IslandOrder { width: islandCols.colW; group: "center"; title: "CENTER" }
       IslandOrder { width: islandCols.colW; group: "right"; title: "RIGHT"; head: ["REC"]; tail: ["Power"]; noSwitch: ["Clock"] }
+    }
+    Item {
+      visible: root.sec === "Islands"
+      width: parent.width
+      height: 56
+      Rectangle { y: 6; width: parent.width; height: 1; color: Theme.outline }
+      Column {
+        y: 16
+        spacing: 2
+        Label { text: "Control Center tiles"; font.pixelSize: 13; font.weight: Font.Medium }
+        Label { text: "Reorder and hide tiles in the Control Center itself"; font.pixelSize: 11; color: Theme.fgDim }
+      }
+      Rectangle {
+        anchors.right: parent.right
+        y: 18
+        width: editLbl.implicitWidth + 24; height: 30; radius: 8
+        color: Theme.subtle
+        Label { id: editLbl; anchors.centerIn: parent; text: "Edit"; font.pixelSize: 12 }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("control-edit") }
+      }
     }
 
     // Notion calendar (formerly its own panel behind the calendar's gear), under the Integrations rows.

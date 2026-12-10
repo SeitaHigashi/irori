@@ -250,7 +250,11 @@ PanelWindow {
           x: Math.round((parent.width - width) / 2)
           open: bar.popup === "settings"
           onCloseRequested: bar.popup = ""
-          onPanelRequested: name => bar.popup = name
+          // "control-edit": the Control Center, straight into edit mode.
+          onPanelRequested: name => {
+            bar.popup = name === "control-edit" ? "control" : name;
+            if (name === "control-edit") controlCenter.editing = true;
+          }
         }
       ]
     }
