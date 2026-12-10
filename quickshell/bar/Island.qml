@@ -14,6 +14,7 @@ Item {
   property int rightPad: 12
   property alias spacing: row.spacing
   default property alias content: row.data
+  readonly property alias contentRow: row   // InfoBlock reorders its children
   property alias panels: holder.data
 
   readonly property Item openPanel: {

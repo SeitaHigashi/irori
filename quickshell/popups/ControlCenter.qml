@@ -6,14 +6,46 @@ import qs.bar
 import qs.services
 
 // Opened by clicking the right island: quick toggles, volume / brightness, battery, power profile.
-// The gear in its header opens irori Settings.
+// The gear in its header opens irori Settings; the pencil turns on edit mode (reorder / hide).
 Popup {
   id: root
   signal settingsRequested()
   width: 340
   spacing: 12
 
-  onOpenChanged: if (open) Controls.refreshBrightness()
+  onOpenChanged: if (open) Controls.refreshBrightness(); else editing = false
+
+  // Edit mode (the pencil): tiles are dragged to reorder and hidden with their minus badge, the
+  // rows below get switches. Bar keeps the right island up and takes Esc while it is on.
+  property bool editing: false
+  onEditingChanged: if (editing) keys.forceActiveFocus()
+  Item { id: keys; width: 0; height: 0; Keys.onEscapePressed: root.editing = false }
+  readonly property var rowNames: ["Speakers", "Brightness", "Audio visualizer", "Battery", "Power profile"]
+  function reset() {
+    Config.resetOrder("tiles");
+    Config.set("controls", {});
+  }
+
+  // Tile state by name (Config.defaults.tiles).
+  function info(name) {
+    switch (name) {
+    case "Wi‑Fi": return { code: Controls.wifiOn ? 0xF05A9 : 0xF05AA, on: Controls.wifiOn,
+      sub: !Controls.wifiOn ? "Off" : Network.isWifi ? Network.label : "Not connected", toggle: () => Controls.setWifi(!Controls.wifiOn) };
+    case "Bluetooth": return { code: Controls.btOn ? 0xF00AF : 0xF00B2, on: Controls.btOn,
+      sub: !Controls.bt ? "No adapter" : !Controls.btOn ? "Off" : Controls.btDevice || "On", toggle: () => Controls.setBt(!Controls.btOn) };
+    case "Do Not Disturb": return { code: 0xF0F65, on: Notifications.dnd, sub: Notifications.dnd ? "On" : "Off",
+      toggle: () => Notifications.setDnd(!Notifications.dnd) };
+    case "Night Light": return { code: 0xF0599, on: Controls.night, sub: Controls.night ? Controls.nightK + "K" : "Off",
+      toggle: () => Controls.night = !Controls.night };
+    case "Airplane": return { code: 0xF001D, on: Controls.airplane, sub: Controls.airplane ? "On" : "Off",
+      toggle: () => Controls.setAirplane(!Controls.airplane) };
+    case "Microphone": return { code: Audio.micOn ? 0xF036C : 0xF036D, on: Audio.micOn,
+      sub: !Audio.source ? "No input" : Audio.micOn ? (Audio.source.description || "On") : "Muted", toggle: () => Audio.setMic(!Audio.micOn) };
+    case "Stay Awake": return { code: 0xF0176, on: Controls.inhibit,
+      sub: Controls.awake ? "On" : Controls.awakeMedia ? "Playing" : "Off", toggle: () => Controls.awake = !Controls.awake };
+    }
+    return { code: 0, on: false, sub: "", toggle: () => {} };
+  }
 
   component Tile: Rectangle {
     id: tile
@@ -21,22 +53,38 @@ Popup {
     property string label
     property string sub
     property bool on
-    property bool wide: false
+    property bool editing: false
     signal toggled()
-    width: wide ? grid.width : (grid.width - grid.spacing) / 2
+    signal hideClicked()
+    readonly property bool lit: on && !editing
     height: 48
     radius: 10
-    color: on ? Theme.accent : Theme.subtle
-    Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: tile.code; font.pixelSize: 16; color: tile.on ? "white" : Theme.fg }
+    color: lit ? Theme.accent : Theme.subtle
+    border.width: editing ? 1 : 0
+    border.color: Qt.rgba(0, 0, 0, 0.18)
+    Icon { visible: tile.editing; x: 6; anchors.verticalCenter: parent.verticalCenter; code: 0xF01DD; font.pixelSize: 14; color: Theme.fgDim }   // drag-vertical
+    Icon { x: tile.editing ? 22 : 12; anchors.verticalCenter: parent.verticalCenter; code: tile.code; font.pixelSize: 16; color: tile.lit ? "white" : tile.on ? Theme.accent : Theme.fg }
     Column {
-      x: 38
+      x: tile.editing ? 46 : 38
       width: parent.width - x - 10
       anchors.verticalCenter: parent.verticalCenter
       spacing: 1
-      Label { text: tile.label; font.pixelSize: 12; font.weight: Font.DemiBold; color: tile.on ? "white" : Theme.fg }
-      Label { width: parent.width; elide: Text.ElideRight; text: tile.sub; font.pixelSize: 11; color: tile.on ? Qt.rgba(1, 1, 1, 0.8) : Theme.fgDim }
+      Label { text: tile.label; font.pixelSize: 12; font.weight: Font.DemiBold; color: tile.lit ? "white" : Theme.fg }
+      Label { width: parent.width; elide: Text.ElideRight; text: tile.sub; font.pixelSize: 11; color: tile.lit ? Qt.rgba(1, 1, 1, 0.8) : Theme.fgDim }
     }
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.toggled() }
+    MouseArea { anchors.fill: parent; enabled: !tile.editing; cursorShape: Qt.PointingHandCursor; onClicked: tile.toggled() }
+    // Minus badge: hides the tile (edit mode only).
+    Rectangle {
+      visible: tile.editing
+      x: parent.width - width + 6
+      y: -6
+      z: 3
+      width: 20; height: 20; radius: 10
+      color: "white"
+      border.color: Qt.rgba(0, 0, 0, 0.14)
+      Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: 12 }   // minus
+      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.hideClicked() }
+    }
   }
 
   component Slider: Column {
@@ -83,86 +131,180 @@ Popup {
     width: parent.width
     height: 28
     Label { anchors.verticalCenter: parent.verticalCenter; text: "irori"; font.pixelSize: 13; font.weight: Font.DemiBold }
-    Rectangle {
+    Row {
       anchors.right: parent.right
-      width: 28; height: 28; radius: 8
-      color: Theme.subtle
-      Icon { anchors.centerIn: parent; code: 0xF0493; font.pixelSize: 14 }
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.settingsRequested() }
+      spacing: 6
+      // Edit mode: Reset and Done; otherwise the pencil that starts it.
+      Rectangle {
+        visible: root.editing
+        width: resetLbl.implicitWidth + 16; height: 28; radius: 8
+        color: "transparent"
+        Label { id: resetLbl; anchors.centerIn: parent; text: "Reset"; font.pixelSize: 12; color: Theme.fgDim }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.reset() }
+      }
+      Rectangle {
+        visible: root.editing
+        width: doneLbl.implicitWidth + 24; height: 28; radius: 8
+        color: Theme.accent
+        Label { id: doneLbl; anchors.centerIn: parent; text: "Done"; font.pixelSize: 12; font.weight: Font.DemiBold; color: "white" }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editing = false }
+      }
+      Rectangle {
+        visible: !root.editing
+        width: 28; height: 28; radius: 8
+        color: Theme.subtle
+        Icon { anchors.centerIn: parent; code: 0xF03EB; font.pixelSize: 14 }   // pencil
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editing = true }
+      }
+      Rectangle {
+        width: 28; height: 28; radius: 8
+        color: Theme.subtle
+        Icon { anchors.centerIn: parent; code: 0xF0493; font.pixelSize: 14 }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.settingsRequested() }
+      }
     }
   }
 
-  // Tiles: a 2-column grid, then the seventh full width under it, 8px apart like the grid.
-  Column {
+  // Tiles in the user's order, two per row; an odd last one spans both columns. Placed by hand
+  // (not a Grid) so a dragged tile can float while the others slide into their new slots.
+  Item {
+    id: tiles
+    readonly property int gap: 8
+    readonly property int tileH: 48
+    readonly property real colW: (width - gap) / 2
+    property var temp: null   // shown tiles' order while one is dragged
+    readonly property var shown: temp ?? Config.ordered("tiles").filter(n => Config.control(n))
     width: parent.width
-    spacing: 8
-    Grid {
-      id: grid
-      width: parent.width
-      columns: 2
-      spacing: 8
+    height: Math.ceil(shown.length / 2) * (tileH + gap) - gap
+
+    function slotX(i) { return i % 2 * (colW + gap); }
+    function slotY(i) { return Math.floor(i / 2) * (tileH + gap); }
+    function slotW(i) { return i === shown.length - 1 && i % 2 === 0 ? width : colW; }
+    // Drop: the shown tiles take their new places among the slots of all tiles (hidden ones stay put).
+    function commit() {
+      if (!temp) return;
+      const all = Config.ordered("tiles");
+      const queue = temp.slice();
+      const next = all.map(n => Config.control(n) ? queue.shift() : n);
+      if (next.join() !== all.join()) Config.setOrder("tiles", next);
+      temp = null;
+    }
+
+    Repeater {
+      model: Config.defaults.tiles
       Tile {
-        code: Controls.wifiOn ? 0xF05A9 : 0xF05AA
-        label: "Wi‑Fi"
-        on: Controls.wifiOn
-        sub: !on ? "Off" : Network.isWifi ? Network.label : "Not connected"
-        onToggled: Controls.setWifi(!on)
-      }
-      Tile {
-        code: Controls.btOn ? 0xF00AF : 0xF00B2
-        label: "Bluetooth"
-        on: Controls.btOn
-        sub: !Controls.bt ? "No adapter" : !on ? "Off" : Controls.btDevice || "On"
-        onToggled: Controls.setBt(!on)
-      }
-      Tile {
-        code: 0xF0F65
-        label: "Do Not Disturb"
-        on: Notifications.dnd
-        sub: on ? "On" : "Off"
-        onToggled: Notifications.setDnd(!on)
-      }
-      Tile {
-        code: 0xF0599
-        label: "Night Light"
-        on: Controls.night
-        sub: on ? Controls.nightK + "K" : "Off"
-        onToggled: Controls.night = !on
-      }
-      Tile {
-        code: 0xF001D
-        label: "Airplane"
-        on: Controls.airplane
-        sub: on ? "On" : "Off"
-        onToggled: Controls.setAirplane(!on)
-      }
-      Tile {
-        code: Audio.micOn ? 0xF036C : 0xF036D
-        label: "Microphone"
-        on: Audio.micOn
-        sub: !Audio.source ? "No input" : on ? (Audio.source.description || "On") : "Muted"
-        onToggled: Audio.setMic(!on)
+        id: tile
+        required property string modelData
+        readonly property int slot: tiles.shown.indexOf(modelData)
+        readonly property bool dragging: dragArea.drag.active
+        readonly property var d: root.info(modelData)
+        visible: slot >= 0
+        x: tiles.slotX(slot)
+        y: tiles.slotY(slot)
+        z: dragging ? 2 : 0
+        width: tiles.slotW(slot)
+        Behavior on x { enabled: !tile.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
+        Behavior on y { enabled: !tile.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
+        label: modelData
+        code: d.code
+        on: d.on
+        sub: d.sub
+        editing: root.editing
+        onToggled: d.toggle()
+        onHideClicked: Config.setControl(modelData, false)
+
+        MouseArea {
+          id: dragArea
+          anchors.fill: parent
+          enabled: root.editing
+          cursorShape: tile.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+          drag.target: tile
+          drag.minimumX: 0
+          drag.maximumX: tiles.width - tile.width
+          drag.minimumY: 0
+          drag.maximumY: tiles.height - tile.height
+          onPositionChanged: {
+            if (!drag.active) return;
+            const list = tiles.shown;
+            const col = tile.x + tile.width / 2 > tiles.width / 2 ? 1 : 0;
+            const row = Math.round(tile.y / (tiles.tileH + tiles.gap));
+            const at = Math.max(0, Math.min(list.length - 1, row * 2 + col));
+            const o = list.filter(n => n !== tile.modelData);
+            o.splice(at, 0, tile.modelData);
+            if (o.join() !== list.join()) tiles.temp = o;
+          }
+          onReleased: {
+            tiles.commit();
+            tile.x = Qt.binding(() => tiles.slotX(tile.slot));
+            tile.y = Qt.binding(() => tiles.slotY(tile.slot));
+          }
+        }
       }
     }
-    // In the Grid it would widen the first column and push the second off the panel.
-    Tile {
-      wide: true
-      code: 0xF0176
-      label: "Stay Awake"
-      on: Controls.inhibit
-      sub: Controls.awake ? "On" : Controls.awakeMedia ? "Playing" : "Off"
-      onToggled: Controls.awake = !Controls.awake
+  }
+
+  // Edit mode: hidden tiles, each a chip that brings it back at the end.
+  Column {
+    id: hiddenCol
+    readonly property var hidden: Config.ordered("tiles").filter(n => !Config.control(n))
+    visible: root.editing && hidden.length > 0
+    width: parent.width
+    spacing: 6
+    Label { text: "HIDDEN"; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.66; color: Theme.fgDim }
+    Flow {
+      width: parent.width
+      spacing: 6
+      Repeater {
+        model: hiddenCol.hidden
+        Rectangle {
+          id: chip
+          required property string modelData
+          width: chipRow.implicitWidth + 18; height: 30; radius: 9
+          color: "transparent"
+          border.color: Qt.rgba(0, 0, 0, 0.25)
+          Row {
+            id: chipRow
+            anchors.centerIn: parent
+            spacing: 6
+            Icon { code: 0xF0415; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }   // plus
+            Label { text: chip.modelData; font.pixelSize: 12; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
+          }
+          MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+              Config.setOrder("tiles", Config.ordered("tiles").filter(n => n !== chip.modelData).concat([chip.modelData]));
+              Config.setControl(chip.modelData, true);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Edit mode: the rows under the tiles, each with a switch (their order is fixed).
+  Repeater {
+    model: root.editing ? root.rowNames.filter(n => n !== "Brightness" || Controls.brightness >= 0 || !Config.control(n)) : []
+    Item {
+      id: er
+      required property string modelData
+      readonly property bool on: Config.control(modelData)
+      width: parent.width
+      height: 28
+      Label { anchors.verticalCenter: parent.verticalCenter; text: er.modelData; font.pixelSize: 12; font.weight: Font.DemiBold; color: er.on ? Theme.fg : Theme.fgDim }
+      Switch { anchors { right: parent.right; verticalCenter: parent.verticalCenter } on: er.on; onToggled: Config.setControl(er.modelData, !on) }
     }
   }
 
   Slider {
+    visible: !root.editing && Config.control("Speakers")
     label: "Speakers"
     code: 0xF057E
     value: Audio.percent
     onMoved: v => Audio.setVolume(v)
   }
   Slider {
-    visible: Controls.brightness >= 0
+    visible: !root.editing && Config.control("Brightness") && Controls.brightness >= 0
     label: "Brightness"
     code: 0xF00DF
     value: Controls.brightness
@@ -170,16 +312,20 @@ Popup {
   }
 
   Item {
+    visible: !root.editing && Config.control("Audio visualizer")
     width: parent.width
     height: 26
     Label { anchors.verticalCenter: parent.verticalCenter; text: "Audio visualizer"; font.pixelSize: 12; font.weight: Font.DemiBold }
     Switch { anchors.right: parent.right; on: Config.s.visualizer; onToggled: Config.set("visualizer", !on) }
   }
 
-  Rectangle { width: parent.width; height: 1; color: Theme.outline }
+  Rectangle {
+    visible: !root.editing && ((Battery.present && Config.control("Battery")) || Config.control("Power profile"))
+    width: parent.width; height: 1; color: Theme.outline
+  }
 
   Item {
-    visible: Battery.present
+    visible: !root.editing && Battery.present && Config.control("Battery")
     width: parent.width
     height: 16
     Label { text: "Battery " + Battery.percent + "%"; font.pixelSize: 12; font.weight: Font.DemiBold }
@@ -187,6 +333,7 @@ Popup {
   }
 
   Rectangle {
+    visible: !root.editing && Config.control("Power profile")
     width: parent.width
     height: 34
     radius: 9

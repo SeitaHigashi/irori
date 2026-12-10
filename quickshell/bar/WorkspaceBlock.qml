@@ -31,29 +31,14 @@ Island {
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
+    // Workspaces and the monitor name in the user's order (Settings > Islands), one Loader each;
+    // Peek's "prev → active" follows them (only one set shows at a time).
     Repeater {
-      model: root.compact || !Config.island("Workspaces") ? [] : root.list
-
-      Rectangle {
-        required property var modelData
-        width: 22; height: 22; radius: 11
-        color: modelData.active ? Theme.accent : modelData.used ? Qt.rgba(0, 0, 0, 0.07) : "transparent"
-        border.width: 1
-        border.color: modelData.active ? Theme.accent : modelData.used ? "transparent" : Qt.rgba(0, 0, 0, 0.25)
-
-        Label {
-          anchors.centerIn: parent
-          text: parent.modelData.id
-          font.pixelSize: 11
-          font.weight: Font.DemiBold
-          color: parent.modelData.active ? "white" : parent.modelData.used ? "#222222" : Theme.fgDim
-        }
-        MouseArea {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
-          // The active dot opens the workspace overview; the others switch as before.
-          onClicked: parent.modelData.active ? root.overviewClicked() : Workspaces.go(parent.modelData.id)
-        }
+      model: Config.ordered("left")
+      Loader {
+        required property string modelData
+        sourceComponent: root.parts[modelData] ?? null
+        visible: item?.shown ?? false   // each part sets `shown`
       }
     }
 
@@ -76,10 +61,49 @@ Island {
         color: "white"
       }
     }
+  }
 
-    // Turned 90° in the column, where it would not fit across.
+  readonly property var parts: ({ "Workspaces": partWorkspaces, "Monitor name": partMonitor })
+  Component {
+    id: partWorkspaces
+    Grid {
+      property bool shown: !root.compact && Config.island("Workspaces")
+      columns: root.vertical ? 1 : 99
+      spacing: 6
+      horizontalItemAlignment: Grid.AlignHCenter
+      verticalItemAlignment: Grid.AlignVCenter
+      Repeater {
+        model: root.compact || !Config.island("Workspaces") ? [] : root.list
+
+        Rectangle {
+          required property var modelData
+          width: 22; height: 22; radius: 11
+          color: modelData.active ? Theme.accent : modelData.used ? Qt.rgba(0, 0, 0, 0.07) : "transparent"
+          border.width: 1
+          border.color: modelData.active ? Theme.accent : modelData.used ? "transparent" : Qt.rgba(0, 0, 0, 0.25)
+
+          Label {
+            anchors.centerIn: parent
+            text: parent.modelData.id
+            font.pixelSize: 11
+            font.weight: Font.DemiBold
+            color: parent.modelData.active ? "white" : parent.modelData.used ? "#222222" : Theme.fgDim
+          }
+          MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            // The active dot opens the workspace overview; the others switch as before.
+            onClicked: parent.modelData.active ? root.overviewClicked() : Workspaces.go(parent.modelData.id)
+          }
+        }
+      }
+    }
+  }
+  // Turned 90° in the column, where it would not fit across.
+  Component {
+    id: partMonitor
     Item {
-      visible: !root.compact && Config.island("Monitor name")
+      property bool shown: !root.compact && Config.island("Monitor name")
       width: root.vertical ? monName.implicitHeight : monName.implicitWidth + 4
       height: root.vertical ? monName.implicitWidth + 4 : monName.implicitHeight
       Label {

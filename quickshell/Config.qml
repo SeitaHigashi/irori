@@ -61,6 +61,11 @@ Singleton {
       property string centerWidth: "Fit"   // or "1/3 screen": center island (and its visualizer) at least a third of the screen wide
       // Islands: element name -> shown (missing = shown)
       property var islands: ({})
+      // Element order per island ("left" / "center" / "right") and of the Control Center "tiles":
+      // names from `defaults` (missing = default order)
+      property var order: ({})
+      // Control Center tiles and rows: name -> shown (missing = shown)
+      property var controls: ({})
       // Media & visualizer
       property bool visualizer: true
       property string vizAmp: "Medium"
@@ -85,4 +90,31 @@ Singleton {
 
   function island(name) { return root.s.islands[name] !== false; }
   function setIsland(name, on) { root.set("islands", Object.assign({}, root.s.islands, { [name]: on })); }
+
+  // Reorderable elements per group, in the default order (Settings > Islands lists these).
+  readonly property var defaults: ({
+    "left": ["Workspaces", "Monitor name"],
+    "center": ["Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
+    "right": ["Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"],
+    "tiles": ["Wi‑Fi", "Bluetooth", "Do Not Disturb", "Night Light", "Airplane", "Microphone", "Stay Awake"]
+  })
+  // The saved order of `group`: unknown names dropped, names it lacks (added later) at their default place.
+  function ordered(group) {
+    const def = root.defaults[group];
+    const out = (root.s.order[group] ?? []).filter((n, i, a) => def.includes(n) && a.indexOf(n) === i);
+    def.forEach((n, i) => {
+      if (out.includes(n)) return;
+      const prev = def.slice(0, i).reverse().find(p => out.includes(p));
+      out.splice(prev === undefined ? 0 : out.indexOf(prev) + 1, 0, n);
+    });
+    return out;
+  }
+  function control(name) { return root.s.controls[name] !== false; }
+  function setControl(name, on) { root.set("controls", Object.assign({}, root.s.controls, { [name]: on })); }
+  function setOrder(group, list) { root.set("order", Object.assign({}, root.s.order, { [group]: list })); }
+  function resetOrder(group) {
+    const o = Object.assign({}, root.s.order);
+    delete o[group];
+    root.set("order", o);
+  }
 }

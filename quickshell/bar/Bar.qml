@@ -28,7 +28,7 @@ PanelWindow {
   WlrLayershell.namespace: "qs-bar"
   WlrLayershell.layer: WlrLayer.Overlay
   // Grab keys only while a keyboard-driven panel is open; OnDemand misses the click that opened it.
-  readonly property bool wantsKeys: keyPopups.includes(popup)
+  readonly property bool wantsKeys: keyPopups.includes(popup) || ccEditing
   WlrLayershell.keyboardFocus: wantsKeys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
   property bool shown: false
@@ -51,6 +51,10 @@ PanelWindow {
   // An island revealed from a side edge keeps only itself up, not the whole bar.
   // A function, not a property: as a property `held` could read it stale when hover flips and latch `shown`.
   function sideOnly() { return !shown && ((revL.shown && over(left)) || (revR.shown && over(right))); }
+  // Control Center edit mode keeps its island up, so a drag can't fold the panel away: the hide timer
+  // waits for it to end (not `held`, which would loop through `shown`); revR covers Per island and
+  // the side-edge reveal.
+  readonly property bool ccEditing: popup === "control" && controlCenter.editing
   readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup)
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
@@ -106,6 +110,7 @@ PanelWindow {
     popups: bar.rightPopups
     held: (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
       || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
+      || bar.ccEditing
   }
   readonly property bool shownL: perIsland ? revL.shown : shown || revL.shown
   readonly property bool shownC: perIsland ? revC.shown : shown
@@ -119,8 +124,9 @@ PanelWindow {
   Timer {
     id: hideTimer
     interval: Theme.hideMs
-    onTriggered: { bar.shown = false; bar.popup = ""; }
+    onTriggered: { if (!bar.ccEditing) { bar.shown = false; bar.popup = ""; } }
   }
+  onCcEditingChanged: if (!ccEditing && !held && !perIsland && shown) hideTimer.restart()
   // Picker closes once the cursor has left both it and its opener button.
   readonly property bool pickerHeld: popup === "picker" && (picker.hovered || center.wallpaperHover)
   onPickerHeldChanged: if (pickerHeld) pickerTimer.stop(); else if (popup === "picker") pickerTimer.restart();
@@ -246,7 +252,11 @@ PanelWindow {
           x: Math.round((parent.width - width) / 2)
           open: bar.popup === "settings"
           onCloseRequested: bar.popup = ""
-          onPanelRequested: name => bar.popup = name
+          // "control-edit": the Control Center, straight into edit mode.
+          onPanelRequested: name => {
+            bar.popup = name === "control-edit" ? "control" : name;
+            if (name === "control-edit") controlCenter.editing = true;
+          }
         }
       ]
     }
@@ -266,6 +276,7 @@ PanelWindow {
 
       panels: [
         ControlCenter {
+          id: controlCenter
           x: parent.width - width
           open: bar.popup === "control"
           onSettingsRequested: bar.popup = "settings"
