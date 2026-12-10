@@ -58,7 +58,6 @@ Island {
     }
   }
 
-  // Declared in the horizontal order; arrange() reverses it for the column.
   Grid {
     id: grid
     anchors.verticalCenter: parent.verticalCenter
@@ -70,10 +69,40 @@ Island {
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
-    // Recording: bare "● REC mm:ss" while hidden, a chip opening the details when shown.
+    // One Loader per element, in the user's order (Settings > Islands; REC first, power last),
+    // reversed in the column. A new order rebuilds the Loaders; nothing is reparented.
+    Repeater {
+      model: root.vertical ? root.slots.slice().reverse() : root.slots
+      Loader {
+        required property string modelData
+        sourceComponent: root.parts[modelData] ?? null
+        visible: item?.shown ?? false   // each part sets `shown`
+      }
+    }
+  }
+
+  readonly property var slots: ["REC"].concat(Config.ordered("right"), ["Power"])
+  readonly property var parts: ({
+    "REC": partRec,
+    "Stay awake": partStayAwake,
+    "Privacy indicators": partPrivacyIndicators,
+    "System tray": partSystemTray,
+    "Input method": partInputMethod,
+    "Network": partNetwork,
+    "Bluetooth": partBluetooth,
+    "Volume": partVolume,
+    "Battery": partBattery,
+    "Clock": partClock,
+    "Notifications": partNotifications,
+    "Power": partPower
+  })
+
+  // Recording: bare "● REC mm:ss" while hidden, a chip opening the details when shown.
+  Component {
+    id: partRec
     Rectangle {
       id: rec
-      visible: Capture.recording
+      property bool shown: Capture.recording
       readonly property bool chip: !root.recOnly
       readonly property bool open: root.popup === "rec"
       width: root.vertical ? 40 : recRow.implicitWidth + (chip ? 20 : 0)
@@ -93,72 +122,98 @@ Island {
       }
       MouseArea { anchors.fill: parent; enabled: parent.chip; cursorShape: Qt.PointingHandCursor; onClicked: root.recClicked() }
     }
+  }
 
-    // Stay Awake: a cup while idle is inhibited (only while the island is shown, never a peek).
+  // Stay Awake: a cup while idle is inhibited (only while the island is shown, never a peek).
+  Component {
+    id: partStayAwake
     Icon {
-      objectName: "Stay awake"
-      visible: !root.recOnly && Controls.inhibit && Config.island("Stay awake")
+      property bool shown: !root.recOnly && Controls.inhibit && Config.island("Stay awake")
       code: 0xF0176
       color: Theme.accent
     }
+  }
 
-    // Privacy: orange = microphone in use, red = camera / screen share. REC replaces it.
+  // Privacy: orange = microphone in use, red = camera / screen share. REC replaces it.
+  Component {
+    id: partPrivacyIndicators
     Row {
-      objectName: "Privacy indicators"
-      visible: !Capture.recording && (Privacy.mic || Privacy.video) && Config.island("Privacy indicators")
+      property bool shown: !Capture.recording && (Privacy.mic || Privacy.video) && Config.island("Privacy indicators")
       spacing: 4
       Rectangle { visible: Privacy.mic; width: 8; height: 8; radius: 4; color: "#D9822B" }
       Rectangle { visible: Privacy.video; width: 8; height: 8; radius: 4; color: root.red }
     }
+  }
 
-    Tray { objectName: "System tray"; visible: !root.recOnly && items.length > 0 && Config.island("System tray"); vertical: root.vertical }
+  Component {
+    id: partSystemTray
+    Tray { property bool shown: !root.recOnly && items.length > 0 && Config.island("System tray"); vertical: root.vertical }
+  }
 
+  Component {
+    id: partInputMethod
     Rectangle {
-      objectName: "Input method"
-      visible: !root.recOnly && Ime.present && Config.island("Input method")
+      property bool shown: !root.recOnly && Ime.present && Config.island("Input method")
       width: 20; height: 20; radius: 5
       color: "transparent"
       border.color: Qt.rgba(0, 0, 0, 0.3)
       Label { anchors.centerIn: parent; text: Ime.active ? "あ" : "A"; font.pixelSize: 11; font.weight: Font.DemiBold }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ime.toggle() }
     }
+  }
 
+  Component {
+    id: partNetwork
     Pair {
-      objectName: "Network"
-      visible: !root.recOnly && Config.island("Network")
+      property bool shown: !root.recOnly && Config.island("Network")
       code: !Network.connected ? 0xF092D
           : !Network.isWifi ? 0xF0200
           : [0xF091F, 0xF0922, 0xF0925, 0xF0928][Math.min(3, Math.floor(Network.strength / 25))]
       text: Network.label
     }
+  }
+
+  Component {
+    id: partBluetooth
     Icon {
-      objectName: "Bluetooth"
-      visible: !root.recOnly && Controls.btOn && Config.island("Bluetooth")
+      property bool shown: !root.recOnly && Controls.btOn && Config.island("Bluetooth")
       code: Controls.btDevice ? 0xF00B1 : 0xF00AF
     }
+  }
+
+  Component {
+    id: partVolume
     Pair {
-      objectName: "Volume"
-      visible: !root.recOnly && Config.island("Volume")
+      property bool shown: !root.recOnly && Config.island("Volume")
       code: Audio.muted ? 0xF075F : Audio.percent < 34 ? 0xF057F : Audio.percent < 67 ? 0xF0580 : 0xF057E
       text: Audio.ready ? Audio.percent + "%" : "—"
     }
+  }
+
+  Component {
+    id: partBattery
     Pair {
-      objectName: "Battery"
-      visible: !root.recOnly && Battery.present && Config.island("Battery")
+      property bool shown: !root.recOnly && Battery.present && Config.island("Battery")
       code: 0xF0079
       text: Battery.percent + "%"
     }
+  }
+
+  Component {
+    id: partClock
     Label {
-      objectName: "Clock"
+      property bool shown: true
       text: Qt.formatDateTime(clock.date, "HH:mm")
       font.family: Theme.mono
       font.pixelSize: 12
       font.weight: Font.Medium
     }
+  }
 
+  Component {
+    id: partNotifications
     IconBtn {
-      objectName: "Notifications"
-      visible: !root.recOnly && Config.island("Notifications")
+      property bool shown: !root.recOnly && Config.island("Notifications")
       code: 0xF009A
       on: root.popup === "notif"
       onClicked: root.bellClicked()
@@ -171,26 +226,12 @@ Island {
         Label { id: badge; anchors.centerIn: parent; text: Notifications.unread; font.pixelSize: 9; font.weight: Font.Bold; color: "white" }
       }
     }
-    IconBtn { code: 0xF0425; on: root.popup === "power"; onClicked: root.powerClicked() }
   }
 
-  // Grid lays its children out in list order: the user's order (Settings > Islands; REC and power
-  // keep their places), reversed in the column. Runs only when the order or the layout changes.
-  // Not before completion: the first read of Config (or its file) can fire onUserOrderChanged while
-  // the children are still being created, and a partial `declared` would drop the rest for good.
-  property bool ready: false
-  property var declared: []
-  readonly property var userOrder: Config.ordered("right")
-  function arrange() {
-    if (!ready) return;
-    if (declared.length === 0) declared = Array.from(grid.children);
-    else for (const it of grid.children) if (!declared.includes(it)) declared.push(it);   // never drop a child
-    const list = Config.arrange(declared, "right");
-    Config.restack(vertical ? list.reverse() : list);
+  Component {
+    id: partPower
+    IconBtn { property bool shown: true; code: 0xF0425; on: root.popup === "power"; onClicked: root.powerClicked() }
   }
-  Component.onCompleted: { ready = true; arrange(); }
-  onVerticalChanged: arrange()
-  onUserOrderChanged: arrange()
 
   MouseArea {
     parent: root

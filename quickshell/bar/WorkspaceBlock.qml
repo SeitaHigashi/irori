@@ -31,10 +31,43 @@ Island {
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
-    // Its own Grid so the Repeater's delegates move as one block when the order changes.
+    // Workspaces and the monitor name in the user's order (Settings > Islands), one Loader each;
+    // Peek's "prev → active" follows them (only one set shows at a time).
+    Repeater {
+      model: Config.ordered("left")
+      Loader {
+        required property string modelData
+        sourceComponent: root.parts[modelData] ?? null
+        visible: item?.shown ?? false   // each part sets `shown`
+      }
+    }
+
+    Label {
+      visible: root.compact
+      text: root.prevWs
+      font.pixelSize: 12
+      color: Theme.fgDim
+    }
+    Icon { visible: root.compact; code: root.vertical ? 0xF0045 : 0xF0054; font.pixelSize: 12 }
+    Rectangle {
+      visible: root.compact
+      width: 22; height: 22; radius: 11
+      color: Theme.accent
+      Label {
+        anchors.centerIn: parent
+        text: root.monitor?.activeWorkspace?.id ?? ""
+        font.pixelSize: 11
+        font.weight: Font.DemiBold
+        color: "white"
+      }
+    }
+  }
+
+  readonly property var parts: ({ "Workspaces": partWorkspaces, "Monitor name": partMonitor })
+  Component {
+    id: partWorkspaces
     Grid {
-      objectName: "Workspaces"
-      visible: !root.compact && Config.island("Workspaces")
+      property bool shown: !root.compact && Config.island("Workspaces")
       columns: root.vertical ? 1 : 99
       spacing: 6
       horizontalItemAlignment: Grid.AlignHCenter
@@ -65,31 +98,12 @@ Island {
         }
       }
     }
-
-    Label {
-      visible: root.compact
-      text: root.prevWs
-      font.pixelSize: 12
-      color: Theme.fgDim
-    }
-    Icon { visible: root.compact; code: root.vertical ? 0xF0045 : 0xF0054; font.pixelSize: 12 }
-    Rectangle {
-      visible: root.compact
-      width: 22; height: 22; radius: 11
-      color: Theme.accent
-      Label {
-        anchors.centerIn: parent
-        text: root.monitor?.activeWorkspace?.id ?? ""
-        font.pixelSize: 11
-        font.weight: Font.DemiBold
-        color: "white"
-      }
-    }
-
-    // Turned 90° in the column, where it would not fit across.
+  }
+  // Turned 90° in the column, where it would not fit across.
+  Component {
+    id: partMonitor
     Item {
-      objectName: "Monitor name"
-      visible: !root.compact && Config.island("Monitor name")
+      property bool shown: !root.compact && Config.island("Monitor name")
       width: root.vertical ? monName.implicitHeight : monName.implicitWidth + 4
       height: root.vertical ? monName.implicitWidth + 4 : monName.implicitHeight
       Label {
@@ -104,19 +118,4 @@ Island {
       }
     }
   }
-
-  // The user's order (Settings > Islands); Peek's "prev → active" keeps its place.
-  // Not before completion: the first read of Config (or its file) can fire onUserOrderChanged while
-  // the children are still being created, and a partial `declared` would drop the rest for good.
-  property bool ready: false
-  property var declared: []
-  readonly property var userOrder: Config.ordered("left")
-  function arrange() {
-    if (!ready) return;
-    if (declared.length === 0) declared = Array.from(grid.children);
-    else for (const it of grid.children) if (!declared.includes(it)) declared.push(it);   // never drop a child
-    Config.restack(Config.arrange(declared, "left"));
-  }
-  Component.onCompleted: { ready = true; arrange(); }
-  onUserOrderChanged: arrange()
 }

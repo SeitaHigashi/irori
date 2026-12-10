@@ -16,7 +16,7 @@ Island {
   signal clipboardClicked()
   signal captureClicked()
   signal mediaClicked()
-  readonly property bool wallpaperHover: wpHover.hovered
+  property bool wallpaperHover: false   // set by the wallpaper button's HoverHandler
   readonly property bool media: Media.player !== null && Config.island("Now playing")
 
   leftPad: compact ? 14 : 3
@@ -34,7 +34,6 @@ Island {
     width: text ? lbl.implicitWidth + 30 : 26
     height: 26
     radius: 9
-    anchors.verticalCenter: parent.verticalCenter
     color: on ? Theme.accent : Theme.subtle
     Row {
       anchors.centerIn: parent
@@ -45,118 +44,123 @@ Island {
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
 
-  // Openers (not shown in Peek) and the media group, each an item of its own so Settings > Islands
-  // can reorder them. Wallpaper opens on hover, the others on click.
-  Btn {
-    objectName: "Wallpaper button"
-    visible: !root.compact && Config.island("Wallpaper button")
-    code: 0xF02E9
-    on: root.popup === "picker"
-    onClicked: root.wallpaperHovered()
-    HoverHandler { id: wpHover; onHoveredChanged: if (hovered) root.wallpaperHovered() }
+  // Openers (not shown in Peek) and the media group, built in the user's order (Settings > Islands)
+  // by one Loader each: a new order rebuilds them, nothing is reparented. Each component says
+  // whether it is shown through `shown`, which its Loader follows. Wallpaper opens on hover.
+  Repeater {
+    model: root.userOrder
+    Loader {
+      required property string modelData
+      anchors.verticalCenter: parent?.verticalCenter
+      sourceComponent: root.parts[modelData] ?? null
+      visible: item?.shown ?? false   // each part sets `shown`
+    }
   }
-  Btn { objectName: "Launcher button"; visible: !root.compact && Config.island("Launcher button"); code: 0xF0349; on: root.popup === "launcher"; onClicked: root.launcherClicked() }
-  Btn { objectName: "Clipboard button"; visible: !root.compact && Config.island("Clipboard button"); code: 0xF014C; on: root.popup === "clipboard"; onClicked: root.clipboardClicked() }
-  Btn { objectName: "Capture button"; visible: !root.compact && Config.island("Capture button"); code: 0xF0100; on: root.popup === "capture"; onClicked: root.captureClicked() }
-  Btn {
-    objectName: "Date and calendar"
-    visible: !root.compact && Config.island("Date and calendar")
-    code: 0xF00F0
-    text: Qt.locale("en_US").toString(clock.date, "ddd M/d")
-    on: root.popup === "calendar"
-    onClicked: root.calendarClicked()
+  readonly property var parts: ({
+    "Wallpaper button": wallpaperBtn, "Launcher button": launcherBtn, "Clipboard button": clipboardBtn,
+    "Capture button": captureBtn, "Date and calendar": dateBtn, "Now playing": nowPlaying
+  })
+  Component {
+    id: wallpaperBtn
+    Btn {
+      property bool shown: !root.compact && Config.island("Wallpaper button")
+      code: 0xF02E9
+      on: root.popup === "picker"
+      onClicked: root.wallpaperHovered()
+      HoverHandler { onHoveredChanged: { root.wallpaperHover = hovered; if (hovered) root.wallpaperHovered(); } }
+    }
+  }
+  Component { id: launcherBtn; Btn { property bool shown: !root.compact && Config.island("Launcher button"); code: 0xF0349; on: root.popup === "launcher"; onClicked: root.launcherClicked() } }
+  Component { id: clipboardBtn; Btn { property bool shown: !root.compact && Config.island("Clipboard button"); code: 0xF014C; on: root.popup === "clipboard"; onClicked: root.clipboardClicked() } }
+  Component { id: captureBtn; Btn { property bool shown: !root.compact && Config.island("Capture button"); code: 0xF0100; on: root.popup === "capture"; onClicked: root.captureClicked() } }
+  Component {
+    id: dateBtn
+    Btn {
+      property bool shown: !root.compact && Config.island("Date and calendar")
+      code: 0xF00F0
+      text: Qt.locale("en_US").toString(clock.date, "ddd M/d")
+      on: root.popup === "calendar"
+      onClicked: root.calendarClicked()
+    }
   }
 
   // Media. Hairlines set it off from the buttons on whichever sides have one.
-  Row {
-    id: mediaRow
-    objectName: "Now playing"
-    visible: root.media
-    anchors.verticalCenter: parent.verticalCenter
-    spacing: 10
-    leftPadding: sepL.visible ? 6 : 0
-    rightPadding: sepR.visible ? 6 : 0
-    Rectangle {
-      id: sepL
-      visible: !root.compact && root.shown.indexOf("Now playing") > 0
-      width: 1; height: 16
-      anchors.verticalCenter: parent.verticalCenter
-      color: Qt.rgba(0, 0, 0, 0.12)
-    }
-    Icon { code: 0xF075A; font.pixelSize: 14; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
-    Label {
-      visible: root.compact
-      anchors.verticalCenter: parent.verticalCenter
-      text: "NOW PLAYING"
-      font.pixelSize: 11
-      font.weight: Font.DemiBold
-      font.letterSpacing: 0.66
-      color: Qt.rgba(0, 0, 0, 0.6)
-    }
-    Label {
-      anchors.verticalCenter: parent.verticalCenter
-      width: Math.min(implicitWidth, 200)
-      elide: Text.ElideRight
-      text: Media.title
-      font.weight: Font.Medium
-      color: root.popup === "media" ? Theme.accent : Theme.fg
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.mediaClicked() }
-    }
-    Label {
-      visible: Media.artist !== ""
-      anchors.verticalCenter: parent.verticalCenter
-      width: Math.min(implicitWidth, 120)
-      elide: Text.ElideRight
-      text: Media.artist
-      color: Theme.fgDim
-    }
-    Rectangle {
-      visible: !root.compact
-      width: 72; height: 3; radius: 2
-      anchors.verticalCenter: parent.verticalCenter
-      color: Qt.rgba(0, 0, 0, 0.1)
-      Rectangle { width: parent.width * Media.progress; height: 3; radius: 2; color: Theme.accent }
-    }
-    Rectangle {
-      visible: !root.compact
-      width: 26; height: 26; radius: 8
-      anchors.verticalCenter: parent.verticalCenter
-      color: Theme.subtle
-      Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: 14 }
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.togglePlaying() }
-    }
-    Rectangle {
-      visible: !root.compact
-      width: 26; height: 26; radius: 8
-      anchors.verticalCenter: parent.verticalCenter
-      color: "transparent"
-      Icon { anchors.centerIn: parent; code: 0xF04AD; font.pixelSize: 14 }
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.next() }
-    }
-    Rectangle {
-      id: sepR
-      readonly property int at: root.shown.indexOf("Now playing")
-      visible: !root.compact && at >= 0 && at < root.shown.length - 1
-      width: 1; height: 16
-      anchors.verticalCenter: parent.verticalCenter
-      color: Qt.rgba(0, 0, 0, 0.12)
+  Component {
+    id: nowPlaying
+    Row {
+      property bool shown: root.media
+      spacing: 10
+      leftPadding: sepL.visible ? 6 : 0
+      rightPadding: sepR.visible ? 6 : 0
+      Rectangle {
+        id: sepL
+        visible: !root.compact && root.visibleNames.indexOf("Now playing") > 0
+        width: 1; height: 16
+        anchors.verticalCenter: parent.verticalCenter
+        color: Qt.rgba(0, 0, 0, 0.12)
+      }
+      Icon { code: 0xF075A; font.pixelSize: 14; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+      Label {
+        visible: root.compact
+        anchors.verticalCenter: parent.verticalCenter
+        text: "NOW PLAYING"
+        font.pixelSize: 11
+        font.weight: Font.DemiBold
+        font.letterSpacing: 0.66
+        color: Qt.rgba(0, 0, 0, 0.6)
+      }
+      Label {
+        anchors.verticalCenter: parent.verticalCenter
+        width: Math.min(implicitWidth, 200)
+        elide: Text.ElideRight
+        text: Media.title
+        font.weight: Font.Medium
+        color: root.popup === "media" ? Theme.accent : Theme.fg
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.mediaClicked() }
+      }
+      Label {
+        visible: Media.artist !== ""
+        anchors.verticalCenter: parent.verticalCenter
+        width: Math.min(implicitWidth, 120)
+        elide: Text.ElideRight
+        text: Media.artist
+        color: Theme.fgDim
+      }
+      Rectangle {
+        visible: !root.compact
+        width: 72; height: 3; radius: 2
+        anchors.verticalCenter: parent.verticalCenter
+        color: Qt.rgba(0, 0, 0, 0.1)
+        Rectangle { width: parent.width * Media.progress; height: 3; radius: 2; color: Theme.accent }
+      }
+      Rectangle {
+        visible: !root.compact
+        width: 26; height: 26; radius: 8
+        anchors.verticalCenter: parent.verticalCenter
+        color: Theme.subtle
+        Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: 14 }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.togglePlaying() }
+      }
+      Rectangle {
+        visible: !root.compact
+        width: 26; height: 26; radius: 8
+        anchors.verticalCenter: parent.verticalCenter
+        color: "transparent"
+        Icon { anchors.centerIn: parent; code: 0xF04AD; font.pixelSize: 14 }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.next() }
+      }
+      Rectangle {
+        id: sepR
+        readonly property int at: root.visibleNames.indexOf("Now playing")
+        visible: !root.compact && at >= 0 && at < root.visibleNames.length - 1
+        width: 1; height: 16
+        anchors.verticalCenter: parent.verticalCenter
+        color: Qt.rgba(0, 0, 0, 0.12)
+      }
     }
   }
 
-  // The user's order (Settings > Islands), applied only when it changes.
   readonly property var userOrder: Config.ordered("center")
   // Shown elements in display order, for the hairlines around the media group.
-  readonly property var shown: userOrder.filter(n => n === "Now playing" ? media : Config.island(n))
-  // Not before completion: the first read of Config (or its file) can fire onUserOrderChanged while
-  // the children are still being created, and a partial `declared` would drop the rest for good.
-  property bool ready: false
-  property var declared: []
-  function arrange() {
-    if (!ready) return;
-    if (declared.length === 0) declared = Array.from(contentRow.children);
-    else for (const it of contentRow.children) if (!declared.includes(it)) declared.push(it);   // never drop a child
-    Config.restack(Config.arrange(declared, "center"));
-  }
-  Component.onCompleted: { ready = true; arrange(); }
-  onUserOrderChanged: arrange()
+  readonly property var visibleNames: userOrder.filter(n => n === "Now playing" ? media : !compact && Config.island(n))
 }
