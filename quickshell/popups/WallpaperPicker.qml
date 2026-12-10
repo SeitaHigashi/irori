@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs
 import qs.bar
@@ -34,6 +35,7 @@ Popup {
   }
 
   Grid {
+    id: thumbs
     columns: 4
     spacing: 10
     readonly property real cell: (parent.width - 3 * spacing) / 4
@@ -46,7 +48,7 @@ Popup {
         required property string filePath
         required property string fileBaseName
         readonly property bool selected: ThemeGen.wallpaper === filePath
-        width: parent.cell
+        width: thumbs.cell
         height: 72 + 8 + 22
         radius: 10
         color: "white"
@@ -95,6 +97,7 @@ Popup {
   }
 
   Row {
+    id: swatches
     spacing: 8
     readonly property real cell: (parent.width - 4 * spacing) / 5
 
@@ -108,7 +111,7 @@ Popup {
       ]
       Column {
         required property var modelData
-        width: parent.cell
+        width: swatches.cell
         spacing: 6
         Rectangle { width: parent.width; height: 40; radius: 8; color: parent.modelData.color; border.color: Qt.rgba(0, 0, 0, 0.1) }
         Label { text: parent.modelData.name; font.pixelSize: 11; font.weight: Font.DemiBold }

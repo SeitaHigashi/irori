@@ -12,7 +12,7 @@ Singleton {
   readonly property string cacheDir: Quickshell.env("HOME") + "/.cache/irori"
   property alias s: store
 
-  function set(key, value) { store[key] = value; file.writeAdapter(); }
+  function set(key, value) { root.s[key] = value; file.writeAdapter(); }
   // "~/x" -> "$HOME/x" for shell commands.
   function expand(p) { return p.replace(/^~(?=\/|$)/, Quickshell.env("HOME")); }
 
@@ -82,6 +82,6 @@ Singleton {
     }
   }
 
-  function island(name) { return store.islands[name] !== false; }
-  function setIsland(name, on) { set("islands", Object.assign({}, store.islands, { [name]: on })); }
+  function island(name) { return root.s.islands[name] !== false; }
+  function setIsland(name, on) { root.set("islands", Object.assign({}, root.s.islands, { [name]: on })); }
 }

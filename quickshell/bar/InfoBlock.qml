@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs
@@ -24,6 +25,7 @@ Island {
   SystemClock { id: clock; precision: SystemClock.Minutes }
 
   component Btn: Rectangle {
+    id: btn
     property bool on: false
     property int code
     property string text: ""
@@ -36,8 +38,8 @@ Island {
     Row {
       anchors.centerIn: parent
       spacing: 6
-      Icon { code: parent.parent.code; font.pixelSize: parent.parent.text ? 13 : 14; color: parent.parent.on ? "white" : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
-      Label { id: lbl; visible: !!text; text: parent.parent.text; font.pixelSize: 12; font.weight: Font.Medium; color: parent.parent.on ? "white" : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+      Icon { code: btn.code; font.pixelSize: btn.text ? 13 : 14; color: btn.on ? "white" : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+      Label { id: lbl; visible: !!text; text: btn.text; font.pixelSize: 12; font.weight: Font.Medium; color: btn.on ? "white" : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
     }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
@@ -61,7 +63,7 @@ Island {
       visible: Config.island("Date and calendar")
       code: 0xF00F0
       text: Qt.locale("en_US").toString(clock.date, "ddd M/d")
-      on: root.popup === "calendar" || root.popup === "calsettings"
+      on: root.popup === "calendar"
       onClicked: root.calendarClicked()
     }
   }

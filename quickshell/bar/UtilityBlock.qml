@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs
@@ -71,6 +72,7 @@ Island {
 
     // Recording: bare "● REC mm:ss" while hidden, a chip opening the details when shown.
     Rectangle {
+      id: rec
       visible: Capture.recording
       readonly property bool chip: !root.recOnly
       readonly property bool open: root.popup === "rec"
@@ -85,22 +87,12 @@ Island {
         spacing: root.vertical ? 2 : 6
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter
-        Rectangle { width: 8; height: 8; radius: 4; color: parent.parent.open ? "white" : root.red }
-        Label { text: "REC"; font.pixelSize: root.vertical ? 11 : 12; font.weight: Font.DemiBold; color: parent.parent.open ? "white" : root.red }
-        Label { text: Capture.clock; font.family: Theme.mono; font.pixelSize: root.vertical ? 11 : 12; font.weight: Font.Medium; color: parent.parent.open ? "white" : root.red }
+        Rectangle { width: 8; height: 8; radius: 4; color: rec.open ? "white" : root.red }
+        Label { text: "REC"; font.pixelSize: root.vertical ? 11 : 12; font.weight: Font.DemiBold; color: rec.open ? "white" : root.red }
+        Label { text: Capture.clock; font.family: Theme.mono; font.pixelSize: root.vertical ? 11 : 12; font.weight: Font.Medium; color: rec.open ? "white" : root.red }
       }
       MouseArea { anchors.fill: parent; enabled: parent.chip; cursorShape: Qt.PointingHandCursor; onClicked: root.recClicked() }
     }
-    // Stop while hidden: unreachable (hovering expands the island and hides it). Way back: restore this
-    // block; with Edge islands "Vertical", arrange() puts it above REC.
-    // Rectangle {
-    //   visible: root.recOnly
-    //   width: root.vertical ? 40 : stopLbl.implicitWidth + 20
-    //   height: 24; radius: 7
-    //   color: root.red
-    //   Label { id: stopLbl; anchors.centerIn: parent; text: "Stop"; font.pixelSize: 11; font.weight: Font.DemiBold; color: "white" }
-    //   MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Capture.stop() }
-    // }
 
     // Privacy: orange = microphone in use, red = camera / screen share. REC replaces it.
     Row {

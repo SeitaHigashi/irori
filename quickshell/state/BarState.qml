@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 
 // Event bus for Peek and keyboard-opened panels. Each Bar keeps its own state and listens here.
 Singleton {
+  id: root
   signal peekRequested(string monitor, string block)
   signal panelRequested(string monitor, string name)
 
@@ -20,8 +21,8 @@ Singleton {
   // `qs ipc call <launcher|clipboard|capture|settings> toggle` (Super, Super+V, Print in hyprland.conf)
   // toggles that panel on the focused monitor.
   function request(name) { panelRequested(Hyprland.focusedMonitor?.name ?? "", name); }
-  IpcHandler { target: "launcher"; function toggle(): void { request("launcher"); } }
-  IpcHandler { target: "clipboard"; function toggle(): void { request("clipboard"); } }
-  IpcHandler { target: "capture"; function toggle(): void { request("capture"); } }
-  IpcHandler { target: "settings"; function toggle(): void { request("settings"); } }
+  IpcHandler { target: "launcher"; function toggle(): void { root.request("launcher"); } }
+  IpcHandler { target: "clipboard"; function toggle(): void { root.request("clipboard"); } }
+  IpcHandler { target: "capture"; function toggle(): void { root.request("capture"); } }
+  IpcHandler { target: "settings"; function toggle(): void { root.request("settings"); } }
 }

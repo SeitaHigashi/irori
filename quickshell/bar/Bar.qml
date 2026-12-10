@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -27,13 +28,19 @@ PanelWindow {
   WlrLayershell.namespace: "qs-bar"
   WlrLayershell.layer: WlrLayer.Overlay
   // Grab keys only while a keyboard-driven panel is open; OnDemand misses the click that opened it.
-  readonly property bool wantsKeys: ["power", "launcher", "clipboard", "calsettings", "settings"].includes(popup)
+  readonly property bool wantsKeys: keyPopups.includes(popup)
   WlrLayershell.keyboardFocus: wantsKeys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
   property bool shown: false
   property var peekBlocks: ({})
-  // "", "control", "power", "notif", "rec", "picker", "launcher", "clipboard", "capture", "calendar", "calsettings", "media", "settings"
+  // The open panel ("" = none): one of centerPopups / rightPopups.
   property string popup: ""
+  // Panel names, by the island that shows them.
+  readonly property var centerPopups: ["picker", "launcher", "calendar", "clipboard", "media", "capture", "settings"]
+  readonly property var rightPopups: ["control", "power", "notif", "rec"]
+  // Panels that take the keyboard (wantsKeys), and those that keep the bar up without hover (held).
+  readonly property var keyPopups: ["power", "launcher", "clipboard", "settings"]
+  readonly property var heldPopups: ["launcher", "clipboard", "capture", "settings"]
   function toggle(name) { popup = popup === name ? "" : name; }
   readonly property bool fullscreen: monitor?.activeWorkspace?.hasFullscreen ?? false
   // "Quiet in fullscreen": no Peek, toast, OSD or visualizer over a fullscreen window.
@@ -43,7 +50,7 @@ PanelWindow {
   // An island revealed from a side edge keeps only itself up, not the whole bar.
   // A function, not a property: as a property `held` could read it stale when hover flips and latch `shown`.
   function sideOnly() { return !shown && ((revL.shown && over(left)) || (revR.shown && over(right))); }
-  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || ["launcher", "clipboard", "capture", "settings"].includes(popup)
+  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup)
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
   readonly property bool empty: (monitor?.activeWorkspace?.toplevels?.values.length ?? 1) === 0
@@ -64,7 +71,6 @@ PanelWindow {
     const p = hover.point.position;
     return hover.hovered && p.x >= i.x && p.x < i.x + i.width && p.y < i.y + i.height;
   }
-  readonly property var centerPopups: ["picker", "launcher", "calendar", "calsettings", "clipboard", "media", "capture", "settings"]
   component Reveal: Item {
     property bool held
     property bool shown
@@ -91,11 +97,11 @@ PanelWindow {
     id: revC
     popups: bar.centerPopups
     held: bar.perIsland && (bar.zone === "center" || bar.over(center) || (bar.popup === "picker" && picker.hovered)
-      || ["launcher", "clipboard", "capture", "settings"].includes(bar.popup))
+      || bar.heldPopups.includes(bar.popup))
   }
   Reveal {
     id: revR
-    popups: ["control", "power", "notif", "rec"]
+    popups: bar.rightPopups
     held: (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
       || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
   }
@@ -183,7 +189,7 @@ PanelWindow {
       waveAmp: Visualizer.amp
       onWallpaperHovered: bar.popup = "picker"
       onLauncherClicked: bar.toggle("launcher")
-      onCalendarClicked: bar.popup = bar.popup === "calendar" || bar.popup === "calsettings" ? "" : "calendar"
+      onCalendarClicked: bar.toggle("calendar")
       onClipboardClicked: bar.toggle("clipboard")
       onCaptureClicked: bar.toggle("capture")
       onMediaClicked: bar.toggle("media")
@@ -202,15 +208,9 @@ PanelWindow {
         Calendar {
           x: Math.round((parent.width - width) / 2)
           open: bar.popup === "calendar"
-          // The gear opens irori Settings > Integrations, where the Notion form now lives.
-          // Way back to the standalone panel: restore the block below and `bar.popup = "calsettings"` here.
+          // The gear opens irori Settings > Integrations, where the Notion form lives.
           onSettingsRequested: { settingsPanel.sec = "Integrations"; bar.popup = "settings"; }
         },
-        // CalendarSettings {
-        //   x: Math.round((parent.width - width) / 2)
-        //   open: bar.popup === "calsettings"
-        //   onBackRequested: bar.popup = "calendar"
-        // },
         Clipboard {
           x: Math.round((parent.width - width) / 2)
           open: bar.popup === "clipboard"
@@ -238,7 +238,7 @@ PanelWindow {
     UtilityBlock {
       id: right
       x: parent.width - width
-      // A recording keeps it up; with the bar hidden it shrinks to REC + Stop.
+      // A recording keeps it up; with the bar hidden it shrinks to REC, the clock and power.
       // On an empty desktop a toast takes its place while it shows.
       show: bar.shownR || !!bar.peekBlocks.right || Capture.recording || (bar.pinned && !toast.show)
       recOnly: !(bar.shownR || bar.pinned) && !bar.peekBlocks.right

@@ -125,9 +125,9 @@ Singleton {
   }
 
   Timer {
-    running: cfg.dbId !== ""
+    running: root.cfg.dbId !== ""
     repeat: true
-    interval: (root.intervals[cfg.interval] ?? 300) * 1000
+    interval: (root.intervals[root.cfg.interval] ?? 300) * 1000
     onTriggered: root.sync()
   }
 }

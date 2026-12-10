@@ -1,9 +1,9 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
 import qs.bar
-import qs.services
 
 // irori Settings: the large panel the center island grows into (820×780 with its row), opened
 // from the Control Center gear. Sections on the left, rows on the right; every change is written
