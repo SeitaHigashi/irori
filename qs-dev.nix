@@ -15,6 +15,7 @@
     networkmanagerapplet       # nm-applet: a tray item to test the tray with
     (mpv.override { scripts = [ mpvScripts.mpris ]; })  # MPRIS test player
     cava                       # audio visualizer (services/Visualizer.qml)
+    qt6.qtimageformats         # WebP artwork (Spotify playlist covers)
   ];
   fonts.packages = with pkgs; [ inter nerd-fonts.jetbrains-mono ];
   # swww ships as awww (renamed upstream). Data sources for the bar: Pipewire (volume),
