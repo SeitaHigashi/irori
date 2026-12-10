@@ -1,0 +1,11 @@
+{
+  "id": "pomodoro",
+  "name": "Pomodoro",
+  "api": 1,
+  "state": "State.qml",
+  "items": [
+    { "kind": "island", "island": "right", "name": "Pomodoro", "source": "Widget.qml", "panel": "Timer" },
+    { "kind": "tile", "name": "Pomodoro", "source": "Tile.qml" },
+    { "kind": "panel", "island": "right", "name": "Timer", "source": "Panel.qml" }
+  ]
+}

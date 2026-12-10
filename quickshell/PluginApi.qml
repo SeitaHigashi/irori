@@ -1,0 +1,55 @@
+import QtQuick
+import qs.state
+
+// What a plugin part sees of irori (api 1): its parts declare `required property var api`.
+// Kept small and stable on purpose; plugins don't import irori's own modules.
+QtObject {
+  id: api
+  required property string pluginId
+  property string partName: ""
+  // On screen: the island is shown (element), the panel is open, the Control Center is open (tile),
+  // or any of the plugin's parts is (State). Run timers and processes only while this is true.
+  property bool active: false
+  property bool compact: false    // the island shows its short form (Peek)
+  property bool vertical: false   // Edge islands "Vertical": the element sits in a 40px column
+  property string island: ""      // "left" / "center" / "right" ("" for State)
+  property string monitor: ""
+  property bool panelOpen: false  // element: its own panel is open
+  property string panel: ""       // element: the panel it opens (plugin.json "panel")
+
+  readonly property string dir: Plugins.plugin(pluginId)?.dir ?? ""
+  readonly property var state: Plugins.stateOf(pluginId)
+  readonly property var settings: Config.s.pluginSettings[pluginId] ?? ({})
+  function set(key, value) { Plugins.setSetting(pluginId, key, value); }
+
+  readonly property QtObject theme: QtObject {
+    readonly property color accent: Theme.accent
+    readonly property color fg: Theme.fg
+    readonly property color fgDim: Theme.fgDim
+    readonly property color subtle: Theme.subtle
+    readonly property color outline: Theme.outline
+    readonly property string font: Theme.font
+    readonly property string mono: Theme.mono   // Nerd Font: icons by code point
+    readonly property int radius: Theme.radius
+    readonly property int animMs: Theme.animMs
+    readonly property int islandHeight: Theme.islandHeight
+  }
+
+  // Panels by their plugin.json name (default: this element's `panel`), on this monitor.
+  function key(name) { return name ? pluginId + "/" + name : panel; }
+  function togglePanel(name) { BarState.panelRequested(monitor, key(name)); }
+  function openPanel(name) { BarState.panelSet(monitor, key(name)); }
+  function closePanel() { BarState.panelSet(monitor, ""); }
+  // Shows this part's island for the Peek duration; call it when the state changes, not on a timer.
+  function peek() { if (island) BarState.peek(island, monitor || undefined); }
+
+  property bool counted: false
+  function sync() {
+    if (active === counted || !island) return;
+    counted = active;
+    Plugins.count(pluginId, active ? 1 : -1);
+  }
+  onActiveChanged: sync()
+  Component.onCompleted: sync()
+  Component.onDestruction: { active = false; sync(); }
+}

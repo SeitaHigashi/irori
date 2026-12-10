@@ -44,7 +44,27 @@ Popup {
     case "Stay Awake": return { code: 0xF0176, on: Controls.inhibit,
       sub: Controls.awake ? "On" : Controls.awakeMedia ? "Playing" : "Off", toggle: () => Controls.awake = !Controls.awake };
     }
-    return { code: 0, on: false, sub: "", toggle: () => {} };
+    // A plugin tile ("<id>/<name>"): its state object, alive only while the panel is open.
+    const t = pluginTile(name);
+    if (t) return { code: t.code ?? 0xF0431, on: !!t.on, sub: t.sub ?? "", toggle: () => t.toggle?.() };
+    return { code: 0xF0431, on: false, sub: "", toggle: () => {} };   // puzzle
+  }
+  function pluginTile(name) {
+    for (const c of tileHost.children) if (c.key === name) return c.item;
+    return null;
+  }
+  Item {
+    id: tileHost
+    width: 0; height: 0
+    visible: false
+    Repeater {
+      model: root.open ? Plugins.keys("tile") : []
+      PluginPart {
+        required property string modelData
+        key: modelData
+        api.active: root.open
+      }
+    }
   }
 
   component Tile: Rectangle {
@@ -205,7 +225,7 @@ Popup {
         width: tiles.slotW(slot)
         Behavior on x { enabled: !tile.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
         Behavior on y { enabled: !tile.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
-        label: modelData
+        label: Plugins.label(modelData)
         code: d.code
         on: d.on
         sub: d.sub
@@ -267,7 +287,7 @@ Popup {
             anchors.centerIn: parent
             spacing: 6
             Icon { code: 0xF0415; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }   // plus
-            Label { text: chip.modelData; font.pixelSize: 12; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
+            Label { text: Plugins.label(chip.modelData); font.pixelSize: 12; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
           }
           MouseArea {
             anchors.fill: parent

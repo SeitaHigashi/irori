@@ -3,12 +3,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import qs
 
 // Event bus for Peek and keyboard-opened panels. Each Bar keeps its own state and listens here.
 Singleton {
   id: root
   signal peekRequested(string monitor, string block)
   signal panelRequested(string monitor, string name)
+  signal panelSet(string monitor, string name)   // open `name` ("" closes), not toggle
 
   // Services fire change handlers while they bind on startup; don't Peek for those.
   readonly property double startedAt: Date.now()
@@ -26,4 +28,10 @@ Singleton {
   IpcHandler { target: "capture"; function toggle(): void { root.request("capture"); } }
   IpcHandler { target: "settings"; function toggle(): void { root.request("settings"); } }
   IpcHandler { target: "overview"; function toggle(): void { root.request("overview"); } }
+  // Plugin panels by key: `qs ipc call plugins toggle <id>/<name>`; `rescan` re-reads the plugin folder.
+  IpcHandler {
+    target: "plugins"
+    function toggle(name: string): void { root.request(name); }
+    function rescan(): void { Plugins.rescan(); }
+  }
 }

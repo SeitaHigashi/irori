@@ -101,12 +101,22 @@ Item {
           row.y = Qt.binding(() => row.home());
         }
       }
-      Label {
+      // Plugin elements ("<id>/<name>") carry a puzzle mark and their plugin.json name.
+      readonly property bool plugin: !!Plugins.part(modelData)
+      Icon {
+        visible: row.plugin
         x: 26
+        anchors.verticalCenter: parent.verticalCenter
+        code: 0xF0431   // puzzle
+        font.pixelSize: 13
+        color: Theme.fgDim
+      }
+      Label {
+        x: row.plugin ? 44 : 26
         width: parent.width - x - (sw.visible ? sw.width + 6 : 0)
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideRight
-        text: row.modelData
+        text: Plugins.label(row.modelData)
         font.pixelSize: 12
         font.weight: Font.Medium
         color: row.locked || !row.on ? Theme.fgDim : Theme.fg
