@@ -53,7 +53,8 @@ Item {
       seg("opacity", "Surface opacity", [["60%", 0.6], ["72%", 0.72], ["86%", 0.86]]),
       seg("radius", "Corner radius", [["10px", 10], ["14px", 14], ["18px", 18]]),
       seg("motion", "Animation", same(["Reduced", "Normal", "Fast"])),
-      seg("edgeLayout", "Edge islands", same(["Horizontal", "Vertical"]), "Vertical: left and right islands in one column"),
+      seg("edgeLayout", "Edge islands", same(["Horizontal", "Vertical"]), "Vertical: one column each, also revealed from the side edges"),
+      seg("centerWidth", "Center island width", same(["Fit", "1/3 screen"]), "Minimum width of the center island and its visualizer"),
       dir("wallpaperDir", "Wallpaper folder", "Images shown in the wallpaper panel"),
       { t: "link", label: "Wallpaper and theme targets", hint: "GTK, Qt, terminal, Neovim, VS Code", value: "Open", panel: "picker" }
     ],
