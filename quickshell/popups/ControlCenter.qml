@@ -92,55 +92,61 @@ Popup {
     }
   }
 
-  Grid {
-    id: grid
+  // Tiles: a 2-column grid, then the seventh full width under it, 8px apart like the grid.
+  Column {
     width: parent.width
-    columns: 2
     spacing: 8
-    Tile {
-      code: Controls.wifiOn ? 0xF05A9 : 0xF05AA
-      label: "Wi‑Fi"
-      on: Controls.wifiOn
-      sub: !on ? "Off" : Network.isWifi ? Network.label : "Not connected"
-      onToggled: Controls.setWifi(!on)
+    Grid {
+      id: grid
+      width: parent.width
+      columns: 2
+      spacing: 8
+      Tile {
+        code: Controls.wifiOn ? 0xF05A9 : 0xF05AA
+        label: "Wi‑Fi"
+        on: Controls.wifiOn
+        sub: !on ? "Off" : Network.isWifi ? Network.label : "Not connected"
+        onToggled: Controls.setWifi(!on)
+      }
+      Tile {
+        code: Controls.btOn ? 0xF00AF : 0xF00B2
+        label: "Bluetooth"
+        on: Controls.btOn
+        sub: !Controls.bt ? "No adapter" : !on ? "Off" : Controls.btDevice || "On"
+        onToggled: Controls.setBt(!on)
+      }
+      Tile {
+        code: 0xF0F65
+        label: "Do Not Disturb"
+        on: Notifications.dnd
+        sub: on ? "On" : "Off"
+        onToggled: Notifications.setDnd(!on)
+      }
+      Tile {
+        code: 0xF0599
+        label: "Night Light"
+        on: Controls.night
+        sub: on ? Controls.nightK + "K" : "Off"
+        onToggled: Controls.night = !on
+      }
+      Tile {
+        code: 0xF001D
+        label: "Airplane"
+        on: Controls.airplane
+        sub: on ? "On" : "Off"
+        onToggled: Controls.setAirplane(!on)
+      }
+      Tile {
+        code: Audio.micOn ? 0xF036C : 0xF036D
+        label: "Microphone"
+        on: Audio.micOn
+        sub: !Audio.source ? "No input" : on ? (Audio.source.description || "On") : "Muted"
+        onToggled: Audio.setMic(!on)
+      }
     }
+    // In the Grid it would widen the first column and push the second off the panel.
     Tile {
-      code: Controls.btOn ? 0xF00AF : 0xF00B2
-      label: "Bluetooth"
-      on: Controls.btOn
-      sub: !Controls.bt ? "No adapter" : !on ? "Off" : Controls.btDevice || "On"
-      onToggled: Controls.setBt(!on)
-    }
-    Tile {
-      code: 0xF0F65
-      label: "Do Not Disturb"
-      on: Notifications.dnd
-      sub: on ? "On" : "Off"
-      onToggled: Notifications.setDnd(!on)
-    }
-    Tile {
-      code: 0xF0599
-      label: "Night Light"
-      on: Controls.night
-      sub: on ? Controls.nightK + "K" : "Off"
-      onToggled: Controls.night = !on
-    }
-    Tile {
-      code: 0xF001D
-      label: "Airplane"
-      on: Controls.airplane
-      sub: on ? "On" : "Off"
-      onToggled: Controls.setAirplane(!on)
-    }
-    Tile {
-      code: Audio.micOn ? 0xF036C : 0xF036D
-      label: "Microphone"
-      on: Audio.micOn
-      sub: !Audio.source ? "No input" : on ? (Audio.source.description || "On") : "Muted"
-      onToggled: Audio.setMic(!on)
-    }
-    Tile {
-      wide: true   // the seventh tile: alone on its row
+      wide: true
       code: 0xF0176
       label: "Stay Awake"
       on: Controls.inhibit

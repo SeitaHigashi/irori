@@ -16,7 +16,6 @@ Island {
   readonly property bool vertical: Config.s.edgeLayout === "Vertical"
 
   edge: -1
-  panelBeside: vertical
   leftPad: vertical ? 9 : 12
   rightPad: vertical ? 9 : 12
   rowHeight: vertical ? grid.implicitHeight : Theme.islandHeight
