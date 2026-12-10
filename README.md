@@ -112,6 +112,28 @@ while the Control Center is open. Island elements stay loaded, so tick only whil
 events (`--watch` style commands, D-Bus, `FileView.watchChanges`) to polling. Plugin list changes apply on
 Rescan; edits to a plugin's QML apply after the shell restarts.
 
+### Installing plugins with Nix
+
+The flake has a home-manager module that links plugins into `~/.config/irori/plugins/<id>`. Nix only decides
+which plugins are installed: they still start off, and you switch them on in Settings > Plugins (saved in
+settings.json). After `home-manager switch`, press Rescan there or restart the shell.
+
+```nix
+{
+  inputs.irori.url = "github:SeitaHigashi/irori";
+  # in your home-manager configuration:
+  imports = [ inputs.irori.homeManagerModules.default ];
+  programs.irori.plugins = [
+    inputs.irori.packages.${pkgs.system}.plugin-pomodoro
+    # a plugin of your own (plugin.json at the root of src; the build checks its id):
+    (inputs.irori.lib.mkPlugin { inherit pkgs; id = "weather"; src = ./irori-weather; })
+  ];
+}
+```
+
+A plugin repository can export `packages.<system>.default = irori.lib.mkPlugin { ... }`. Commands the plugin
+runs must be on the user's PATH (add them with `home.packages`) or be substituted with store paths in `src`.
+
 ## Layout
 
 ```
@@ -127,7 +149,8 @@ quickshell/          the shell
   matugen/templates/ theme sync templates
 qs-dev.nix           dev VM (guest NixOS config)
 hyprland.conf        Hyprland config for the dev VM (mod = ALT)
-flake.nix            nixosConfigurations.qs-dev
+flake.nix            nixosConfigurations.qs-dev, homeManagerModules.default, lib.mkPlugin
+nix/hm-module.nix    programs.irori.plugins
 examples/plugins/    sample plugins
 ```
 

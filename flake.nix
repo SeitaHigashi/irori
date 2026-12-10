@@ -8,7 +8,23 @@
     let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       qmlDir = pkgs.qt6.qtbase.qtQmlPrefix;
+      # A plugin folder as a package (plugin.json at its root), for programs.irori.plugins.
+      # Fails the build if plugin.json is not valid JSON or its id is not `id`.
+      mkPlugin = { pkgs, id, src }: pkgs.runCommandLocal "irori-plugin-${id}" {
+        nativeBuildInputs = [ pkgs.jq ];
+        passthru.pluginId = id;
+      } ''
+        cp -r ${src} $out
+        chmod -R u+w $out
+        [ "$(jq -r .id $out/plugin.json)" = ${pkgs.lib.escapeShellArg id} ] \
+          || { echo "plugin.json: id is not ${id}" >&2; exit 1; }
+      '';
     in {
+      lib = { inherit mkPlugin; };
+      # home-manager: programs.irori.plugins = [ ... ];  (Nix installs them; Settings > Plugins turns them on)
+      homeManagerModules.default = import ./nix/hm-module.nix;
+      packages.x86_64-linux.plugin-pomodoro = mkPlugin { inherit pkgs; id = "pomodoro"; src = ./examples/plugins/pomodoro; };
+
       nixosConfigurations.qs-dev = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [ ./qs-dev.nix ];
