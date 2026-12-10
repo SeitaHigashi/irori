@@ -60,7 +60,13 @@ PanelWindow {
     property bool held
     property bool shown
     property var popups: []
-    onHeldChanged: if (held) { shown = true; delay.stop(); } else delay.restart();
+    // Per island switching off (the desktop became empty, so the bar is pinned) also drops `held`:
+    // reset without the delay, which would close an open panel that is still under the cursor.
+    onHeldChanged: {
+      if (held) { shown = true; delay.stop(); }
+      else if (bar.perIsland) delay.restart();
+      else { delay.stop(); shown = false; }
+    }
     Timer {
       id: delay
       interval: Theme.hideMs
