@@ -6,12 +6,14 @@ import Quickshell.Hyprland
 import qs
 
 // Audio levels from cava (raw ascii, 36 bars, 30 / 60 fps from Config) for the center island's wavy bottom edge.
-// cava only runs while enabled, something is playing and the focused monitor isn't fullscreen
-// (unless "Quiet in fullscreen" is off).
+// cava only runs while enabled, something is playing, the focused monitor isn't fullscreen
+// (unless "Quiet in fullscreen" is off) and something can show it: the hidden-bar sliver is on,
+// or a center island is on screen (Viewer).
 Singleton {
   id: root
   readonly property bool enabled: Config.s.visualizer
-  readonly property bool active: enabled && Media.playing
+  property int viewers: 0   // Viewer count: center islands on screen
+  readonly property bool active: enabled && Media.playing && (Config.s.vizSliver || viewers > 0)
     && !(Config.s.fsSuppress && (Hyprland.focusedMonitor?.activeWorkspace?.hasFullscreen ?? false))
   readonly property real amp: ({ Low: 3, Medium: 5, High: 8 })[Config.s.vizAmp] ?? 5   // px
   readonly property int fps: Config.s.vizFps

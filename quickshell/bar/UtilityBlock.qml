@@ -30,6 +30,7 @@ Island {
   panelBeside: vertical
 
   SystemClock { id: clock; precision: SystemClock.Minutes }
+  Viewer { target: Ime; active: root.show && !root.recOnly && Config.island("Input method") }
 
   component IconBtn: Rectangle {
     property int code

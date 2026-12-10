@@ -23,6 +23,9 @@ Island {
   spacing: 10
 
   SystemClock { id: clock; precision: SystemClock.Minutes }
+  // On screen (until fully faded out): feeds the wave; with the full row, also the progress bar.
+  Viewer { target: Visualizer; active: root.opacity > 0 }
+  Viewer { target: Media; active: root.opacity > 0 && root.media && !root.compact }
 
   component Btn: Rectangle {
     id: btn

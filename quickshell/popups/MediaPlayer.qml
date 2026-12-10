@@ -14,6 +14,7 @@ Popup {
   id: root
   readonly property var p: Media.player
   width: 360
+  Viewer { target: Media; active: root.open }
   pad: 20
   spacing: 14
 
