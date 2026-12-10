@@ -61,13 +61,14 @@ Item {
     "Islands": [
       head("LEFT"), isl("Workspaces"), isl("Monitor name"),
       head("CENTER"), isl("Wallpaper button"), isl("Launcher button"), isl("Clipboard button"), isl("Capture button"), isl("Date and calendar"), isl("Now playing"),
-      head("RIGHT"), isl("Privacy indicators"), isl("System tray"), isl("Input method"), isl("Bluetooth"), isl("Battery"), isl("Notifications")
+      head("RIGHT"), isl("Stay awake"), isl("Privacy indicators"), isl("System tray"), isl("Input method"), isl("Bluetooth"), isl("Battery"), isl("Notifications")
     ],
     "Media & visualizer": [
       sw("visualizer", "Audio visualizer", "Island edge follows the music"),
       seg("vizAmp", "Amplitude", same(["Low", "Medium", "High"])),
       sw("vizSliver", "Sliver when hidden", "Thin wave at the top edge while playing"),
-      seg("vizFps", "Frame rate", same([30, 60]), "Lower uses less battery")
+      seg("vizFps", "Frame rate", same([30, 60]), "Lower uses less battery"),
+      sw("awakeMedia", "Stay awake while playing", "No screen-off or sleep while media plays")
     ],
     "Notifications": [
       sw("dnd", "Do Not Disturb"),

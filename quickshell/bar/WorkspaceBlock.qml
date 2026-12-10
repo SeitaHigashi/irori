@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Hyprland
 import qs
@@ -7,6 +8,7 @@ import qs.services
 // the top-left corner (the island shape is unchanged); Peek's "prev → active" turns downward.
 Island {
   id: root
+  signal overviewClicked()
   required property HyprlandMonitor monitor
   property bool compact: false   // Peek: "prev → active"
   property int prevWs: 0
@@ -14,6 +16,7 @@ Island {
   readonly property bool vertical: Config.s.edgeLayout === "Vertical"
 
   edge: -1
+  panelBeside: vertical
   leftPad: vertical ? 9 : 12
   rightPad: vertical ? 9 : 12
   rowHeight: vertical ? grid.implicitHeight : Theme.islandHeight
@@ -49,7 +52,8 @@ Island {
         MouseArea {
           anchors.fill: parent
           cursorShape: Qt.PointingHandCursor
-          onClicked: Workspaces.go(parent.modelData.id)
+          // The active dot opens the workspace overview; the others switch as before.
+          onClicked: parent.modelData.active ? root.overviewClicked() : Workspaces.go(parent.modelData.id)
         }
       }
     }

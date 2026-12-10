@@ -66,6 +66,7 @@ Singleton {
       property string vizAmp: "Medium"
       property bool vizSliver: true
       property int vizFps: 30
+      property bool awakeMedia: false
       // Notifications
       property bool dnd: false
       property bool critical: true
