@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Hyprland
 import qs.state
 
 // What a plugin part sees of irori (api 1): its parts declare `required property var api`.
@@ -36,10 +37,12 @@ QtObject {
   }
 
   // Panels by their plugin.json name (default: this element's `panel`), on this monitor.
+  // Tiles and State have no monitor of their own: they use the focused one.
   function key(name) { return name ? pluginId + "/" + name : panel; }
-  function togglePanel(name) { BarState.panelRequested(monitor, key(name)); }
-  function openPanel(name) { BarState.panelSet(monitor, key(name)); }
-  function closePanel() { BarState.panelSet(monitor, ""); }
+  function mon() { return monitor || (Hyprland.focusedMonitor?.name ?? ""); }
+  function togglePanel(name) { BarState.panelRequested(mon(), key(name)); }
+  function openPanel(name) { BarState.panelSet(mon(), key(name)); }
+  function closePanel() { BarState.panelSet(mon(), ""); }
   // Shows this part's island for the Peek duration; call it when the state changes, not on a timer.
   function peek() { if (island) BarState.peek(island, monitor || undefined); }
 
