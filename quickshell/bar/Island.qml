@@ -30,11 +30,12 @@ Item {
   property real waveAmp: 5
   readonly property bool waving: wave.length > 1 && !openPanel && edge === 0
   readonly property real rowWidth: row.implicitWidth + leftPad + rightPad
+  property real minWidth: 0   // Center island width "1/3 screen"; the row stays centered
 
   // `side` can update after openPanel goes null, so each branch reads openPanel through a guard.
   readonly property real panelW: openPanel ? openPanel.width : 0
   readonly property real panelH: openPanel ? openPanel.implicitHeight : 0
-  width: Math.ceil(side ? rowWidth + panelW + 1 : Math.max(rowWidth, panelW))   // whole px: a fractional width left the fillet half over the outline
+  width: Math.ceil(side ? rowWidth + panelW + 1 : Math.max(rowWidth, panelW, minWidth))   // whole px: a fractional width left the fillet half over the outline
   height: side ? Math.max(rowHeight, panelH) : rowHeight + (openPanel ? panelH + 1 : 0)
   Behavior on width { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
   Behavior on height { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }

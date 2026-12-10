@@ -13,6 +13,8 @@ PanelWindow {
   id: bar
   property bool triggerHovered: false
   property real triggerX: 0
+  property bool sideL: false   // left / right edge strips (Edge islands: Vertical)
+  property bool sideR: false
   readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
 
   anchors { top: true; left: true; right: true }
@@ -38,7 +40,10 @@ PanelWindow {
   readonly property bool quiet: fullscreen && Config.s.fsSuppress
   // Keyboard-opened panels keep the bar up without hover.
   // Hovering a toast keeps the toast (paused), not the bar.
-  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered) || ["launcher", "clipboard", "capture", "settings"].includes(popup)
+  // An island revealed from a side edge keeps only itself up, not the whole bar.
+  // A function, not a property: as a property `held` could read it stale when hover flips and latch `shown`.
+  function sideOnly() { return !shown && ((revL.shown && over(left)) || (revR.shown && over(right))); }
+  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || ["launcher", "clipboard", "capture", "settings"].includes(popup)
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
   readonly property bool empty: (monitor?.activeWorkspace?.toplevels?.values.length ?? 1) === 0
@@ -49,6 +54,10 @@ PanelWindow {
   // Reveal: Per island. The trigger is split into thirds and each island has its own hold and
   // hide delay; Peek, toast, OSD and REC are unchanged. Pinned bars keep all three up.
   readonly property bool perIsland: Config.s.reveal === "Per island" && !pinned
+  // Edge islands "Vertical": the left / right screen edges reveal their own island under either Reveal mode.
+  readonly property bool sideReveal: Config.s.edgeLayout === "Vertical" && !pinned
+  // Center island width "1/3 screen": the island and its hidden visualizer sliver are at least a third of the screen.
+  readonly property real centerMin: Config.s.centerWidth === "1/3 screen" ? Math.ceil(width / 3) : 0
   readonly property string zone: !triggerHovered ? ""
     : triggerX < width / 3 ? "left" : triggerX < width * 2 / 3 ? "center" : "right"
   function over(i) {
@@ -67,7 +76,11 @@ PanelWindow {
       onTriggered: { parent.shown = false; if (parent.popups.includes(bar.popup)) bar.popup = ""; }
     }
   }
-  Reveal { id: revL; held: bar.perIsland && (bar.zone === "left" || bar.over(left)) }
+  Reveal {
+    id: revL
+    held: (bar.perIsland && (bar.zone === "left" || bar.over(left)))
+      || (bar.sideReveal && (bar.sideL || (revL.shown && bar.over(left))))
+  }
   Reveal {
     id: revC
     popups: bar.centerPopups
@@ -77,11 +90,12 @@ PanelWindow {
   Reveal {
     id: revR
     popups: ["control", "power", "notif", "rec"]
-    held: bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered))
+    held: (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
+      || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
   }
-  readonly property bool shownL: perIsland ? revL.shown : shown
+  readonly property bool shownL: perIsland ? revL.shown : shown || revL.shown
   readonly property bool shownC: perIsland ? revC.shown : shown
-  readonly property bool shownR: perIsland ? revR.shown : shown
+  readonly property bool shownR: perIsland ? revR.shown : shown || revR.shown
 
   onHeldChanged: {
     if (perIsland) return;
@@ -154,6 +168,7 @@ PanelWindow {
     InfoBlock {
       id: center
       x: Math.round((parent.width - width) / 2)
+      minWidth: bar.centerMin
       // On an empty desktop the OSD takes its place while it shows.
       show: bar.shownC || !!bar.peekBlocks.center || (bar.pinned && !osd.show)
       compact: !(bar.shownC || bar.pinned)
@@ -262,6 +277,7 @@ PanelWindow {
       x: Math.round((parent.width - width) / 2)
       leftPad: 144
       rightPad: 144
+      minWidth: bar.centerMin
       rowHeight: 3
       fillet: 4
       waveAmp: 8
