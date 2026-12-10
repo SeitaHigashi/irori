@@ -83,6 +83,10 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   the old ~/.cache/qs-theme.json and ~/.local/state/qs/calendar.json (left in place). Caches go to ~/.cache/irori/.
   Panel = `popups/Settings.qml`, a center-island panel opened by the Control Center gear or `qsdev ipc settings toggle`;
   the bar window grows to the full screen height while it is open (dim layer, click outside / Esc closes).
+- Clicks (design doc "クリック時の挙動"): `Island.qml` swallows clicks on its own surface (empty space in an open panel does
+  nothing) and, with `rowClick`, sends row empty space to `clicked` (left: Overview, right: Control Center). Held panels
+  and CC edit mode raise `Bar.catchOutside`: the window grows to full height and a transparent layer (dimmed for Settings)
+  closes the panel on an outside click without passing it on; other panels let it through and close on pointer leave.
   Folder rows (Wallpaper folder, Screenshot folder) are text fields: Enter or leaving the field saves, Esc reverts.
   On the VM, moving the wallpaper folder off ~/Pictures/wallpapers hides the 9p-mounted samples.
 - Power menu: lock = hyprlock (guest user `dev`, password `dev`; ssh stays key-only). The bar grabs the keyboard

@@ -13,7 +13,6 @@ import qs.services
 // values under their icons, and the panels open to the left of the column.
 Island {
   id: root
-  signal clicked()
   signal powerClicked()
   signal bellClicked()
   signal recClicked()
@@ -28,6 +27,7 @@ Island {
   rightPad: vertical ? 4 : 3
   rowHeight: vertical ? grid.implicitHeight : Theme.islandHeight
   panelBeside: vertical
+  rowClick: true   // empty space in the row toggles the Control Center
 
   SystemClock { id: clock; precision: SystemClock.Minutes }
   Viewer { target: Ime; active: root.show && !root.recOnly && Config.island("Input method") }
@@ -234,15 +234,5 @@ Island {
   Component {
     id: partPower
     IconBtn { property bool shown: true; code: 0xF0425; on: root.popup === "power"; onClicked: root.powerClicked() }
-  }
-
-  MouseArea {
-    parent: root
-    z: -1   // below the row, so the buttons get their own clicks
-    x: root.width - root.rowWidth
-    width: root.rowWidth
-    height: root.rowHeight   // the row only, not the open panel
-    cursorShape: Qt.PointingHandCursor
-    onClicked: root.clicked()
   }
 }
