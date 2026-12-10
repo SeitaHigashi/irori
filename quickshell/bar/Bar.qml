@@ -69,6 +69,11 @@ PanelWindow {
   // A plugin switched off (or rescanned away) takes its open panel with it.
   onPanelsChanged: if (popup && !panels[popup]) popup = ""
   function toggle(name) { if (panels[name]) popup = popup === name ? "" : name; }
+  // A panel opened from IPC or a plugin while the pointer is elsewhere keeps its island up until
+  // the pointer has been over the bar once; from then on it hides like a clicked-open panel.
+  property bool remoteOpen: false
+  onPopupChanged: if (!popup) remoteOpen = false
+  Connections { target: hover; function onHoveredChanged() { if (hover.hovered) bar.remoteOpen = false; } }
   readonly property bool fullscreen: monitor?.activeWorkspace?.hasFullscreen ?? false
   // "Quiet in fullscreen": no Peek, toast, OSD or visualizer over a fullscreen window.
   readonly property bool quiet: fullscreen && Config.s.fsSuppress
@@ -81,7 +86,7 @@ PanelWindow {
   // waits for it to end (not `held`, which would loop through `shown`); revR covers Per island and
   // the side-edge reveal.
   readonly property bool ccEditing: popup === "control" && controlCenter.editing
-  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup)
+  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup) || remoteOpen
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
   readonly property bool empty: (monitor?.activeWorkspace?.toplevels?.values.length ?? 1) === 0
@@ -129,14 +134,14 @@ PanelWindow {
     id: revC
     popups: bar.centerPopups
     held: bar.perIsland && (bar.zone === "center" || bar.over(center) || (bar.popup === "picker" && picker.hovered)
-      || bar.heldPopups.includes(bar.popup))
+      || bar.heldPopups.includes(bar.popup) || (bar.remoteOpen && bar.centerPopups.includes(bar.popup)))
   }
   Reveal {
     id: revR
     popups: bar.rightPopups
     held: (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
       || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
-      || bar.ccEditing
+      || bar.ccEditing || (bar.perIsland && bar.remoteOpen && bar.rightPopups.includes(bar.popup))
   }
   readonly property bool shownL: perIsland ? revL.shown : shown || revL.shown
   readonly property bool shownC: perIsland ? revC.shown : shown
@@ -168,8 +173,16 @@ PanelWindow {
   Connections {
     target: BarState
     function onPeekRequested(monitor, block) { if (monitor === bar.monitor?.name) bar.peek(block); }
-    function onPanelRequested(monitor, name) { if (monitor === bar.monitor?.name) bar.toggle(name); }
-    function onPanelSet(monitor, name) { if (monitor === bar.monitor?.name && (!name || bar.panels[name])) bar.popup = name; }
+    function onPanelRequested(monitor, name) {
+      if (monitor !== bar.monitor?.name) return;
+      bar.toggle(name);
+      bar.remoteOpen = !!bar.popup && !hover.hovered;
+    }
+    function onPanelSet(monitor, name) {
+      if (monitor !== bar.monitor?.name || (name && !bar.panels[name])) return;
+      bar.popup = name;
+      bar.remoteOpen = !!name && !hover.hovered;
+    }
   }
 
   // Hidden + playing: a 288×3 sliver of the center island keeps waving (WaveSliver, its own small window).

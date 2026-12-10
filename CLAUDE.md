@@ -105,6 +105,6 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   by the 9p mount on a fresh guest (tmpfiles fixes it after a reboot).
 - Plugins (`Plugins.qml`, `PluginApi.qml`, `bar/PluginPart.qml` / `PluginElement.qml`, `popups/PluginPanel.qml`): folders in
   ~/.config/irori/plugins/, off until switched on in Settings > Plugins (`Config.s.plugins`). Parts are keyed `<id>/<name>`
-  and join `Config.defaults` (elements, tiles) and Bar's `panels` registry (panels). Test with the sample:
+  (tiles `<id>/tile:<name>`) and join `Config.defaults` (elements, tiles) and Bar's `panels` registry (panels). Test with the sample:
   `qsdev ssh 'mkdir -p ~/.config/irori/plugins && cp -r ~/src/irori/examples/plugins/pomodoro ~/.config/irori/plugins/'`
   (or copy it in another way), then Rescan; `qs ipc call plugins toggle pomodoro/Timer`. QML edits need `qsdev reload`.

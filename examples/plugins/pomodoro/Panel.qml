@@ -7,8 +7,7 @@ Column {
   readonly property var st: api.state
   readonly property var t: api.theme
   property double now: Date.now()
-  implicitWidth: 272
-  width: implicitWidth
+  width: 272
   spacing: 12
 
   Timer {
