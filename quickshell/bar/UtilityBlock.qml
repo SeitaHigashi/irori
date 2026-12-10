@@ -4,7 +4,7 @@ import Quickshell
 import qs
 import qs.services
 
-// Right: [REC] privacy dot, tray, IME, network, bluetooth (if on), volume, battery (if any), clock,
+// Right (default order; Settings > Islands reorders all but REC and power): [REC] privacy dot, tray, IME, network, bluetooth (if on), volume, battery (if any), clock,
 // bell, power. Click on the island toggles the Control Center; bell / power / REC open their panels.
 // While recording the island stays up; with the bar hidden it shows only REC, the clock and power.
 // No Stop there: reaching for it hovers the island, which expands it and swaps in the REC chip;
@@ -96,15 +96,17 @@ Island {
 
     // Privacy: orange = microphone in use, red = camera / screen share. REC replaces it.
     Row {
+      objectName: "Privacy indicators"
       visible: !Capture.recording && (Privacy.mic || Privacy.video) && Config.island("Privacy indicators")
       spacing: 4
       Rectangle { visible: Privacy.mic; width: 8; height: 8; radius: 4; color: "#D9822B" }
       Rectangle { visible: Privacy.video; width: 8; height: 8; radius: 4; color: root.red }
     }
 
-    Tray { visible: !root.recOnly && items.length > 0 && Config.island("System tray"); vertical: root.vertical }
+    Tray { objectName: "System tray"; visible: !root.recOnly && items.length > 0 && Config.island("System tray"); vertical: root.vertical }
 
     Rectangle {
+      objectName: "Input method"
       visible: !root.recOnly && Ime.present && Config.island("Input method")
       width: 20; height: 20; radius: 5
       color: "transparent"
@@ -114,27 +116,32 @@ Island {
     }
 
     Pair {
-      visible: !root.recOnly
+      objectName: "Network"
+      visible: !root.recOnly && Config.island("Network")
       code: !Network.connected ? 0xF092D
           : !Network.isWifi ? 0xF0200
           : [0xF091F, 0xF0922, 0xF0925, 0xF0928][Math.min(3, Math.floor(Network.strength / 25))]
       text: Network.label
     }
     Icon {
+      objectName: "Bluetooth"
       visible: !root.recOnly && Controls.btOn && Config.island("Bluetooth")
       code: Controls.btDevice ? 0xF00B1 : 0xF00AF
     }
     Pair {
-      visible: !root.recOnly
+      objectName: "Volume"
+      visible: !root.recOnly && Config.island("Volume")
       code: Audio.muted ? 0xF075F : Audio.percent < 34 ? 0xF057F : Audio.percent < 67 ? 0xF0580 : 0xF057E
       text: Audio.ready ? Audio.percent + "%" : "—"
     }
     Pair {
+      objectName: "Battery"
       visible: !root.recOnly && Battery.present && Config.island("Battery")
       code: 0xF0079
       text: Battery.percent + "%"
     }
     Label {
+      objectName: "Clock"
       text: Qt.formatDateTime(clock.date, "HH:mm")
       font.family: Theme.mono
       font.pixelSize: 12
@@ -142,6 +149,7 @@ Island {
     }
 
     IconBtn {
+      objectName: "Notifications"
       visible: !root.recOnly && Config.island("Notifications")
       code: 0xF009A
       on: root.popup === "notif"
@@ -158,14 +166,18 @@ Island {
     IconBtn { code: 0xF0425; on: root.popup === "power"; onClicked: root.powerClicked() }
   }
 
-  // Grid lays its children out in list order, so the column reverses the declared order.
-  property var order: []
+  // Grid lays its children out in list order: the user's order (Settings > Islands; REC and power
+  // keep their places), reversed in the column. Runs only when the order or the layout changes.
+  property var declared: []
+  readonly property var userOrder: Config.ordered("right")
   function arrange() {
-    if (order.length === 0) order = Array.from(grid.children);
-    grid.children = vertical ? order.slice().reverse() : order;
+    if (declared.length === 0) declared = Array.from(grid.children);
+    const list = Config.arrange(declared, "right");
+    grid.children = vertical ? list.reverse() : list;
   }
   Component.onCompleted: arrange()
   onVerticalChanged: arrange()
+  onUserOrderChanged: arrange()
 
   MouseArea {
     parent: root

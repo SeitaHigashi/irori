@@ -61,6 +61,8 @@ Singleton {
       property string centerWidth: "Fit"   // or "1/3 screen": center island (and its visualizer) at least a third of the screen wide
       // Islands: element name -> shown (missing = shown)
       property var islands: ({})
+      // Element order per island ("left" / "center" / "right"): names from `defaults` (missing = default order)
+      property var order: ({})
       // Media & visualizer
       property bool visualizer: true
       property string vizAmp: "Medium"
@@ -84,4 +86,37 @@ Singleton {
 
   function island(name) { return root.s.islands[name] !== false; }
   function setIsland(name, on) { root.set("islands", Object.assign({}, root.s.islands, { [name]: on })); }
+
+  // Reorderable elements per group, in the default order (Settings > Islands lists these).
+  readonly property var defaults: ({
+    "left": ["Workspaces", "Monitor name"],
+    "center": ["Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
+    "right": ["Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"]
+  })
+  // The saved order of `group`: unknown names dropped, names it lacks (added later) at their default place.
+  function ordered(group) {
+    const def = root.defaults[group];
+    const out = (root.s.order[group] ?? []).filter((n, i, a) => def.includes(n) && a.indexOf(n) === i);
+    def.forEach((n, i) => {
+      if (out.includes(n)) return;
+      const prev = def.slice(0, i).reverse().find(p => out.includes(p));
+      out.splice(prev === undefined ? 0 : out.indexOf(prev) + 1, 0, n);
+    });
+    return out;
+  }
+  function setOrder(group, list) { root.set("order", Object.assign({}, root.s.order, { [group]: list })); }
+  function resetOrder(group) {
+    const o = Object.assign({}, root.s.order);
+    delete o[group];
+    root.set("order", o);
+  }
+  // Children of a positioner in display order: those named in `group` (objectName) are permuted
+  // among their own slots, everything else (REC, power, Peek-only items) keeps its place.
+  function arrange(items, group) {
+    const names = root.ordered(group);
+    const byName = {};
+    for (const it of items) if (names.includes(it.objectName)) byName[it.objectName] = it;
+    const queue = names.filter(n => byName[n]).map(n => byName[n]);
+    return items.map(it => byName[it.objectName] ? queue.shift() : it);
+  }
 }

@@ -29,27 +29,36 @@ Island {
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
-    Repeater {
-      model: root.compact || !Config.island("Workspaces") ? [] : root.list
+    // Its own Grid so the Repeater's delegates move as one block when the order changes.
+    Grid {
+      objectName: "Workspaces"
+      visible: !root.compact && Config.island("Workspaces")
+      columns: root.vertical ? 1 : 99
+      spacing: 6
+      horizontalItemAlignment: Grid.AlignHCenter
+      verticalItemAlignment: Grid.AlignVCenter
+      Repeater {
+        model: root.compact || !Config.island("Workspaces") ? [] : root.list
 
-      Rectangle {
-        required property var modelData
-        width: 22; height: 22; radius: 11
-        color: modelData.active ? Theme.accent : modelData.used ? Qt.rgba(0, 0, 0, 0.07) : "transparent"
-        border.width: 1
-        border.color: modelData.active ? Theme.accent : modelData.used ? "transparent" : Qt.rgba(0, 0, 0, 0.25)
+        Rectangle {
+          required property var modelData
+          width: 22; height: 22; radius: 11
+          color: modelData.active ? Theme.accent : modelData.used ? Qt.rgba(0, 0, 0, 0.07) : "transparent"
+          border.width: 1
+          border.color: modelData.active ? Theme.accent : modelData.used ? "transparent" : Qt.rgba(0, 0, 0, 0.25)
 
-        Label {
-          anchors.centerIn: parent
-          text: parent.modelData.id
-          font.pixelSize: 11
-          font.weight: Font.DemiBold
-          color: parent.modelData.active ? "white" : parent.modelData.used ? "#222222" : Theme.fgDim
-        }
-        MouseArea {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
-          onClicked: Workspaces.go(parent.modelData.id)
+          Label {
+            anchors.centerIn: parent
+            text: parent.modelData.id
+            font.pixelSize: 11
+            font.weight: Font.DemiBold
+            color: parent.modelData.active ? "white" : parent.modelData.used ? "#222222" : Theme.fgDim
+          }
+          MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: Workspaces.go(parent.modelData.id)
+          }
         }
       }
     }
@@ -76,6 +85,7 @@ Island {
 
     // Turned 90° in the column, where it would not fit across.
     Item {
+      objectName: "Monitor name"
       visible: !root.compact && Config.island("Monitor name")
       width: root.vertical ? monName.implicitHeight : monName.implicitWidth + 4
       height: root.vertical ? monName.implicitWidth + 4 : monName.implicitHeight
@@ -91,4 +101,14 @@ Island {
       }
     }
   }
+
+  // The user's order (Settings > Islands); Peek's "prev → active" keeps its place.
+  property var declared: []
+  readonly property var userOrder: Config.ordered("left")
+  function arrange() {
+    if (declared.length === 0) declared = Array.from(grid.children);
+    grid.children = Config.arrange(declared, "left");
+  }
+  Component.onCompleted: arrange()
+  onUserOrderChanged: arrange()
 }

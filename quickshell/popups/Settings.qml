@@ -29,12 +29,11 @@ Item {
   Process { running: true; command: ["qs", "--version"]; stdout: StdioCollector { id: qsv } }
   FileView { id: host; path: "/proc/sys/kernel/hostname" }
 
-  // Rows: sw = switch on Config key k, seg = segmented [label, value] pairs, isl = island element,
+  // Rows: sw = switch on Config key k, seg = segmented [label, value] pairs,
   // dir = editable folder path (Enter or leaving the field saves, Esc reverts),
   // text / link = right-aligned value or button, head = small caps group label.
   function sw(k, label, hint) { return { t: "sw", k, label, hint: hint ?? "" }; }
   function seg(k, label, opts, hint) { return { t: "seg", k, label, opts, hint: hint ?? "" }; }
-  function isl(label) { return { t: "isl", label, hint: "" }; }
   function head(label) { return { t: "head", label }; }
   function dir(k, label, hint) { return { t: "dir", k, label, hint: hint ?? "" }; }
   function same(list) { return list.map(x => [String(x), x]); }
@@ -58,11 +57,7 @@ Item {
       dir("wallpaperDir", "Wallpaper folder", "Images shown in the wallpaper panel"),
       { t: "link", label: "Wallpaper and theme targets", hint: "GTK, Qt, terminal, Neovim, VS Code", value: "Open", panel: "picker" }
     ],
-    "Islands": [
-      head("LEFT"), isl("Workspaces"), isl("Monitor name"),
-      head("CENTER"), isl("Wallpaper button"), isl("Launcher button"), isl("Clipboard button"), isl("Capture button"), isl("Date and calendar"), isl("Now playing"),
-      head("RIGHT"), isl("Privacy indicators"), isl("System tray"), isl("Input method"), isl("Bluetooth"), isl("Battery"), isl("Notifications")
-    ],
+    "Islands": [],   // IslandOrder columns below the rows
     "Media & visualizer": [
       sw("visualizer", "Audio visualizer", "Island edge follows the music"),
       seg("vizAmp", "Amplitude", same(["Low", "Medium", "High"])),
@@ -132,7 +127,7 @@ Item {
     x: nav.width + 26
     y: 22
     width: parent.width - x - 26
-    spacing: 0   // Islands (17 rows) only just fits 747px
+    spacing: 0
     Item {
       width: parent.width
       height: 40
@@ -177,10 +172,10 @@ Item {
         Rectangle { visible: !row.isHead; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.rgba(0, 0, 0, 0.06) }
 
         Switch {
-          visible: row.r.t === "sw" || row.r.t === "isl"
+          visible: row.r.t === "sw"
           anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-          on: row.r.t === "isl" ? Config.island(row.r.label) : !!Config.s[row.r.k]
-          onToggled: row.r.t === "isl" ? Config.setIsland(row.r.label, !on) : Config.set(row.r.k, !on)
+          on: !!Config.s[row.r.k]
+          onToggled: Config.set(row.r.k, !on)
         }
         Segmented {
           visible: row.r.t === "seg"
@@ -234,6 +229,25 @@ Item {
           MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested(row.r.panel) }
         }
       }
+    }
+
+    // Islands: one column per island, side by side like the bar.
+    Label {
+      visible: root.sec === "Islands"
+      bottomPadding: 6
+      text: "Drag the grip to reorder within an island. Switches show or hide an item."
+      font.pixelSize: 11
+      color: Theme.fgDim
+    }
+    Row {
+      id: islandCols
+      visible: root.sec === "Islands"
+      width: parent.width
+      spacing: 14
+      readonly property real colW: (width - 2 * spacing) / 3
+      IslandOrder { width: islandCols.colW; group: "left"; title: "LEFT" }
+      IslandOrder { width: islandCols.colW; group: "center"; title: "CENTER" }
+      IslandOrder { width: islandCols.colW; group: "right"; title: "RIGHT"; head: ["REC"]; tail: ["Power"]; noSwitch: ["Clock"] }
     }
 
     // Notion calendar (formerly its own panel behind the calendar's gear), under the Integrations rows.
