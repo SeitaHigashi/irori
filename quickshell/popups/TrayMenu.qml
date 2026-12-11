@@ -22,7 +22,7 @@ Item {
 
   // Open submenus, outermost first.
   property var chain: []
-  onOpenChanged: { chain = []; if (open) forceActiveFocus(); }
+  onOpenChanged: { chain = []; pending = null; switchTimer.stop(); if (open) forceActiveFocus(); }
   onItemChanged: chain = []
 
   function openSub(level, entry) {
@@ -30,6 +30,27 @@ Item {
     chain = chain.slice(0, level).concat([entry]);
   }
   function closeFrom(level) { if (chain.length > level) chain = chain.slice(0, level); }
+  // Pointer over a row. With a submenu open at this level, another row takes over only after the
+  // pointer rests on it, so a diagonal move toward the submenu column doesn't close it on the way.
+  property var pending: null   // { level, entry }
+  function hoverRow(level, entry) {
+    switchTimer.stop();
+    pending = null;
+    const settle = chain.length > level && chain[level] !== entry;
+    if (!settle) { apply(level, entry); return; }
+    pending = { level: level, entry: entry };
+    switchTimer.restart();
+  }
+  function leaveRow(entry) { if (pending && pending.entry === entry) { switchTimer.stop(); pending = null; } }
+  function apply(level, entry) {
+    if (entry.hasChildren) openSub(level, entry);
+    else closeFrom(level);
+  }
+  Timer {
+    id: switchTimer
+    interval: 200
+    onTriggered: { if (root.pending) root.apply(root.pending.level, root.pending.entry); root.pending = null; }
+  }
   // DBusMenu labels mark mnemonics with _ (a literal _ is __).
   function plain(t) { return t.replace(/__/g, "\u0000").replace(/_/g, "").replace(/\u0000/g, "_"); }
   function trigger(entry) { entry.triggered(); closeRequested(); }
@@ -180,9 +201,8 @@ Item {
                       id: rowHover
                       enabled: !entryItem.sep
                       onHoveredChanged: {
-                        if (!hovered || !entryItem.entry.enabled) return;
-                        if (entryItem.entry.hasChildren) root.openSub(level.index, entryItem.entry);
-                        else root.closeFrom(level.index);
+                        if (!hovered) { root.leaveRow(entryItem.entry); return; }
+                        if (entryItem.entry.enabled) root.hoverRow(level.index, entryItem.entry);
                       }
                     }
                     MouseArea {
