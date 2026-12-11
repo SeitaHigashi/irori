@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 import qs
 import qs.bar
 import qs.services
@@ -64,6 +65,13 @@ Popup {
       boundsBehavior: Flickable.StopAtBounds
       cacheBuffer: cellHeight
       model: Wallpaper.model
+      layer.enabled: strip.scrolls && !atYEnd
+      layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: fadeMask
+        maskThresholdMin: 0
+        maskSpreadAtMin: 1
+      }
 
       delegate: Rectangle {
         id: thumb
@@ -103,14 +111,23 @@ Popup {
       }
     }
 
-    // More below: fade the bottom 16px into the surface.
-    Rectangle {
-      anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-      height: 16
-      visible: strip.scrolls && !thumbs.atYEnd
-      gradient: Gradient {
-        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0) }
-        GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.9) }
+    // More below: the last 16px of the strip fade out (an alpha mask, so it blends with the
+    // translucent surface). The layer exists only while there is more below.
+    Item {
+      id: fadeMask
+      width: thumbs.width
+      height: thumbs.height
+      visible: false
+      layer.enabled: thumbs.layer.enabled
+      Rectangle { width: parent.width; height: parent.height - 16; color: "black" }
+      Rectangle {
+        y: parent.height - 16
+        width: parent.width
+        height: 16
+        gradient: Gradient {
+          GradientStop { position: 0; color: "black" }
+          GradientStop { position: 1; color: "transparent" }
+        }
       }
     }
 
