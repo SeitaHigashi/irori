@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs
 import qs.bar
+import qs.services
 
 // irori Settings: the large panel the center island grows into (820×780 with its row), opened
 // from the Control Center gear. Sections on the left, rows on the right; every change is written
@@ -37,6 +38,11 @@ Item {
   function head(label) { return { t: "head", label }; }
   function dir(k, label, hint) { return { t: "dir", k, label, hint: hint ?? "" }; }
   function same(list) { return list.map(x => [String(x), x]); }
+  // Low battery measures live in Config.s.lbMeasures (LowBattery.measure); `m` names one instead of `k`.
+  function msw(m, label, hint) { return { t: "sw", m, label, hint: hint ?? "" }; }
+  function mseg(m, label, opts, hint) { return { t: "seg", m, label, opts, hint: hint ?? "" }; }
+  function val(r) { return r.m ? LowBattery.measure(r.m) : Config.s[r.k]; }
+  function put(r, v) { if (r.m) LowBattery.setMeasure(r.m, v); else Config.set(r.k, v); }
   readonly property var sections: ({
     "General": [
       sw("autoHide", "Auto-hide", "Show islands only on hover or events"),
@@ -64,6 +70,22 @@ Item {
       sw("vizSliver", "Sliver when hidden", "Thin wave at the top edge while playing"),
       seg("vizFps", "Frame rate", same([30, 60]), "Lower uses less battery"),
       sw("awakeMedia", "Stay awake while playing", "No screen-off or sleep while media plays")
+    ],
+    "Battery": [
+      head("LOW BATTERY MODE"),
+      seg("lbAuto", "Turn on automatically", [["Off", 0], ["10%", 10], ["20%", 20], ["30%", 30]],
+        Battery.present ? "When the battery falls to this level on battery power" : "No battery: turn it on from the Control Center"),
+      sw("lbCharge", "Turn off when charging", "Plugging in ends the mode, also when turned on by hand"),
+      sw("lbWarn", "Critical warning at 5%", "Shown even in Do Not Disturb"),
+      head("MEASURES WHILE ON"),
+      msw("profile", "Power profile: Saver", "The previous profile comes back afterwards"),
+      mseg("dim", "Dim screen to", [["Off", 0], ["50%", 50], ["30%", 30]], "Only lowers; the previous brightness comes back"),
+      msw("kbd", "Keyboard backlight off"),
+      msw("hypr", "Hyprland effects off", "Blur, shadows and window animations"),
+      msw("hz", "Refresh rate 60 Hz", "Built-in display only"),
+      msw("viz", "Stop audio visualizer"),
+      msw("motion", "Reduced animation", "irori islands and panels"),
+      msw("cal", "Pause calendar sync", "Notion is fetched only when the calendar opens")
     ],
     "Notifications": [
       sw("dnd", "Do Not Disturb"),
@@ -176,8 +198,8 @@ Item {
         Switch {
           visible: row.r.t === "sw"
           anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-          on: !!Config.s[row.r.k]
-          onToggled: Config.set(row.r.k, !on)
+          on: !!root.val(row.r)
+          onToggled: root.put(row.r, !on)
         }
         Segmented {
           visible: row.r.t === "seg"
@@ -185,8 +207,8 @@ Item {
           // Long labels ("Per island") get wider segments so the text keeps its padding.
           width: (row.r.opts?.length ?? 0) * ((row.r.opts ?? []).some(o => String(o[0]).length > 6) ? 88 : 64)
           options: (row.r.opts ?? []).map(o => o[0])
-          value: (row.r.opts ?? []).find(o => o[1] === Config.s[row.r.k])?.[0] ?? ""
-          onPicked: name => Config.set(row.r.k, row.r.opts.find(o => o[0] === name)[1])
+          value: (row.r.opts ?? []).find(o => o[1] === root.val(row.r))?.[0] ?? ""
+          onPicked: name => root.put(row.r, row.r.opts.find(o => o[0] === name)[1])
         }
         Label {
           visible: row.r.t === "text"

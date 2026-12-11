@@ -18,7 +18,7 @@ Popup {
   readonly property date today: clock.date
   property int offset: 0   // months from the current one
   property date sel: today
-  onOpenChanged: if (open) { offset = 0; sel = today; }
+  onOpenChanged: if (open) { offset = 0; sel = today; if (LowBattery.pauseSync) NotionCalendar.sync(); }
   function key(d) { return Qt.formatDate(d, "yyyy-MM-dd"); }
   readonly property var selEvents: NotionCalendar.events[key(sel)] ?? []
 

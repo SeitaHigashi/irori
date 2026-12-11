@@ -21,7 +21,7 @@ Singleton {
   readonly property int centerMaxWidth: 480
 
   readonly property int islandRadius: Config.s.radius   // island bottom corners; +4 with a panel open
-  readonly property int animMs: ({ Reduced: 0, Normal: 220, Fast: 140 })[Config.s.motion] ?? 220
+  readonly property int animMs: LowBattery.reduceMotion ? 0 : ({ Reduced: 0, Normal: 220, Fast: 140 })[Config.s.motion] ?? 220
   readonly property int peekMs: Config.s.peek
   readonly property int hideMs: Config.s.hideDelay
 

@@ -72,6 +72,12 @@ Singleton {
       property bool vizSliver: true
       property int vizFps: 30
       property bool awakeMedia: false
+      // Battery: low battery mode (services/LowBattery.qml). lbAuto = % that turns it on (0 = never);
+      // lbMeasures = measure -> on / dim % (missing = LowBattery.defaults)
+      property int lbAuto: 20
+      property bool lbCharge: true
+      property bool lbWarn: true
+      property var lbMeasures: ({})
       // Notifications
       property bool dnd: false
       property bool critical: true
@@ -100,7 +106,7 @@ Singleton {
     "left": ["Workspaces", "Monitor name"],
     "center": ["Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
     "right": ["Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"],
-    "tiles": ["Wi‑Fi", "Bluetooth", "Do Not Disturb", "Night Light", "Airplane", "Microphone", "Stay Awake"]
+    "tiles": ["Wi‑Fi", "Bluetooth", "Do Not Disturb", "Night Light", "Airplane", "Microphone", "Stay Awake", "Low Battery"]
   })
   readonly property var defaults: ({
     "left": builtins.left.concat(Plugins.keys("island", "left")),

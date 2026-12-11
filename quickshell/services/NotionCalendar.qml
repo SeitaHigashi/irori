@@ -124,8 +124,9 @@ Singleton {
     onExited: code => { root.hasToken = code === 0; root.sync(); }
   }
 
+  // Low battery mode can pause the timer; the calendar then syncs when it opens (popups/Calendar.qml).
   Timer {
-    running: root.cfg.dbId !== ""
+    running: root.cfg.dbId !== "" && !LowBattery.pauseSync
     repeat: true
     interval: (root.intervals[root.cfg.interval] ?? 300) * 1000
     onTriggered: root.sync()
