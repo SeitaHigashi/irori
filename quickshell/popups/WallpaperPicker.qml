@@ -69,7 +69,7 @@ Popup {
       layer.effect: MultiEffect {
         maskEnabled: true
         maskSource: fadeMask
-        maskThresholdMin: 0
+        maskThresholdMin: 0.5   // with spread 1 the 0..1 mask alpha maps across the whole range
         maskSpreadAtMin: 1
       }
 
