@@ -22,8 +22,10 @@ PanelWindow {
   // Islands + room for the open panels; everything outside `mask` is click-through.
   // A panel that stays open (held, or Control Center edit mode) closes on a click outside it, so the
   // window grows to the whole screen while one is open (Settings also dims it).
-  // Edge islands "Vertical": the stacked right island + its panel can pass 560px.
-  implicitHeight: catchOutside ? screen.height : Math.max(560, right.height + 40)
+  // Otherwise as tall as the tallest island + its open panel (the wallpaper picker grows a row per
+  // 4 images; Edge islands "Vertical" stacks the right island), at least 560px, at most the screen.
+  implicitHeight: catchOutside ? screen.height
+    : Math.min(screen.height, Math.max(560, Math.max(left.height, center.height, right.height) + 40))
   exclusionMode: ExclusionMode.Ignore
   color: "transparent"
   WlrLayershell.namespace: "qs-bar"
