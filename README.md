@@ -14,7 +14,8 @@ They are drawn in translucent white, with an accent color taken from the wallpap
   one per island) and how long they stay are configurable
 - **Peek on events**: workspace switches, the playing track, the volume OSD, notification toasts and more
 - **Panels**: click an island to open a panel below it
-  - Control Center (Wi-Fi, Bluetooth, night light, volume and mic, brightness, Do Not Disturb)
+  - Control Center (Wi-Fi, Bluetooth, night light, volume and mic, brightness, Do Not Disturb); an edit mode
+    reorders and hides its tiles and rows
   - Media player (MPRIS, artwork) and an audio visualizer (cava)
   - Notification center (Quickshell itself is the notification daemon)
   - Calendar (events from a Notion database)
@@ -25,6 +26,8 @@ They are drawn in translucent white, with an accent color taken from the wallpap
 - **Theme sync**: matugen generates a palette from the wallpaper and applies it to Hyprland borders,
   GTK, Qt, terminals, Neovim and more
 - **Settings panel**: every setting lives in a single JSON file
+- **Plugins**: island elements, Control Center tiles and panels from `~/.config/irori/plugins`
+  (see [Plugins](#plugins))
 
 ## Screenshots
 
@@ -32,6 +35,7 @@ They are drawn in translucent white, with an accent color taken from the wallpap
 <tr><td width="50%"><img src="docs/media/reveal.gif" alt="Hover the top edge and the islands drop down"><br><sub>Hover the top edge and the islands drop down</sub></td><td width="50%"><img src="docs/media/peek.gif" alt="Events peek in: workspace switches, tracks, volume, toasts"><br><sub>Events peek in: workspace switches, tracks, volume, toasts</sub></td></tr>
 <tr><td width="50%"><img src="docs/media/cc.gif" alt="Control Center: tiles and sliders"><br><sub>Control Center: tiles and sliders</sub></td><td width="50%"><img src="docs/media/launcher.gif" alt="Launcher: apps, shell commands, arithmetic"><br><sub>Launcher: apps, <code>&gt;</code> shell commands, <code>=</code> arithmetic</sub></td></tr>
 <tr><td width="50%"><img src="docs/media/theme.gif" alt="Change the wallpaper and the accent follows"><br><sub>Change the wallpaper and the accent follows</sub></td><td width="50%"><img src="docs/media/viz.gif" alt="Audio visualizer on the center island (zoomed)"><br><sub>Audio visualizer on the center island (zoomed)</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/cc-edit.gif" alt="Control Center edit mode: drag tiles, hide tiles and rows"><br><sub>Control Center edit mode: drag tiles, hide tiles and rows</sub></td><td width="50%"><img src="docs/media/plugins.gif" alt="Plugins: switch one on, then its element, tile and panel appear"><br><sub>Plugins: switch one on, then its element, tile and panel appear</sub></td></tr>
 </table>
 
 <details>
@@ -44,7 +48,8 @@ They are drawn in translucent white, with an accent color taken from the wallpap
 <tr><td width="50%"><img src="docs/media/capture.webp" alt="Screenshot and screen recording"><br><sub>Screenshot and screen recording</sub></td><td width="50%"><img src="docs/media/polkit.webp" alt="Polkit agent"><br><sub>Polkit agent</sub></td></tr>
 <tr><td width="50%"><img src="docs/media/power-menu.webp" alt="Power menu"><br><sub>Power menu</sub></td><td width="50%"><img src="docs/media/theme-fern.webp" alt="Wallpaper picker and theme sync"><br><sub>Wallpaper picker and theme sync</sub></td></tr>
 <tr><td width="50%"><img src="docs/media/settings-appearance.webp" alt="Settings: Appearance"><br><sub>Settings: Appearance</sub></td><td width="50%"><img src="docs/media/edge-vertical.webp" alt="Edge islands laid out vertically"><br><sub>Edge islands laid out vertically</sub></td></tr>
-<tr><td width="50%"><img src="docs/media/per-island.webp" alt="Reveal per island: only the hovered island drops"><br><sub>Reveal per island: only the hovered island drops</sub></td><td></td></tr>
+<tr><td width="50%"><img src="docs/media/per-island.webp" alt="Reveal per island: only the hovered island drops"><br><sub>Reveal per island: only the hovered island drops</sub></td><td width="50%"><img src="docs/media/cc-edit.webp" alt="Control Center edit mode"><br><sub>Control Center edit mode</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/plugins-settings.webp" alt="Settings: Plugins"><br><sub>Settings: Plugins</sub></td><td width="50%"><img src="docs/media/plugin-panel.webp" alt="The sample Pomodoro plugin: element and panel"><br><sub>The sample Pomodoro plugin: element and panel</sub></td></tr>
 </table>
 
 </details>
