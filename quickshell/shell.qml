@@ -1,5 +1,3 @@
-//@ pragma UseQApplication
-// UseQApplication: tray menus (SystemTrayItem.display) are platform menus.
 import QtQuick
 import Quickshell
 import qs

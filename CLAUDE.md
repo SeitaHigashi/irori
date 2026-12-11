@@ -73,8 +73,9 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   buffers, so a static VM screen shows ~0 KB for a while. ~/Pictures is root-owned (wallpapers mount): the
   output dirs come from tmpfiles. Clipboard = cliphist (`wl-paste --watch` in hyprland.conf).
 - Polkit agent = `popups/Polkit.qml`; test with `qsdev hypr dispatch exec "'pkexec touch /root/x'"` (password `dev`).
-- Privacy dots use `PwNode.type` (`properties` is empty for untracked nodes). Tray menus need
-  `//@ pragma UseQApplication` alone on shell.qml line 1 (a trailing comment breaks it).
+- Privacy dots use `PwNode.type` (`properties` is empty for untracked nodes). Tray menus are drawn by irori
+  (`popups/TrayMenu.qml`, panel `traymenu`, QsMenuOpener only while open; submenus add columns to the left), not
+  `SystemTrayItem.display()`, so shell.qml needs no `UseQApplication`. Test with any SNI app in the guest.
 - Calendar events: Notion via curl (`services/NotionCalendar.qml`); settings in Config (`cal*` keys), edited in
   Settings > Integrations (`CalendarSettings.qml` embedded; the calendar's gear opens that section),
   token in ~/.config/qs/notion-token or libsecret (the VM has no secret service), cache ~/.cache/irori/calendar.json.

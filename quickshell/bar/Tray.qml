@@ -1,10 +1,11 @@
+pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import qs
 
-// System tray: the first two items, the rest behind a chevron. Left click activates, right click menu.
+// System tray: the first two items, the rest behind a chevron. Left click activates, right click asks
+// for the item's menu (popups/TrayMenu.qml via Bar; menu-only items open it on left click too).
 // `vertical` (Edge islands "Vertical") stacks them in a column.
 Grid {
   id: root
@@ -14,6 +15,7 @@ Grid {
   verticalItemAlignment: Grid.AlignVCenter
   readonly property var items: SystemTray.items.values
   property bool expanded: false
+  signal menuRequested(var item)
   visible: items.length > 0
   spacing: 6
 
@@ -31,9 +33,7 @@ Grid {
         onClicked: mouse => {
           const m = it.modelData;
           if (mouse.button === Qt.LeftButton && !m.onlyMenu) { m.activate(); return; }
-          if (!m.hasMenu) return;
-          const p = it.mapToItem(null, 0, it.height + 8);
-          m.display(QsWindow.window, p.x, p.y);
+          if (m.hasMenu) root.menuRequested(m);
         }
       }
     }
