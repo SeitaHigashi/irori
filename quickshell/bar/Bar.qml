@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import Quickshell.Services.SystemTray
 import qs
 import qs.state
 import qs.popups
@@ -52,6 +53,7 @@ PanelWindow {
     "settings": { island: "center", keys: true, held: true },
     "control": { island: "right" },
     "power": { island: "right", keys: true },
+    "traymenu": { island: "right", keys: true },
     "notif": { island: "right" },
     "rec": { island: "right" }
   })
@@ -72,6 +74,14 @@ PanelWindow {
   // A plugin switched off (or rescanned away) takes its open panel with it.
   onPanelsChanged: if (popup && !panels[popup]) popup = ""
   function toggle(name) { if (panels[name]) popup = popup === name ? "" : name; }
+  // Tray menu: right click on a tray icon; the same icon again closes it, another icon switches to its menu.
+  property SystemTrayItem trayItem: null
+  function trayMenu(item) {
+    if (popup === "traymenu" && trayItem === item) { popup = ""; return; }
+    trayItem = item;
+    popup = "traymenu";
+  }
+  onTrayItemChanged: if (!trayItem && popup === "traymenu") popup = ""
   // A panel opened from IPC or a plugin while the pointer is elsewhere keeps its island up until
   // the pointer has been over the bar once; from then on it hides like a clicked-open panel.
   property bool remoteOpen: false
@@ -350,6 +360,7 @@ PanelWindow {
       onPowerClicked: bar.toggle("power")
       onBellClicked: bar.toggle("notif")
       onRecClicked: bar.toggle("rec")
+      onTrayMenuRequested: item => bar.trayMenu(item)
 
       panels: [
         ControlCenter {
@@ -361,6 +372,12 @@ PanelWindow {
         PowerMenu {
           x: parent.width - width
           open: bar.popup === "power"
+          onCloseRequested: bar.popup = ""
+        },
+        TrayMenu {
+          x: parent.width - width
+          item: bar.trayItem
+          open: bar.popup === "traymenu"
           onCloseRequested: bar.popup = ""
         },
         NotificationCenter {

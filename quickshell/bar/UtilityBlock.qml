@@ -16,6 +16,7 @@ Island {
   signal powerClicked()
   signal bellClicked()
   signal recClicked()
+  signal trayMenuRequested(var item)
   property string popup: ""     // Bar.popup, to light up the matching button
   property bool recOnly: false
   readonly property bool vertical: Config.s.edgeLayout === "Vertical"
@@ -150,7 +151,7 @@ Island {
 
   Component {
     id: partSystemTray
-    Tray { property bool shown: !root.recOnly && items.length > 0 && Config.island("System tray"); vertical: root.vertical }
+    Tray { property bool shown: !root.recOnly && items.length > 0 && Config.island("System tray"); vertical: root.vertical; onMenuRequested: i => root.trayMenuRequested(i) }
   }
 
   Component {
