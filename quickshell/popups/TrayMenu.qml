@@ -6,7 +6,7 @@ import qs
 import qs.bar
 
 // A tray item's menu (right click on its icon), drawn as a right-island panel instead of a platform menu.
-// Submenus add a column on the left (the island grows left); its first row lines up with the parent row.
+// Submenus add a column on the left (the island grows left), from the top, headed by the submenu's name.
 // The DBusMenu is read only while open: the openers get a null menu when closed.
 Item {
   id: root
@@ -20,16 +20,18 @@ Item {
   readonly property int headerH: 30
   readonly property int maxH: 480
 
-  // Open submenus, outermost first: [{ entry, y }] (y = the parent row's top in this panel).
+  // Open submenus, outermost first.
   property var chain: []
   onOpenChanged: { chain = []; if (open) forceActiveFocus(); }
   onItemChanged: chain = []
 
-  function openSub(level, entry, y) {
-    if (chain.length > level && chain[level].entry === entry) return;
-    chain = chain.slice(0, level).concat([{ entry: entry, y: y }]);
+  function openSub(level, entry) {
+    if (chain.length > level && chain[level] === entry) return;
+    chain = chain.slice(0, level).concat([entry]);
   }
   function closeFrom(level) { if (chain.length > level) chain = chain.slice(0, level); }
+  // DBusMenu labels mark mnemonics with _ (a literal _ is __).
+  function plain(t) { return t.replace(/__/g, "\u0000").replace(/_/g, "").replace(/\u0000/g, "_"); }
   function trigger(entry) { entry.triggered(); closeRequested(); }
 
   width: colW + chain.length * (subW + 1)
@@ -60,8 +62,7 @@ Item {
       Row {
         id: level
         required property int index
-        readonly property var handle: index === 0 ? root.item?.menu ?? null : root.chain[index - 1]?.entry ?? null
-        readonly property real colTop: index === 0 ? root.pad : root.chain[index - 1]?.y ?? root.pad
+        readonly property var handle: index === 0 ? root.item?.menu ?? null : root.chain[index - 1] ?? null
         readonly property real colBottom: flick.y + flick.height
         layoutDirection: Qt.RightToLeft
         height: root.height
@@ -73,12 +74,12 @@ Item {
           height: root.height
 
           Label {
-            visible: level.index === 0
             x: 18
             y: root.pad
             height: root.headerH
             width: parent.width - 2 * x
-            text: root.title
+            text: level.index === 0 ? root.title : root.plain(level.handle?.text ?? "")
+            color: level.index === 0 ? Theme.fg : Theme.fgDim
             elide: Text.ElideRight
             font.pixelSize: 12
             font.weight: Font.DemiBold
@@ -88,9 +89,9 @@ Item {
           Flickable {
             id: flick
             x: root.pad
-            y: level.index === 0 ? root.pad + root.headerH : level.colTop
+            y: root.pad + root.headerH
             width: parent.width - 2 * root.pad
-            height: Math.min(entries.implicitHeight, Math.max(root.maxH - y, 160))
+            height: Math.min(entries.implicitHeight, root.maxH - y)
             contentHeight: entries.implicitHeight
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
@@ -115,7 +116,7 @@ Item {
                     return index === 0 || index === vs.length - 1 || vs[index - 1].isSeparator;
                   }
                   visible: !dropSep
-                  readonly property bool expanded: root.chain.length > level.index && root.chain[level.index].entry === entry
+                  readonly property bool expanded: root.chain.length > level.index && root.chain[level.index] === entry
                   readonly property bool checkable: entry.buttonType !== QsMenuButtonType.None
                   width: entries.width
                   height: dropSep ? 0 : sep ? 9 : 32
@@ -171,7 +172,7 @@ Item {
                       x: 30
                       width: parent.width - x - 10
                       anchors.verticalCenter: parent.verticalCenter
-                      text: entryItem.entry.text.replace(/_(?!_)/g, "").replace(/__/g, "_")   // drop mnemonics
+                      text: root.plain(entryItem.entry.text)
                       elide: Text.ElideRight
                     }
 
@@ -180,7 +181,7 @@ Item {
                       enabled: !entryItem.sep
                       onHoveredChanged: {
                         if (!hovered || !entryItem.entry.enabled) return;
-                        if (entryItem.entry.hasChildren) root.openSub(level.index, entryItem.entry, entryItem.mapToItem(root, 0, 0).y);
+                        if (entryItem.entry.hasChildren) root.openSub(level.index, entryItem.entry);
                         else root.closeFrom(level.index);
                       }
                     }
@@ -191,7 +192,7 @@ Item {
                       onClicked: {
                         if (entryItem.entry.hasChildren) {
                           if (entryItem.expanded) root.closeFrom(level.index);
-                          else root.openSub(level.index, entryItem.entry, entryItem.mapToItem(root, 0, 0).y);
+                          else root.openSub(level.index, entryItem.entry);
                         } else root.trigger(entryItem.entry);
                       }
                     }
