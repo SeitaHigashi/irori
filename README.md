@@ -2,6 +2,8 @@
 
 A [Quickshell](https://quickshell.outfoxxed.me/) shell for Hyprland.
 
+![irori: islands drop from the top edge, peek on events, Control Center, launcher and wallpaper-driven accent](docs/media/hero.gif)
+
 Three "islands" hang from the top edge of the screen and stay out of the way. They drop down only when
 you hover the top edge or when something happens: a workspace switch, a track change, a notification.
 They are drawn in translucent white, with an accent color taken from the wallpaper.
@@ -23,6 +25,29 @@ They are drawn in translucent white, with an accent color taken from the wallpap
 - **Theme sync**: matugen generates a palette from the wallpaper and applies it to Hyprland borders,
   GTK, Qt, terminals, Neovim and more
 - **Settings panel**: every setting lives in a single JSON file
+
+## Screenshots
+
+<table>
+<tr><td width="50%"><img src="docs/media/reveal.gif" alt="Hover the top edge and the islands drop down"><br><sub>Hover the top edge and the islands drop down</sub></td><td width="50%"><img src="docs/media/peek.gif" alt="Events peek in: workspace switches, tracks, volume, toasts"><br><sub>Events peek in: workspace switches, tracks, volume, toasts</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/cc.gif" alt="Control Center: tiles and sliders"><br><sub>Control Center: tiles and sliders</sub></td><td width="50%"><img src="docs/media/launcher.gif" alt="Launcher: apps, shell commands, arithmetic"><br><sub>Launcher: apps, <code>&gt;</code> shell commands, <code>=</code> arithmetic</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/theme.gif" alt="Change the wallpaper and the accent follows"><br><sub>Change the wallpaper and the accent follows</sub></td><td width="50%"><img src="docs/media/viz.gif" alt="Audio visualizer on the center island (zoomed)"><br><sub>Audio visualizer on the center island (zoomed)</sub></td></tr>
+</table>
+
+<details>
+<summary>More screenshots</summary>
+
+<table>
+<tr><td width="50%"><img src="docs/media/control-center.webp" alt="Control Center"><br><sub>Control Center</sub></td><td width="50%"><img src="docs/media/media-player.webp" alt="Media player with artwork"><br><sub>Media player with artwork</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/notification-center.webp" alt="Notification center with reply actions"><br><sub>Notification center with reply actions</sub></td><td width="50%"><img src="docs/media/calendar.webp" alt="Calendar with events from Notion"><br><sub>Calendar with events from Notion</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/launcher-calc.webp" alt="Launcher calculator"><br><sub>Launcher calculator</sub></td><td width="50%"><img src="docs/media/clipboard.webp" alt="Clipboard history"><br><sub>Clipboard history</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/capture.webp" alt="Screenshot and screen recording"><br><sub>Screenshot and screen recording</sub></td><td width="50%"><img src="docs/media/polkit.webp" alt="Polkit agent"><br><sub>Polkit agent</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/power-menu.webp" alt="Power menu"><br><sub>Power menu</sub></td><td width="50%"><img src="docs/media/theme-fern.webp" alt="Wallpaper picker and theme sync"><br><sub>Wallpaper picker and theme sync</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/settings-appearance.webp" alt="Settings: Appearance"><br><sub>Settings: Appearance</sub></td><td width="50%"><img src="docs/media/edge-vertical.webp" alt="Edge islands laid out vertically"><br><sub>Edge islands laid out vertically</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/per-island.webp" alt="Reveal per island: only the hovered island drops"><br><sub>Reveal per island: only the hovered island drops</sub></td><td></td></tr>
+</table>
+
+</details>
 
 ## Requirements
 

@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 import qs
 import qs.bar
 import qs.services
@@ -19,7 +20,14 @@ Popup {
   readonly property color container: genContainer ? ThemeGen.previewContainer : Theme.accentContainer
   readonly property string current: ThemeGen.wallpaper.split("/").pop().replace(/\.[^.]*$/, "") || "none"
 
-  onOpenChanged: if (open && !ThemeGen.previewPath && ThemeGen.wallpaper) ThemeGen.preview(ThemeGen.wallpaper)
+  onOpenChanged: {
+    if (!open) return;
+    if (!ThemeGen.previewPath && ThemeGen.wallpaper) ThemeGen.preview(ThemeGen.wallpaper);
+    // Start at the row of the current wallpaper.
+    const i = Wallpaper.model.indexOf("file://" + ThemeGen.wallpaper);
+    if (i >= 0) thumbs.positionViewAtIndex(i, GridView.Contain);
+    else thumbs.positionViewAtBeginning();
+  }
 
   Item {
     width: parent.width
@@ -27,28 +35,50 @@ Popup {
     Label { text: "Wallpaper"; font.weight: Font.DemiBold; font.letterSpacing: 0.78 }
     Label {
       anchors.right: parent.right
-      text: Config.s.wallpaperDir
+      text: Config.s.wallpaperDir + (Wallpaper.model.count ? " · " + Wallpaper.model.count + " images" : "")
       font.family: Theme.mono
       font.pixelSize: 11
       color: Theme.fgDim
     }
   }
 
-  Grid {
-    id: thumbs
-    columns: 4
-    spacing: 10
-    readonly property real cell: (parent.width - 3 * spacing) / 4
+  // 4 columns, at most 3 rows on screen; past 12 images only this strip scrolls (wheel / drag).
+  // GridView builds just the visible rows + one row either side, and nothing moves while idle.
+  Item {
+    id: strip
+    readonly property int rows: Math.min(3, Math.ceil(thumbs.count / 4))
+    readonly property bool scrolls: thumbs.count > 12
+    width: parent.width
+    height: Math.max(0, rows * thumbs.cellHeight - 10)
+    visible: thumbs.count > 0
 
-    Repeater {
+    HoverHandler { id: stripHover }
+
+    GridView {
+      id: thumbs
+      anchors.fill: parent
+      anchors.rightMargin: -10   // the last column's spacing falls outside, so cells stay (w - 30) / 4 wide
+      cellWidth: (strip.width + 10) / 4
+      cellHeight: 72 + 8 + 22 + 10
+      clip: true
+      interactive: strip.scrolls
+      boundsBehavior: Flickable.StopAtBounds
+      cacheBuffer: cellHeight
       model: Wallpaper.model
+      layer.enabled: strip.scrolls && !atYEnd
+      layer.effect: MultiEffect {
+        maskEnabled: true
+        maskSource: fadeMask
+        maskThresholdMin: 0.5   // with spread 1 the 0..1 mask alpha maps across the whole range
+        maskSpreadAtMin: 1
+      }
 
-      Rectangle {
+      delegate: Rectangle {
         id: thumb
         required property string filePath
         required property string fileBaseName
         readonly property bool selected: ThemeGen.wallpaper === filePath
-        width: thumbs.cell
+        width: thumbs.cellWidth - 10
         height: 72 + 8 + 22
         radius: 10
         color: "white"
@@ -67,6 +97,8 @@ Popup {
         Label {
           x: 6
           y: 80
+          width: parent.width - 12
+          elide: Text.ElideRight
           text: thumb.fileBaseName
           font.pixelSize: 11
           color: "#222222"
@@ -77,6 +109,37 @@ Popup {
           onClicked: ThemeGen.apply(thumb.filePath)
         }
       }
+    }
+
+    // More below: the last 16px of the strip fade out (an alpha mask, so it blends with the
+    // translucent surface). The layer exists only while there is more below.
+    Item {
+      id: fadeMask
+      width: thumbs.width
+      height: thumbs.height
+      visible: false
+      layer.enabled: thumbs.layer.enabled
+      Rectangle { width: parent.width; height: parent.height - 16; color: "black" }
+      Rectangle {
+        y: parent.height - 16
+        width: parent.width
+        height: 16
+        gradient: Gradient {
+          GradientStop { position: 0; color: "black" }
+          GradientStop { position: 1; color: "transparent" }
+        }
+      }
+    }
+
+    // 3px scroll bar in the panel padding, only while scrolling or hovered.
+    Rectangle {
+      x: strip.width + 6
+      width: 3
+      radius: 1.5
+      color: Qt.rgba(0, 0, 0, 0.25)
+      visible: strip.scrolls && (stripHover.hovered || thumbs.moving)
+      height: Math.max(16, strip.height * thumbs.visibleArea.heightRatio)
+      y: Math.min(strip.height - height, strip.height * thumbs.visibleArea.yPosition)
     }
   }
 
