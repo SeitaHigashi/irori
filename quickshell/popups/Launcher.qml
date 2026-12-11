@@ -74,7 +74,8 @@ Popup {
       if (m) hit.push({ e: a, at: m.at, k: m.score + 2 * Math.log2(1 + AppUsage.score(a.id)) });
       else if ((a.genericName + " " + a.comment + " " + a.keywords.join(" ")).toLowerCase().includes(s)) more.push({ e: a, at: [], k: AppUsage.score(a.id) });
     }
-    return hit.sort((a, b) => b.k - a.k).concat(more.sort((a, b) => b.k - a.k)).slice(0, 8);
+    // Ties go to the shorter name ("fot": Foot before Foot Client).
+    return hit.sort((a, b) => (b.k - a.k) || (a.e.name.length - b.e.name.length)).concat(more.sort((a, b) => b.k - a.k)).slice(0, 8);
   }
   // Open windows matching the title or app (3 at most above the apps), or all of them for "@".
   readonly property var wins: {
