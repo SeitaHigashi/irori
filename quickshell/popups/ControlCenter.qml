@@ -43,6 +43,10 @@ Popup {
       sub: !Audio.source ? "No input" : Audio.micOn ? (Audio.source.description || "On") : "Muted", toggle: () => Audio.setMic(!Audio.micOn) };
     case "Stay Awake": return { code: 0xF0176, on: Controls.inhibit,
       sub: Controls.awake ? "On" : Controls.awakeMedia ? "Playing" : "Off", toggle: () => Controls.awake = !Controls.awake };
+    case "Low Battery": return { code: 0xF032A, on: LowBattery.active,
+      sub: LowBattery.auto ? "Auto · " + Battery.percent + "%" : LowBattery.active ? "On"
+        : Battery.present && Config.s.lbAuto > 0 ? "Auto at " + Config.s.lbAuto + "%" : "Off",
+      toggle: () => LowBattery.toggle() };
     }
     // A plugin tile ("<id>/<name>"): its state object, alive only while the panel is open.
     const t = pluginTile(name);

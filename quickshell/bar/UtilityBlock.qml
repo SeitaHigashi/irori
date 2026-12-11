@@ -46,6 +46,8 @@ Island {
   component Pair: Grid {
     property alias code: ic.code
     property alias text: lbl.text
+    property alias tint: ic.color   // icon color (default Theme.fg)
+    property alias textColor: lbl.color
     columns: root.vertical ? 1 : 2
     spacing: root.vertical ? 1 : 6
     horizontalItemAlignment: Grid.AlignHCenter
@@ -198,7 +200,10 @@ Island {
     id: partBattery
     Pair {
       property bool shown: !root.recOnly && Battery.present && Config.island("Battery")
-      code: 0xF0079
+      // Low battery mode: a leaf in place of the battery glyph, both in the accent.
+      code: LowBattery.active ? 0xF032A : 0xF0079
+      tint: LowBattery.active ? Theme.accent : Theme.fg
+      textColor: tint
       text: Battery.percent + "%"
     }
   }
