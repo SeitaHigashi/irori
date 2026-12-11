@@ -105,12 +105,20 @@ Item {
                 Item {
                   id: entryItem
                   required property var modelData
+                  required property int index
                   readonly property var entry: modelData
                   readonly property bool sep: entry.isSeparator
+                  // Separators only between items: none first, last or doubled (nm-applet ends on one).
+                  readonly property bool dropSep: {
+                    if (!sep) return false;
+                    const vs = opener.children.values;
+                    return index === 0 || index === vs.length - 1 || vs[index - 1].isSeparator;
+                  }
+                  visible: !dropSep
                   readonly property bool expanded: root.chain.length > level.index && root.chain[level.index].entry === entry
                   readonly property bool checkable: entry.buttonType !== QsMenuButtonType.None
                   width: entries.width
-                  height: sep ? 9 : 32
+                  height: dropSep ? 0 : sep ? 9 : 32
 
                   Rectangle {
                     visible: entryItem.sep
