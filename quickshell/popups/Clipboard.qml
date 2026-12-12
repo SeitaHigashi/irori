@@ -57,7 +57,7 @@ Popup {
     width: parent.width
     height: 40
     radius: 9
-    color: Qt.rgba(0, 0, 0, 0.05)
+    color: Theme.ink(0.05)
     Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0349; font.pixelSize: 16; color: Theme.fgDim }
     TextInput {
       id: input
@@ -108,8 +108,8 @@ Popup {
         x: 10
         anchors.verticalCenter: parent.verticalCenter
         width: 44; height: 18; radius: 5
-        color: row.on ? Qt.rgba(1, 1, 1, 0.2) : Theme.subtle
-        Label { anchors.centerIn: parent; text: row.modelData.kind; font.pixelSize: 10; font.weight: Font.DemiBold; color: row.on ? "white" : Theme.fg }
+        color: row.on ? Theme.onInk(0.2) : Theme.subtle
+        Label { anchors.centerIn: parent; text: row.modelData.kind; font.pixelSize: 10; font.weight: Font.DemiBold; color: row.on ? Theme.onAccent : Theme.fg }
       }
       Label {
         x: 64
@@ -121,7 +121,7 @@ Popup {
         text: root.pretty(row.modelData).replace(/\s+/g, " ")
         font.family: row.mono ? Theme.mono : Theme.font
         font.pixelSize: 12
-        color: row.on ? "white" : Theme.fg
+        color: row.on ? Theme.onAccent : Theme.fg
       }
       MouseArea {
         anchors.fill: parent

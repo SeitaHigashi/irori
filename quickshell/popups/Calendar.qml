@@ -33,13 +33,13 @@ Popup {
     return out;
   }
   readonly property bool thisMonth: offset === 0
-  readonly property color sunday: "#A0392E"
+  readonly property color sunday: Theme.danger
 
   component NavBtn: Rectangle {
     property int code
     signal clicked()
     width: 30; height: 30; radius: 8
-    color: Qt.rgba(0, 0, 0, 0.05)
+    color: Theme.ink(0.05)
     Icon { anchors.centerIn: parent; code: parent.code; font.pixelSize: 14 }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
@@ -102,12 +102,12 @@ Popup {
             text: cell.modelData
             font.pixelSize: 12
             font.weight: cell.isToday || cell.picked ? Font.DemiBold : Font.Normal
-            color: cell.isToday ? "white" : cell.picked ? Theme.fg : cell.index % 7 === 6 ? root.sunday : cell.index % 7 === 5 ? Theme.accent : Theme.fg
+            color: cell.isToday ? Theme.onAccent : cell.picked ? Theme.fg : cell.index % 7 === 6 ? root.sunday : cell.index % 7 === 5 ? Theme.accent : Theme.fg
           }
           Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 4; height: 4; radius: 2
-            color: !cell.hasEvents ? "transparent" : cell.isToday ? "white" : Theme.accent
+            color: !cell.hasEvents ? "transparent" : cell.isToday ? Theme.onAccent : Theme.accent
           }
         }
         MouseArea { anchors.fill: parent; enabled: cell.modelData > 0; cursorShape: Qt.PointingHandCursor; onClicked: root.sel = cell.day }
@@ -123,7 +123,7 @@ Popup {
       required property var modelData
       spacing: 10
       Rectangle { width: 3; height: 28; radius: 2; color: Theme.accent }
-      Label { width: 50; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.t; font.family: Theme.mono; font.pixelSize: 12; color: Qt.rgba(0, 0, 0, 0.6) }
+      Label { width: 50; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.t; font.family: Theme.mono; font.pixelSize: 12; color: Theme.ink(0.6) }
       Label { width: root.width - 2 * root.pad - 63; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: parent.modelData.title; font.pixelSize: 12 }
     }
   }

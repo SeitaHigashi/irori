@@ -16,7 +16,11 @@
     (mpv.override { scripts = [ mpvScripts.mpris ]; })  # MPRIS test player
     cava                       # audio visualizer (services/Visualizer.qml)
     qt6.qtimageformats         # WebP artwork (Spotify playlist covers)
+    glib adw-gtk3 gtk4.dev     # Color mode: gsettings, GTK3 light/dark theme, gtk4-demo to look at
   ];
+  programs.dconf.enable = true;   # gsettings store for color-scheme / gtk-theme
+  # Apps read the desktop color-scheme through the portal's Settings interface (gtk backend).
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   fonts.packages = with pkgs; [ inter nerd-fonts.jetbrains-mono ];
   # swww ships as awww (renamed upstream). Data sources for the bar: Pipewire (volume),
   # NetworkManager (Quickshell.Networking), UPower (battery; none in the VM).

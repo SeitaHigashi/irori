@@ -162,7 +162,7 @@ Column {
     width: list.width
     height: (mine ? 40 : 36) + (prompt ? promptBox.height : 0)
     radius: 9
-    color: prompt || hover.hovered || (mine && d.connected) ? Qt.rgba(0, 0, 0, 0.04) : "transparent"
+    color: prompt || hover.hovered || (mine && d.connected) ? Theme.ink(0.04) : "transparent"
 
     Connections {
       target: row.d
@@ -264,7 +264,7 @@ Column {
           : row.prompt.kind === "show" ? "Enter this PIN on " + row.d.name + "."
           : "Enter the PIN for " + row.d.name + " (often 0000)."
         font.pixelSize: 12
-        color: Qt.rgba(0, 0, 0, 0.72)
+        color: Theme.ink(0.72)
       }
       Text {
         visible: !!row.prompt && row.prompt.kind !== "pin"
@@ -281,8 +281,8 @@ Column {
         width: parent.width
         height: 30
         radius: 8
-        color: "white"
-        border.color: pinInput.activeFocus ? Theme.accent : Qt.rgba(0, 0, 0, 0.14)
+        color: Theme.card
+        border.color: pinInput.activeFocus ? Theme.accent : Theme.ink(0.14)
         TextInput {
           id: pinInput
           x: 8

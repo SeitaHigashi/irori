@@ -21,8 +21,8 @@ Item {
     visible: root.card
     anchors.fill: parent
     radius: 10
-    color: "white"
-    border.color: Qt.rgba(0, 0, 0, 0.06)
+    color: Theme.card
+    border.color: Theme.ink(0.06)
   }
   // Clicking the body runs the default action (usually "focus the app"); on a toast it also
   // closes it, the only way out of a critical toast without actions.
@@ -40,7 +40,7 @@ Item {
     spacing: 10
     Rectangle {
       width: 30; height: 30; radius: 8
-      color: Qt.rgba(0, 0, 0, 0.07)
+      color: Theme.ink(0.07)
       Label {
         anchors.centerIn: parent
         text: (root.notif?.appName || root.notif?.summary || "?").charAt(0).toUpperCase()
@@ -67,7 +67,7 @@ Item {
         textFormat: Text.PlainText
         text: root.notif?.body ?? ""
         font.pixelSize: 12
-        color: Qt.rgba(0, 0, 0, 0.7)
+        color: Theme.ink(0.7)
       }
       Row {
         visible: root.action !== null
@@ -95,7 +95,7 @@ Item {
     height: 28
     radius: 7
     color: primary ? Theme.accent : Theme.subtle
-    Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: 12; font.weight: parent.primary ? Font.Medium : Font.Normal; color: parent.primary ? "white" : Theme.fg }
+    Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: 12; font.weight: parent.primary ? Font.Medium : Font.Normal; color: parent.primary ? Theme.onAccent : Theme.fg }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
 }

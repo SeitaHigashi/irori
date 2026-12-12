@@ -19,7 +19,7 @@ Rectangle {
     text: root.text
     font.pixelSize: 11
     font.weight: root.filled ? Font.DemiBold : Font.Normal
-    color: root.filled ? "white" : Theme.fgDim
+    color: root.filled ? Theme.onAccent : Theme.fgDim
   }
   MouseArea {
     id: area

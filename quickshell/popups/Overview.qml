@@ -49,9 +49,9 @@ Popup {
             height: root.cardH
             radius: 10
             clip: true
-            color: card.wins.length ? Qt.rgba(0, 0, 0, 0.18) : "transparent"
+            color: card.wins.length ? Theme.ink(0.18) : "transparent"
             border.width: card.current ? 2 : 1
-            border.color: card.current ? Theme.accent : Qt.rgba(0, 0, 0, card.wins.length ? 0.1 : 0.25)
+            border.color: card.current ? Theme.accent : Theme.ink(card.wins.length ? 0.1 : 0.25)
 
             Label {
               visible: !card.wins.length
@@ -59,7 +59,7 @@ Popup {
               text: card.modelData
               font.pixelSize: 20
               font.weight: Font.DemiBold
-              color: Qt.rgba(0, 0, 0, 0.3)
+              color: Theme.ink(0.3)
             }
             MouseArea {
               anchors.fill: parent
@@ -83,7 +83,7 @@ Popup {
                 height: Math.max(8, Math.round(size[1] * root.k))
                 radius: 3
                 clip: true
-                color: Qt.rgba(1, 1, 1, 0.95)
+                color: Theme.card
 
                 Label {
                   visible: !shot.hasContent

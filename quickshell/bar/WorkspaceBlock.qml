@@ -62,7 +62,7 @@ Island {
         text: root.monitor?.activeWorkspace?.id ?? ""
         font.pixelSize: 11
         font.weight: Font.DemiBold
-        color: "white"
+        color: Theme.onAccent
       }
     }
   }
@@ -82,16 +82,16 @@ Island {
         Rectangle {
           required property var modelData
           width: 22; height: 22; radius: 11
-          color: modelData.active ? Theme.accent : modelData.used ? Qt.rgba(0, 0, 0, 0.07) : "transparent"
+          color: modelData.active ? Theme.accent : modelData.used ? Theme.ink(0.07) : "transparent"
           border.width: 1
-          border.color: modelData.active ? Theme.accent : modelData.used ? "transparent" : Qt.rgba(0, 0, 0, 0.25)
+          border.color: modelData.active ? Theme.accent : modelData.used ? "transparent" : Theme.ink(0.25)
 
           Label {
             anchors.centerIn: parent
             text: parent.modelData.id
             font.pixelSize: 11
             font.weight: Font.DemiBold
-            color: parent.modelData.active ? "white" : parent.modelData.used ? "#222222" : Theme.fgDim
+            color: parent.modelData.active ? Theme.onAccent : parent.modelData.used ? Theme.fg : Theme.fgDim
           }
           MouseArea {
             anchors.fill: parent

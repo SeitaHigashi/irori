@@ -64,10 +64,10 @@ Item {
         anchors.fill: parent
         visible: row.dragging
         radius: 6
-        color: "white"
+        color: Theme.card
         border.color: Theme.accent
       }
-      Rectangle { visible: !row.dragging; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.rgba(0, 0, 0, 0.06) }
+      Rectangle { visible: !row.dragging; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.ink(0.06) }
 
       Icon {
         id: gripIcon

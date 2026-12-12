@@ -19,7 +19,7 @@ Popup {
     height: 26
     radius: 7
     color: on ? Theme.accent : Theme.subtle
-    Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: 11; color: parent.on ? "white" : Theme.fg }
+    Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: 11; color: parent.on ? Theme.onAccent : Theme.fg }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
 

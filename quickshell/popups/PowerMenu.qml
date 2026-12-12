@@ -15,7 +15,7 @@ Popup {
   pad: 8
   spacing: 2
 
-  readonly property color danger: "#B03A2E"
+  readonly property color danger: Theme.danger
   property string armed: ""
 
   readonly property var items: [
@@ -88,15 +88,15 @@ Popup {
         x: 10
         anchors.verticalCenter: parent.verticalCenter
         spacing: 10
-        Icon { code: row.modelData.icon; color: row.on ? "white" : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
-        Label { text: row.modelData.label; color: row.on ? "white" : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+        Icon { code: row.modelData.icon; color: row.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+        Label { text: row.modelData.label; color: row.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
       }
       Label {
         anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
         text: row.modelData.key
         font.family: Theme.mono
         font.pixelSize: 11
-        color: row.on ? Qt.rgba(1, 1, 1, 0.8) : Qt.rgba(0, 0, 0, 0.5)
+        color: row.on ? Theme.onInk(0.8) : Theme.ink(0.5)
       }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.press(row.modelData) }
     }
@@ -116,7 +116,7 @@ Popup {
       anchors.verticalCenter: parent.verticalCenter
       text: "Press again to " + (root.items.find(i => i.id === root.armed)?.label ?? "")
       font.pixelSize: 12
-      color: "#8A2E24"
+      color: Theme.danger
     }
   }
 }
