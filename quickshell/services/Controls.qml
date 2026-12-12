@@ -26,7 +26,19 @@ Singleton {
   // Night light: hyprsunset runs only while on (killed when `running` drops).
   property bool night: false
   readonly property int nightK: 4500
-  Process { running: root.night; command: ["hyprsunset", "-t", String(root.nightK)] }
+  Process {
+    running: root.night
+    command: ["hyprsunset", "-t", String(root.nightK)]
+    onStarted: repaintTimer.restart()
+    onExited: repaintTimer.restart()
+  }
+  // Hyprland fades the new color matrix in (~0.5 s) without damaging anything, so a panel with self
+  // refresh (ThinkPad eDP) keeps showing the old colors until something redraws. `repaint` maps a
+  // transparent full-screen surface (bar/Repaint.qml) from the toggle until the fade has ended: its
+  // map and unmap each damage the whole output once. Nothing runs between toggles.
+  property bool repaint: false
+  onNightChanged: { repaint = true; repaintTimer.restart(); }
+  Timer { id: repaintTimer; interval: 700; onTriggered: root.repaint = false }
 
   // Stay Awake: the tile (not saved, so a restart turns it off) or, with "Stay awake while playing",
   // media playing. Bar windows hold an IdleInhibitor on `inhibit`; nothing runs while it is off.
