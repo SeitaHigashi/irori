@@ -13,6 +13,7 @@ Singleton {
   readonly property color subtle: Qt.rgba(0, 0, 0, 0.06)   // button / used-workspace fill
   readonly property color accent: ThemeGen.accent
   readonly property color accentContainer: Qt.rgba(accent.r, accent.g, accent.b, 0.14)
+  readonly property color danger: "#B03A2E"   // errors (wrong password, failed pairing)
 
   readonly property int islandHeight: 32
   readonly property int marginTop: 6

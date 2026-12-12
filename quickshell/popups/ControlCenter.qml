@@ -13,7 +13,12 @@ Popup {
   width: 340
   spacing: 12
 
-  onOpenChanged: if (open) Controls.refreshBrightness(); else editing = false
+  onOpenChanged: if (open) Controls.refreshBrightness(); else { editing = false; page = ""; }
+
+  // A page in place of the tiles ("" = the main view): "wifi" / "bt", opened by a tile's ›. Bar holds the
+  // panel and gives it the keyboard while one is open (password / PIN fields, Esc goes back).
+  property string page: ""
+  readonly property bool main: page === ""
 
   // Edit mode (the pencil): tiles are dragged to reorder and hidden with their minus badge, the
   // rows below get switches. Bar keeps the right island up and takes Esc while it is on.
@@ -29,10 +34,12 @@ Popup {
   // Tile state by name (Config.defaults.tiles).
   function info(name) {
     switch (name) {
-    case "Wi‑Fi": return { code: Controls.wifiOn ? 0xF05A9 : 0xF05AA, on: Controls.wifiOn,
-      sub: !Controls.wifiOn ? "Off" : Network.isWifi ? Network.label : "Not connected", toggle: () => Controls.setWifi(!Controls.wifiOn) };
-    case "Bluetooth": return { code: Controls.btOn ? 0xF00AF : 0xF00B2, on: Controls.btOn,
-      sub: !Controls.bt ? "No adapter" : !Controls.btOn ? "Off" : Controls.btDevice || "On", toggle: () => Controls.setBt(!Controls.btOn) };
+    case "Wi‑Fi": return { code: Controls.wifiOn ? 0xF05A9 : 0xF05AA, on: Controls.wifiOn, page: "wifi",
+      sub: !Controls.wifiOn ? "Off" : Network.wifiBusy ? "Connecting…" : Network.isWifi ? Network.label : "Not connected",
+      toggle: () => Controls.setWifi(!Controls.wifiOn) };
+    case "Bluetooth": return { code: Controls.btOn ? 0xF00AF : 0xF00B2, on: Controls.btOn, page: Controls.bt ? "bt" : "",
+      sub: !Controls.bt ? "No adapter" : !Controls.btOn ? "Off" : Controls.btBusy ? "Connecting…" : Controls.btDevice || "On",
+      toggle: () => Controls.setBt(!Controls.btOn) };
     case "Do Not Disturb": return { code: 0xF0F65, on: Notifications.dnd, sub: Notifications.dnd ? "On" : "Off",
       toggle: () => Notifications.setDnd(!Notifications.dnd) };
     case "Night Light": return { code: 0xF0599, on: Controls.night, sub: Controls.night ? Controls.nightK + "K" : "Off",
@@ -78,8 +85,11 @@ Popup {
     property string sub
     property bool on
     property bool editing: false
+    property bool more: false     // a › at the right end opens the tile's page
+    readonly property bool chevron: more && !editing
     signal toggled()
     signal hideClicked()
+    signal moreClicked()
     readonly property bool lit: on && !editing
     height: 48
     radius: 10
@@ -90,13 +100,28 @@ Popup {
     Icon { x: tile.editing ? 22 : 12; anchors.verticalCenter: parent.verticalCenter; code: tile.code; font.pixelSize: 16; color: tile.lit ? "white" : tile.on ? Theme.accent : Theme.fg }
     Column {
       x: tile.editing ? 46 : 38
-      width: parent.width - x - 10
+      width: parent.width - x - (tile.chevron ? 34 : 10)
       anchors.verticalCenter: parent.verticalCenter
       spacing: 1
       Label { text: tile.label; font.pixelSize: 12; font.weight: Font.DemiBold; color: tile.lit ? "white" : Theme.fg }
       Label { width: parent.width; elide: Text.ElideRight; text: tile.sub; font.pixelSize: 11; color: tile.lit ? Qt.rgba(1, 1, 1, 0.8) : Theme.fgDim }
     }
-    MouseArea { anchors.fill: parent; enabled: !tile.editing; cursorShape: Qt.PointingHandCursor; onClicked: tile.toggled() }
+    MouseArea {
+      width: parent.width - (tile.chevron ? 28 : 0)
+      height: parent.height
+      enabled: !tile.editing
+      cursorShape: Qt.PointingHandCursor
+      onClicked: tile.toggled()
+    }
+    Item {
+      visible: tile.chevron
+      x: parent.width - 28
+      width: 28
+      height: parent.height
+      Rectangle { width: 1; height: parent.height - 16; y: 8; color: tile.lit ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(0, 0, 0, 0.1) }
+      Icon { anchors.centerIn: parent; code: 0xF0142; font.pixelSize: 16; color: tile.lit ? "white" : Theme.fg }   // chevron-right
+      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.moreClicked() }
+    }
     // Minus badge: hides the tile (edit mode only).
     Rectangle {
       visible: tile.editing
@@ -152,6 +177,7 @@ Popup {
   }
 
   Item {
+    visible: root.main
     width: parent.width
     height: 28
     Label { anchors.verticalCenter: parent.verticalCenter; text: "irori"; font.pixelSize: 13; font.weight: Font.DemiBold }
@@ -193,6 +219,7 @@ Popup {
   // (not a Grid) so a dragged tile can float while the others slide into their new slots.
   Item {
     id: tiles
+    visible: root.main
     readonly property int gap: 8
     readonly property int tileH: 48
     readonly property real colW: (width - gap) / 2
@@ -234,7 +261,9 @@ Popup {
         on: d.on
         sub: d.sub
         editing: root.editing
+        more: !!d.page
         onToggled: d.toggle()
+        onMoreClicked: root.page = d.page
         onHideClicked: Config.setControl(modelData, false)
 
         MouseArea {
@@ -271,7 +300,7 @@ Popup {
   Column {
     id: hiddenCol
     readonly property var hidden: Config.ordered("tiles").filter(n => !Config.control(n))
-    visible: root.editing && hidden.length > 0
+    visible: root.main && root.editing && hidden.length > 0
     width: parent.width
     spacing: 6
     Label { text: "HIDDEN"; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.66; color: Theme.fgDim }
@@ -321,14 +350,14 @@ Popup {
   }
 
   Slider {
-    visible: !root.editing && Config.control("Speakers")
+    visible: root.main && !root.editing && Config.control("Speakers")
     label: "Speakers"
     code: 0xF057E
     value: Audio.percent
     onMoved: v => Audio.setVolume(v)
   }
   Slider {
-    visible: !root.editing && Config.control("Brightness") && Controls.brightness >= 0
+    visible: root.main && !root.editing && Config.control("Brightness") && Controls.brightness >= 0
     label: "Brightness"
     code: 0xF00DF
     value: Controls.brightness
@@ -336,7 +365,7 @@ Popup {
   }
 
   Item {
-    visible: !root.editing && Config.control("Audio visualizer")
+    visible: root.main && !root.editing && Config.control("Audio visualizer")
     width: parent.width
     height: 26
     Label { anchors.verticalCenter: parent.verticalCenter; text: "Audio visualizer"; font.pixelSize: 12; font.weight: Font.DemiBold }
@@ -344,12 +373,12 @@ Popup {
   }
 
   Rectangle {
-    visible: !root.editing && ((Battery.present && Config.control("Battery")) || Config.control("Power profile"))
+    visible: root.main && !root.editing && ((Battery.present && Config.control("Battery")) || Config.control("Power profile"))
     width: parent.width; height: 1; color: Theme.outline
   }
 
   Item {
-    visible: !root.editing && Battery.present && Config.control("Battery")
+    visible: root.main && !root.editing && Battery.present && Config.control("Battery")
     width: parent.width
     height: 16
     Label { text: "Battery " + Battery.percent + "%"; font.pixelSize: 12; font.weight: Font.DemiBold }
@@ -357,7 +386,7 @@ Popup {
   }
 
   Rectangle {
-    visible: !root.editing && Config.control("Power profile")
+    visible: root.main && !root.editing && Config.control("Power profile")
     width: parent.width
     height: 34
     radius: 9
@@ -394,5 +423,18 @@ Popup {
         }
       }
     }
+  }
+
+  WifiPage {
+    visible: root.page === "wifi"
+    active: root.open && visible
+    width: parent.width
+    onBack: root.page = ""
+  }
+  BluetoothPage {
+    visible: root.page === "bt"
+    active: root.open && visible
+    width: parent.width
+    onBack: root.page = ""
   }
 }
