@@ -24,7 +24,7 @@ Column {
   }
   // Esc closes the password row (its field takes it), then goes back.
   Keys.onEscapePressed: root.back()
-  onActiveChanged: if (active) forceActiveFocus(); else { pwFor = ""; pwError = ""; }
+  onActiveChanged: if (active) forceActiveFocus(); else { pwFor = ""; pwError = ""; gaveUp = false; }
 
   // In range (or connected), named, connected first, then saved, then the rest; strongest first in each.
   readonly property var nets: {
@@ -60,7 +60,8 @@ Column {
     const s = n.security;
     return s === QsNet.WifiSecurityType.WpaPsk || s === QsNet.WifiSecurityType.Wpa2Psk || s === QsNet.WifiSecurityType.Sae;
   }
-  function isOpen(n) { const s = n.security; return s === QsNet.WifiSecurityType.Open || s === QsNet.WifiSecurityType.Owe; }
+  // A saved open network reads Unknown (its profile has no security section): no lock for it.
+  function isOpen(n) { const s = n.security; return s === QsNet.WifiSecurityType.Open || s === QsNet.WifiSecurityType.Owe || s === QsNet.WifiSecurityType.Unknown; }
   function isEnterprise(n) { return !isOpen(n) && !isPsk(n) && n.security !== QsNet.WifiSecurityType.Unknown; }
 
   function choose(n) {
@@ -74,8 +75,20 @@ Column {
   function submit(n, psk) {
     if (!psk) return;
     pwError = "";
+    submitted = n.name;
     n.connectWithPsk(psk);
   }
+  property string submitted: ""   // the network last sent a password from its row
+  // Failure from the password row: "Wrong password" (NoSecrets) wins over the generic one.
+  function failed(n) {
+    if (pwFor === n.name) { if (submitted === n.name && !pwError) pwError = "Couldn't connect"; }
+    else note(n.name, "Couldn't connect");
+  }
+
+  // Nothing found after a while (or the adapter is unavailable): say so instead of "Searching…".
+  property bool gaveUp: false
+  Timer { running: root.active && Controls.wifiOn && root.shown.length === 0; interval: 15000; onTriggered: root.gaveUp = true }
+  onShownChanged: if (shown.length) gaveUp = false
 
   PageHeader {
     width: parent.width
@@ -91,7 +104,7 @@ Column {
     topPadding: 6
     bottomPadding: 6
     horizontalAlignment: Text.AlignHCenter
-    text: !root.dev ? "No Wi‑Fi adapter" : !Controls.wifiOn ? "Wi‑Fi is off" : "Searching…"
+    text: !root.dev ? "No Wi‑Fi adapter" : !Controls.wifiOn ? "Wi‑Fi is off" : root.gaveUp ? "No networks found" : "Searching…"
     font.pixelSize: 12
     color: Theme.fgDim
   }
@@ -120,6 +133,7 @@ Column {
           readonly property bool busy: n.stateChanging
           readonly property bool ent: root.isEnterprise(n)
           readonly property int bars: Math.max(1, Math.ceil(n.signalStrength * 4))
+          property bool connecting: false
           width: list.width
           height: 36 + (pw ? pwBox.height : 0)
           radius: 9
@@ -130,13 +144,22 @@ Column {
             // Wrong or missing password: (re)open the password row with the error.
             function onConnectionFailed(reason) {
               if (reason === QsNet.ConnectionFailReason.NoSecrets && root.isPsk(row.n)) {
+                root.note(row.n.name, "");
                 root.pwError = root.pwFor === row.n.name ? "Wrong password" : "";
                 root.pwFor = row.n.name;
               } else {
-                root.note(row.n.name, "Couldn't connect");
+                root.failed(row.n);
               }
             }
             function onConnectedChanged() { if (row.n.connected && root.pwFor === row.n.name) root.pwFor = ""; }
+            // An attempt that ends unconnected without a reason (e.g. no DHCP answer) is a failure too.
+            function onStateChanged() {
+              if (row.n.state === QsNet.ConnectionState.Connecting) row.connecting = true;
+              else if (row.connecting && !row.n.stateChanging) {
+                row.connecting = false;
+                if (!row.n.connected) Qt.callLater(root.failed, row.n);
+              }
+            }
           }
 
           HoverHandler { id: hover }
