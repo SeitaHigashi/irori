@@ -98,7 +98,8 @@ PanelWindow {
   // Control Center edit mode, or its Wi‑Fi / Bluetooth page, keeps its island up, so a drag or typing a
   // password can't fold the panel away: the hide timer waits for it to end (not `held`, which would loop
   // through `shown`); revR covers Per island and the side-edge reveal.
-  readonly property bool ccEditing: popup === "control" && (controlCenter.editing || controlCenter.page !== "")
+  readonly property bool ccPage: popup === "control" && controlCenter.page !== ""
+  readonly property bool ccEditing: (popup === "control" && controlCenter.editing) || ccPage
   // Outside clicks close these panels and don't reach the app; other panels let them through and
   // close on their own once the pointer has left.
   readonly property bool catchOutside: heldPopups.includes(popup) || ccEditing
@@ -174,7 +175,13 @@ PanelWindow {
     interval: Theme.hideMs
     onTriggered: { if (!bar.ccEditing) { bar.shown = false; bar.popup = ""; } }
   }
-  onCcEditingChanged: if (!ccEditing && !held && !perIsland && shown) hideTimer.restart()
+  // Back from a page (Esc / ←) keeps the panel even if the shorter main view left the pointer outside:
+  // it closes once the pointer has been over it and left again.
+  property bool ccPageWas: false
+  onCcEditingChanged: {
+    if (!ccEditing && !ccPageWas && !held && !perIsland && shown) hideTimer.restart();
+    ccPageWas = ccPage;
+  }
   // Picker closes once the cursor has left both it and its opener button.
   readonly property bool pickerHeld: popup === "picker" && (picker.hovered || center.wallpaperHover)
   onPickerHeldChanged: if (pickerHeld) pickerTimer.stop(); else if (popup === "picker") pickerTimer.restart();
