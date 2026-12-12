@@ -95,10 +95,10 @@ PanelWindow {
   // An island revealed from a side edge keeps only itself up, not the whole bar.
   // A function, not a property: as a property `held` could read it stale when hover flips and latch `shown`.
   function sideOnly() { return !shown && ((revL.shown && over(left)) || (revR.shown && over(right))); }
-  // Control Center edit mode keeps its island up, so a drag can't fold the panel away: the hide timer
-  // waits for it to end (not `held`, which would loop through `shown`); revR covers Per island and
-  // the side-edge reveal.
-  readonly property bool ccEditing: popup === "control" && controlCenter.editing
+  // Control Center edit mode, or its Wi‑Fi / Bluetooth page, keeps its island up, so a drag or typing a
+  // password can't fold the panel away: the hide timer waits for it to end (not `held`, which would loop
+  // through `shown`); revR covers Per island and the side-edge reveal.
+  readonly property bool ccEditing: popup === "control" && (controlCenter.editing || controlCenter.page !== "")
   // Outside clicks close these panels and don't reach the app; other panels let them through and
   // close on their own once the pointer has left.
   readonly property bool catchOutside: heldPopups.includes(popup) || ccEditing

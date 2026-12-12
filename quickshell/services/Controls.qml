@@ -13,6 +13,7 @@ Singleton {
   readonly property var bt: Bluetooth.defaultAdapter
   readonly property bool btOn: bt?.enabled ?? false
   readonly property string btDevice: bt?.devices.values.find(d => d.connected)?.name ?? ""
+  readonly property bool btBusy: bt?.devices.values.some(d => d.state === BluetoothDeviceState.Connecting || d.pairing) ?? false
   function setBt(on) { if (bt) bt.enabled = on; }
 
   readonly property bool wifiOn: QsNet.Networking.wifiEnabled
