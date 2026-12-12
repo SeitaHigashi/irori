@@ -47,10 +47,11 @@
   };
   networking.networkmanager.enable = true;
   # Fake Wi-Fi for the Control Center's Wi-Fi page: mac80211_hwsim makes wlan0 (NetworkManager's) and
-  # wlan1, where hostapd serves "irori-open" (no password) and "irori-wpa2" (password "irori1234").
+  # wlan1, where hostapd serves "irori-open" (no password) and "irori-wpa2" (password "irori1234"),
+  # and dnsmasq hands out addresses on both (10.99.0.0/24, 10.99.1.0/24; no DNS).
   boot.kernelModules = [ "mac80211_hwsim" ];
   boot.extraModprobeConfig = "options mac80211_hwsim radios=2";
-  networking.networkmanager.unmanaged = [ "wlan1" ];
+  networking.networkmanager.unmanaged = [ "wlan1" "wlan1_1" ];   # hostapd's two BSSes
   # qemu-vm.nix forces networking.wireless.enable off (mkVMOverride, priority 10), which leaves
   # NetworkManager without wpa_supplicant; win back by one priority step for the fake radio.
   virtualisation.vmVariant.networking.wireless.enable = pkgs.lib.mkOverride 9 true;
@@ -73,6 +74,25 @@
       wpa_passphrase=irori1234
     ''}";
   };
+  systemd.services.irori-fake-dhcp = {
+    description = "DHCP for the fake access points";
+    wantedBy = [ "irori-fake-ap.service" ];
+    after = [ "irori-fake-ap.service" ];
+    bindsTo = [ "irori-fake-ap.service" ];
+    path = [ pkgs.iproute2 ];
+    script = ''
+      # hostapd adds wlan1_1 (the second BSS) once it is up.
+      for _ in $(seq 50); do [ -e /sys/class/net/wlan1_1 ] && break; sleep 0.2; done
+      ip addr replace 10.99.0.1/24 dev wlan1
+      ip addr replace 10.99.1.1/24 dev wlan1_1
+      exec ${pkgs.dnsmasq}/bin/dnsmasq --keep-in-foreground --port=0 --bind-interfaces \
+        --interface=wlan1 --interface=wlan1_1 --except-interface=lo \
+        --dhcp-range=10.99.0.10,10.99.0.99,1h --dhcp-range=10.99.1.10,10.99.1.99,1h
+    '';
+  };
+  # DHCP over the fake air: wlan0 and wlan1 sit in one kernel, so don't filter them (dev VM only).
+  networking.firewall.trustedInterfaces = [ "wlan0" "wlan1" "wlan1_1" ];
+  networking.firewall.checkReversePath = false;
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;   # Control Center power profiles
   hardware.bluetooth.enable = true;

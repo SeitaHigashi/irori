@@ -115,6 +115,12 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   (or copy it in another way), then Rescan; `qs ipc call plugins toggle pomodoro/Timer`. QML edits need `qsdev reload`.
   Nix: `homeManagerModules.default` (`nix/hm-module.nix`, `programs.irori.plugins`) links `lib.mkPlugin` packages into that folder;
   it only installs them, on/off stays in settings.json (Seita, 2026-12-10). Check: `nix build .#plugin-pomodoro`.
+- Wi‑Fi / Bluetooth pages (`popups/WifiPage.qml`, `BluetoothPage.qml`; the tile's › sets `ControlCenter.page`, which Bar
+  treats like CC edit mode: held + keyboard). NM scans / BlueZ discovers only while a page is open. Wi‑Fi in the VM:
+  mac80211_hwsim + hostapd serve "irori-open" and "irori-wpa2" (password `irori1234`), dnsmasq gives addresses.
+  A running secret agent (nm-applet without `--no-agent`) takes the password prompt away from irori. Bluetooth pairing
+  questions come from `bluetoothctl` run as the default agent only during a pairing started here (`services/BtAgent.qml`);
+  the VM has no adapter, so Bluetooth needs a real device.
 - Low battery mode (`services/LowBattery.qml`, Settings > Battery, CC tile "Low Battery", `qs ipc call lowbattery toggle|on|off|status`):
   measures with something to restore (profile, dim, kbd, hypr, hz) save the replaced value in `saved` and
   ~/.cache/irori/lowbattery.json and put it back when the mode or the measure turns off; viz / motion / cal are read as
