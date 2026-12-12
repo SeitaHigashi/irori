@@ -51,6 +51,9 @@
   boot.kernelModules = [ "mac80211_hwsim" ];
   boot.extraModprobeConfig = "options mac80211_hwsim radios=2";
   networking.networkmanager.unmanaged = [ "wlan1" ];
+  # qemu-vm.nix forces networking.wireless.enable off (mkVMOverride, priority 10), which leaves
+  # NetworkManager without wpa_supplicant; win back by one priority step for the fake radio.
+  virtualisation.vmVariant.networking.wireless.enable = pkgs.lib.mkOverride 9 true;
   systemd.services.irori-fake-ap = {
     description = "hostapd on the mac80211_hwsim radio wlan1 (fake access points)";
     wantedBy = [ "multi-user.target" ];
