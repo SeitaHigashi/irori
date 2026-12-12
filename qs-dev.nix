@@ -46,6 +46,30 @@
     }];
   };
   networking.networkmanager.enable = true;
+  # Fake Wi-Fi for the Control Center's Wi-Fi page: mac80211_hwsim makes wlan0 (NetworkManager's) and
+  # wlan1, where hostapd serves "irori-open" (no password) and "irori-wpa2" (password "irori1234").
+  boot.kernelModules = [ "mac80211_hwsim" ];
+  boot.extraModprobeConfig = "options mac80211_hwsim radios=2";
+  networking.networkmanager.unmanaged = [ "wlan1" ];
+  systemd.services.irori-fake-ap = {
+    description = "hostapd on the mac80211_hwsim radio wlan1 (fake access points)";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "sys-subsystem-net-devices-wlan1.device" ];
+    bindsTo = [ "sys-subsystem-net-devices-wlan1.device" ];
+    serviceConfig.ExecStart = "${pkgs.hostapd}/bin/hostapd ${pkgs.writeText "irori-fake-ap.conf" ''
+      interface=wlan1
+      driver=nl80211
+      hw_mode=g
+      channel=6
+      ssid=irori-open
+      bss=wlan1_1
+      ssid=irori-wpa2
+      wpa=2
+      wpa_key_mgmt=WPA-PSK
+      rsn_pairwise=CCMP
+      wpa_passphrase=irori1234
+    ''}";
+  };
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;   # Control Center power profiles
   hardware.bluetooth.enable = true;
@@ -62,7 +86,7 @@
     # Throwaway VM password so hyprlock (power menu "lock") can be unlocked; ssh stays key-only.
     initialPassword = "dev";
     uid = 1000;
-    extraGroups = [ "wheel" "ydotool" ];
+    extraGroups = [ "wheel" "ydotool" "networkmanager" ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA7V97P5fsrTgvgYdianroJvmghVb4chuuCgvdin1zBK seita@seita-nixos-baremetal"
     ];
