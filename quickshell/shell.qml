@@ -27,6 +27,7 @@ ShellRoot {
         sideR: sideR.visible && sideR.hovered
       }
       WaveSliver { screen: perScreen.modelData; want: bar.sliver; minWidth: bar.centerMin }
+      Repaint { screen: perScreen.modelData }
     }
   }
 }
