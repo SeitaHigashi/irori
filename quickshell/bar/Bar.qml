@@ -128,17 +128,23 @@ PanelWindow {
     property bool held
     property bool shown
     property var popups: []
-    // Per island switching off (the desktop became empty, so the bar is pinned) also drops `held`:
-    // reset without the delay, which would close an open panel that is still under the cursor.
+    // Per island / the side-edge reveal switching off (the desktop became empty, so the bar is pinned)
+    // also drops `held`: reset without the delay, which would close an open panel still under the cursor.
+    // While either is on, keep the delay: moving from a side-edge strip onto its island drops `sideL/R`
+    // before the bar sees the pointer, and an instant reset hid the island before it could be entered.
     onHeldChanged: {
       if (held) { shown = true; delay.stop(); }
-      else if (bar.perIsland) delay.restart();
+      else if (bar.perIsland || bar.sideReveal) delay.restart();
       else { delay.stop(); shown = false; }
     }
     Timer {
       id: delay
       interval: Theme.hideMs
-      onTriggered: { parent.shown = false; if (parent.popups.includes(bar.popup)) bar.popup = ""; }
+      // A held panel (e.g. Overview) opened from a side-revealed island stays: it closes on an outside click.
+      onTriggered: {
+        parent.shown = false;
+        if (parent.popups.includes(bar.popup) && (bar.perIsland || !bar.heldPopups.includes(bar.popup))) bar.popup = "";
+      }
     }
   }
   Reveal {
