@@ -137,7 +137,7 @@ Column {
           width: list.width
           height: 36 + (pw ? pwBox.height : 0)
           radius: 9
-          color: pw || hover.hovered ? Qt.rgba(0, 0, 0, 0.04) : "transparent"
+          color: pw || hover.hovered ? Theme.ink(0.04) : "transparent"
 
           Connections {
             target: row.n
@@ -240,8 +240,8 @@ Column {
               width: parent.width
               height: 30
               radius: 8
-              color: "white"
-              border.color: root.pwError ? Theme.danger : pwInput.activeFocus ? Theme.accent : Qt.rgba(0, 0, 0, 0.14)
+              color: Theme.card
+              border.color: root.pwError ? Theme.danger : pwInput.activeFocus ? Theme.accent : Theme.ink(0.14)
               TextInput {
                 id: pwInput
                 x: 8

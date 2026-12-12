@@ -52,8 +52,8 @@ Popup {
     width: parent.width
     height: 38
     radius: 9
-    color: "white"
-    border.color: ti.activeFocus ? Theme.accent : Qt.rgba(0, 0, 0, 0.14)
+    color: Theme.card
+    border.color: ti.activeFocus ? Theme.accent : Theme.ink(0.14)
     TextInput {
       id: ti
       x: 12
@@ -67,7 +67,7 @@ Popup {
       selectByMouse: true
       Keys.onReturnPressed: root.save()
       Keys.onEscapePressed: root.backRequested()
-      Text { visible: !ti.text; text: field.placeholder; font: ti.font; color: Qt.rgba(0, 0, 0, 0.4) }
+      Text { visible: !ti.text; text: field.placeholder; font: ti.font; color: Theme.ink(0.4) }
     }
   }
   component Caption: Label { font.pixelSize: 12; font.weight: Font.DemiBold }
@@ -79,7 +79,7 @@ Popup {
     height: 36
     radius: 9
     color: primary ? Theme.accent : Theme.subtle
-    Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: 13; font.weight: parent.primary ? Font.DemiBold : Font.Normal; color: parent.primary ? "white" : Theme.fg }
+    Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: 13; font.weight: parent.primary ? Font.DemiBold : Font.Normal; color: parent.primary ? Theme.onAccent : Theme.fg }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
 
@@ -89,7 +89,7 @@ Popup {
     Rectangle {
       visible: !root.embedded
       width: 30; height: 30; radius: 8
-      color: Qt.rgba(0, 0, 0, 0.05)
+      color: Theme.ink(0.05)
       Icon { anchors.centerIn: parent; code: 0xF0141; font.pixelSize: 14 }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.backRequested() }
     }
@@ -104,7 +104,7 @@ Popup {
         text: NotionCalendar.connected ? "Connected" : NotionCalendar.status.startsWith("error") ? NotionCalendar.status.replace("error: ", "") : "Not connected"
         font.pixelSize: 11
         font.weight: Font.DemiBold
-        color: NotionCalendar.connected ? "#1F5E3A" : Qt.rgba(0, 0, 0, 0.6)
+        color: NotionCalendar.connected ? Theme.ok : Theme.ink(0.6)
       }
     }
   }
@@ -121,7 +121,7 @@ Popup {
       Rectangle {
         anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter }
         width: 28; height: 28; radius: 7
-        color: Qt.rgba(0, 0, 0, 0.05)
+        color: Theme.ink(0.05)
         Icon { anchors.centerIn: parent; code: root.reveal ? 0xF0209 : 0xF0208; font.pixelSize: 14 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.reveal = !root.reveal }
       }

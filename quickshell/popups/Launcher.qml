@@ -128,7 +128,7 @@ Popup {
     width: parent.width
     height: 40
     radius: 9
-    color: Qt.rgba(0, 0, 0, 0.05)
+    color: Theme.ink(0.05)
     Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0349; font.pixelSize: 16; color: Theme.fgDim }
     TextInput {
       id: input
@@ -187,9 +187,9 @@ Popup {
           x: 10
           anchors.verticalCenter: parent.verticalCenter
           width: 30; height: 30; radius: 8
-          color: rowItem.on ? Qt.rgba(1, 1, 1, 0.2) : Qt.rgba(0, 0, 0, 0.07)
-          Label { visible: !rowItem.modelData.win; anchors.centerIn: parent; text: rowItem.modelData.letter ?? ""; font.pixelSize: 13; font.weight: Font.DemiBold; color: rowItem.on ? "white" : Theme.fg }
-          Icon { visible: !!rowItem.modelData.win; anchors.centerIn: parent; code: 0xF05AF; font.pixelSize: 16; color: rowItem.on ? "white" : Theme.fg }
+          color: rowItem.on ? Theme.onInk(0.2) : Theme.ink(0.07)
+          Label { visible: !rowItem.modelData.win; anchors.centerIn: parent; text: rowItem.modelData.letter ?? ""; font.pixelSize: 13; font.weight: Font.DemiBold; color: rowItem.on ? Theme.onAccent : Theme.fg }
+          Icon { visible: !!rowItem.modelData.win; anchors.centerIn: parent; code: 0xF05AF; font.pixelSize: 16; color: rowItem.on ? Theme.onAccent : Theme.fg }
         }
         Column {
           x: 52
@@ -203,16 +203,16 @@ Popup {
             text: rowItem.modelData.at?.length ? root.marked(rowItem.modelData.name, rowItem.modelData.at, rowItem.on) : rowItem.modelData.name
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: rowItem.on ? "white" : Theme.fg
+            color: rowItem.on ? Theme.onAccent : Theme.fg
           }
-          Label { visible: text !== ""; width: parent.width; elide: Text.ElideRight; text: rowItem.modelData.desc; font.pixelSize: 11; color: rowItem.on ? Qt.rgba(1, 1, 1, 0.8) : Theme.fgDim }
+          Label { visible: text !== ""; width: parent.width; elide: Text.ElideRight; text: rowItem.modelData.desc; font.pixelSize: 11; color: rowItem.on ? Theme.onInk(0.8) : Theme.fgDim }
         }
         Label {
           anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
           text: rowItem.on ? "Enter" : rowItem.index < 9 ? "Alt+" + (rowItem.index + 1) : ""
           font.family: Theme.mono
           font.pixelSize: 11
-          color: rowItem.on ? Qt.rgba(1, 1, 1, 0.8) : Theme.fgDim
+          color: rowItem.on ? Theme.onInk(0.8) : Theme.fgDim
         }
         MouseArea {
           anchors.fill: parent

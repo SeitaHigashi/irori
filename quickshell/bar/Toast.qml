@@ -47,7 +47,7 @@ Island {
       width: parent.width - 40
       height: 3
       radius: 2
-      color: Qt.rgba(0, 0, 0, 0.08)
+      color: Theme.ink(0.08)
       Rectangle { width: parent.width * root.remaining; height: 3; radius: 2; color: Theme.accent }
     }
   }

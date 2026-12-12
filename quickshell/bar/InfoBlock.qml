@@ -41,8 +41,8 @@ Island {
     Row {
       anchors.centerIn: parent
       spacing: 6
-      Icon { code: btn.code; font.pixelSize: btn.text ? 13 : 14; color: btn.on ? "white" : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
-      Label { id: lbl; visible: !!text; text: btn.text; font.pixelSize: 12; font.weight: Font.Medium; color: btn.on ? "white" : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+      Icon { code: btn.code; font.pixelSize: btn.text ? 13 : 14; color: btn.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+      Label { id: lbl; visible: !!text; text: btn.text; font.pixelSize: 12; font.weight: Font.Medium; color: btn.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
     }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
@@ -102,7 +102,7 @@ Island {
         visible: !root.compact && root.visibleNames.indexOf("Now playing") > 0
         width: 1; height: 16
         anchors.verticalCenter: parent.verticalCenter
-        color: Qt.rgba(0, 0, 0, 0.12)
+        color: Theme.ink(0.12)
       }
       Icon { code: 0xF075A; font.pixelSize: 14; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
       Label {
@@ -112,7 +112,7 @@ Island {
         font.pixelSize: 11
         font.weight: Font.DemiBold
         font.letterSpacing: 0.66
-        color: Qt.rgba(0, 0, 0, 0.6)
+        color: Theme.ink(0.6)
       }
       Label {
         anchors.verticalCenter: parent.verticalCenter
@@ -135,7 +135,7 @@ Island {
         visible: !root.compact
         width: 72; height: 3; radius: 2
         anchors.verticalCenter: parent.verticalCenter
-        color: Qt.rgba(0, 0, 0, 0.1)
+        color: Theme.ink(0.1)
         Rectangle { width: parent.width * Media.progress; height: 3; radius: 2; color: Theme.accent }
       }
       Rectangle {
@@ -160,7 +160,7 @@ Island {
         visible: !root.compact && at >= 0 && at < root.visibleNames.length - 1
         width: 1; height: 16
         anchors.verticalCenter: parent.verticalCenter
-        color: Qt.rgba(0, 0, 0, 0.12)
+        color: Theme.ink(0.12)
       }
     }
   }

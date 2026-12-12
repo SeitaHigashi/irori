@@ -95,16 +95,16 @@ Popup {
     radius: 10
     color: lit ? Theme.accent : Theme.subtle
     border.width: editing ? 1 : 0
-    border.color: Qt.rgba(0, 0, 0, 0.18)
+    border.color: Theme.ink(0.18)
     Icon { visible: tile.editing; x: 6; anchors.verticalCenter: parent.verticalCenter; code: 0xF01DD; font.pixelSize: 14; color: Theme.fgDim }   // drag-vertical
-    Icon { x: tile.editing ? 22 : 12; anchors.verticalCenter: parent.verticalCenter; code: tile.code; font.pixelSize: 16; color: tile.lit ? "white" : tile.on ? Theme.accent : Theme.fg }
+    Icon { x: tile.editing ? 22 : 12; anchors.verticalCenter: parent.verticalCenter; code: tile.code; font.pixelSize: 16; color: tile.lit ? Theme.onAccent : tile.on ? Theme.accent : Theme.fg }
     Column {
       x: tile.editing ? 46 : 38
       width: parent.width - x - (tile.chevron ? 34 : 10)
       anchors.verticalCenter: parent.verticalCenter
       spacing: 1
-      Label { text: tile.label; font.pixelSize: 12; font.weight: Font.DemiBold; color: tile.lit ? "white" : Theme.fg }
-      Label { width: parent.width; elide: Text.ElideRight; text: tile.sub; font.pixelSize: 11; color: tile.lit ? Qt.rgba(1, 1, 1, 0.8) : Theme.fgDim }
+      Label { text: tile.label; font.pixelSize: 12; font.weight: Font.DemiBold; color: tile.lit ? Theme.onAccent : Theme.fg }
+      Label { width: parent.width; elide: Text.ElideRight; text: tile.sub; font.pixelSize: 11; color: tile.lit ? Theme.onInk(0.8) : Theme.fgDim }
     }
     MouseArea {
       width: parent.width - (tile.chevron ? 28 : 0)
@@ -118,8 +118,8 @@ Popup {
       x: parent.width - 28
       width: 28
       height: parent.height
-      Rectangle { width: 1; height: parent.height - 16; y: 8; color: tile.lit ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(0, 0, 0, 0.1) }
-      Icon { anchors.centerIn: parent; code: 0xF0142; font.pixelSize: 16; color: tile.lit ? "white" : Theme.fg }   // chevron-right
+      Rectangle { width: 1; height: parent.height - 16; y: 8; color: tile.lit ? Theme.onInk(0.25) : Theme.ink(0.1) }
+      Icon { anchors.centerIn: parent; code: 0xF0142; font.pixelSize: 16; color: tile.lit ? Theme.onAccent : Theme.fg }   // chevron-right
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.moreClicked() }
     }
     // Minus badge: hides the tile (edit mode only).
@@ -129,8 +129,8 @@ Popup {
       y: -6
       z: 3
       width: 20; height: 20; radius: 10
-      color: "white"
-      border.color: Qt.rgba(0, 0, 0, 0.14)
+      color: Theme.card
+      border.color: Theme.ink(0.14)
       Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: 12 }   // minus
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.hideClicked() }
     }
@@ -147,8 +147,8 @@ Popup {
     Item {
       width: parent.width
       height: 14
-      Label { text: slider.label; font.pixelSize: 11; color: Qt.rgba(0, 0, 0, 0.6) }
-      Label { anchors.right: parent.right; text: slider.value + "%"; font.family: Theme.mono; font.pixelSize: 11; color: Qt.rgba(0, 0, 0, 0.6) }
+      Label { text: slider.label; font.pixelSize: 11; color: Theme.ink(0.6) }
+      Label { anchors.right: parent.right; text: slider.value + "%"; font.family: Theme.mono; font.pixelSize: 11; color: Theme.ink(0.6) }
     }
     Item {
       width: parent.width
@@ -161,7 +161,7 @@ Popup {
         height: 6
         radius: 3
         anchors.verticalCenter: parent.verticalCenter
-        color: Qt.rgba(0, 0, 0, 0.1)
+        color: Theme.ink(0.1)
         Rectangle { width: parent.width * Math.min(1, slider.value / 100); height: parent.height; radius: 3; color: Theme.accent }
       }
       MouseArea {
@@ -196,7 +196,7 @@ Popup {
         visible: root.editing
         width: doneLbl.implicitWidth + 24; height: 28; radius: 8
         color: Theme.accent
-        Label { id: doneLbl; anchors.centerIn: parent; text: "Done"; font.pixelSize: 12; font.weight: Font.DemiBold; color: "white" }
+        Label { id: doneLbl; anchors.centerIn: parent; text: "Done"; font.pixelSize: 12; font.weight: Font.DemiBold; color: Theme.onAccent }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editing = false }
       }
       Rectangle {
@@ -314,7 +314,7 @@ Popup {
           required property string modelData
           width: chipRow.implicitWidth + 18; height: 30; radius: 9
           color: "transparent"
-          border.color: Qt.rgba(0, 0, 0, 0.25)
+          border.color: Theme.ink(0.25)
           Row {
             id: chipRow
             anchors.centerIn: parent
@@ -382,7 +382,7 @@ Popup {
     width: parent.width
     height: 16
     Label { text: "Battery " + Battery.percent + "%"; font.pixelSize: 12; font.weight: Font.DemiBold }
-    Label { anchors.right: parent.right; text: Battery.eta; font.pixelSize: 12; color: Qt.rgba(0, 0, 0, 0.6) }
+    Label { anchors.right: parent.right; text: Battery.eta; font.pixelSize: 12; color: Theme.ink(0.6) }
   }
 
   Rectangle {
@@ -390,7 +390,7 @@ Popup {
     width: parent.width
     height: 34
     radius: 9
-    color: Qt.rgba(0, 0, 0, 0.05)
+    color: Theme.ink(0.05)
     Row {
       x: 3
       y: 3
@@ -410,14 +410,14 @@ Popup {
           width: (root.width - 2 * root.pad - 6 - 8) / 3
           height: 28
           radius: 7
-          color: on ? "white" : "transparent"
-          border.color: on ? Qt.rgba(0, 0, 0, 0.12) : "transparent"
+          color: on ? Theme.card : "transparent"
+          border.color: on ? Theme.ink(0.12) : "transparent"
           Label {
             anchors.centerIn: parent
             text: parent.modelData.name
             font.pixelSize: 11
             font.weight: Font.Medium
-            color: parent.on ? Theme.fg : Qt.rgba(0, 0, 0, 0.6)
+            color: parent.on ? Theme.fg : Theme.ink(0.6)
           }
           MouseArea { anchors.fill: parent; enabled: parent.avail; cursorShape: Qt.PointingHandCursor; onClicked: PowerProfiles.profile = parent.modelData.profile }
         }

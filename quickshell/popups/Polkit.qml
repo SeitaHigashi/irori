@@ -44,13 +44,13 @@ PanelWindow {
         Rectangle {
           width: 36; height: 36; radius: 10
           color: Theme.accent
-          Icon { anchors.centerIn: parent; code: 0xF033E; font.pixelSize: 16; color: "white" }
+          Icon { anchors.centerIn: parent; code: 0xF033E; font.pixelSize: 16; color: Theme.onAccent }
         }
         Column {
           width: col.width - 48
           spacing: 4
           Label { text: "Authentication required"; font.pixelSize: 15; font.weight: Font.DemiBold }
-          Label { width: parent.width; wrapMode: Text.Wrap; text: win.flow?.message ?? ""; font.pixelSize: 12; color: Qt.rgba(0, 0, 0, 0.65) }
+          Label { width: parent.width; wrapMode: Text.Wrap; text: win.flow?.message ?? ""; font.pixelSize: 12; color: Theme.ink(0.65) }
         }
       }
 
@@ -66,9 +66,9 @@ PanelWindow {
           width: parent.width
           height: 40
           radius: 9
-          color: "white"
+          color: Theme.onAccent
           border.width: 2
-          border.color: win.flow?.failed ? "#B03A2E" : Theme.accent
+          border.color: win.flow?.failed ? Theme.danger : Theme.accent
           TextInput {
             id: input
             x: 12
@@ -87,7 +87,7 @@ PanelWindow {
           visible: text !== ""
           text: win.flow?.failed ? "Wrong password, try again" : (win.flow?.supplementaryMessage ?? "")
           font.pixelSize: 11
-          color: win.flow?.failed || win.flow?.supplementaryIsError ? "#B03A2E" : Theme.fgDim
+          color: win.flow?.failed || win.flow?.supplementaryIsError ? Theme.danger : Theme.fgDim
         }
       }
 
@@ -105,7 +105,7 @@ PanelWindow {
         Rectangle {
           width: authLbl.implicitWidth + 32; height: 36; radius: 9
           color: Theme.accent
-          Label { id: authLbl; anchors.centerIn: parent; text: "Authenticate"; font.pixelSize: 13; font.weight: Font.DemiBold; color: "white" }
+          Label { id: authLbl; anchors.centerIn: parent; text: "Authenticate"; font.pixelSize: 13; font.weight: Font.DemiBold; color: Theme.onAccent }
           MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.submit() }
         }
       }

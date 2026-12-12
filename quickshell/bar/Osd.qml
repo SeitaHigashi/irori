@@ -48,7 +48,7 @@ Island {
   Rectangle {
     width: 220; height: 6; radius: 3
     anchors.verticalCenter: parent.verticalCenter
-    color: Qt.rgba(0, 0, 0, 0.1)
+    color: Theme.ink(0.1)
     Rectangle { width: parent.width * Math.min(1, root.value / 100); height: 6; radius: 3; color: Theme.accent }
   }
   Label {

@@ -48,7 +48,7 @@ Popup {
     width: parent.width
     spacing: 3
     Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Media.title || "Nothing playing"; font.pixelSize: 16; font.weight: Font.DemiBold }
-    Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Media.artist; font.pixelSize: 13; color: Qt.rgba(0, 0, 0, 0.6) }
+    Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Media.artist; font.pixelSize: 13; color: Theme.ink(0.6) }
   }
 
   Column {
@@ -56,7 +56,7 @@ Popup {
     spacing: 6
     Rectangle {
       width: parent.width; height: 4; radius: 2
-      color: Qt.rgba(0, 0, 0, 0.1)
+      color: Theme.ink(0.1)
       Rectangle { width: parent.width * Media.progress; height: 4; radius: 2; color: Theme.accent }
       MouseArea {
         anchors.fill: parent
@@ -68,8 +68,8 @@ Popup {
     }
     Item {
       width: parent.width; height: 14
-      Label { text: Media.time(root.p?.position ?? 0); font.family: Theme.mono; font.pixelSize: 11; color: Qt.rgba(0, 0, 0, 0.6) }
-      Label { anchors.right: parent.right; text: Media.time(root.p?.length ?? 0); font.family: Theme.mono; font.pixelSize: 11; color: Qt.rgba(0, 0, 0, 0.6) }
+      Label { text: Media.time(root.p?.position ?? 0); font.family: Theme.mono; font.pixelSize: 11; color: Theme.ink(0.6) }
+      Label { anchors.right: parent.right; text: Media.time(root.p?.length ?? 0); font.family: Theme.mono; font.pixelSize: 11; color: Theme.ink(0.6) }
     }
   }
 
@@ -87,7 +87,7 @@ Popup {
     Rectangle {
       width: 52; height: 52; radius: 26
       color: Theme.accent
-      Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: 22; color: "white" }
+      Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: 22; color: Theme.onAccent }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.p?.togglePlaying() }
     }
     Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AD; onClicked: root.p?.next() }
@@ -108,11 +108,11 @@ Popup {
     visible: Media.players.length > 1
     width: parent.width
     height: 32
-    Label { anchors.verticalCenter: parent.verticalCenter; text: "Playing on"; font.pixelSize: 12; color: Qt.rgba(0, 0, 0, 0.6) }
+    Label { anchors.verticalCenter: parent.verticalCenter; text: "Playing on"; font.pixelSize: 12; color: Theme.ink(0.6) }
     Rectangle {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }
       width: seg.implicitWidth + 6; height: 32; radius: 9
-      color: Qt.rgba(0, 0, 0, 0.05)
+      color: Theme.ink(0.05)
       Row {
         id: seg
         x: 3; y: 3
@@ -123,9 +123,9 @@ Popup {
             required property var modelData
             readonly property bool on: modelData === root.p
             width: name.implicitWidth + 20; height: 26; radius: 7
-            color: on ? "white" : "transparent"
-            border.color: on ? Qt.rgba(0, 0, 0, 0.12) : "transparent"
-            Label { id: name; anchors.centerIn: parent; text: parent.modelData.identity || "Player"; font.pixelSize: 11; color: parent.on ? Theme.fg : Qt.rgba(0, 0, 0, 0.6) }
+            color: on ? Theme.card : "transparent"
+            border.color: on ? Theme.ink(0.12) : "transparent"
+            Label { id: name; anchors.centerIn: parent; text: parent.modelData.identity || "Player"; font.pixelSize: 11; color: parent.on ? Theme.fg : Theme.ink(0.6) }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.pinned = parent.modelData }
           }
         }

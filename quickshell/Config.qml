@@ -50,10 +50,13 @@ Singleton {
       property bool fsSuppress: true
       // Appearance
       property bool themeWall: true
-      property string accent: "#3D5A80"         // last wallpaper-generated accent
+      property string accent: "#3D5A80"         // last wallpaper-generated accent (light scheme primary)
+      property string accentDark: ""            // the same wallpaper's dark scheme primary ("" = lighten accent)
+      property string colorMode: "Auto"         // Auto (wallpaper brightness) / Light / Dark
+      property var wallLuma: ({})               // { path, l }: L* (0–100) measured once per wallpaper
       property string manualAccent: "#3D5A80"   // used when themeWall is off
       property string wallpaper: ""
-      property var targets: ({ "Hyprland borders": true, "GTK": true, "Qt": true, "Terminal": true, "Neovim": true, "VS Code": false })
+      property var targets: ({ "Hyprland borders": true, "GTK": true, "Qt": true, "Terminal": true, "Neovim": true, "VS Code": false, "App color scheme": true })
       property real opacity: 0.72
       property int radius: 14
       property string motion: "Normal"   // Reduced / Normal / Fast

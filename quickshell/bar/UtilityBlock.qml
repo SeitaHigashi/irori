@@ -21,7 +21,7 @@ Island {
   property bool recOnly: false
   readonly property bool vertical: Config.s.edgeLayout === "Vertical"
 
-  readonly property color red: "#B03A2E"
+  readonly property color red: Theme.danger
 
   edge: 1
   leftPad: vertical ? 4 : Capture.recording && !recOnly ? 4 : 14
@@ -39,7 +39,7 @@ Island {
     signal clicked()
     width: 26; height: 26; radius: 9
     color: on ? Theme.accent : Theme.subtle
-    Icon { anchors.centerIn: parent; code: parent.code; font.pixelSize: 14; color: parent.on ? "white" : Theme.fg }
+    Icon { anchors.centerIn: parent; code: parent.code; font.pixelSize: 14; color: parent.on ? Theme.onAccent : Theme.fg }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
   // Icon + value: side by side, or the value under the icon in the column.
@@ -122,9 +122,9 @@ Island {
         spacing: root.vertical ? 2 : 6
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter
-        Rectangle { width: 8; height: 8; radius: 4; color: rec.open ? "white" : root.red }
-        Label { text: "REC"; font.pixelSize: root.vertical ? 11 : 12; font.weight: Font.DemiBold; color: rec.open ? "white" : root.red }
-        Label { text: Capture.clock; font.family: Theme.mono; font.pixelSize: root.vertical ? 11 : 12; font.weight: Font.Medium; color: rec.open ? "white" : root.red }
+        Rectangle { width: 8; height: 8; radius: 4; color: rec.open ? Theme.onAccent : root.red }
+        Label { text: "REC"; font.pixelSize: root.vertical ? 11 : 12; font.weight: Font.DemiBold; color: rec.open ? Theme.onAccent : root.red }
+        Label { text: Capture.clock; font.family: Theme.mono; font.pixelSize: root.vertical ? 11 : 12; font.weight: Font.Medium; color: rec.open ? Theme.onAccent : root.red }
       }
       MouseArea { anchors.fill: parent; enabled: parent.chip; cursorShape: Qt.PointingHandCursor; onClicked: root.recClicked() }
     }
@@ -162,7 +162,7 @@ Island {
       property bool shown: !root.recOnly && Ime.present && Config.island("Input method")
       width: 20; height: 20; radius: 5
       color: "transparent"
-      border.color: Qt.rgba(0, 0, 0, 0.3)
+      border.color: Theme.ink(0.3)
       Label { anchors.centerIn: parent; text: Ime.active ? "あ" : "A"; font.pixelSize: 11; font.weight: Font.DemiBold }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ime.toggle() }
     }
@@ -232,7 +232,7 @@ Island {
         y: 2
         width: Math.max(14, badge.implicitWidth + 6); height: 14; radius: 7
         color: Theme.accent
-        Label { id: badge; anchors.centerIn: parent; text: Notifications.unread; font.pixelSize: 9; font.weight: Font.Bold; color: "white" }
+        Label { id: badge; anchors.centerIn: parent; text: Notifications.unread; font.pixelSize: 9; font.weight: Font.Bold; color: Theme.onAccent }
       }
     }
   }

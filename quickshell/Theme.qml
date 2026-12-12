@@ -3,17 +3,33 @@ import QtQuick
 import Quickshell
 import qs.services
 
-// Light tokens from the design doc ("Theme from wallpaper"). Accent follows the wallpaper;
+// Light and dark tokens from the design doc ("Theme from wallpaper", "Color mode"). Accent follows the
+// wallpaper; ThemeGen.dark picks the set (Auto: wallpaper brightness). `k` runs 0 (light) -> 1 (dark) over
+// animMs on a switch, so every colour below crossfades; it is still while nothing changes.
 // surface opacity, island radius and timings come from the Settings panel (Config).
 Singleton {
-  readonly property color surface: Qt.rgba(1, 1, 1, Config.s.opacity)
-  readonly property color fg: "#111111"
-  readonly property color fgDim: Qt.rgba(0, 0, 0, 0.55)
-  readonly property color outline: Qt.rgba(0, 0, 0, 0.08)
-  readonly property color subtle: Qt.rgba(0, 0, 0, 0.06)   // button / used-workspace fill
-  readonly property color accent: ThemeGen.accent
-  readonly property color accentContainer: Qt.rgba(accent.r, accent.g, accent.b, 0.14)
-  readonly property color danger: "#B03A2E"   // errors (wrong password, failed pairing)
+  id: theme
+  readonly property bool dark: ThemeGen.dark
+  property real k: dark ? 1 : 0
+  Behavior on k { NumberAnimation { duration: theme.animMs; easing.type: Easing.OutCubic } }
+
+  function mix(a, b, t) { return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t); }
+  // Text-coloured overlay at alpha a: black on light, white on dark (hover fills, tracks, dividers).
+  function ink(a) { return Qt.rgba(k, k, k, a); }
+  // Text on an accent / danger fill: white on light, near-black on dark (the dark accent is a light tone).
+  function onInk(a) { return Qt.rgba(1 - k * 0.937, 1 - k * 0.925, 1 - k * 0.898, a); }
+
+  readonly property color surface: { const c = mix(Qt.color("#FFFFFF"), Qt.color("#16161A"), k); return Qt.rgba(c.r, c.g, c.b, Config.s.opacity); }
+  readonly property color card: mix(Qt.color("#FFFFFF"), Qt.color("#2A2A30"), k)   // fields, cards, selected segment
+  readonly property color fg: mix(Qt.color("#111111"), Qt.color("#F2F2F2"), k)
+  readonly property color fgDim: ink(0.55 + k * 0.05)
+  readonly property color outline: ink(0.08 + k * 0.02)
+  readonly property color subtle: ink(0.06 + k * 0.02)   // button / used-workspace fill
+  readonly property color accent: mix(Qt.color(ThemeGen.accentLight), Qt.color(ThemeGen.accentDark), k)
+  readonly property color accentContainer: Qt.rgba(accent.r, accent.g, accent.b, 0.14 + k * 0.08)
+  readonly property color onAccent: onInk(1)
+  readonly property color danger: mix(Qt.color("#B03A2E"), Qt.color("#F2B8B5"), k)   // errors (wrong password, failed pairing)
+  readonly property color ok: mix(Qt.color("#1F5E3A"), Qt.color("#9AD7A8"), k)
 
   readonly property int islandHeight: 32
   readonly property int marginTop: 6

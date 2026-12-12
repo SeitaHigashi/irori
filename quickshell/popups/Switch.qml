@@ -7,7 +7,7 @@ Rectangle {
   property bool on: false
   signal toggled()
   width: 44; height: 26; radius: 13
-  color: on ? Theme.accent : Qt.rgba(0, 0, 0, 0.2)
+  color: on ? Theme.accent : Theme.ink(0.2)
   Rectangle {
     x: root.on ? parent.width - width - 3 : 3
     y: 3
