@@ -20,13 +20,20 @@ PanelWindow {
   readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
 
   anchors { top: true; left: true; right: true }
-  // Islands + room for the open panels; everything outside `mask` is click-through.
-  // A panel that stays open (held, or Control Center edit mode) closes on a click outside it, so the
-  // window grows to the whole screen while one is open (Settings also dims it).
-  // Otherwise as tall as the tallest island + its open panel (the wallpaper picker grows a row per
-  // 4 images; Edge islands "Vertical" stacks the right island), at least 560px, at most the screen.
-  implicitHeight: catchOutside ? screen.height
+  // Everything outside `mask` is click-through. While the islands are revealed the window is the whole
+  // screen tall, so an open panel of any height fits and a panel that stays open (held, or Control
+  // Center edit mode) can catch a click outside it (Settings also dims it).
+  // It must not resize as a panel opens: Hyprland draws the first frames of the resized buffer
+  // squeezed into the old size, and the islands seemed to vanish for 2–3 frames. It grows when the
+  // islands start to slide in (still faded out) and shrinks once they have slid away.
+  // Hidden (Peek, toast, OSD): as tall as the tallest island + 40, at least 560px, at most the screen.
+  implicitHeight: tall ? screen.height
     : Math.min(screen.height, Math.max(560, Math.max(left.height, center.height, right.height) + 40))
+  readonly property bool wantTall: up || revL.shown || revC.shown || revR.shown || catchOutside || hinting || leading
+  property bool tall: false
+  onWantTallChanged: if (wantTall) { shrinkTimer.stop(); tall = true; } else shrinkTimer.restart()
+  Component.onCompleted: tall = wantTall
+  Timer { id: shrinkTimer; interval: Theme.animMs + 100; onTriggered: bar.tall = false }
   exclusionMode: ExclusionMode.Ignore
   color: "transparent"
   WlrLayershell.namespace: "qs-bar"

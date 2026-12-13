@@ -60,6 +60,8 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   The surface pieces overlap by 1px, so they are drawn opaque in one `layer` with the surface alpha on the layer
   (translucent overlaps showed as a bright seam at the corners); island width is rounded to whole px.
   Popups go in `Island.panels`; the open one grows the island, so there is no gap to bridge.
+  Never resize the bar window while an island is visible: Hyprland draws the first 2–3 frames of the new buffer
+  squeezed into the old size (islands seem to blink). `Bar.tall` grows it as the islands slide in, shrinks after they leave.
 - Launcher: `qs ipc call launcher toggle`, bound to Super (release) and ALT+Space (Windows eats Super over VNC).
   `>` runs a shell command, `=` evaluates arithmetic and Enter copies it. Clipboard: Super+V / ALT+V; capture: Print.
 - Control Center (click the right island): tiles and sliders backed by `services/Controls.qml` (Wi-Fi via
@@ -83,12 +85,12 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   `watchChanges`, so hand edits apply live); write with `Config.set(key, value)`. A missing file is seeded once from
   the old ~/.cache/qs-theme.json and ~/.local/state/qs/calendar.json (left in place). Caches go to ~/.cache/irori/.
   Panel = `popups/Settings.qml`, a center-island panel opened by the Control Center gear or `qsdev ipc settings toggle`;
-  the bar window grows to the full screen height while it is open (dim layer, click outside / Esc closes).
+  the bar window is full screen height while the islands are revealed (dim layer, click outside / Esc closes).
   Folder rows (Wallpaper folder, Screenshot folder) are text fields: Enter or leaving the field saves, Esc reverts.
   On the VM, moving the wallpaper folder off ~/Pictures/wallpapers hides the 9p-mounted samples.
 - Clicks (design doc "クリック時の挙動"): `Island.qml` swallows clicks on its own surface (empty space in an open panel does
   nothing) and, with `rowClick`, sends row empty space to `clicked` (left: Overview, right: Control Center). Held panels
-  and CC edit mode raise `Bar.catchOutside`: the window grows to full height and a transparent layer (dimmed for Settings)
+  and CC edit mode raise `Bar.catchOutside`: a transparent layer in the (already full-height) window (dimmed for Settings)
   closes the panel on an outside click without passing it on; other panels let it through and close on pointer leave.
 - Power menu: lock = hyprlock (guest user `dev`, password `dev`; ssh stays key-only). The bar grabs the keyboard
   (Exclusive) only while the power menu or launcher is open; OnDemand misses the click that opens it.
