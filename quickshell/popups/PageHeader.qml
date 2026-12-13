@@ -7,6 +7,7 @@ Item {
   id: root
   property string title
   property bool on
+  property bool hasSwitch: true
   signal back()
   signal toggled()
   height: 28
@@ -25,6 +26,7 @@ Item {
     font.weight: Font.DemiBold
   }
   Switch {
+    visible: root.hasSwitch
     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
     on: root.on
     onToggled: root.toggled()

@@ -9,9 +9,10 @@ import qs.services
 Island {
   id: root
   property bool allowed: true   // focused monitor, bar not shown, no fullscreen window
-  property string kind: ""      // "volume", "mic", "brightness"
+  property string kind: ""      // "volume", "mic", "brightness", "display"
+  readonly property bool disp: kind === "display"
 
-  rowHeight: 40
+  rowHeight: disp && Display.hasExternal ? 78 : 40
   leftPad: 16
   rightPad: 16
   spacing: 12
@@ -21,6 +22,11 @@ Island {
     if (Date.now() - BarState.startedAt < 2000) return;   // services settling on startup
     kind = k;
     hide.restart();
+  }
+  // Display key: the four modes, the next one highlighted; it applies 1 s after the last press.
+  Connections {
+    target: Display
+    function onCycled() { root.fire("display"); }
   }
   Timer { id: hide; interval: 1500; onTriggered: root.kind = "" }
   Connections {
@@ -38,20 +44,63 @@ Island {
     : kind === "mic" ? (Audio.micOn ? 100 : 0)
     : Audio.muted ? 0 : Audio.percent
 
+  Row {
+    visible: root.disp && Display.hasExternal
+    anchors.verticalCenter: parent.verticalCenter
+    spacing: 4
+    Repeater {
+      model: [
+        { mode: "extend", name: "Extend", code: 0xF037A },
+        { mode: "mirror", name: "Mirror", code: 0xF0191 },
+        { mode: "external", name: "External", code: 0xF0379 },
+        { mode: "internal", name: "Built-in", code: 0xF0322 }
+      ]
+      Rectangle {
+        id: opt
+        required property var modelData
+        required property int index
+        readonly property bool hi: Display.pending === index
+        width: 76; height: 62; radius: 10
+        color: hi ? Theme.accent : "transparent"
+        Column {
+          anchors.centerIn: parent
+          spacing: 4
+          Icon { anchors.horizontalCenter: parent.horizontalCenter; code: opt.modelData.code; font.pixelSize: 20; color: opt.hi ? Theme.onAccent : Theme.fg }
+          Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: (Display.mode === opt.modelData.mode ? "• " : "") + opt.modelData.name
+            font.pixelSize: 11
+            font.weight: Font.DemiBold
+            color: opt.hi ? Theme.onAccent : Theme.fg
+          }
+        }
+      }
+    }
+  }
   Icon {
+    visible: !root.disp || !Display.hasExternal
     anchors.verticalCenter: parent.verticalCenter
     font.pixelSize: 16
     code: root.kind === "brightness" ? 0xF00DF
         : root.kind === "mic" ? (Audio.micOn ? 0xF036C : 0xF036D)
+        : root.disp ? 0xF0379
         : Audio.muted ? 0xF075F : 0xF057E
   }
   Rectangle {
+    visible: !root.disp
     width: 220; height: 6; radius: 3
     anchors.verticalCenter: parent.verticalCenter
     color: Theme.ink(0.1)
     Rectangle { width: parent.width * Math.min(1, root.value / 100); height: 6; radius: 3; color: Theme.accent }
   }
   Label {
+    visible: root.disp && !Display.hasExternal
+    anchors.verticalCenter: parent.verticalCenter
+    text: "No external display"
+    font.pixelSize: 12
+  }
+  Label {
+    visible: !root.disp
     width: 40
     anchors.verticalCenter: parent.verticalCenter
     horizontalAlignment: Text.AlignRight

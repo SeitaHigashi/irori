@@ -1,0 +1,155 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import qs
+import qs.bar
+import qs.services
+
+// Control Center page behind the Display tile's ›: the mode for the external monitors, where each
+// extended one sits next to the built-in, and the connected displays. Changes go through Display.
+Column {
+  id: root
+  property bool active: false
+  signal back()
+  spacing: 10
+
+  Keys.onEscapePressed: root.back()
+  onActiveChanged: if (active) { forceActiveFocus(); Display.refresh(); }
+
+  component Heading: Label { font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.66; color: Theme.fgDim }
+
+  PageHeader {
+    width: parent.width
+    title: "Display"
+    hasSwitch: false
+    onBack: root.back()
+  }
+
+  Heading { text: "MODE" }
+  Column {
+    width: parent.width
+    spacing: 2
+    Repeater {
+      model: [
+        { mode: "extend", hint: "Side by side", code: 0xF037A },
+        { mode: "mirror", hint: "Same picture", code: 0xF0191 },
+        { mode: "external", hint: "Built-in off", code: 0xF0379 },
+        { mode: "internal", hint: "External off", code: 0xF0322 }
+      ]
+      Rectangle {
+        id: mrow
+        required property var modelData
+        readonly property bool sel: Display.mode === modelData.mode
+        width: parent.width
+        height: 36
+        radius: 9
+        color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.03) : "transparent"
+        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: mrow.modelData.code; font.pixelSize: 16; color: mrow.sel ? Theme.accent : Theme.fg }
+        Label {
+          x: 36
+          anchors.verticalCenter: parent.verticalCenter
+          text: Display.modeNames[mrow.modelData.mode]
+          font.pixelSize: 12
+          font.weight: mrow.sel ? Font.DemiBold : Font.Normal
+        }
+        Label {
+          anchors { right: parent.right; rightMargin: mrow.sel ? 32 : 10; verticalCenter: parent.verticalCenter }
+          text: mrow.modelData.hint
+          font.pixelSize: 11
+          color: Theme.fgDim
+        }
+        Icon { visible: mrow.sel; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } code: 0xF012C; font.pixelSize: 14; color: Theme.accent }   // check
+        MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Display.set(mrow.modelData.mode) }
+      }
+    }
+  }
+
+  // Extend: one picker per external, the built-in in the middle and a slot on each side.
+  Heading { visible: Display.mode === "extend"; text: "ARRANGEMENT" }
+  Repeater {
+    model: Display.mode === "extend" ? Display.externals.filter(m => !m.disabled) : []
+    Rectangle {
+      id: arr
+      required property var modelData
+      readonly property string side: Display.sideOf(modelData)
+      width: root.width
+      height: 150
+      radius: 10
+      color: Theme.ink(0.04)
+      readonly property real cx: width / 2
+      Rectangle {
+        x: arr.cx - 31; y: 50; width: 62; height: 40; radius: 5
+        color: Theme.ink(0.12)
+        Label { anchors.centerIn: parent; text: Display.internal?.name ?? ""; font.pixelSize: 10; color: Theme.fgDim }
+      }
+      Repeater {
+        model: [
+          { side: "up", x: -31, y: 6, w: 62, h: 38 },
+          { side: "down", x: -31, y: 96, w: 62, h: 38 },
+          { side: "left", x: -116, y: 46, w: 78, h: 48 },
+          { side: "right", x: 38, y: 46, w: 78, h: 48 }
+        ]
+        Rectangle {
+          id: slot
+          required property var modelData
+          readonly property bool sel: arr.side === modelData.side
+          x: arr.cx + modelData.x; y: modelData.y; width: modelData.w; height: modelData.h; radius: 5
+          color: sel ? Theme.accent : sm.containsMouse ? Theme.ink(0.06) : "transparent"
+          border.width: sel ? 0 : 1.5
+          border.color: Theme.ink(0.2)
+          Column {
+            anchors.centerIn: parent
+            Label { visible: slot.sel; anchors.horizontalCenter: parent.horizontalCenter; text: arr.modelData.name; font.pixelSize: 10; font.weight: Font.DemiBold; color: Theme.onAccent }
+            Label {
+              anchors.horizontalCenter: parent.horizontalCenter
+              text: Display.sideNames[slot.modelData.side]
+              font.pixelSize: 10
+              color: slot.sel ? Theme.onInk(0.8) : Theme.fgDim
+            }
+          }
+          MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (!slot.sel) Display.setSide(arr.modelData, slot.modelData.side) }
+        }
+      }
+    }
+  }
+
+  Heading { text: "DISPLAYS" }
+  Column {
+    width: parent.width
+    spacing: 2
+    Repeater {
+      model: Display.monitors
+      Item {
+        id: drow
+        required property var modelData
+        readonly property var m: modelData
+        readonly property bool builtin: m === Display.internal
+        width: parent.width
+        height: 40
+        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: drow.builtin ? 0xF0322 : 0xF0379; font.pixelSize: 16; color: drow.m.disabled ? Theme.fgDim : Theme.fg }
+        Column {
+          x: 36
+          width: parent.width - x - modeLbl.implicitWidth - 20
+          anchors.verticalCenter: parent.verticalCenter
+          spacing: 1
+          Label { text: drow.m.name; font.pixelSize: 12; font.weight: Font.DemiBold; color: drow.m.disabled ? Theme.fgDim : Theme.fg }
+          Label {
+            width: parent.width
+            elide: Text.ElideRight
+            text: [drow.builtin ? "Built-in" : [drow.m.make, drow.m.model].filter(s => s && s !== "Unknown").join(" ") || drow.m.description,
+                   drow.m.disabled ? "Off" : Display.mirrorName(drow.m) ? "Mirrors " + Display.mirrorName(drow.m) : drow.m.scale + "×"].filter(s => s).join(" · ")
+            font.pixelSize: 11
+            color: Theme.fgDim
+          }
+        }
+        Label {
+          id: modeLbl
+          anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+          text: drow.m.width + "×" + drow.m.height + "@" + Math.round(drow.m.refreshRate)
+          font.family: Theme.mono
+          font.pixelSize: 11
+          color: Theme.fgDim
+        }
+      }
+    }
+  }
+}
