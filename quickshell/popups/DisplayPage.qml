@@ -136,7 +136,7 @@ Column {
             width: parent.width
             elide: Text.ElideRight
             text: [drow.builtin ? "Built-in" : [drow.m.make, drow.m.model].filter(s => s && s !== "Unknown").join(" ") || drow.m.description,
-                   drow.m.disabled ? "Off" : drow.m.mirrorOf && drow.m.mirrorOf !== "none" ? "Mirrors " + drow.m.mirrorOf : drow.m.scale + "×"].join(" · ")
+                   drow.m.disabled ? "Off" : Display.mirrorName(drow.m) ? "Mirrors " + Display.mirrorName(drow.m) : drow.m.scale + "×"].filter(s => s).join(" · ")
             font.pixelSize: 11
             color: Theme.fgDim
           }

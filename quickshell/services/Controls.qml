@@ -37,7 +37,9 @@ Singleton {
   // transparent full-screen surface (bar/Repaint.qml) from the toggle until the fade has ended: its
   // map and unmap each damage the whole output once. Nothing runs between toggles.
   property bool repaint: false
-  onNightChanged: { repaint = true; repaintTimer.restart(); }
+  onNightChanged: damage()
+  // Also after a monitor rule change (Display): Hyprland applies it on the next frame only.
+  function damage() { repaint = true; repaintTimer.restart(); }
   Timer { id: repaintTimer; interval: 700; onTriggered: root.repaint = false }
 
   // Stay Awake: the tile (not saved, so a restart turns it off) or, with "Stay awake while playing",

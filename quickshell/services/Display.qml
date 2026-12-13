@@ -46,6 +46,8 @@ Singleton {
     : mode === "extend" ? "Extend · " + sideNames[sideOf(externals.find(m => !m.disabled))]
     : modeNames[mode]
 
+  // `mirrorOf` is the source's id ("none" when not mirroring).
+  function mirrorName(m) { return m.mirrorOf && m.mirrorOf !== "none" ? (monitors.find(o => String(o.id) === String(m.mirrorOf))?.name ?? m.mirrorOf) : ""; }
   function key(m) { return [m.make, m.model, m.serial].filter(s => s).join(" ") || m.description || m.name; }
   function saved(m) { return m ? Config.s.displays[key(m)] ?? null : null; }
   function remember(m, entry) {
@@ -149,7 +151,8 @@ Singleton {
   }
   Process {
     id: writer
-    onExited: settle.restart()
+    // A runtime monitor rule takes effect on the next frame: damage the screen so it comes now.
+    onExited: { Controls.damage(); settle.restart(); }
   }
   // Let the outputs settle (their events arrive), then read the result.
   Timer { id: settle; interval: 600; onTriggered: { root.applying = false; root.refresh(); } }
