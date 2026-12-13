@@ -12,6 +12,7 @@ Singleton {
   signal panelRequested(string monitor, string name)
   signal panelSet(string monitor, string name)   // open `name` ("" closes), not toggle
   signal hintsRequested(string monitor, string mode)   // keyboard hint mode: "toggle" / "on" / "off"
+  signal leaderRequested(string monitor)               // Super leader tap
 
   // Services fire change handlers while they bind on startup; don't Peek for those.
   readonly property double startedAt: Date.now()
@@ -36,6 +37,9 @@ Singleton {
     function on(): void { root.hintsRequested(Hyprland.focusedMonitor?.name ?? "", "on"); }
     function off(): void { root.hintsRequested(Hyprland.focusedMonitor?.name ?? "", "off"); }
   }
+  // Super leader (seita-thinkpad: bindr SUPER_L): islands + 2 s for a key: a character starts the launcher
+  // search with it, a second tap starts hint mode. A tap while the launcher or hint mode is open closes it.
+  IpcHandler { target: "leader"; function tap(): void { root.leaderRequested(Hyprland.focusedMonitor?.name ?? ""); } }
   // Plugin panels by key: `qs ipc call plugins toggle <id>/<name>`; `rescan` re-reads the plugin folder.
   IpcHandler {
     target: "plugins"
