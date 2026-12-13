@@ -39,6 +39,9 @@ Item {
     return null;
   }
   property int rowHeight: Theme.islandHeight   // toast / OSD / polkit put their whole content in the row
+  // A plugin's held panel in place of the row (api.hold with row): the row is hidden, the panel is the island.
+  property bool rowHidden: false
+  readonly property int rowH: rowHidden && openPanel ? 0 : rowHeight
   property int fillet: 14
   // Edge islands "Vertical": the open panel sits beside the column (left of the right island's,
   // right of the left island's), not under it.
@@ -49,14 +52,14 @@ Item {
   property var wave: []
   property real waveAmp: 5
   readonly property bool waving: wave.length > 1 && (!openPanel || openPanel["resting"] === true) && edge === 0
-  readonly property real rowWidth: row.implicitWidth + leftPad + rightPad
+  readonly property real rowWidth: rowH ? row.implicitWidth + leftPad + rightPad : 0
   property real minWidth: 0   // Center island width "1/3 screen"; the row stays centered
 
   // `side` can update after openPanel goes null, so each branch reads openPanel through a guard.
   readonly property real panelW: openPanel ? openPanel.width : 0
   readonly property real panelH: openPanel ? openPanel.implicitHeight : 0
   width: Math.ceil(side ? rowWidth + panelW + 1 : Math.max(rowWidth, panelW, minWidth))   // whole px: a fractional width left the fillet half over the outline
-  height: side ? Math.max(rowHeight, panelH) : rowHeight + (openPanel ? panelH + 1 : 0)
+  height: side ? Math.max(rowH, panelH) : rowH + (openPanel ? panelH + (rowH ? 1 : 0) : 0)
   Behavior on width { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
   Behavior on height { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
 
@@ -150,13 +153,14 @@ Item {
     enabled: island.rowClick
     x: island.side && island.edge !== -1 ? island.width - island.rowWidth : 0
     width: island.side ? island.rowWidth : island.width
-    height: island.rowHeight
+    height: island.rowH
     cursorShape: Qt.PointingHandCursor
     onClicked: island.clicked()
   }
 
   Row {
     id: row
+    visible: island.rowH > 0
     height: island.rowHeight
     x: island.edge === 1 ? island.width - island.rightPad - implicitWidth
      : island.edge === -1 ? island.leftPad
@@ -165,9 +169,9 @@ Item {
   }
 
   Rectangle {
-    visible: island.openPanel !== null
+    visible: island.openPanel !== null && island.rowH > 0
     x: !island.side ? 0 : island.edge === -1 ? island.rowWidth : island.width - island.rowWidth - 1
-    y: island.side ? 0 : island.rowHeight
+    y: island.side ? 0 : island.rowH
     width: island.side ? 1 : island.width
     height: island.side ? island.height : 1
     color: Theme.outline
@@ -175,7 +179,7 @@ Item {
   Item {
     id: holder
     x: island.side && island.edge === -1 ? island.rowWidth + 1 : 0
-    y: island.side ? 0 : island.rowHeight + 1
+    y: island.side ? 0 : island.rowH ? island.rowH + 1 : 0
     width: island.side ? island.width - island.rowWidth - 1 : island.width
     height: island.height - y
     clip: true

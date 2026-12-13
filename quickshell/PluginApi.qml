@@ -59,10 +59,12 @@ QtObject {
   // Keeps panel `name` open under its island while no other panel is, with the island in its short form,
   // until hold(name, false) (or the plugin goes off). Not over a fullscreen window. For things that
   // follow playback (lyrics); call it on state changes, never on a timer.
-  function hold(name, on) {
+  // opts.row: the panel takes the place of the island's row while the island is in its short form
+  // (the full form on hover keeps the row, with the panel under it).
+  function hold(name, on, opts) {
     if (holding && (on === false || holding !== mon() + "\n" + key(name))) BarState.hold(holding.split("\n")[0], holding.split("\n")[1], false);
     holding = on === false ? "" : mon() + "\n" + key(name);
-    if (holding) BarState.hold(mon(), key(name), true);
+    if (holding) BarState.hold(mon(), key(name), true, !!opts?.row);
   }
   property string holding: ""   // "<monitor>\n<key>" held by this part; released when the part goes
   // Shows this part's island for the Peek duration; call it when the state changes, not on a timer.
