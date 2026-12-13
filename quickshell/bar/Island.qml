@@ -44,11 +44,11 @@ Item {
   // right of the left island's), not under it.
   property bool panelBeside: false
   readonly property bool side: panelBeside && openPanel !== null
-  // Audio wave (Visualizer.vals, 0..1): with 2+ values and no open panel the bottom edge ripples
+  // Audio wave (Visualizer.vals, 0..1): with 2+ values and no open panel (or a resting one) the bottom edge ripples
   // downward by up to waveAmp px; the ends are pinned by a sine envelope so the corners stay put.
   property var wave: []
   property real waveAmp: 5
-  readonly property bool waving: wave.length > 1 && !openPanel && edge === 0
+  readonly property bool waving: wave.length > 1 && (!openPanel || openPanel.resting) && edge === 0
   readonly property real rowWidth: row.implicitWidth + leftPad + rightPad
   property real minWidth: 0   // Center island width "1/3 screen"; the row stays centered
 

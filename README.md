@@ -136,6 +136,8 @@ Every part declares `required property var api`:
 | `togglePanel(name)`, `openPanel(name)`, `closePanel()` | The plugin's panels (name defaults to the element's `panel`). |
 | `panelOpen` | The element's panel is open. |
 | `peek()` | Shows the part's island for the Peek duration. Call it when something changes, not on a timer. |
+| `hold(name, on)` | Keeps panel `name` open under its island (in its short form, without hover) while no other panel is open, until `hold(name, false)`. Not over fullscreen windows; for things that follow playback, like lyrics. |
+| `lowBattery`, `reduceMotion`, `pauseSync` | Low battery mode is on; skip animations; skip optional network fetches. |
 | `dir`, `monitor` | The plugin folder and the monitor name. |
 
 Power: parts of a plugin that is off are never created, a panel exists only while it is open, and a tile only
