@@ -20,7 +20,8 @@ They are drawn in translucent white, with an accent color taken from the wallpap
   - Notification center (Quickshell itself is the notification daemon)
   - Calendar (events from a Notion database)
   - Power menu (lock with hyprlock) and system tray
-- **Launcher**: launch apps, `>` runs a shell command, `=` evaluates arithmetic (Enter copies the result)
+- **Launcher**: launch apps, `>` runs a shell command, `=` evaluates arithmetic (Enter copies the result);
+  vim insert-mode keys pick results (Ctrl+N / Ctrl+P, Ctrl+Y runs, Ctrl+E closes, Ctrl+W / Ctrl+U / Ctrl+H edit)
 - **Clipboard history** (cliphist) and **screenshots / screen recording** (grim, slurp, wf-recorder)
 - **Polkit agent**
 - **Theme sync**: matugen generates a palette from the wallpaper and applies it to Hyprland borders,
