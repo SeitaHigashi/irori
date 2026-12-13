@@ -120,7 +120,8 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   `panel`, a click toggles that panel. An element can set `shown: false` to hide itself.
 - `tile` items give `code` (a Material Design Icons code point in the Nerd Font), `on`, `sub` and `toggle()`;
   irori draws the tile.
-- `panel` items open under their island, 260–560px wide. `keys: true` gives them the keyboard (Esc closes),
+- `panel` items open under their island, 260–560px wide (a held panel up to 60% of the screen; an item with
+  `flush: true` gets no padding). `keys: true` gives them the keyboard (Esc closes),
   `held: true` keeps them open without hover. Open one with `qs ipc call plugins toggle pomodoro/Timer`.
 - `state` (optional) is one object shared by all of the plugin's parts on every monitor.
 
@@ -136,7 +137,7 @@ Every part declares `required property var api`:
 | `togglePanel(name)`, `openPanel(name)`, `closePanel()` | The plugin's panels (name defaults to the element's `panel`). |
 | `panelOpen` | The element's panel is open. |
 | `peek()` | Shows the part's island for the Peek duration. Call it when something changes, not on a timer. |
-| `hold(name, on)` | Keeps panel `name` open under its island (in its short form, without hover) while no other panel is open, until `hold(name, false)`. Not over fullscreen windows; for things that follow playback, like lyrics. |
+| `hold(name, on, opts)` | Keeps panel `name` open under its island (in its short form, without hover) while no other panel is open, until `hold(name, false)`. `opts.row: true` puts the panel in place of the island's row while the island is in its short form. Not over fullscreen windows; for things that follow playback, like lyrics. |
 | `lowBattery`, `reduceMotion`, `pauseSync` | Low battery mode is on; skip animations; skip optional network fetches. |
 | `dir`, `monitor` | The plugin folder and the monitor name. |
 

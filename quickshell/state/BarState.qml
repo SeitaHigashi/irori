@@ -15,13 +15,16 @@ Singleton {
   signal leaderRequested(string monitor)               // Super leader tap
 
   // Resting panels: monitor -> panel key a plugin keeps open under its island while no other panel is
-  // open (api.hold). One per monitor; the last hold wins.
+  // open (api.hold). One per monitor; the last hold wins. rows: monitor -> true when that panel takes the
+  // place of the island's row while the island is in its short form.
   property var rests: ({})
-  function hold(monitor, key, on) {
+  property var rows: ({})
+  function hold(monitor, key, on, row) {
     if (!on && rests[monitor] !== key) return;
-    const r = Object.assign({}, rests);
-    if (on) r[monitor] = key; else delete r[monitor];
+    const r = Object.assign({}, rests), w = Object.assign({}, rows);
+    if (on) { r[monitor] = key; w[monitor] = !!row; } else { delete r[monitor]; delete w[monitor]; }
     rests = r;
+    rows = w;
   }
 
   // Services fire change handlers while they bind on startup; don't Peek for those.

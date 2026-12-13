@@ -177,6 +177,7 @@ PanelWindow {
     return k && panels[k] && !fullscreen ? k : "";
   }
   readonly property string restAt: rest && !popup ? panels[rest].island : ""
+  readonly property bool restRow: !!restAt && (BarState.rows[monitor?.name ?? ""] ?? false)
 
   // Reveal: Per island. The trigger is split into thirds and each island has its own hold and
   // hide delay; Peek, toast, OSD and REC are unchanged. Pinned bars keep all three up.
@@ -378,6 +379,7 @@ PanelWindow {
       // On an empty desktop the OSD takes its place while it shows.
       show: bar.shownC || !!bar.peekBlocks.center || (bar.pinned && !osd.show) || (bar.restAt === "center" && !osd.show)
       compact: !(bar.shownC || bar.pinned)
+      rowHidden: compact && bar.restRow && bar.restAt === "center"
       popup: bar.popup
       // Only while on screen (until faded out): a hidden island would rebuild its path every frame.
       wave: Visualizer.active && !bar.quiet && center.opacity > 0 ? Visualizer.vals : []
