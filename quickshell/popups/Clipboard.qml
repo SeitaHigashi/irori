@@ -6,7 +6,7 @@ import qs
 import qs.bar
 
 // Clipboard history (cliphist), from the center island button or Super+V.
-// Type to filter, ↑↓ to move, Enter copies the entry back, Esc closes.
+// Type to filter, ↑↓ or Ctrl+N/P to move, Enter or Ctrl+Y copies the entry back, Esc closes (vim keys: ListKeys.qml).
 Popup {
   id: root
   signal closeRequested()
@@ -69,12 +69,11 @@ Popup {
       color: Theme.fg
       Text { visible: !input.text; text: "Search clipboard"; font: input.font; color: Theme.fgDim }
       Keys.onPressed: event => {
-        const n = root.rows.length;
-        if (event.key === Qt.Key_Escape) root.closeRequested();
-        else if (event.key === Qt.Key_Down) root.sel = n ? (root.sel + 1) % n : 0;
-        else if (event.key === Qt.Key_Up) root.sel = n ? (root.sel + n - 1) % n : 0;
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.copy(root.sel);
-        else return;
+        const r = ListKeys.handle(event, input, root.sel, root.rows.length);
+        if (!r) return;
+        if (r.act === "close") root.closeRequested();
+        else if (r.act === "run") root.copy(root.sel);
+        else if (r.sel !== undefined) root.sel = r.sel;
         event.accepted = true;
       }
     }

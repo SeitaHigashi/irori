@@ -9,6 +9,7 @@ import qs.bar
 // App launcher in the center island (Super, or the search button).
 // Empty: most used apps. Text: fuzzy app names and matching open windows (Enter focuses).
 // "@" lists every window, "> cmd" runs a shell command, "= expr" evaluates arithmetic (Enter copies the result).
+// Keys follow vim insert mode (ListKeys.qml): Ctrl+N/P move, Ctrl+Y runs, Ctrl+E closes, Ctrl+W/U/H edit.
 Popup {
   id: root
   signal closeRequested()
@@ -154,13 +155,12 @@ Popup {
         color: Theme.fgDim
       }
       Keys.onPressed: event => {
-        const n = root.rows.length;
-        if (event.key === Qt.Key_Escape) root.closeRequested();
-        else if (event.key === Qt.Key_Down) root.sel = n ? (root.sel + 1) % n : 0;
-        else if (event.key === Qt.Key_Up) root.sel = n ? (root.sel + n - 1) % n : 0;
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.run(root.sel);
-        else if ((event.modifiers & Qt.AltModifier) && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) root.run(event.key - Qt.Key_1);
-        else return;
+        if ((event.modifiers & Qt.AltModifier) && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) { root.run(event.key - Qt.Key_1); event.accepted = true; return; }
+        const r = ListKeys.handle(event, input, root.sel, root.rows.length);
+        if (!r) return;
+        if (r.act === "close") root.closeRequested();
+        else if (r.act === "run") root.run(root.sel);
+        else if (r.sel !== undefined) root.sel = r.sel;
         event.accepted = true;
       }
     }

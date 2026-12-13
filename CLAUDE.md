@@ -64,6 +64,7 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   squeezed into the old size (islands seem to blink). `Bar.tall` grows it as the islands slide in, shrinks after they leave.
 - Launcher: `qs ipc call launcher toggle`, bound to Super (release) and ALT+Space (Windows eats Super over VNC).
   `>` runs a shell command, `=` evaluates arithmetic and Enter copies it. Clipboard: Super+V / ALT+V; capture: Print.
+  Launcher and clipboard lists take vim insert-mode keys (`popups/ListKeys.qml`: Ctrl+N/P/Y/E/[, Ctrl+W/U/H, PgUp/PgDn).
 - Control Center (click the right island): tiles and sliders backed by `services/Controls.qml` (Wi-Fi via
   Networking, Bluetooth, hyprsunset night light, brightnessctl) and `Audio` (null sink + null mic in the guest).
   DND lives in `Notifications`; the VM has no Bluetooth adapter or backlight, so those show
