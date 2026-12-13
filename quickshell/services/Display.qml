@@ -7,8 +7,9 @@ import qs
 
 // External monitors: Extend / Mirror / External only / Built-in only, and where an extended one sits
 // (left / right / above / below the built-in). Applied as runtime monitor rules (`hyprctl keyword
-// monitor`) and remembered per external monitor in Config.s.displays, so the next plug-in (or a
-// `hyprctl reload`) gets the same layout. Nothing runs while idle: Hyprland's monitor events and
+// monitor`, or `hl.monitor` through `hyprctl eval` with Hyprland 0.57's Lua config) and remembered
+// per external monitor in Config.s.displays, so the next plug-in (or a `hyprctl reload`) gets the
+// same layout. Nothing runs while idle: Hyprland's monitor events and
 // the Control Center opening read `hyprctl monitors all -j` once.
 Singleton {
   id: root
@@ -107,6 +108,7 @@ Singleton {
   function res(m) { return m && m.width > 0 ? `${m.width}x${m.height}@${m.refreshRate.toFixed(3)}` : "preferred"; }
   // The built-in's resolution and scale, kept while it is on so it comes back the same after External only.
   property var internalMem: null
+  // A rule is { output, mode, position, scale, mirror } or { output, disabled: true }.
   function internalRule() {
     const i = internal;
     let k = internalMem ?? Config.s.displayInternal;
@@ -116,11 +118,11 @@ Singleton {
       internalMem = k;
       if (JSON.stringify(Config.s.displayInternal) !== JSON.stringify(k)) Config.set("displayInternal", k);
     }
-    return `${i.name},${k.res ?? "preferred"},0x0,${k.scale ?? "auto"}`;
+    return { output: i.name, mode: k.res ?? "preferred", position: "0x0", scale: k.scale ?? "auto" };
   }
   function extRule(m, side) {
     const e = saved(m) ?? {};
-    return `${m.name},${e.res ?? "preferred"},auto-${side},${e.scale ?? "auto"}`;
+    return { output: m.name, mode: e.res ?? "preferred", position: "auto-" + side, scale: e.scale ?? "auto" };
   }
 
   // Switch every external to `m` ("extend" / "mirror" / "external" / "internal") and remember it.
@@ -146,21 +148,41 @@ Singleton {
     if (m !== "external") rules.push(internalRule());
     for (const e of externals) {
       const side = saved(e)?.side ?? (e.disabled ? "right" : sideOf(e));
-      if (m === "internal") rules.push(`${e.name},disable`);
-      else if (m === "mirror") rules.push(`${e.name},preferred,auto,1,mirror,${i.name}`);
+      if (m === "internal") rules.push({ output: e.name, disabled: true });
+      else if (m === "mirror") rules.push({ output: e.name, mode: "preferred", position: "auto", scale: 1, mirror: i.name });
       else rules.push(extRule(e, side));
     }
-    if (m === "external") rules.push(`${i.name},disable`);
+    if (m === "external") rules.push({ output: i.name, disabled: true });
     run(rules);
+  }
+  // Hyprland 0.57 with a Lua config has no `keyword`: there a rule is `hl.monitor{...}` through
+  // `hyprctl eval`. hl.monitor merges into the output's earlier rule, so every field is spelled out
+  // (mirror "" ends a mirror). Older Hyprland (hyprlang config) answers eval with an error.
+  property bool lua: false
+  Process {
+    running: true
+    command: ["hyprctl", "eval", "return 1"]
+    stdout: StdioCollector { onStreamFinished: root.lua = text.trim() === "ok" }
+  }
+  function keyword(r) {
+    return "keyword monitor " + (r.disabled ? `${r.output},disable`
+      : `${r.output},${r.mode},${r.position},${r.scale}` + (r.mirror ? `,mirror,${r.mirror}` : ""));
+  }
+  function luaRule(r) {
+    const q = v => JSON.stringify(String(v));
+    return r.disabled ? `hl.monitor({ output = ${q(r.output)}, disabled = true })`
+      : `hl.monitor({ output = ${q(r.output)}, disabled = false, mode = ${q(r.mode)}, position = ${q(r.position)}, scale = ${q(r.scale)}, mirror = ${q(r.mirror ?? "")} })`;
   }
   function run(rules) {
     applying = true;
     lastApply = Date.now();
-    writer.command = ["hyprctl", "--batch", rules.map(r => "keyword monitor " + r).join(" ; ")];
+    writer.command = lua ? ["hyprctl", "eval", rules.map(luaRule).join("\n")]
+      : ["hyprctl", "--batch", rules.map(keyword).join(" ; ")];
     writer.running = true;
   }
   Process {
     id: writer
+    stdout: StdioCollector { onStreamFinished: if (/error|unknown|invalid/i.test(text)) console.warn("Display: hyprctl: " + text.trim()) }
     // A runtime monitor rule takes effect on the next frame: damage the screen so it comes now.
     onExited: { Controls.damage(); settle.restart(); }
   }
