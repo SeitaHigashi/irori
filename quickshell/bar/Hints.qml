@@ -94,7 +94,11 @@ Item {
         if (!pt) continue;
         x = pt.x; y = pt.y;
       }
-      out.push({ item: t.item, x, y, w: t.r.w, px: x - t.r.x, py: y - t.r.y });
+      // The label hangs over the target's top-left corner (Vimium style), so the target itself stays readable;
+      // a parent's label starts at its free point.
+      const lx = inner.length ? x - 2 : t.v.x - 4, ly = inner.length ? y - 8 : t.v.y - 4;
+      out.push({ item: t.item, x, y, lx: Math.max(0, Math.min(scope.width - 30, lx)), ly: Math.max(0, ly),
+                 w: t.r.w, px: x - t.r.x, py: y - t.r.y });
     }
     out.sort((a, b) => Math.round(a.y / 12) - Math.round(b.y / 12) || a.x - b.x);
     const n = Math.min(out.length, chars.length * chars.length);
@@ -110,8 +114,8 @@ Item {
     let best = null, bd = 1e9;
     for (let y = v.y + step; y < v.y + v.h - step / 2; y += step)
       for (let x = v.x + step; x < v.x + v.w - step / 2; x += step) {
-        // Room for the label (about 26px wide) so it doesn't cover a neighbour's.
-        if (inner.some(o => x >= o.v.x - 18 && x < o.v.x + o.v.w + 18 && y >= o.v.y - 3 && y < o.v.y + o.v.h + 3)) continue;
+        // Room for the label (about 26px wide, to the right of the point) clear of the children's.
+        if (inner.some(o => x >= o.v.x - 30 && x < o.v.x + o.v.w + 6 && y >= o.v.y - 3 && y < o.v.y + o.v.h + 3)) continue;
         const d = Math.abs(x - cx) + Math.abs(y - cy) * 4;
         if (d < bd) { bd = d; best = { x, y }; }
       }
@@ -170,8 +174,8 @@ Item {
       required property var modelData
       readonly property bool match: modelData.label.startsWith(root.typed)
       visible: match
-      x: Math.round(modelData.x - width / 2)
-      y: Math.round(modelData.y - height / 2)
+      x: Math.round(modelData.lx)
+      y: Math.round(modelData.ly)
       width: txt.implicitWidth + 10
       height: 17
       radius: 5
