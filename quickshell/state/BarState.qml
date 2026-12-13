@@ -14,6 +14,16 @@ Singleton {
   signal hintsRequested(string monitor, string mode)   // keyboard hint mode: "toggle" / "on" / "off"
   signal leaderRequested(string monitor)               // Super leader tap
 
+  // Resting panels: monitor -> panel key a plugin keeps open under its island while no other panel is
+  // open (api.hold). One per monitor; the last hold wins.
+  property var rests: ({})
+  function hold(monitor, key, on) {
+    if (!on && rests[monitor] !== key) return;
+    const r = Object.assign({}, rests);
+    if (on) r[monitor] = key; else delete r[monitor];
+    rests = r;
+  }
+
   // Services fire change handlers while they bind on startup; don't Peek for those.
   readonly property double startedAt: Date.now()
 

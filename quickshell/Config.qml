@@ -114,7 +114,7 @@ Singleton {
     "left": ["Workspaces", "Monitor name"],
     "center": ["Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
     "right": ["Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"],
-    "tiles": ["Wi‑Fi", "Bluetooth", "Do Not Disturb", "Night Light", "Airplane", "Microphone", "Stay Awake", "Low Battery", "Display"]
+    "tiles": ["Wi‑Fi", "Bluetooth", "Do Not Disturb", "Night Light", "Airplane", "Microphone", "Stay Awake", "Low Battery", "Cast", "Display"]
   })
   readonly property var defaults: ({
     "left": builtins.left.concat(Plugins.keys("island", "left")),

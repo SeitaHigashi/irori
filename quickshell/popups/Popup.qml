@@ -5,6 +5,7 @@ import qs
 Item {
   id: root
   property bool open: false
+  property bool resting: false   // open only as a plugin's held panel (api.hold): the island keeps its wave
   property int pad: 14
   default property alias content: col.data
   property alias spacing: col.spacing

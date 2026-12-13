@@ -13,6 +13,7 @@
     cliphist wl-clipboard wf-recorder libnotify   # clipboard history, capture, notify-send
     curl libsecret             # Notion calendar sync (secret-tool for the token)
     networkmanagerapplet       # nm-applet: a tray item to test the tray with
+    gnome-network-displays     # Control Center Cast tile (opens it; no real receiver in the VM)
     (mpv.override { scripts = [ mpvScripts.mpris ]; })  # MPRIS test player
     cava                       # audio visualizer (services/Visualizer.qml)
     qt6.qtimageformats         # WebP artwork (Spotify playlist covers)

@@ -10,6 +10,7 @@ import qs.services
 Popup {
   id: root
   signal settingsRequested()
+  signal closeRequested()
   width: 340
   spacing: 12
 
@@ -54,6 +55,8 @@ Popup {
       sub: LowBattery.auto ? "Auto · " + Battery.percent + "%" : LowBattery.active ? "On"
         : Battery.present && Config.s.lbAuto > 0 ? "Auto at " + Config.s.lbAuto + "%" : "Off",
       toggle: () => LowBattery.toggle() };
+    case "Cast": return { code: 0xF0118, on: Cast.casting, sub: Cast.casting ? "Casting" : "Off",
+      toggle: () => { const was = Cast.running; Cast.open(); if (!was) root.closeRequested(); } };
     case "Display": return { code: Display.mode === "mirror" ? 0xF0191 : Display.mode === "internal" ? 0xF0322 : Display.hasExternal ? 0xF037A : 0xF0379,
       on: Display.hasExternal, sub: Display.label, page: Display.hasExternal ? "display" : "",
       toggle: () => { if (Display.hasExternal) Display.set(Display.mode === "mirror" ? "extend" : "mirror"); } };
@@ -63,6 +66,8 @@ Popup {
     if (t) return { code: t.code ?? 0xF0431, on: !!t.on, sub: t.sub ?? "", toggle: () => t.toggle?.() };
     return { code: 0xF0431, on: false, sub: "", toggle: () => {} };   // puzzle
   }
+  // Tiles that need an app that is not installed are left out (Cast: GNOME Network Displays).
+  function usable(name) { return name !== "Cast" || Cast.available; }
   function pluginTile(name) {
     for (const c of tileHost.children) if (c.key === name) return c.item;
     return null;
@@ -227,7 +232,7 @@ Popup {
     readonly property int tileH: 48
     readonly property real colW: (width - gap) / 2
     property var temp: null   // shown tiles' order while one is dragged
-    readonly property var shown: temp ?? Config.ordered("tiles").filter(n => Config.control(n))
+    readonly property var shown: temp ?? Config.ordered("tiles").filter(n => Config.control(n) && root.usable(n))
     width: parent.width
     height: Math.ceil(shown.length / 2) * (tileH + gap) - gap
 
@@ -302,7 +307,7 @@ Popup {
   // Edit mode: hidden tiles, each a chip that brings it back at the end.
   Column {
     id: hiddenCol
-    readonly property var hidden: Config.ordered("tiles").filter(n => !Config.control(n))
+    readonly property var hidden: Config.ordered("tiles").filter(n => !Config.control(n) && root.usable(n))
     visible: root.main && root.editing && hidden.length > 0
     width: parent.width
     spacing: 6
