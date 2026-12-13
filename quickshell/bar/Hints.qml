@@ -73,7 +73,9 @@ Item {
 
     const out = [];
     for (const t of found) {
-      const inner = found.filter(o => o !== t && inside(t.r, o.v.x + o.v.w / 2, o.v.y + o.v.h / 2));
+      // Targets lying inside this one (smaller, within its bounds): this one is their parent surface.
+      const inner = found.filter(o => o !== t && o.r.w * o.r.h < t.r.w * t.r.h
+        && o.v.x >= t.r.x - 1 && o.v.y >= t.r.y - 1 && o.v.x + o.v.w <= t.r.x + t.r.w + 1 && o.v.y + o.v.h <= t.r.y + t.r.h + 1);
       let x = t.v.x + t.v.w / 2, y = t.v.y + t.v.h / 2;
       if (inner.length) {
         // A surface that only catches clicks (no pointer cursor) over other targets: not a target.
