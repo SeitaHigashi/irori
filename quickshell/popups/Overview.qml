@@ -104,7 +104,7 @@ Popup {
                   anchors.fill: parent
                   cursorShape: Qt.PointingHandCursor
                   onClicked: {
-                    Hyprland.dispatch("focuswindow address:" + win.ipc?.address);
+                    Hypr.focusWindow(win.ipc?.address);
                     root.closeRequested();
                   }
                 }
