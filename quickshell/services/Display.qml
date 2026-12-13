@@ -35,7 +35,7 @@ Singleton {
   // Where an (enabled) external sits next to the built-in, from the layout Hyprland reports.
   function sideOf(m) {
     const i = internal;
-    if (!i || !m || m.disabled || i.disabled) return saved(m)?.side ?? "right";
+    if (!i || !m || m.disabled || i.disabled || mirrorName(m)) return saved(m)?.side ?? "right";
     const w = v => v.width / (v.scale || 1), h = v => v.height / (v.scale || 1);
     if (m.x >= i.x + w(i) - 1) return "right";
     if (m.x + w(m) <= i.x + 1) return "left";
@@ -119,8 +119,6 @@ Singleton {
     return `${i.name},${k.res ?? "preferred"},0x0,${k.scale ?? "auto"}`;
   }
   function extRule(m, side) {
-    const live = !m.disabled && !(m.mirrorOf && m.mirrorOf !== "none");
-    if (live) remember(m, { res: res(m), scale: m.scale });
     const e = saved(m) ?? {};
     return `${m.name},${e.res ?? "preferred"},auto-${side},${e.scale ?? "auto"}`;
   }
@@ -140,6 +138,10 @@ Singleton {
   function apply(m) {
     const i = internal;
     const rules = [];
+    // Keep how each shown external looks and sits before it is turned off or mirrored, so Extend
+    // brings it back the same (not Hyprland's auto scale, not "below" from the mirror's 0,0).
+    for (const e of externals)
+      if (!e.disabled && !mirrorName(e)) remember(e, Object.assign({ res: res(e), scale: e.scale }, saved(e)?.side ? {} : { side: sideOf(e) }));
     // The built-in comes on first (and goes off last), so there is always a screen.
     if (m !== "external") rules.push(internalRule());
     for (const e of externals) {
