@@ -428,6 +428,7 @@ PanelWindow {
           x: parent.width - width
           open: bar.popup === "control"
           onSettingsRequested: bar.popup = "settings"
+          onCloseRequested: bar.popup = ""
         },
         PowerMenu {
           x: parent.width - width
