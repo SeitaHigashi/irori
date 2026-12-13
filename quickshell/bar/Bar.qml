@@ -48,7 +48,8 @@ PanelWindow {
   property string popup: ""
   // Panel registry: name -> the island that shows it, whether it takes the keyboard (keys: wantsKeys)
   // and whether it keeps the bar up without hover (held). Enabled plugins' panels ("<id>/<name>",
-  // PluginPanel in each island) follow the built-in ones.
+  // PluginPanel in each island) follow the built-in ones. A panel opened by a button that can move
+  // between islands (Settings > Islands) is shown by the island that button is placed in (`openers`).
   readonly property var builtinPanels: ({
     "overview": { island: "left", keys: true, held: true },
     "picker": { island: "center" },
@@ -64,13 +65,30 @@ PanelWindow {
     "notif": { island: "right" },
     "rec": { island: "right" }
   })
+  readonly property var openers: ({
+    "picker": "Wallpaper button", "launcher": "Launcher button", "calendar": "Date and calendar",
+    "clipboard": "Clipboard button", "capture": "Capture button", "notif": "Notifications", "traymenu": "System tray"
+  })
   readonly property var panels: {
-    const o = Object.assign({}, builtinPanels);
+    const o = {};
+    for (const n in builtinPanels)
+      o[n] = Object.assign({}, builtinPanels[n], openers[n] ? { island: Config.placeOf(openers[n]) } : {});
+    const elements = Plugins.keys("island");
     for (const k of Plugins.keys("panel")) {
       const p = Plugins.part(k);
-      o[k] = { island: p.island, keys: p.keys, held: p.held };
+      // A plugin panel opened by one of its plugin's elements follows that element.
+      const opener = elements.find(e => Plugins.part(e).panel === k);
+      o[k] = { island: opener ? Config.placeOf(opener) : p.island, keys: p.keys, held: p.held };
     }
     return o;
+  }
+  function islandItem(name) { return name === "left" ? left : name === "right" ? right : center; }
+  // Where a following panel lives (Island.panelHolder of its button's island) and its x there:
+  // centered under the center island, flush with the screen edge under an edge island.
+  function holderOf(name) { return islandItem(panels[name]?.island ?? "center").panelHolder; }
+  function alignX(holder, w) {
+    const e = holder?.parent?.edge ?? 0;
+    return e === -1 ? 0 : e === 1 ? holder.width - w : Math.round((holder.width - w) / 2);
   }
   function panelNames(test) { return Object.keys(panels).filter(n => test(panels[n])); }
   readonly property var leftPopups: panelNames(p => p.island === "left")
@@ -78,8 +96,11 @@ PanelWindow {
   readonly property var rightPopups: panelNames(p => p.island === "right")
   readonly property var keyPopups: panelNames(p => !!p.keys)
   readonly property var heldPopups: panelNames(p => !!p.held)
-  // A plugin switched off (or rescanned away) takes its open panel with it.
-  onPanelsChanged: if (popup && !panels[popup]) popup = ""
+  // A plugin switched off (or rescanned away) takes its open panel with it; a panel whose button
+  // moved to another island (opened from IPC while Settings > Islands changed) closes.
+  property string popupAt: ""
+  onPopupChanged: popupAt = panels[popup]?.island ?? ""
+  onPanelsChanged: if (popup && (!panels[popup] || panels[popup].island !== popupAt)) popup = ""
   function toggle(name) { if (panels[name]) popup = popup === name ? "" : name; }
   // Tray menu: right click on a tray icon; the same icon again closes it, another icon switches to its menu.
   property SystemTrayItem trayItem: null
@@ -159,19 +180,20 @@ PanelWindow {
     popups: bar.leftPopups
     held: bar.hinting || bar.leading || (bar.perIsland && (bar.zone === "left" || bar.over(left) || bar.leftPopups.includes(bar.popup)))
       || (bar.sideReveal && (bar.sideL || (revL.shown && bar.over(left))))
+      || ((bar.perIsland || bar.sideReveal) && bar.heldPopups.includes(bar.popup) && bar.leftPopups.includes(bar.popup))
   }
   Reveal {
     id: revC
     popups: bar.centerPopups
-    held: bar.hinting || bar.leading || bar.perIsland && (bar.zone === "center" || bar.over(center) || (bar.popup === "picker" && picker.hovered)
-      || bar.heldPopups.includes(bar.popup) || (bar.remoteOpen && bar.centerPopups.includes(bar.popup)))
+    held: bar.hinting || bar.leading || bar.perIsland && (bar.zone === "center" || bar.over(center)
+      || (bar.centerPopups.includes(bar.popup) && (bar.heldPopups.includes(bar.popup) || bar.remoteOpen || (bar.popup === "picker" && picker.hovered))))
   }
   Reveal {
     id: revR
     popups: bar.rightPopups
     held: bar.hinting || bar.leading || (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
       || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
-      || bar.ccEditing || (bar.perIsland && bar.remoteOpen && bar.rightPopups.includes(bar.popup))
+      || bar.ccEditing || (bar.perIsland && bar.rightPopups.includes(bar.popup) && (bar.remoteOpen || (bar.popup === "picker" && picker.hovered)))
       || ((bar.perIsland || bar.sideReveal) && bar.heldPopups.includes(bar.popup) && bar.rightPopups.includes(bar.popup))
   }
   readonly property bool shownL: perIsland ? revL.shown : shown || revL.shown
@@ -196,7 +218,7 @@ PanelWindow {
     ccPageWas = ccPage;
   }
   // Picker closes once the cursor has left both it and its opener button.
-  readonly property bool pickerHeld: popup === "picker" && (picker.hovered || center.wallpaperHover)
+  readonly property bool pickerHeld: popup === "picker" && (picker.hovered || left.wallpaperHover || center.wallpaperHover || right.wallpaperHover)
   onPickerHeldChanged: if (pickerHeld) pickerTimer.stop(); else if (popup === "picker") pickerTimer.restart();
   Timer { id: pickerTimer; interval: Theme.hideMs; onTriggered: if (bar.popup === "picker") bar.popup = "" }
   Timer { id: peekTimer; interval: Theme.peekMs; onTriggered: bar.peekBlocks = ({}) }
@@ -279,7 +301,11 @@ PanelWindow {
       prevWs: bar.prevWs
       show: bar.shownL || bar.pinned || !!bar.peekBlocks.left
       compact: !(bar.shownL || bar.pinned)
+      popup: bar.popup
       onOverviewClicked: bar.toggle("overview")
+      onPanelRequested: name => bar.toggle(name)
+      onWallpaperHovered: bar.popup = "picker"
+      onTrayMenuRequested: item => bar.trayMenu(item)
 
       panels: [
         Overview {
@@ -290,7 +316,7 @@ PanelWindow {
           onCloseRequested: bar.popup = ""
         },
         Repeater {
-          model: Plugins.keys("panel", "left")
+          model: Plugins.keys("panel").filter(k => bar.panels[k]?.island === "left")
           PluginPanel {
             required property string modelData
             key: modelData
@@ -315,44 +341,14 @@ PanelWindow {
       // Only while on screen (until faded out): a hidden island would rebuild its path every frame.
       wave: Visualizer.active && !bar.quiet && center.opacity > 0 ? Visualizer.vals : []
       waveAmp: Visualizer.amp
+      onPanelRequested: name => bar.toggle(name)
       onWallpaperHovered: bar.popup = "picker"
-      onLauncherClicked: bar.toggle("launcher")
-      onCalendarClicked: bar.toggle("calendar")
-      onClipboardClicked: bar.toggle("clipboard")
-      onCaptureClicked: bar.toggle("capture")
-      onMediaClicked: bar.toggle("media")
+      onTrayMenuRequested: item => bar.trayMenu(item)
 
       panels: [
-        WallpaperPicker {
-          id: picker
-          x: Math.round((parent.width - width) / 2)
-          open: bar.popup === "picker"
-        },
-        Launcher {
-          id: launcher
-          x: Math.round((parent.width - width) / 2)
-          open: bar.popup === "launcher"
-          onCloseRequested: bar.popup = ""
-        },
-        Calendar {
-          x: Math.round((parent.width - width) / 2)
-          open: bar.popup === "calendar"
-          // The gear opens irori Settings > Integrations, where the Notion form lives.
-          onSettingsRequested: { settingsPanel.sec = "Integrations"; bar.popup = "settings"; }
-        },
-        Clipboard {
-          x: Math.round((parent.width - width) / 2)
-          open: bar.popup === "clipboard"
-          onCloseRequested: bar.popup = ""
-        },
         MediaPlayer {
           x: Math.round((parent.width - width) / 2)
           open: bar.popup === "media"
-        },
-        CapturePanel {
-          x: Math.round((parent.width - width) / 2)
-          open: bar.popup === "capture"
-          onCloseRequested: bar.popup = ""
         },
         Settings {
           id: settingsPanel
@@ -366,7 +362,7 @@ PanelWindow {
           }
         },
         Repeater {
-          model: Plugins.keys("panel", "center")
+          model: Plugins.keys("panel").filter(k => bar.panels[k]?.island === "center")
           PluginPanel {
             required property string modelData
             key: modelData
@@ -389,9 +385,8 @@ PanelWindow {
       recOnly: !(bar.shownR || bar.pinned) && !bar.peekBlocks.right
       popup: bar.popup
       onClicked: bar.toggle("control")
-      onPowerClicked: bar.toggle("power")
-      onBellClicked: bar.toggle("notif")
-      onRecClicked: bar.toggle("rec")
+      onPanelRequested: name => bar.toggle(name)
+      onWallpaperHovered: bar.popup = "picker"
       onTrayMenuRequested: item => bar.trayMenu(item)
 
       panels: [
@@ -406,23 +401,13 @@ PanelWindow {
           open: bar.popup === "power"
           onCloseRequested: bar.popup = ""
         },
-        TrayMenu {
-          x: parent.width - width
-          item: bar.trayItem
-          open: bar.popup === "traymenu"
-          onCloseRequested: bar.popup = ""
-        },
-        NotificationCenter {
-          x: parent.width - width
-          open: bar.popup === "notif"
-        },
         RecordingPanel {
           x: parent.width - width
           open: bar.popup === "rec" && Capture.recording
           onCloseRequested: bar.popup = ""
         },
         Repeater {
-          model: Plugins.keys("panel", "right")
+          model: Plugins.keys("panel").filter(k => bar.panels[k]?.island === "right")
           PluginPanel {
             required property string modelData
             key: modelData
@@ -433,6 +418,53 @@ PanelWindow {
           }
         }
       ]
+    }
+
+    // Panels opened by a button that can move between islands (Settings > Islands): each lives in the
+    // panel holder of its button's island and is reparented when the button moves (only then).
+    WallpaperPicker {
+      id: picker
+      parent: bar.holderOf("picker")
+      x: bar.alignX(parent, width)
+      open: bar.popup === "picker"
+    }
+    Launcher {
+      id: launcher
+      parent: bar.holderOf("launcher")
+      x: bar.alignX(parent, width)
+      open: bar.popup === "launcher"
+      onCloseRequested: bar.popup = ""
+    }
+    Calendar {
+      parent: bar.holderOf("calendar")
+      x: bar.alignX(parent, width)
+      open: bar.popup === "calendar"
+      // The gear opens irori Settings > Integrations, where the Notion form lives.
+      onSettingsRequested: { settingsPanel.sec = "Integrations"; bar.popup = "settings"; }
+    }
+    Clipboard {
+      parent: bar.holderOf("clipboard")
+      x: bar.alignX(parent, width)
+      open: bar.popup === "clipboard"
+      onCloseRequested: bar.popup = ""
+    }
+    CapturePanel {
+      parent: bar.holderOf("capture")
+      x: bar.alignX(parent, width)
+      open: bar.popup === "capture"
+      onCloseRequested: bar.popup = ""
+    }
+    NotificationCenter {
+      parent: bar.holderOf("notif")
+      x: bar.alignX(parent, width)
+      open: bar.popup === "notif"
+    }
+    TrayMenu {
+      parent: bar.holderOf("traymenu")
+      x: bar.alignX(parent, width)
+      item: bar.trayItem
+      open: bar.popup === "traymenu"
+      onCloseRequested: bar.popup = ""
     }
 
     // Toasts and the OSD take the place of the right / center island unless the bar is shown,

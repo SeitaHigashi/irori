@@ -1,7 +1,7 @@
 import QtQuick
 import qs
 
-// A plugin's island element, loaded by the island's Repeater for a "<id>/<name>" slot.
+// A plugin's island element, loaded by bar/Element.qml for a "<id>/<name>" slot.
 // Shown like built-in parts: its Settings > Islands switch, the island's full (not Peek) form,
 // and the plugin's own `shown` (default true). Sized by the plugin, capped to the island:
 // at most 240px wide (40px in the Vertical column) and the island row's height.
@@ -10,8 +10,8 @@ Item {
   id: el
   required property string key
   required property Island island
-  readonly property bool vertical: Config.s.edgeLayout === "Vertical" && island.edge !== 0
-  readonly property bool shown: Config.island(key) && !(island.compact ?? false) && !(island.recOnly ?? false)
+  readonly property bool vertical: island.vertical
+  readonly property bool shown: Config.island(key) && !island.compact && !island.recOnly
     && part.ready && (part.item?.shown ?? true)
 
   implicitWidth: Math.min(part.implicitWidth, vertical ? 40 : 240)
@@ -29,10 +29,10 @@ Item {
     key: el.key
     width: el.implicitWidth
     height: el.implicitHeight
-    api.island: part.part?.island ?? ""
+    api.island: el.island.name   // where it is placed now (Settings > Islands can move it)
     api.monitor: el.island.monitorName
     api.active: el.island.show && el.shown
-    api.compact: el.island.compact ?? false
+    api.compact: el.island.compact
     api.vertical: el.vertical
     api.panelOpen: !!api.panel && el.island.popup === api.panel
   }

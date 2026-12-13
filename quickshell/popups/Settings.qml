@@ -257,23 +257,10 @@ Item {
       }
     }
 
-    // Islands: one column per island, side by side like the bar.
-    Label {
-      visible: root.sec === "Islands"
-      bottomPadding: 6
-      text: "Drag the grip to reorder within an island. Switches show or hide an item."
-      font.pixelSize: 11
-      color: Theme.fgDim
-    }
-    Row {
-      id: islandCols
+    // Islands: one column per island, side by side like the bar; rows move between them.
+    IslandOrder {
       visible: root.sec === "Islands"
       width: parent.width
-      spacing: 14
-      readonly property real colW: (width - 2 * spacing) / 3
-      IslandOrder { width: islandCols.colW; group: "left"; title: "LEFT" }
-      IslandOrder { width: islandCols.colW; group: "center"; title: "CENTER" }
-      IslandOrder { width: islandCols.colW; group: "right"; title: "RIGHT"; head: ["REC"]; tail: ["Power"]; noSwitch: ["Clock"] }
     }
     Item {
       visible: root.sec === "Islands"
