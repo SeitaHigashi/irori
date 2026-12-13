@@ -99,7 +99,6 @@ PanelWindow {
   // A plugin switched off (or rescanned away) takes its open panel with it; a panel whose button
   // moved to another island (opened from IPC while Settings > Islands changed) closes.
   property string popupAt: ""
-  onPopupChanged: popupAt = panels[popup]?.island ?? ""
   onPanelsChanged: if (popup && (!panels[popup] || panels[popup].island !== popupAt)) popup = ""
   function toggle(name) { if (panels[name]) popup = popup === name ? "" : name; }
   // Tray menu: right click on a tray icon; the same icon again closes it, another icon switches to its menu.
@@ -113,7 +112,7 @@ PanelWindow {
   // A panel opened from IPC or a plugin while the pointer is elsewhere keeps its island up until
   // the pointer has been over the bar once; from then on it hides like a clicked-open panel.
   property bool remoteOpen: false
-  onPopupChanged: if (!popup) remoteOpen = false
+  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; if (!popup) remoteOpen = false; }
   Connections { target: hover; function onHoveredChanged() { if (hover.hovered) bar.remoteOpen = false; } }
   readonly property bool fullscreen: monitor?.activeWorkspace?.hasFullscreen ?? false
   // "Quiet in fullscreen": no Peek, toast, OSD or visualizer over a fullscreen window.

@@ -81,6 +81,7 @@ Item {
       readonly property string group: locked ? "right" : root.groups.find(g => root.lists[g].includes(modelData)) ?? ""
       readonly property int col: root.groups.indexOf(group)
       readonly property int slot: {
+        if (!group) return 0;   // not in any island (a plugin being switched off)
         const h = root.head[group] ?? [];
         if (h.includes(modelData)) return h.indexOf(modelData);
         const t = root.tail[group] ?? [];
