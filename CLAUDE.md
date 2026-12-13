@@ -81,7 +81,8 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   `SystemTrayItem.display()`, so shell.qml needs no `UseQApplication`. Test with any SNI app in the guest.
 - Calendar events: Notion via curl (`services/NotionCalendar.qml`); settings in Config (`cal*` keys), edited in
   Settings > Integrations (`CalendarSettings.qml` embedded; the calendar's gear opens that section),
-  token in ~/.config/qs/notion-token or libsecret (the VM has no secret service), cache ~/.cache/irori/calendar.json.
+  token in ~/.config/qs/notion-token or libsecret; a typed token goes to the file (600) when no secret service runs
+  (the VM and the laptops have none), cache ~/.cache/irori/calendar.json.
 - Settings: every user setting is in `~/.config/irori/settings.json` via `Config.qml` (FileView + JsonAdapter,
   `watchChanges`, so hand edits apply live); write with `Config.set(key, value)`. A missing file is seeded once from
   the old ~/.cache/qs-theme.json and ~/.local/state/qs/calendar.json (left in place). Caches go to ~/.cache/irori/.

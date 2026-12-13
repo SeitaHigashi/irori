@@ -101,17 +101,22 @@ Singleton {
     stdout: SplitParser { onRead: line => root.status = line }
   }
 
-  // Store a newly typed token in libsecret (stdin, not argv), then sync.
+  // Store a newly typed token in libsecret (stdin, not argv), then sync. Without a running secret
+  // service (no gnome-keyring / KeePassXC, as on the laptops) `secret-tool store` fails: the token then
+  // goes to the token file (mode 600), which is read first anyway.
   function saveToken(token) {
-    saver.environment = { T: token };
+    saver.environment = { T: token, TOKEN_FILE: tokenFile };
     saver.running = true;
   }
   Process {
     id: saver
-    command: ["sh", "-c", 'printf %s "$T" | secret-tool store --label="Quickshell Notion calendar" service qs-notion']
+    command: ["sh", "-c", `
+      printf %s "$T" | secret-tool store --label="Quickshell Notion calendar" service qs-notion 2>/dev/null && exit 0
+      umask 077; mkdir -p "$(dirname "$TOKEN_FILE")" && printf %s "$T" > "$TOKEN_FILE.new" && mv "$TOKEN_FILE.new" "$TOKEN_FILE"
+    `]
     onExited: code => {
-      if (code === 0) root.hasToken = true;
-      else root.status = "error: secret-tool store failed";
+      if (code !== 0) { root.status = "error: could not save token"; return; }
+      root.hasToken = true;
       root.sync();
     }
   }
