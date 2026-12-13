@@ -32,10 +32,13 @@ PanelWindow {
   WlrLayershell.namespace: "qs-bar"
   WlrLayershell.layer: WlrLayer.Overlay
   // Grab keys only while a keyboard-driven panel is open; OnDemand misses the click that opened it.
-  readonly property bool wantsKeys: keyPopups.includes(popup) || ccEditing
+  readonly property bool wantsKeys: keyPopups.includes(popup) || ccEditing || hinting
   WlrLayershell.keyboardFocus: wantsKeys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
   property bool shown: false
+  // Keyboard hint mode (bar/Hints.qml): labels on every clickable item; keeps all three islands up.
+  property bool hinting: false
+  readonly property bool pointerInside: hover.hovered
   property var peekBlocks: ({})
   // The open panel ("" = none): a name in `panels`.
   property string popup: ""
@@ -103,7 +106,7 @@ PanelWindow {
   // Outside clicks close these panels and don't reach the app; other panels let them through and
   // close on their own once the pointer has left.
   readonly property bool catchOutside: heldPopups.includes(popup) || ccEditing
-  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup) || remoteOpen
+  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup) || remoteOpen || hinting
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
   readonly property bool empty: (monitor?.activeWorkspace?.toplevels?.values.length ?? 1) === 0
@@ -150,19 +153,19 @@ PanelWindow {
   Reveal {
     id: revL
     popups: bar.leftPopups
-    held: (bar.perIsland && (bar.zone === "left" || bar.over(left) || bar.leftPopups.includes(bar.popup)))
+    held: bar.hinting || (bar.perIsland && (bar.zone === "left" || bar.over(left) || bar.leftPopups.includes(bar.popup)))
       || (bar.sideReveal && (bar.sideL || (revL.shown && bar.over(left))))
   }
   Reveal {
     id: revC
     popups: bar.centerPopups
-    held: bar.perIsland && (bar.zone === "center" || bar.over(center) || (bar.popup === "picker" && picker.hovered)
+    held: bar.hinting || bar.perIsland && (bar.zone === "center" || bar.over(center) || (bar.popup === "picker" && picker.hovered)
       || bar.heldPopups.includes(bar.popup) || (bar.remoteOpen && bar.centerPopups.includes(bar.popup)))
   }
   Reveal {
     id: revR
     popups: bar.rightPopups
-    held: (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
+    held: bar.hinting || (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
       || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
       || bar.ccEditing || (bar.perIsland && bar.remoteOpen && bar.rightPopups.includes(bar.popup))
       || ((bar.perIsland || bar.sideReveal) && bar.heldPopups.includes(bar.popup) && bar.rightPopups.includes(bar.popup))
@@ -207,6 +210,10 @@ PanelWindow {
       if (monitor !== bar.monitor?.name) return;
       bar.toggle(name);
       bar.remoteOpen = !!bar.popup && !hover.hovered;
+    }
+    function onHintsRequested(monitor, mode) {
+      if (monitor !== bar.monitor?.name) return;
+      bar.hinting = mode === "toggle" ? !bar.hinting : mode === "on";
     }
     function onPanelSet(monitor, name) {
       if (monitor !== bar.monitor?.name || (name && !bar.panels[name])) return;
@@ -427,6 +434,15 @@ PanelWindow {
       id: osd
       x: Math.round((parent.width - width) / 2)
       allowed: bar.focused && !bar.shownC && !bar.quiet
+    }
+
+    // Hint mode: loaded on first use only (it pulls in QtTest for the synthetic clicks).
+    Loader {
+      anchors.fill: parent
+      z: 1000
+      active: bar.hinting
+      source: "Hints.qml"
+      onLoaded: { item.bar = bar; item.scope = parent; item.start(); }
     }
   }
 }

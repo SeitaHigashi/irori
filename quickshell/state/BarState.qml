@@ -11,6 +11,7 @@ Singleton {
   signal peekRequested(string monitor, string block)
   signal panelRequested(string monitor, string name)
   signal panelSet(string monitor, string name)   // open `name` ("" closes), not toggle
+  signal hintsRequested(string monitor, string mode)   // keyboard hint mode: "toggle" / "on" / "off"
 
   // Services fire change handlers while they bind on startup; don't Peek for those.
   readonly property double startedAt: Date.now()
@@ -28,6 +29,13 @@ Singleton {
   IpcHandler { target: "capture"; function toggle(): void { root.request("capture"); } }
   IpcHandler { target: "settings"; function toggle(): void { root.request("settings"); } }
   IpcHandler { target: "overview"; function toggle(): void { root.request("overview"); } }
+  // Keyboard hint mode (bar/Hints.qml) on the focused monitor: Super tap on the host, ALT+; in the VM.
+  IpcHandler {
+    target: "hints"
+    function toggle(): void { root.hintsRequested(Hyprland.focusedMonitor?.name ?? "", "toggle"); }
+    function on(): void { root.hintsRequested(Hyprland.focusedMonitor?.name ?? "", "on"); }
+    function off(): void { root.hintsRequested(Hyprland.focusedMonitor?.name ?? "", "off"); }
+  }
   // Plugin panels by key: `qs ipc call plugins toggle <id>/<name>`; `rescan` re-reads the plugin folder.
   IpcHandler {
     target: "plugins"

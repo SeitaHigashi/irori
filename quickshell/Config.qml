@@ -48,6 +48,7 @@ Singleton {
       property int peek: 2500          // ms
       property bool emptyShow: true
       property bool fsSuppress: true
+      property string hintChain: "Continue"   // hint mode after a click: "Continue" (new labels) or "Exit"
       // Appearance
       property bool themeWall: true
       property string accent: "#3D5A80"         // last wallpaper-generated accent
