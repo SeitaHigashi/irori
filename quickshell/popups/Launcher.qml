@@ -17,6 +17,7 @@ Popup {
   spacing: 6
 
   property int sel: 0
+  property string prefill: ""   // Super leader: the key typed after the tap starts the search
   readonly property string q: input.text.trim()
   readonly property string mode: q.startsWith(">") ? "cmd" : q.startsWith("=") ? "calc" : q.startsWith("@") ? "win" : "app"
 
@@ -112,7 +113,14 @@ Popup {
   }
 
   onRowsChanged: sel = 0
-  onOpenChanged: if (open) { Hyprland.refreshToplevels(); input.text = ""; sel = 0; input.forceActiveFocus(); }
+  onOpenChanged: if (open) {
+    Hyprland.refreshToplevels();
+    input.text = prefill;
+    prefill = "";
+    input.cursorPosition = input.text.length;
+    sel = 0;
+    input.forceActiveFocus();
+  }
 
   function run(i) {
     const r = rows[i];

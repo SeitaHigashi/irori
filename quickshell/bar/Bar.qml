@@ -32,13 +32,17 @@ PanelWindow {
   WlrLayershell.namespace: "qs-bar"
   WlrLayershell.layer: WlrLayer.Overlay
   // Grab keys only while a keyboard-driven panel is open; OnDemand misses the click that opened it.
-  readonly property bool wantsKeys: keyPopups.includes(popup) || ccEditing || hinting
+  readonly property bool wantsKeys: keyPopups.includes(popup) || ccEditing || hinting || leading
   WlrLayershell.keyboardFocus: wantsKeys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
   property bool shown: false
   // Keyboard hint mode (bar/Hints.qml): labels on every clickable item; keeps all three islands up.
   property bool hinting: false
   readonly property bool pointerInside: hover.hovered
+  // Super leader: tapped once, waiting up to 2 s for the next key (see onLeaderRequested).
+  property bool leading: false
+  onLeadingChanged: if (leading) { leaderTimer.restart(); leaderKeys.forceActiveFocus(); } else leaderTimer.stop()
+  Timer { id: leaderTimer; interval: 2000; onTriggered: bar.leading = false }
   property var peekBlocks: ({})
   // The open panel ("" = none): a name in `panels`.
   property string popup: ""
@@ -106,7 +110,7 @@ PanelWindow {
   // Outside clicks close these panels and don't reach the app; other panels let them through and
   // close on their own once the pointer has left.
   readonly property bool catchOutside: heldPopups.includes(popup) || ccEditing
-  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup) || remoteOpen || hinting
+  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup) || remoteOpen || hinting || leading
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
   readonly property bool empty: (monitor?.activeWorkspace?.toplevels?.values.length ?? 1) === 0
@@ -153,19 +157,19 @@ PanelWindow {
   Reveal {
     id: revL
     popups: bar.leftPopups
-    held: bar.hinting || (bar.perIsland && (bar.zone === "left" || bar.over(left) || bar.leftPopups.includes(bar.popup)))
+    held: bar.hinting || bar.leading || (bar.perIsland && (bar.zone === "left" || bar.over(left) || bar.leftPopups.includes(bar.popup)))
       || (bar.sideReveal && (bar.sideL || (revL.shown && bar.over(left))))
   }
   Reveal {
     id: revC
     popups: bar.centerPopups
-    held: bar.hinting || bar.perIsland && (bar.zone === "center" || bar.over(center) || (bar.popup === "picker" && picker.hovered)
+    held: bar.hinting || bar.leading || bar.perIsland && (bar.zone === "center" || bar.over(center) || (bar.popup === "picker" && picker.hovered)
       || bar.heldPopups.includes(bar.popup) || (bar.remoteOpen && bar.centerPopups.includes(bar.popup)))
   }
   Reveal {
     id: revR
     popups: bar.rightPopups
-    held: bar.hinting || (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
+    held: bar.hinting || bar.leading || (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
       || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
       || bar.ccEditing || (bar.perIsland && bar.remoteOpen && bar.rightPopups.includes(bar.popup))
       || ((bar.perIsland || bar.sideReveal) && bar.heldPopups.includes(bar.popup) && bar.rightPopups.includes(bar.popup))
@@ -210,6 +214,13 @@ PanelWindow {
       if (monitor !== bar.monitor?.name) return;
       bar.toggle(name);
       bar.remoteOpen = !!bar.popup && !hover.hovered;
+    }
+    function onLeaderRequested(monitor) {
+      if (monitor !== bar.monitor?.name) return;
+      if (bar.hinting) bar.hinting = false;
+      else if (bar.popup === "launcher") bar.popup = "";
+      else if (bar.leading) { bar.leading = false; bar.hinting = true; }
+      else bar.leading = true;
     }
     function onHintsRequested(monitor, mode) {
       if (monitor !== bar.monitor?.name) return;
@@ -318,6 +329,7 @@ PanelWindow {
           open: bar.popup === "picker"
         },
         Launcher {
+          id: launcher
           x: Math.round((parent.width - width) / 2)
           open: bar.popup === "launcher"
           onCloseRequested: bar.popup = ""
@@ -434,6 +446,53 @@ PanelWindow {
       id: osd
       x: Math.round((parent.width - width) / 2)
       allowed: bar.focused && !bar.shownC && !bar.quiet
+    }
+
+    // Super leader: takes the next key; a cue under the center island runs down over the 2 s.
+    Item {
+      id: leaderKeys
+      Keys.onPressed: event => {
+        event.accepted = true;
+        if (!bar.leading) return;
+        if ([Qt.Key_Shift, Qt.Key_Control, Qt.Key_Alt, Qt.Key_Meta, Qt.Key_Super_L, Qt.Key_Super_R, Qt.Key_AltGr].includes(event.key)) return;
+        bar.leading = false;
+        const ch = event.text;
+        if (ch.length === 1 && ch >= " " && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+          launcher.prefill = ch;
+          bar.popup = "launcher";
+        }
+      }
+    }
+    Rectangle {
+      visible: bar.leading
+      x: Math.round((parent.width - width) / 2)
+      y: center.y + center.height + 10
+      width: cue.implicitWidth + 24
+      height: 26
+      radius: 8
+      color: Theme.surface
+      border.color: Theme.outline
+      Text {
+        id: cue
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: -1
+        textFormat: Text.StyledText
+        text: "<b>a–z 0–9 &gt; =</b> search  ·  <b>Super</b> hints  ·  <b>Esc</b>"
+        color: Theme.fgDim
+        font.family: Theme.font
+        font.pixelSize: 12
+      }
+      Rectangle {
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 3
+        x: 12
+        height: 2
+        radius: 1
+        color: Theme.accent
+        width: (parent.width - 24) * parent.remain
+      }
+      property real remain: 1
+      NumberAnimation on remain { running: bar.leading; from: 1; to: 0; duration: leaderTimer.interval }
     }
 
     // Hint mode: loaded on first use only (it pulls in QtTest for the synthetic clicks).
