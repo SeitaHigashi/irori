@@ -30,8 +30,15 @@ Item {
     bar.hinting = false;   // unloads this item
     if (f) f.forceActiveFocus();
   }
-  // Something else took the keyboard (a text field we clicked, a panel that focuses its search): done.
-  onActiveFocusChanged: if (!activeFocus && bar?.hinting) finish(false)
+  // A text field took the keyboard (one we clicked, a panel's search): done, the keys are for it.
+  // Anything else (a page that handles Esc / arrows) gets it back when the mode ends.
+  onActiveFocusChanged: {
+    if (activeFocus || !bar?.hinting) return;
+    const f = Window.activeFocusItem;
+    if (f instanceof TextInput || f instanceof TextEdit) { finish(false); return; }
+    if (f) restoreFocus = f;
+    Qt.callLater(() => { if (bar?.hinting) forceActiveFocus(); });
+  }
 
   // Wait for the islands / a panel to finish moving before measuring.
   Timer { id: scanTimer; interval: Theme.animMs + 40; onTriggered: root.scan() }
@@ -102,7 +109,7 @@ Item {
     for (let y = v.y + step; y < v.y + v.h - step / 2; y += step)
       for (let x = v.x + step; x < v.x + v.w - step / 2; x += step) {
         // Room for the label (about 26px wide) so it doesn't cover a neighbour's.
-        if (inner.some(o => x >= o.v.x - 14 && x < o.v.x + o.v.w + 14 && y >= o.v.y - 3 && y < o.v.y + o.v.h + 3)) continue;
+        if (inner.some(o => x >= o.v.x - 18 && x < o.v.x + o.v.w + 18 && y >= o.v.y - 3 && y < o.v.y + o.v.h + 3)) continue;
         const d = Math.abs(x - cx) + Math.abs(y - cy) * 4;
         if (d < bd) { bd = d; best = { x, y }; }
       }
