@@ -27,7 +27,9 @@ Singleton {
   // Prints "x,y wxh" for Region / Window; empty for Screen (grim/wf-recorder then take -o <output>).
   readonly property string geomSh: `
     case "$AREA" in
-      Region) g=$(slurp) || exit 1 ;;
+      # </dev/null: slurp reads predefined boxes from a non-tty stdin first, and Quickshell's
+      # stdin is a pipe that never closes, so slurp would block before showing anything.
+      Region) g=$(slurp </dev/null) || exit 1 ;;
       Window) g=$(hyprctl -j activewindow | jq -r '"\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])"') ;;
       *) g="" ;;
     esac
