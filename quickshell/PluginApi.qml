@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Hyprland
 import qs.state
+import qs.services
 
 // What a plugin part sees of irori (api 1): its parts declare `required property var api`.
 // Kept small and stable on purpose; plugins don't import irori's own modules.
@@ -17,6 +18,11 @@ QtObject {
   property string monitor: ""
   property bool panelOpen: false  // element: its own panel is open
   property string panel: ""       // element: the panel it opens (plugin.json "panel")
+
+  // Low battery mode: plugins stop optional work and motion while these are true.
+  readonly property bool lowBattery: LowBattery.active
+  readonly property bool reduceMotion: LowBattery.reduceMotion
+  readonly property bool pauseSync: LowBattery.pauseSync
 
   readonly property string dir: Plugins.plugin(pluginId)?.dir ?? ""
   readonly property var state: Plugins.stateOf(pluginId)
@@ -50,6 +56,15 @@ QtObject {
   function togglePanel(name) { BarState.panelRequested(mon(), key(name)); }
   function openPanel(name) { BarState.panelSet(mon(), key(name)); }
   function closePanel() { BarState.panelSet(mon(), ""); }
+  // Keeps panel `name` open under its island while no other panel is, with the island in its short form,
+  // until hold(name, false) (or the plugin goes off). Not over a fullscreen window. For things that
+  // follow playback (lyrics); call it on state changes, never on a timer.
+  function hold(name, on) {
+    if (holding && (on === false || holding !== mon() + "\n" + key(name))) BarState.hold(holding.split("\n")[0], holding.split("\n")[1], false);
+    holding = on === false ? "" : mon() + "\n" + key(name);
+    if (holding) BarState.hold(mon(), key(name), true);
+  }
+  property string holding: ""   // "<monitor>\n<key>" held by this part; released when the part goes
   // Shows this part's island for the Peek duration; call it when the state changes, not on a timer.
   function peek() { if (island) BarState.peek(island, monitor || undefined); }
 
@@ -61,5 +76,5 @@ QtObject {
   }
   onActiveChanged: sync()
   Component.onCompleted: sync()
-  Component.onDestruction: { active = false; sync(); }
+  Component.onDestruction: { active = false; sync(); if (holding) hold("", false); }
 }

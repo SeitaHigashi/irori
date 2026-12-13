@@ -170,6 +170,13 @@ PanelWindow {
   // Islands stay up without hover: auto-hide off (except over fullscreen), or an empty desktop.
   readonly property bool pinned: (!Config.s.autoHide && !fullscreen) || (empty && Config.s.emptyShow)
   readonly property bool up: shown || pinned
+  // A plugin's held panel (api.hold): open under its island while no other panel is, the island in its
+  // short form without hover. Never over a fullscreen window; a plugin switched off drops it.
+  readonly property string rest: {
+    const k = BarState.rests[monitor?.name ?? ""] ?? "";
+    return k && panels[k] && !fullscreen ? k : "";
+  }
+  readonly property string restAt: rest && !popup ? panels[rest].island : ""
 
   // Reveal: Per island. The trigger is split into thirds and each island has its own hold and
   // hide delay; Peek, toast, OSD and REC are unchanged. Pinned bars keep all three up.
@@ -332,7 +339,7 @@ PanelWindow {
       monitorName: bar.monitor?.name ?? ""
       monitor: bar.monitor
       prevWs: bar.prevWs
-      show: bar.shownL || bar.pinned || !!bar.peekBlocks.left
+      show: bar.shownL || bar.pinned || !!bar.peekBlocks.left || bar.restAt === "left"
       compact: !(bar.shownL || bar.pinned)
       popup: bar.popup
       onOverviewClicked: bar.toggle("overview")
@@ -355,7 +362,8 @@ PanelWindow {
             key: modelData
             monitorName: bar.monitor?.name ?? ""
             x: 0
-            open: bar.popup === modelData
+            open: bar.popup === modelData || (!bar.popup && bar.rest === modelData)
+            resting: !bar.popup && bar.rest === modelData
             onCloseRequested: bar.popup = ""
           }
         }
@@ -368,7 +376,7 @@ PanelWindow {
       monitorName: bar.monitor?.name ?? ""
       minWidth: bar.centerMin
       // On an empty desktop the OSD takes its place while it shows.
-      show: bar.shownC || !!bar.peekBlocks.center || (bar.pinned && !osd.show)
+      show: bar.shownC || !!bar.peekBlocks.center || (bar.pinned && !osd.show) || (bar.restAt === "center" && !osd.show)
       compact: !(bar.shownC || bar.pinned)
       popup: bar.popup
       // Only while on screen (until faded out): a hidden island would rebuild its path every frame.
@@ -401,7 +409,8 @@ PanelWindow {
             key: modelData
             monitorName: bar.monitor?.name ?? ""
             x: Math.round((parent.width - width) / 2)
-            open: bar.popup === modelData
+            open: bar.popup === modelData || (!bar.popup && bar.rest === modelData)
+            resting: !bar.popup && bar.rest === modelData
             onCloseRequested: bar.popup = ""
           }
         }
@@ -414,8 +423,8 @@ PanelWindow {
       monitorName: bar.monitor?.name ?? ""
       // A recording keeps it up; with the bar hidden it shrinks to REC, the clock and power.
       // On an empty desktop a toast takes its place while it shows.
-      show: bar.shownR || !!bar.peekBlocks.right || Capture.recording || (bar.pinned && !toast.show)
-      recOnly: !(bar.shownR || bar.pinned) && !bar.peekBlocks.right
+      show: bar.shownR || !!bar.peekBlocks.right || Capture.recording || (bar.pinned && !toast.show) || (bar.restAt === "right" && !toast.show)
+      recOnly: !(bar.shownR || bar.pinned) && !bar.peekBlocks.right && bar.restAt !== "right"
       popup: bar.popup
       onClicked: bar.toggle("control")
       onPanelRequested: name => bar.toggle(name)
@@ -447,7 +456,8 @@ PanelWindow {
             key: modelData
             monitorName: bar.monitor?.name ?? ""
             x: parent.width - width
-            open: bar.popup === modelData
+            open: bar.popup === modelData || (!bar.popup && bar.rest === modelData)
+            resting: !bar.popup && bar.rest === modelData
             onCloseRequested: bar.popup = ""
           }
         }
