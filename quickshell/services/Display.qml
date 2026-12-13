@@ -49,9 +49,14 @@ Singleton {
   // `mirrorOf` is the source's id ("none" when not mirroring).
   function mirrorName(m) { return m.mirrorOf && m.mirrorOf !== "none" ? (monitors.find(o => String(o.id) === String(m.mirrorOf))?.name ?? m.mirrorOf) : ""; }
   function key(m) { return [m.make, m.model, m.serial].filter(s => s).join(" ") || m.description || m.name; }
-  function saved(m) { return m ? Config.s.displays[key(m)] ?? null : null; }
+  // What this session wrote, read before Config.s: right after Config.set(), Config.s can still hold
+  // the previous value, which put the last switch's scale back on every switch.
+  property var mem: ({})
+  function saved(m) { return m ? mem[key(m)] ?? Config.s.displays[key(m)] ?? null : null; }
   function remember(m, entry) {
-    Config.set("displays", Object.assign({}, Config.s.displays, { [key(m)]: Object.assign({}, saved(m) ?? {}, entry) }));
+    const e = Object.assign({}, saved(m) ?? {}, entry);
+    mem = Object.assign({}, mem, { [key(m)]: e });
+    Config.set("displays", Object.assign({}, Config.s.displays, mem));
   }
 
   // ---- Reading ----
@@ -101,13 +106,16 @@ Singleton {
   // A monitor's resolution and refresh rate as a rule field ("preferred" when unknown).
   function res(m) { return m && m.width > 0 ? `${m.width}x${m.height}@${m.refreshRate.toFixed(3)}` : "preferred"; }
   // The built-in's resolution and scale, kept while it is on so it comes back the same after External only.
+  property var internalMem: null
   function internalRule() {
     const i = internal;
+    let k = internalMem ?? Config.s.displayInternal;
+    // On: use what it has now (and keep it); off (after External only): what was kept.
     if (!i.disabled) {
-      const k = { res: res(i), scale: i.scale };
+      k = { res: res(i), scale: i.scale };
+      internalMem = k;
       if (JSON.stringify(Config.s.displayInternal) !== JSON.stringify(k)) Config.set("displayInternal", k);
     }
-    const k = Config.s.displayInternal;
     return `${i.name},${k.res ?? "preferred"},0x0,${k.scale ?? "auto"}`;
   }
   function extRule(m, side) {
