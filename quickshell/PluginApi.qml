@@ -29,6 +29,13 @@ QtObject {
     readonly property color fgDim: Theme.fgDim
     readonly property color subtle: Theme.subtle
     readonly property color outline: Theme.outline
+    // Color mode (dark / light): plugins draw with these instead of fixed white / black.
+    readonly property bool dark: Theme.dark
+    readonly property color card: Theme.card          // fields, cards, selected segment
+    readonly property color onAccent: Theme.onAccent  // text and icons on an accent fill
+    readonly property color danger: Theme.danger
+    function ink(a) { return Theme.ink(a); }          // text-coloured overlay at alpha a (hover, tracks)
+    function onInk(a) { return Theme.onInk(a); }      // onAccent at alpha a
     readonly property string font: Theme.font
     readonly property string mono: Theme.mono   // Nerd Font: icons by code point
     readonly property int radius: Theme.radius

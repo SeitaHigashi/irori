@@ -49,7 +49,7 @@ Column {
           width: parent.width / 2
           height: parent.height
           radius: 7
-          color: on ? "white" : "transparent"
+          color: on ? root.t.card : "transparent"
           Text {
             anchors.centerIn: parent
             text: parent.modelData[1]
@@ -77,7 +77,7 @@ Column {
         font.family: root.t.font
         font.pixelSize: 13
         font.weight: Font.DemiBold
-        color: "white"
+        color: root.t.onAccent
       }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.st?.toggle() }
     }
