@@ -125,3 +125,7 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   measures with something to restore (profile, dim, kbd, hypr, hz) save the replaced value in `saved` and
   ~/.cache/irori/lowbattery.json and put it back when the mode or the measure turns off; viz / motion / cal are read as
   `LowBattery.stopViz` / `reduceMotion` / `pauseSync`. The VM has no battery: only the manual path and hypr/viz/motion/profile can be tested.
+- Color mode (`Config.s.colorMode`, Settings > Appearance): Auto measures the wallpaper once with `ColorQuantizer` (`ThemeGen`,
+  cached as `wallLuma`; L* < 50 = dark). Use Theme tokens, never fixed white/black: `Theme.ink(a)` for overlays, `card` for
+  fields/cards, `onAccent` / `onInk(a)` on accent fills (plugins: `api.theme.*`). "App color scheme" = gsettings color-scheme +
+  adw-gtk3(-dark); gsettings needs gsettings-desktop-schemas on XDG_DATA_DIRS. The VM's sample wallpapers are all light (L* 67–72).

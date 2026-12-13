@@ -19,6 +19,8 @@
     glib adw-gtk3 gtk4.dev     # Color mode: gsettings, GTK3 light/dark theme, gtk4-demo to look at
   ];
   programs.dconf.enable = true;   # gsettings store for color-scheme / gtk-theme
+  # gsettings needs the org.gnome.desktop.interface schema on XDG_DATA_DIRS ("No schemas installed" otherwise).
+  environment.sessionVariables.XDG_DATA_DIRS = [ "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}" ];
   # Apps read the desktop color-scheme through the portal's Settings interface (gtk backend).
   xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   fonts.packages = with pkgs; [ inter nerd-fonts.jetbrains-mono ];

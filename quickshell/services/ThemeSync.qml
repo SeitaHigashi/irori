@@ -41,12 +41,12 @@ Singleton {
       for t in $ON; do case $t in
         scheme)
           [ "$MODE" = dark ] && cs=prefer-dark || cs=default
-          gsettings set org.gnome.desktop.interface color-scheme "$cs"
+          gsettings set org.gnome.desktop.interface color-scheme "$cs" || fail="$fail gsettings"
           # GTK3 has no colour-scheme switch: swap adw-gtk3 <-> adw-gtk3-dark when it is installed.
           for d in \${XDG_DATA_HOME:-$HOME/.local/share} $(echo "\${XDG_DATA_DIRS:-/usr/share}" | tr : ' '); do
             [ -d "$d/themes/adw-gtk3" ] || continue
             [ "$MODE" = dark ] && g=adw-gtk3-dark || g=adw-gtk3
-            gsettings set org.gnome.desktop.interface gtk-theme "$g"; break
+            gsettings set org.gnome.desktop.interface gtk-theme "$g" || fail="$fail gtk-theme"; break
           done ;;
         hypr) hyprctl keyword general:col.active_border "rgb(\${ACCENT#\\#})" >/dev/null ;;
         gtk) add gtk3 gtk.css "$C/gtk-3.0/gtk.css"; add gtk4 gtk.css "$C/gtk-4.0/gtk.css" ;;
@@ -58,7 +58,8 @@ Singleton {
                 sed "s/\"uiTheme\": \"vs\"/\"uiTheme\": \"$ui\"/" "$TPL/vscode-package.json" > "$d/package.json"
                 add vscode vscode.json "$d/themes/matugen-color-theme.json" ;;
       esac; done
-      grep -q templates "$cfg" || exit 0
+      [ -n "$fail" ] && echo "failed:$fail" >&2
+      grep -q templates "$cfg" || { [ -z "$fail" ]; exit; }
       matugen image "$WP" -c "$cfg" -m "$MODE" --source-color-index 0 -q --continue-on-error || exit 1
       case " $ON " in *" nvim "*) sed -i "s/^vim.o.background = \"[a-z]*\"/vim.o.background = \"$MODE\"/" "$C/nvim/colors/matugen.lua" ;; esac
       case " $ON " in *" vscode "*) sed -i "s/\"type\": \"[a-z]*\"/\"type\": \"$MODE\"/" "$HOME/.vscode/extensions/matugen-theme/themes/matugen-color-theme.json" ;; esac
@@ -68,9 +69,9 @@ Singleton {
           [ -S "$s" ] && nvim --server "$s" --remote-send '<C-\\><C-N>:colorscheme matugen<CR>' 2>/dev/null
         done ;;
       esac
-      exit 0
+      [ -z "$fail" ]
     `]
     stderr: StdioCollector { id: err }
-    onExited: code => { if (code !== 0) console.warn("ThemeSync: matugen failed", code, err.text); }
+    onExited: code => { if (code !== 0) console.warn("ThemeSync: failed", code, err.text); }
   }
 }

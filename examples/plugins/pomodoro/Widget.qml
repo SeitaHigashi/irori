@@ -33,7 +33,7 @@ Item {
       text: String.fromCodePoint(0xF051B)   // timer-outline
       font.family: root.api.theme.mono
       font.pixelSize: 14
-      color: root.api.panelOpen ? "white" : root.st?.running ? root.api.theme.accent : root.api.theme.fg
+      color: root.api.panelOpen ? root.api.theme.onAccent : root.st?.running ? root.api.theme.accent : root.api.theme.fg
     }
     Text {
       visible: !root.api.vertical
@@ -41,7 +41,7 @@ Item {
       text: root.st ? root.st.format(root.st.remaining(root.now)) : ""
       font.family: root.api.theme.mono
       font.pixelSize: 12
-      color: root.api.panelOpen ? "white" : root.api.theme.fg
+      color: root.api.panelOpen ? root.api.theme.onAccent : root.api.theme.fg
     }
   }
 }
