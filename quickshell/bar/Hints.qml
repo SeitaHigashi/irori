@@ -27,6 +27,8 @@ Item {
     if (closePanel) bar.popup = "";
     // Give the keyboard back to what had it (a panel's search field) unless something else took it.
     const f = activeFocus && restoreFocus && restoreFocus.visible ? restoreFocus : null;
+    // A panel left open stays up like one opened over IPC, until the pointer has been over the bar.
+    if (bar.popup) bar.remoteOpen = !bar.pointerInside;
     bar.hinting = false;   // unloads this item
     if (f) f.forceActiveFocus();
   }
@@ -153,11 +155,12 @@ Item {
       return;
     }
     const ch = event.text.toLowerCase();
+    const right = !!(event.modifiers & Qt.ShiftModifier) || event.text !== ch;
     if (ch.length !== 1 || !chars.includes(ch)) return;
     const next = typed + ch;
     const hits = targets.filter(t => t.label.startsWith(next));
     if (!hits.length) return;
-    if (hits.length === 1 && hits[0].label === next) click(hits[0], !!(event.modifiers & Qt.ShiftModifier));
+    if (hits.length === 1 && hits[0].label === next) click(hits[0], right);
     else typed = next;
   }
 
