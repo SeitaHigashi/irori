@@ -101,7 +101,8 @@ Item {
     let best = null, bd = 1e9;
     for (let y = v.y + step; y < v.y + v.h - step / 2; y += step)
       for (let x = v.x + step; x < v.x + v.w - step / 2; x += step) {
-        if (inner.some(o => x >= o.v.x - 3 && x < o.v.x + o.v.w + 3 && y >= o.v.y - 3 && y < o.v.y + o.v.h + 3)) continue;
+        // Room for the label (about 26px wide) so it doesn't cover a neighbour's.
+        if (inner.some(o => x >= o.v.x - 14 && x < o.v.x + o.v.w + 14 && y >= o.v.y - 3 && y < o.v.y + o.v.h + 3)) continue;
         const d = Math.abs(x - cx) + Math.abs(y - cy) * 4;
         if (d < bd) { bd = d; best = { x, y }; }
       }
