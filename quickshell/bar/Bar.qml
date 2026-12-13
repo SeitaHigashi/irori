@@ -34,6 +34,32 @@ PanelWindow {
   onWantTallChanged: if (wantTall) { shrinkTimer.stop(); tall = true; } else shrinkTimer.restart()
   Component.onCompleted: tall = wantTall
   Timer { id: shrinkTimer; interval: Theme.animMs + 100; onTriggered: bar.tall = false }
+  // A panel opened from IPC / a keybind while the bar is hidden (Print, Super+V, the launcher key) would
+  // show its island in the same frame as the window grows: it waits until the window has grown and the
+  // compositor has drawn a few frames at the new size (the squeeze lasts 2–4 frames after the resize).
+  property string deferred: ""
+  function openFromRemote(name) {
+    if (height >= screen.height) { popup = name; remoteOpen = !!name && !hover.hovered; return; }
+    deferred = name;
+    tall = true;
+    shrinkTimer.stop();
+    deferTimer.restart();   // in case the compositor never answers with the new size
+  }
+  function cancelDeferred() {
+    deferred = "";
+    deferTimer.stop();
+    settleTimer.stop();
+    if (!wantTall) shrinkTimer.restart();
+  }
+  function flushDeferred(force) {
+    const n = deferred;
+    cancelDeferred();
+    if (!n) return;
+    if (force) { popup = n; remoteOpen = !hover.hovered; } else openFromRemote(n);
+  }
+  onHeightChanged: if (deferred && height >= screen.height) settleTimer.restart()
+  Timer { id: settleTimer; interval: 80; onTriggered: bar.flushDeferred(false) }
+  Timer { id: deferTimer; interval: 300; onTriggered: bar.flushDeferred(true) }
   exclusionMode: ExclusionMode.Ignore
   color: "transparent"
   WlrLayershell.namespace: "qs-bar"
@@ -219,8 +245,9 @@ PanelWindow {
     function onPeekRequested(monitor, block) { if (monitor === bar.monitor?.name) bar.peek(block); }
     function onPanelRequested(monitor, name) {
       if (monitor !== bar.monitor?.name) return;
-      bar.toggle(name);
-      bar.remoteOpen = !!bar.popup && !hover.hovered;
+      if (!bar.panels[name]) return;
+      if (bar.popup === name || bar.deferred === name) { bar.cancelDeferred(); bar.popup = ""; return; }
+      bar.openFromRemote(name);
     }
     function onLeaderRequested(monitor) {
       if (monitor !== bar.monitor?.name) return;
@@ -235,8 +262,8 @@ PanelWindow {
     }
     function onPanelSet(monitor, name) {
       if (monitor !== bar.monitor?.name || (name && !bar.panels[name])) return;
-      bar.popup = name;
-      bar.remoteOpen = !!name && !hover.hovered;
+      if (!name) { bar.cancelDeferred(); bar.popup = ""; return; }
+      bar.openFromRemote(name);
     }
   }
 
