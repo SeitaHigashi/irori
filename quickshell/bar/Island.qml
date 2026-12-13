@@ -48,7 +48,7 @@ Item {
   // downward by up to waveAmp px; the ends are pinned by a sine envelope so the corners stay put.
   property var wave: []
   property real waveAmp: 5
-  readonly property bool waving: wave.length > 1 && (!openPanel || openPanel.resting) && edge === 0
+  readonly property bool waving: wave.length > 1 && (!openPanel || openPanel["resting"] === true) && edge === 0
   readonly property real rowWidth: row.implicitWidth + leftPad + rightPad
   property real minWidth: 0   // Center island width "1/3 screen"; the row stays centered
 
