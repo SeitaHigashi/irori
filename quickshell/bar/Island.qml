@@ -17,6 +17,18 @@ Item {
   default property alias content: row.data
   readonly property alias contentRow: row   // InfoBlock reorders its children
   property alias panels: holder.data
+  readonly property alias panelHolder: holder   // Bar reparents a moved button's panel here
+  // Shared by the elements (bar/Element.qml), whichever island they are placed in.
+  property string name: ""          // "left" / "center" / "right"
+  property string popup: ""         // Bar.popup, to light up the matching button
+  property bool compact: false      // Peek's short form: buttons and indicators hide
+  property bool recOnly: false      // right island hidden while recording: REC, clock and power only
+  property bool vertical: false     // Edge islands "Vertical" (left / right): elements in their column form
+  property bool wallpaperHover: false
+  property var ownParts: ({})       // elements only this island builds (Workspaces, Now playing): name -> Component
+  signal panelRequested(string name)   // an element's button: toggle that panel
+  signal wallpaperHovered()
+  signal trayMenuRequested(var item)
   // Click on the row's empty space (not on a button): edge islands toggle their main panel
   // (left: Overview, right: Control Center). The center island leaves it off.
   signal clicked()
@@ -28,7 +40,8 @@ Item {
   }
   property int rowHeight: Theme.islandHeight   // toast / OSD / polkit put their whole content in the row
   property int fillet: 14
-  // Edge islands "Vertical" (right island): the open panel sits to the left of the column, not under it.
+  // Edge islands "Vertical": the open panel sits beside the column (left of the right island's,
+  // right of the left island's), not under it.
   property bool panelBeside: false
   readonly property bool side: panelBeside && openPanel !== null
   // Audio wave (Visualizer.vals, 0..1): with 2+ values and no open panel the bottom edge ripples
@@ -135,7 +148,7 @@ Item {
   MouseArea {
     z: -1
     enabled: island.rowClick
-    x: island.side ? island.width - island.rowWidth : 0
+    x: island.side && island.edge !== -1 ? island.width - island.rowWidth : 0
     width: island.side ? island.rowWidth : island.width
     height: island.rowHeight
     cursorShape: Qt.PointingHandCursor
@@ -153,7 +166,7 @@ Item {
 
   Rectangle {
     visible: island.openPanel !== null
-    x: island.side ? island.width - island.rowWidth - 1 : 0
+    x: !island.side ? 0 : island.edge === -1 ? island.rowWidth : island.width - island.rowWidth - 1
     y: island.side ? 0 : island.rowHeight
     width: island.side ? 1 : island.width
     height: island.side ? island.height : 1
@@ -161,6 +174,7 @@ Item {
   }
   Item {
     id: holder
+    x: island.side && island.edge === -1 ? island.rowWidth + 1 : 0
     y: island.side ? 0 : island.rowHeight + 1
     width: island.side ? island.width - island.rowWidth - 1 : island.width
     height: island.height - y

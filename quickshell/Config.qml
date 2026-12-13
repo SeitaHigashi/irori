@@ -118,16 +118,54 @@ Singleton {
     "right": builtins.right.concat(Plugins.keys("island", "right")),
     "tiles": builtins.tiles.concat(Plugins.keys("tile"))
   })
+  // Elements that stay in their own island (reorder only); everything else in left / center / right
+  // can move to another island (Settings > Islands). REC and power are not listed: they are fixed.
+  readonly property var stay: ({ "Workspaces": "left", "Now playing": "center" })
+  readonly property var islandGroups: ["left", "center", "right"]
+  function home(name) { return islandGroups.find(g => root.defaults[g].includes(name)) ?? ""; }
+  // The island an element is in: the first saved island list that holds it (left, center, right),
+  // else its default island. A fixed element saved in another island's list stays home.
+  function placeOf(name) {
+    const h = home(name);
+    if (!h) return "";
+    if (stay[name]) return h;
+    return islandGroups.find(g => (root.s.order[g] ?? []).includes(name)) ?? h;
+  }
   // The saved order of `group`: unknown names dropped, names it lacks (added later) at their default place.
+  // For an island: the elements placed there (placeOf), in the saved order; ones saved nowhere go
+  // to their default place among their home island's defaults.
   function ordered(group) {
+    if (!islandGroups.includes(group)) {
+      const def = root.defaults[group];
+      const out = (root.s.order[group] ?? []).filter((n, i, a) => def.includes(n) && a.indexOf(n) === i);
+      def.forEach((n, i) => {
+        if (out.includes(n)) return;
+        const prev = def.slice(0, i).reverse().find(p => out.includes(p));
+        out.splice(prev === undefined ? 0 : out.indexOf(prev) + 1, 0, n);
+      });
+      return out;
+    }
     const def = root.defaults[group];
-    const out = (root.s.order[group] ?? []).filter((n, i, a) => def.includes(n) && a.indexOf(n) === i);
+    const out = (root.s.order[group] ?? []).filter((n, i, a) => a.indexOf(n) === i && placeOf(n) === group);
     def.forEach((n, i) => {
-      if (out.includes(n)) return;
+      if (out.includes(n) || placeOf(n) !== group) return;
       const prev = def.slice(0, i).reverse().find(p => out.includes(p));
       out.splice(prev === undefined ? 0 : out.indexOf(prev) + 1, 0, n);
     });
     return out;
+  }
+  // Settings > Islands drop: `name` goes to `group` at `index`; all three island lists are written at once.
+  function moveItem(name, group, index) {
+    if (stay[name] && stay[name] !== group) return;
+    const o = Object.assign({}, root.s.order);
+    for (const g of islandGroups) o[g] = ordered(g).filter(n => n !== name);
+    o[group].splice(Math.max(0, Math.min(index, o[group].length)), 0, name);
+    root.set("order", o);
+  }
+  function resetIslands() {
+    const o = Object.assign({}, root.s.order);
+    for (const g of islandGroups) delete o[g];
+    root.set("order", o);
   }
   function control(name) { return root.s.controls[name] !== false; }
   function setControl(name, on) { root.set("controls", Object.assign({}, root.s.controls, { [name]: on })); }

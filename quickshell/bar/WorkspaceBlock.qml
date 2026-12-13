@@ -4,17 +4,20 @@ import Quickshell.Hyprland
 import qs
 import qs.services
 
-// Left: workspaces + monitor name. Edge islands "Vertical" stacks them in one column hanging from
-// the top-left corner (the island shape is unchanged); Peek's "prev → active" turns downward.
+// Left: workspaces + monitor name, and any element moved here (Settings > Islands; bar/Element.qml).
+// Edge islands "Vertical" stacks them in one column hanging from the top-left corner (the island shape
+// is unchanged) and opens its panels to the right of the column; Peek's "prev → active" turns downward.
 Island {
   id: root
   signal overviewClicked()
   required property HyprlandMonitor monitor
-  property bool compact: false   // Peek: "prev → active"
   property int prevWs: 0
   readonly property var list: Workspaces.forMonitor(monitor?.name)
-  readonly property bool vertical: Config.s.edgeLayout === "Vertical"
 
+  name: "left"
+  ownParts: ({ "Workspaces": partWorkspaces })
+  vertical: Config.s.edgeLayout === "Vertical"
+  panelBeside: vertical
   edge: -1
   rowClick: true   // empty space in the row toggles the Overview, like the active dot
   onClicked: overviewClicked()
@@ -33,16 +36,14 @@ Island {
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
-    // Workspaces and the monitor name in the user's order (Settings > Islands), one Loader each;
-    // Peek's "prev → active" follows them (only one set shows at a time).
+    // The elements placed here in the user's order (Settings > Islands), one Loader each (a new order
+    // rebuilds them); Peek's "prev → active" follows them (only one set shows at a time).
     Repeater {
       model: Config.ordered("left")
-      Loader {
+      Element {
         required property string modelData
-        sourceComponent: root.parts[modelData] ?? null
-        visible: item?.shown ?? false   // each part sets `shown`
-        // A plugin element ("<id>/<name>") is a PluginElement instead.
-        Component.onCompleted: if (!root.parts[modelData]) setSource(Qt.resolvedUrl("PluginElement.qml"), { key: modelData, island: root })
+        name: modelData
+        island: root
       }
     }
 
@@ -67,7 +68,6 @@ Island {
     }
   }
 
-  readonly property var parts: ({ "Workspaces": partWorkspaces, "Monitor name": partMonitor })
   Component {
     id: partWorkspaces
     Grid {
@@ -100,25 +100,6 @@ Island {
             onClicked: parent.modelData.active ? root.overviewClicked() : Workspaces.go(parent.modelData.id)
           }
         }
-      }
-    }
-  }
-  // Turned 90° in the column, where it would not fit across.
-  Component {
-    id: partMonitor
-    Item {
-      property bool shown: !root.compact && Config.island("Monitor name")
-      width: root.vertical ? monName.implicitHeight : monName.implicitWidth + 4
-      height: root.vertical ? monName.implicitWidth + 4 : monName.implicitHeight
-      Label {
-        id: monName
-        anchors.centerIn: parent
-        anchors.horizontalCenterOffset: root.vertical ? 0 : 2   // the old 4px left padding
-        rotation: root.vertical ? 90 : 0
-        text: root.monitor?.name ?? ""
-        font.family: Theme.mono
-        font.pixelSize: 11
-        color: Theme.fgDim
       }
     }
   }

@@ -3,43 +3,73 @@ import QtQuick
 import qs
 import qs.bar
 
-// One island's column in Settings > Islands: drag a row by its grip to reorder it within the
-// island (written to Config once, on drop), the switch shows or hides it. `head` / `tail` are
-// fixed rows (REC, power), drawn with a lock; `noSwitch` rows can move but not hide (Clock).
+// Settings > Islands: one column per island, side by side like the bar. Drag a row by its grip to
+// reorder it, or into another column to move it to that island (written to Config once, on drop);
+// the switch shows or hides it. Workspaces and Now playing only reorder within their own island
+// (the other columns dim while one is dragged). REC and power are fixed rows, drawn with a lock;
+// the clock can move but not hide (the recording strip keeps it). One Reset restores all three.
 Item {
   id: root
-  property string group
-  property string title
-  property var head: []
-  property var tail: []
-  property var noSwitch: []
+  readonly property var groups: ["left", "center", "right"]
+  readonly property var titles: ["LEFT", "CENTER", "RIGHT"]
+  readonly property var head: ({ "right": ["REC"] })
+  readonly property var tail: ({ "right": ["Power"] })
+  readonly property var noSwitch: ["Clock"]
 
-  readonly property int head0: 30   // the title row
+  readonly property int gap: 14
+  readonly property real colW: (width - 2 * gap) / 3
+  readonly property int hintH: 22    // the hint line
+  readonly property int head0: hintH + 30   // + the column titles
   readonly property int rowH: 34
-  property var temp: null   // the order while a row is dragged
-  readonly property var list: temp ?? Config.ordered(group)
-  readonly property var all: head.concat(Config.defaults[group] ?? [], tail)
-  implicitHeight: head0 + all.length * rowH
+  property var temp: null       // the three lists while a row is dragged
+  property string dragName: ""
+  function list(g) { return temp ? temp[g] : Config.ordered(g); }
+  readonly property var lists: ({ "left": list("left"), "center": list("center"), "right": list("right") })
+  // Every element once (plugin elements included) plus the fixed rows.
+  readonly property var all: ["REC"].concat(Config.defaults.left, Config.defaults.center, Config.defaults.right, ["Power"])
+    .filter((n, i, a) => a.indexOf(n) === i)
+  function size(g) { return (head[g] ?? []).length + lists[g].length + (tail[g] ?? []).length; }
+  implicitHeight: head0 + Math.max(size("left"), size("center"), size("right")) * rowH
+
+  // Can `name` go to column `g`?
+  function allowed(name, g) { return !Config.stay[name] || Config.stay[name] === g; }
 
   Label {
-    anchors.bottom: reset.bottom
-    bottomPadding: 4
-    text: root.title
+    width: parent.width - reset.width - 8
+    height: root.hintH
+    verticalAlignment: Text.AlignTop
+    elide: Text.ElideRight
+    text: "Drag the grip to reorder, or into another column to move it to that island."
     font.pixelSize: 11
-    font.weight: Font.DemiBold
-    font.letterSpacing: 0.66
     color: Theme.fgDim
   }
   Label {
     id: reset
     anchors.right: parent.right
-    height: root.head0
-    verticalAlignment: Text.AlignBottom
-    bottomPadding: 4
+    height: root.hintH
+    verticalAlignment: Text.AlignTop
     text: "Reset"
     font.pixelSize: 11
     color: resetArea.containsMouse ? Theme.fg : Theme.fgDim
-    MouseArea { id: resetArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Config.resetOrder(root.group) }
+    MouseArea { id: resetArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Config.resetIslands() }
+  }
+
+  Repeater {
+    model: 3
+    Label {
+      required property int index
+      x: index * (root.colW + root.gap)
+      y: root.hintH
+      height: root.head0 - root.hintH
+      verticalAlignment: Text.AlignBottom
+      bottomPadding: 4
+      opacity: root.dragName && !root.allowed(root.dragName, root.groups[index]) ? 0.35 : 1
+      text: root.titles[index]
+      font.pixelSize: 11
+      font.weight: Font.DemiBold
+      font.letterSpacing: 0.66
+      color: Theme.fgDim
+    }
   }
 
   Repeater {
@@ -47,17 +77,28 @@ Item {
     Item {
       id: row
       required property string modelData
-      readonly property bool locked: root.head.includes(modelData) || root.tail.includes(modelData)
-      readonly property int slot: root.head.includes(modelData) ? root.head.indexOf(modelData)
-        : root.tail.includes(modelData) ? root.head.length + root.list.length + root.tail.indexOf(modelData)
-        : root.head.length + root.list.indexOf(modelData)
+      readonly property bool locked: modelData === "REC" || modelData === "Power"
+      readonly property string group: locked ? "right" : root.groups.find(g => root.lists[g].includes(modelData)) ?? ""
+      readonly property int col: root.groups.indexOf(group)
+      readonly property int slot: {
+        const h = root.head[group] ?? [];
+        if (h.includes(modelData)) return h.indexOf(modelData);
+        const t = root.tail[group] ?? [];
+        if (t.includes(modelData)) return h.length + root.lists[group].length + t.indexOf(modelData);
+        return h.length + root.lists[group].indexOf(modelData);
+      }
       readonly property bool on: locked || Config.island(modelData)
       readonly property bool dragging: grip.drag.active
-      function home() { return root.head0 + slot * root.rowH; }
-      width: root.width
+      function homeX() { return col * (root.colW + root.gap); }
+      function homeY() { return root.head0 + slot * root.rowH; }
+      visible: col >= 0
+      width: root.colW
       height: root.rowH
-      y: home()
+      x: homeX()
+      y: homeY()
       z: dragging ? 2 : 0
+      opacity: root.dragName && !dragging && !root.allowed(root.dragName, group) ? 0.35 : 1
+      Behavior on x { enabled: !row.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
       Behavior on y { enabled: !row.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
 
       Rectangle {
@@ -70,7 +111,6 @@ Item {
       Rectangle { visible: !row.dragging; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.ink(0.06) }
 
       Icon {
-        id: gripIcon
         x: 2
         anchors.verticalCenter: parent.verticalCenter
         code: row.locked ? 0xF033E : 0xF01DD   // lock / drag-vertical
@@ -84,21 +124,33 @@ Item {
         enabled: !row.locked
         cursorShape: row.locked ? Qt.ArrowCursor : row.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
         drag.target: row
-        drag.axis: Drag.YAxis
-        drag.minimumY: root.head0 + root.head.length * root.rowH
-        drag.maximumY: root.head0 + (root.head.length + root.list.length - 1) * root.rowH
+        drag.minimumX: 0
+        drag.maximumX: root.width - root.colW
+        drag.minimumY: root.head0
+        drag.maximumY: root.height - root.rowH
         onPositionChanged: {
           if (!drag.active) return;
-          const n = root.list.length;
-          const at = Math.max(0, Math.min(n - 1, Math.round((row.y - root.head0) / root.rowH) - root.head.length));
-          const o = root.list.filter(x => x !== row.modelData);
-          o.splice(at, 0, row.modelData);
-          if (o.join() !== root.list.join()) root.temp = o;
+          root.dragName = row.modelData;
+          // Target column: the one under the row's centre, if this element may go there.
+          let g = root.groups[Math.max(0, Math.min(2, Math.floor((row.x + root.colW / 2 + root.gap / 2) / (root.colW + root.gap))))];
+          if (!root.allowed(row.modelData, g)) g = row.group;
+          const cur = { "left": Config.ordered("left"), "center": Config.ordered("center"), "right": Config.ordered("right") };
+          for (const k of root.groups) cur[k] = cur[k].filter(n => n !== row.modelData);
+          const h = (root.head[g] ?? []).length;
+          const at = Math.max(0, Math.min(cur[g].length, Math.round((row.y - root.head0) / root.rowH) - h));
+          cur[g].splice(at, 0, row.modelData);
+          if (!root.temp || root.groups.some(k => cur[k].join() !== root.temp[k].join())) root.temp = cur;
         }
         onReleased: {
-          if (root.temp && root.temp.join() !== Config.ordered(root.group).join()) Config.setOrder(root.group, root.temp);
+          if (root.temp) {
+            const g = root.groups.find(k => root.temp[k].includes(row.modelData));
+            const changed = root.groups.some(k => root.temp[k].join() !== Config.ordered(k).join());
+            if (changed) Config.moveItem(row.modelData, g, root.temp[g].indexOf(row.modelData));
+          }
           root.temp = null;
-          row.y = Qt.binding(() => row.home());
+          root.dragName = "";
+          row.x = Qt.binding(() => row.homeX());
+          row.y = Qt.binding(() => row.homeY());
         }
       }
       // Plugin elements ("<id>/<name>") carry a puzzle mark and their plugin.json name.

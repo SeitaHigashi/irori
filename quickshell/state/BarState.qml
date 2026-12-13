@@ -22,6 +22,9 @@ Singleton {
     peekRequested(monitor ?? Hyprland.focusedMonitor?.name ?? "", block);
   }
 
+  // Peek the island an element is placed in (Settings > Islands can move it).
+  function peekItem(name, monitor) { peek(Config.placeOf(name), monitor); }
+
   // `qs ipc call <launcher|clipboard|capture|settings> toggle` (Super, Super+V, Print in hyprland.conf)
   // toggles that panel on the focused monitor.
   function request(name) { panelRequested(Hyprland.focusedMonitor?.name ?? "", name); }

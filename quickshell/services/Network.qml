@@ -18,5 +18,5 @@ Singleton {
   readonly property int strength: Math.round((wifiNet?.signalStrength ?? 0) * 100)
   readonly property string label: wifiNet?.name ?? (wired ? "Wired" : "Offline")
 
-  onLabelChanged: BarState.peek("right")
+  onLabelChanged: BarState.peekItem("Network")
 }
