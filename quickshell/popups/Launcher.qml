@@ -128,7 +128,7 @@ Popup {
     if (!r) return;
     if (mode === "cmd") Quickshell.execDetached(["sh", "-c", r.name]);
     else if (mode === "calc") Quickshell.clipboardText = r.name;
-    else if (r.win) Hyprland.dispatch("focuswindow address:" + r.win);
+    else if (r.win) Hypr.focusWindow(r.win);
     else { AppUsage.record(r.entry.id); r.entry.execute(); }
     closeRequested();
   }

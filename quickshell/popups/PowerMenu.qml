@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import qs
 import qs.bar
+import qs.services
 
 // Opened from the power button at the right end of the right island.
 // Reboot / poweroff need a second press within 5 s; keys L S E R P, Esc closes.
@@ -31,7 +31,7 @@ Popup {
     armed = "";
     closeRequested();
     if (it.cmd) Quickshell.execDetached(it.cmd);
-    else Hyprland.dispatch("exit");
+    else Hypr.exit();
   }
 
   onOpenChanged: { armed = ""; if (open) { uptime.reload(); forceActiveFocus(); } }

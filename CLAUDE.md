@@ -110,7 +110,7 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   Test audio: an mpv-rendered file (`~/tone.sh` in the guest); lavfi sources report a growing length and can't seek.
 - Media player: click the track title. Artwork = `trackArtUrl` (mpv-mpris picks up `cover.jpg` beside the file).
 - ThemeSync (`services/ThemeSync.qml`, templates in `quickshell/matugen/templates/`): one `matugen image` with a
-  generated config of the enabled "Apply to" targets; Hyprland borders via `hyprctl keyword`. ~/.config is root-owned
+  generated config of the enabled "Apply to" targets; Hyprland borders via `hyprctl keyword` (0.57 Lua config: `hyprctl eval 'hl.config{...}'`). ~/.config is root-owned
   by the 9p mount on a fresh guest (tmpfiles fixes it after a reboot).
 - Plugins (`Plugins.qml`, `PluginApi.qml`, `bar/PluginPart.qml` / `PluginElement.qml`, `popups/PluginPanel.qml`): folders in
   ~/.config/irori/plugins/, off until switched on in Settings > Plugins (`Config.s.plugins`). Parts are keyed `<id>/<name>`
@@ -125,6 +125,9 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   A running secret agent (nm-applet without `--no-agent`) takes the password prompt away from irori. Bluetooth pairing
   questions come from `bluetoothctl` run as the default agent only during a pairing started here (`services/BtAgent.qml`);
   the VM has no adapter, so Bluetooth needs a real device.
+- Hyprland 0.57 (Lua config, seita-thinkpad) vs 0.55 (hyprlang, VM / Mac): 0.57 has no `hyprctl keyword` and `dispatch X` runs
+  `hl.dispatch(X)`. Dispatch through `services/Hypr.qml` (`Hyprland.usingLua` picks `hl.dsp.*` or the old syntax); scripts check
+  `hyprctl eval 'return 1'` (= `ok` only with Lua) and set options with `hl.config`, monitors with `hl.monitor`.
 - Low battery mode (`services/LowBattery.qml`, Settings > Battery, CC tile "Low Battery", `qs ipc call lowbattery toggle|on|off|status`):
   measures with something to restore (profile, dim, kbd, hypr, hz) save the replaced value in `saved` and
   ~/.cache/irori/lowbattery.json and put it back when the mode or the measure turns off; viz / motion / cal are read as
