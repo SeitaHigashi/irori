@@ -105,7 +105,7 @@ Singleton {
     }
   }
 
-  function island(name) { return root.s.islands[name] !== false; }
+  function island(name) { return isSeparator(name) || root.s.islands[name] !== false; }
   function setIsland(name, on) { root.set("islands", Object.assign({}, root.s.islands, { [name]: on })); }
 
   // Reorderable elements per group, in the default order (Settings > Islands lists these).
@@ -130,6 +130,7 @@ Singleton {
   // The island an element is in: the first saved island list that holds it (left, center, right),
   // else its default island. A fixed element saved in another island's list stays home.
   function placeOf(name) {
+    if (isSeparator(name)) return islandGroups.find(g => (root.s.order[g] ?? []).includes(name)) ?? "";
     const h = home(name);
     if (!h) return "";
     if (stay[name]) return h;
@@ -164,6 +165,20 @@ Singleton {
     const o = Object.assign({}, root.s.order);
     for (const g of islandGroups) o[g] = ordered(g).filter(n => n !== name);
     o[group].splice(Math.max(0, Math.min(index, o[group].length)), 0, name);
+    root.set("order", o);
+  }
+  // Separators ("Separator#<n>"): added by the user in Settings > Islands (as many as wanted), they live
+  // only in the saved island lists, so Reset removes them all. Drawn by bar/Element.qml.
+  function isSeparator(name) { return name.startsWith("Separator#"); }
+  function addSeparator(group) {
+    const used = islandGroups.reduce((a, g) => a.concat(root.s.order[g] ?? []), []);
+    let n = 1;
+    while (used.includes("Separator#" + n)) n++;
+    moveItem("Separator#" + n, group, ordered(group).length);
+  }
+  function removeSeparator(name) {
+    const o = Object.assign({}, root.s.order);
+    for (const g of islandGroups) o[g] = ordered(g).filter(n => n !== name);
     root.set("order", o);
   }
   function resetIslands() {
