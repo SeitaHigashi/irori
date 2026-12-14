@@ -10,7 +10,7 @@ Rectangle {
   property bool primary: false
   property bool flat: false
   property int pad: 24
-  property int fontSize: 12
+  property int fontSize: Theme.textMd
   signal clicked()
   width: lbl.implicitWidth + pad
   height: 30

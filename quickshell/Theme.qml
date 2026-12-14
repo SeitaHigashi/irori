@@ -44,4 +44,17 @@ Singleton {
 
   readonly property string font: "Inter"
   readonly property string mono: "JetBrainsMono Nerd Font"
+
+  // Type scale: every text and icon size comes from these steps (design doc "文字サイズの段階").
+  readonly property int textXs: 10        // badges, small chips, window names in Overview
+  readonly property int textSm: 11        // secondary lines, section labels, times, hints
+  readonly property int textMd: 12        // body: rows, tiles, buttons, menus, island text
+  readonly property int textLg: 13        // row titles, primary buttons, search fields (Label default)
+  readonly property int textXl: 16        // panel titles, track title, page headings
+  readonly property int textDisplay: 28   // big numbers: recording clock, pairing code
+  readonly property int iconSm: 12        // inside labelled buttons, chevrons, spinner
+  readonly property int iconMd: 14        // small round buttons, checks, sliders
+  readonly property int iconLg: 16        // island icons (Icon default), tiles, list rows
+  readonly property int iconXl: 20        // OSD, media controls
+  readonly property int iconHero: 48      // media artwork placeholder
 }

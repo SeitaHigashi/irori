@@ -7,7 +7,7 @@ Rectangle {
   id: root
   property int code
   property int size: 28
-  property int iconSize: 14
+  property int iconSize: Theme.iconMd
   signal clicked()
   width: size
   height: size

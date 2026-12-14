@@ -555,7 +555,7 @@ PanelWindow {
         text: "<b>a–z 0–9 &gt; =</b> search  ·  <b>Super</b> hints  ·  <b>Esc</b>"
         color: Theme.fgDim
         font.family: Theme.font
-        font.pixelSize: 12
+        font.pixelSize: Theme.textMd
       }
       Rectangle {
         anchors.bottom: parent.bottom

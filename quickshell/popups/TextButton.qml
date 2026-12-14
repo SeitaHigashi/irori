@@ -17,7 +17,7 @@ Rectangle {
     id: lbl
     anchors.centerIn: parent
     text: root.text
-    font.pixelSize: 11
+    font.pixelSize: Theme.textSm
     font.weight: root.filled ? Font.DemiBold : Font.Normal
     color: root.filled ? Theme.onAccent : Theme.fgDim
   }

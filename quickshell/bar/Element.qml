@@ -58,8 +58,8 @@ Loader {
     Row {
       anchors.centerIn: parent
       spacing: 6
-      Icon { code: btn.code; font.pixelSize: btn.text ? 13 : 14; color: btn.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
-      Label { id: lbl; visible: !!btn.text; text: btn.text; font.pixelSize: 12; font.weight: Font.Medium; color: btn.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+      Icon { code: btn.code; font.pixelSize: btn.text ? Theme.iconSm : Theme.iconMd; color: btn.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+      Label { id: lbl; visible: !!btn.text; text: btn.text; font.pixelSize: Theme.textMd; font.weight: Font.Medium; color: btn.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
     }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: btn.clicked() }
   }
@@ -79,7 +79,7 @@ Loader {
       width: el.vertical ? Math.min(implicitWidth, 40) : implicitWidth
       elide: Text.ElideRight
       horizontalAlignment: Text.AlignHCenter
-      font.pixelSize: el.vertical ? 11 : 12
+      font.pixelSize: el.vertical ? Theme.textSm : Theme.textMd
     }
   }
 
@@ -97,7 +97,7 @@ Loader {
         rotation: el.vertical ? 90 : 0
         text: el.island.monitorName
         font.family: Theme.mono
-        font.pixelSize: 11
+        font.pixelSize: Theme.textSm
         color: Theme.fgDim
       }
     }
@@ -136,7 +136,7 @@ Loader {
         visible: el.vertical
         anchors.horizontalCenter: parent.horizontalCenter
         text: Qt.locale("en_US").toString(dclock.date, "M/d")
-        font.pixelSize: 11
+        font.pixelSize: Theme.textSm
       }
     }
   }
@@ -161,8 +161,8 @@ Loader {
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter
         Rectangle { width: 8; height: 8; radius: 4; color: rec.open ? Theme.onAccent : Theme.danger }
-        Label { text: "REC"; font.pixelSize: el.vertical ? 11 : 12; font.weight: Font.DemiBold; color: rec.open ? Theme.onAccent : Theme.danger }
-        Label { text: Capture.clock; font.family: Theme.mono; font.pixelSize: el.vertical ? 11 : 12; font.weight: Font.Medium; color: rec.open ? Theme.onAccent : Theme.danger }
+        Label { text: "REC"; font.pixelSize: el.vertical ? Theme.textSm : Theme.textMd; font.weight: Font.DemiBold; color: rec.open ? Theme.onAccent : Theme.danger }
+        Label { text: Capture.clock; font.family: Theme.mono; font.pixelSize: el.vertical ? Theme.textSm : Theme.textMd; font.weight: Font.Medium; color: rec.open ? Theme.onAccent : Theme.danger }
       }
       MouseArea { anchors.fill: parent; enabled: rec.chip; cursorShape: Qt.PointingHandCursor; onClicked: el.island.panelRequested("rec") }
     }
@@ -204,7 +204,7 @@ Loader {
       border.color: Theme.ink(0.3)
       // Ime polls fcitx5 only while an island shows it.
       Viewer { target: Ime; active: el.island.show && !el.reduced && Config.island("Input method") }
-      Label { anchors.centerIn: parent; text: Ime.active ? "あ" : "A"; font.pixelSize: 11; font.weight: Font.DemiBold }
+      Label { anchors.centerIn: parent; text: Ime.active ? "あ" : "A"; font.pixelSize: Theme.textSm; font.weight: Font.DemiBold }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ime.toggle() }
     }
   }
@@ -255,7 +255,7 @@ Loader {
       verticalItemAlignment: Grid.AlignVCenter
       Row {
         spacing: 2   // the leaf stays out of the 40px column, where the accent alone marks the mode
-        Icon { visible: LowBattery.active && !el.vertical; code: 0xF032A; color: Theme.accent; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+        Icon { visible: LowBattery.active && !el.vertical; code: 0xF032A; color: Theme.accent; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }
         Item {
           width: 23; height: 12
           anchors.verticalCenter: parent.verticalCenter
@@ -272,12 +272,12 @@ Loader {
             color: batt.tint
           }
         }
-        Icon { visible: Battery.charging; code: 0xF140B; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
+        Icon { visible: Battery.charging; code: 0xF140B; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }
       }
       Label {
         text: Battery.percent + "%"
         color: batt.tint
-        font.pixelSize: el.vertical ? 11 : 12
+        font.pixelSize: el.vertical ? Theme.textSm : Theme.textMd
         font.weight: batt.low || LowBattery.active ? Font.DemiBold : Font.Normal
       }
     }
@@ -291,7 +291,7 @@ Loader {
       SystemClock { id: clock; precision: SystemClock.Minutes }
       text: Qt.formatDateTime(clock.date, "HH:mm")
       font.family: Theme.mono
-      font.pixelSize: el.vertical ? 11 : 12
+      font.pixelSize: el.vertical ? Theme.textSm : Theme.textMd
       font.weight: Font.Medium
     }
   }
@@ -309,7 +309,7 @@ Loader {
         y: 2
         width: Math.max(14, badge.implicitWidth + 6); height: 14; radius: 7
         color: Theme.accent
-        Label { id: badge; anchors.centerIn: parent; text: Notifications.unread; font.pixelSize: 9; font.weight: Font.Bold; color: Theme.onAccent }
+        Label { id: badge; anchors.centerIn: parent; text: Notifications.unread; font.pixelSize: Theme.textXs; font.weight: Font.Bold; color: Theme.onAccent }
       }
     }
   }

@@ -50,10 +50,10 @@ Island {
     Label {
       visible: root.compact
       text: root.prevWs
-      font.pixelSize: 12
+      font.pixelSize: Theme.textMd
       color: Theme.fgDim
     }
-    Icon { visible: root.compact; code: root.vertical ? 0xF0045 : 0xF0054; font.pixelSize: 12 }
+    Icon { visible: root.compact; code: root.vertical ? 0xF0045 : 0xF0054; font.pixelSize: Theme.iconSm }
     Rectangle {
       visible: root.compact
       width: 22; height: 22; radius: 11
@@ -61,7 +61,7 @@ Island {
       Label {
         anchors.centerIn: parent
         text: root.monitor?.activeWorkspace?.id ?? ""
-        font.pixelSize: 11
+        font.pixelSize: Theme.textSm
         font.weight: Font.DemiBold
         color: Theme.onAccent
       }
@@ -89,7 +89,7 @@ Island {
           Label {
             anchors.centerIn: parent
             text: parent.modelData.id
-            font.pixelSize: 11
+            font.pixelSize: Theme.textSm
             font.weight: Font.DemiBold
             color: parent.modelData.active ? Theme.onAccent : parent.modelData.used ? Theme.fg : Theme.fgDim
           }

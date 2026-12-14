@@ -40,7 +40,7 @@ Item {
     verticalAlignment: Text.AlignTop
     elide: Text.ElideRight
     text: "Drag the grip to reorder, or into another column to move it to that island."
-    font.pixelSize: 11
+    font.pixelSize: Theme.textSm
     color: Theme.fgDim
   }
   Label {
@@ -49,7 +49,7 @@ Item {
     height: root.hintH
     verticalAlignment: Text.AlignTop
     text: "Reset"
-    font.pixelSize: 11
+    font.pixelSize: Theme.textSm
     color: resetArea.containsMouse ? Theme.fg : Theme.fgDim
     MouseArea { id: resetArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Config.resetIslands() }
   }
@@ -111,7 +111,7 @@ Item {
         x: 2
         anchors.verticalCenter: parent.verticalCenter
         code: row.locked ? 0xF033E : 0xF01DD   // lock / drag-vertical
-        font.pixelSize: row.locked ? 12 : 16
+        font.pixelSize: row.locked ? Theme.iconSm : Theme.iconLg
         color: Theme.fgDim
       }
       MouseArea {
@@ -157,7 +157,7 @@ Item {
         x: 26
         anchors.verticalCenter: parent.verticalCenter
         code: 0xF0431   // puzzle
-        font.pixelSize: 13
+        font.pixelSize: Theme.iconSm
         color: Theme.fgDim
       }
       Label {
@@ -166,7 +166,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideRight
         text: Plugins.label(row.modelData)
-        font.pixelSize: 12
+        font.pixelSize: Theme.textMd
         font.weight: Font.Medium
         color: row.locked || !row.on ? Theme.fgDim : Theme.fg
       }

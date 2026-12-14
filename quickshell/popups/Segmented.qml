@@ -10,7 +10,7 @@ Rectangle {
   property var options: []
   property string value: ""
   property var enabledFor: name => true
-  property int fontSize: 12
+  property int fontSize: Theme.textMd
   signal picked(string name)
 
   width: parent?.width ?? 0

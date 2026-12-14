@@ -57,7 +57,7 @@ Popup {
               visible: !card.wins.length
               anchors.centerIn: parent
               text: card.modelData
-              font.pixelSize: 20
+              font.pixelSize: Theme.textXl
               font.weight: Font.DemiBold
               color: Theme.ink(0.3)
             }
@@ -91,7 +91,7 @@ Popup {
                   width: parent.width - 8
                   elide: Text.ElideRight
                   text: win.ipc?.class ?? ""
-                  font.pixelSize: 8
+                  font.pixelSize: Theme.textXs
                   color: Theme.fgDim
                 }
                 ScreencopyView {
@@ -114,7 +114,7 @@ Popup {
           Label {
             leftPadding: 2
             text: card.modelData + (card.wins.length ? "  · " + card.wins.length : "")
-            font.pixelSize: 11
+            font.pixelSize: Theme.textSm
             font.weight: Font.DemiBold
             color: card.current ? Theme.accent : Theme.fg
           }

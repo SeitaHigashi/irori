@@ -44,7 +44,7 @@ Item {
       Label {
         anchors.centerIn: parent
         text: (root.notif?.appName || root.notif?.summary || "?").charAt(0).toUpperCase()
-        font.pixelSize: 13
+        font.pixelSize: Theme.textLg
         font.weight: Font.DemiBold
       }
     }
@@ -54,10 +54,10 @@ Item {
       Item {
         width: parent.width
         height: 14
-        Label { text: root.notif?.appName ?? ""; font.pixelSize: 11; color: Theme.fgDim }
-        Label { anchors.right: parent.right; text: root.notif ? Notifications.ago(root.notif) : ""; font.pixelSize: 11; color: Theme.fgDim }
+        Label { text: root.notif?.appName ?? ""; font.pixelSize: Theme.textSm; color: Theme.fgDim }
+        Label { anchors.right: parent.right; text: root.notif ? Notifications.ago(root.notif) : ""; font.pixelSize: Theme.textSm; color: Theme.fgDim }
       }
-      Label { width: parent.width; elide: Text.ElideRight; text: root.notif?.summary ?? ""; font.pixelSize: 13; font.weight: Font.DemiBold }
+      Label { width: parent.width; elide: Text.ElideRight; text: root.notif?.summary ?? ""; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold }
       Label {
         visible: text !== ""
         width: parent.width
@@ -66,7 +66,7 @@ Item {
         elide: Text.ElideRight
         textFormat: Text.PlainText
         text: root.notif?.body ?? ""
-        font.pixelSize: 12
+        font.pixelSize: Theme.textMd
         color: Theme.ink(0.7)
       }
       Row {
@@ -81,7 +81,7 @@ Item {
       visible: root.card
       width: 24; height: 24; radius: 6
       color: closeHover.hovered ? Theme.subtle : "transparent"
-      Icon { anchors.centerIn: parent; code: 0xF0156; font.pixelSize: 13; color: Theme.fgDim }
+      Icon { anchors.centerIn: parent; code: 0xF0156; font.pixelSize: Theme.iconSm; color: Theme.fgDim }
       HoverHandler { id: closeHover }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.notif.dismiss() }
     }
@@ -95,7 +95,7 @@ Item {
     height: 28
     radius: 7
     color: primary ? Theme.accent : Theme.subtle
-    Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: 12; font.weight: parent.primary ? Font.Medium : Font.Normal; color: parent.primary ? Theme.onAccent : Theme.fg }
+    Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: Theme.textMd; font.weight: parent.primary ? Font.Medium : Font.Normal; color: parent.primary ? Theme.onAccent : Theme.fg }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
 }

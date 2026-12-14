@@ -104,15 +104,15 @@ Popup {
     color: lit ? Theme.accent : Theme.subtle
     border.width: editing ? 1 : 0
     border.color: Theme.ink(0.18)
-    Icon { visible: tile.editing; x: 6; anchors.verticalCenter: parent.verticalCenter; code: 0xF01DD; font.pixelSize: 14; color: Theme.fgDim }   // drag-vertical
-    Icon { x: tile.editing ? 22 : 12; anchors.verticalCenter: parent.verticalCenter; code: tile.code; font.pixelSize: 16; color: tile.lit ? Theme.onAccent : tile.on ? Theme.accent : Theme.fg }
+    Icon { visible: tile.editing; x: 6; anchors.verticalCenter: parent.verticalCenter; code: 0xF01DD; font.pixelSize: Theme.iconMd; color: Theme.fgDim }   // drag-vertical
+    Icon { x: tile.editing ? 22 : 12; anchors.verticalCenter: parent.verticalCenter; code: tile.code; font.pixelSize: Theme.iconLg; color: tile.lit ? Theme.onAccent : tile.on ? Theme.accent : Theme.fg }
     Column {
       x: tile.editing ? 46 : 38
       width: parent.width - x - (tile.chevron ? 34 : 10)
       anchors.verticalCenter: parent.verticalCenter
       spacing: 1
-      Label { text: tile.label; font.pixelSize: 12; font.weight: Font.DemiBold; color: tile.lit ? Theme.onAccent : Theme.fg }
-      Label { width: parent.width; elide: Text.ElideRight; text: tile.sub; font.pixelSize: 11; color: tile.lit ? Theme.onInk(0.8) : Theme.fgDim }
+      Label { text: tile.label; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; color: tile.lit ? Theme.onAccent : Theme.fg }
+      Label { width: parent.width; elide: Text.ElideRight; text: tile.sub; font.pixelSize: Theme.textSm; color: tile.lit ? Theme.onInk(0.8) : Theme.fgDim }
     }
     MouseArea {
       width: parent.width - (tile.chevron ? 28 : 0)
@@ -127,7 +127,7 @@ Popup {
       width: 28
       height: parent.height
       Rectangle { width: 1; height: parent.height - 16; y: 8; color: tile.lit ? Theme.onInk(0.25) : Theme.ink(0.1) }
-      Icon { anchors.centerIn: parent; code: 0xF0142; font.pixelSize: 16; color: tile.lit ? Theme.onAccent : Theme.fg }   // chevron-right
+      Icon { anchors.centerIn: parent; code: 0xF0142; font.pixelSize: Theme.iconLg; color: tile.lit ? Theme.onAccent : Theme.fg }   // chevron-right
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.moreClicked() }
     }
     // Minus badge: hides the tile (edit mode only).
@@ -139,7 +139,7 @@ Popup {
       width: 20; height: 20; radius: 10
       color: Theme.card
       border.color: Theme.ink(0.14)
-      Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: 12 }   // minus
+      Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: Theme.iconSm }   // minus
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.hideClicked() }
     }
   }
@@ -155,13 +155,13 @@ Popup {
     Item {
       width: parent.width
       height: 14
-      Label { text: slider.label; font.pixelSize: 11; color: Theme.ink(0.6) }
-      Label { anchors.right: parent.right; text: slider.value + "%"; font.family: Theme.mono; font.pixelSize: 11; color: Theme.ink(0.6) }
+      Label { text: slider.label; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
+      Label { anchors.right: parent.right; text: slider.value + "%"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
     }
     Item {
       width: parent.width
       height: 14
-      Icon { anchors.verticalCenter: parent.verticalCenter; code: slider.code; font.pixelSize: 14 }
+      Icon { anchors.verticalCenter: parent.verticalCenter; code: slider.code; font.pixelSize: Theme.iconMd }
       Rectangle {
         id: track
         x: 24
@@ -188,7 +188,7 @@ Popup {
     visible: root.main
     width: parent.width
     height: 28
-    Label { anchors.verticalCenter: parent.verticalCenter; text: "irori"; font.pixelSize: 13; font.weight: Font.DemiBold }
+    Label { anchors.verticalCenter: parent.verticalCenter; text: "irori"; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold }
     Row {
       anchors.right: parent.right
       spacing: 6
@@ -304,8 +304,8 @@ Popup {
             id: chipRow
             anchors.centerIn: parent
             spacing: 6
-            Icon { code: 0xF0415; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }   // plus
-            Label { text: Plugins.label(chip.modelData); font.pixelSize: 12; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
+            Icon { code: 0xF0415; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }   // plus
+            Label { text: Plugins.label(chip.modelData); font.pixelSize: Theme.textMd; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
           }
           MouseArea {
             anchors.fill: parent
@@ -329,7 +329,7 @@ Popup {
       readonly property bool on: Config.control(modelData)
       width: parent.width
       height: 28
-      Label { anchors.verticalCenter: parent.verticalCenter; text: er.modelData; font.pixelSize: 12; font.weight: Font.DemiBold; color: er.on ? Theme.fg : Theme.fgDim }
+      Label { anchors.verticalCenter: parent.verticalCenter; text: er.modelData; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; color: er.on ? Theme.fg : Theme.fgDim }
       Switch { anchors { right: parent.right; verticalCenter: parent.verticalCenter } on: er.on; onToggled: Config.setControl(er.modelData, !on) }
     }
   }
@@ -353,7 +353,7 @@ Popup {
     visible: root.main && !root.editing && Config.control("Audio visualizer")
     width: parent.width
     height: 26
-    Label { anchors.verticalCenter: parent.verticalCenter; text: "Audio visualizer"; font.pixelSize: 12; font.weight: Font.DemiBold }
+    Label { anchors.verticalCenter: parent.verticalCenter; text: "Audio visualizer"; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
     Switch { anchors.right: parent.right; on: Config.s.visualizer; onToggled: Config.set("visualizer", !on) }
   }
 
@@ -363,8 +363,8 @@ Popup {
     visible: root.main && !root.editing && Battery.present && Config.control("Battery")
     width: parent.width
     height: 16
-    Label { text: "Battery " + Battery.percent + "%"; font.pixelSize: 12; font.weight: Font.DemiBold }
-    Label { anchors.right: parent.right; text: Battery.eta; font.pixelSize: 12; color: Theme.ink(0.6) }
+    Label { text: "Battery " + Battery.percent + "%"; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
+    Label { anchors.right: parent.right; text: Battery.eta; font.pixelSize: Theme.textMd; color: Theme.ink(0.6) }
   }
 
   // power-profiles-daemon may lack Performance (the VM: placeholder driver).
@@ -372,7 +372,7 @@ Popup {
     readonly property var profiles: ({ Saver: PowerProfile.PowerSaver, Balanced: PowerProfile.Balanced, Performance: PowerProfile.Performance })
     visible: root.main && !root.editing && Config.control("Power profile")
     height: 34
-    fontSize: 11
+    fontSize: Theme.textSm
     options: Object.keys(profiles)
     value: options.find(n => profiles[n] === PowerProfiles.profile) ?? ""
     enabledFor: n => n !== "Performance" || PowerProfiles.hasPerformanceProfile

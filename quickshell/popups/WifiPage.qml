@@ -100,7 +100,7 @@ Column {
     bottomPadding: 6
     horizontalAlignment: Text.AlignHCenter
     text: !root.dev ? "No Wi‑Fi adapter" : !Controls.wifiOn ? "Wi‑Fi is off" : root.gaveUp ? "No networks found" : "Searching…"
-    font.pixelSize: 12
+    font.pixelSize: Theme.textMd
     color: Theme.fgDim
   }
 
@@ -164,7 +164,7 @@ Column {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
             code: [0xF091F, 0xF0922, 0xF0925, 0xF0928][row.bars - 1]   // wifi-strength-1..4
-            font.pixelSize: 15
+            font.pixelSize: Theme.iconLg
           }
           Label {
             x: 36
@@ -172,7 +172,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
             text: row.n.name
-            font.pixelSize: 12
+            font.pixelSize: Theme.textMd
             font.weight: row.n.connected ? Font.DemiBold : Font.Normal
           }
           Row {
@@ -199,14 +199,14 @@ Column {
               visible: t !== ""
               anchors.verticalCenter: parent.verticalCenter
               text: t
-              font.pixelSize: 11
+              font.pixelSize: Theme.textSm
               color: root.notes[row.n.name] ? Theme.danger : row.n.connected && !row.busy ? Theme.accent : Theme.fgDim
             }
             Icon {
               visible: !root.isOpen(row.n)
               anchors.verticalCenter: parent.verticalCenter
               code: 0xF033E   // lock
-              font.pixelSize: 12
+              font.pixelSize: Theme.iconSm
               color: Theme.fgDim
             }
           }
@@ -241,7 +241,7 @@ Column {
           Label {
             visible: root.pwError !== ""
             text: root.pwError
-            font.pixelSize: 11
+            font.pixelSize: Theme.textSm
             color: Theme.danger
           }
           Row {

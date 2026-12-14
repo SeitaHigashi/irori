@@ -11,7 +11,7 @@ Rectangle {
   property alias maximumLength: input.maximumLength
   property string placeholder: ""
   property bool mono: true
-  property int fontSize: mono ? 12 : 13
+  property int fontSize: mono ? Theme.textMd : Theme.textLg
   property int inset: 8         // text inset from the left and right edges
   property int rightInset: 0    // extra room at the right end
   property bool error: false

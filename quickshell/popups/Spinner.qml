@@ -6,7 +6,7 @@ import qs.bar
 Icon {
   id: root
   code: 0xF0772   // loading
-  font.pixelSize: 13
+  font.pixelSize: Theme.iconSm
   color: Theme.accent
   RotationAnimator on rotation {
     running: root.visible && Theme.animMs > 0

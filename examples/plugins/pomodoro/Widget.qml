@@ -32,7 +32,7 @@ Item {
       anchors.verticalCenter: parent.verticalCenter
       text: String.fromCodePoint(0xF051B)   // timer-outline
       font.family: root.api.theme.mono
-      font.pixelSize: 14
+      font.pixelSize: root.api.theme.iconMd
       color: root.api.panelOpen ? root.api.theme.onAccent : root.st?.running ? root.api.theme.accent : root.api.theme.fg
     }
     Text {
@@ -40,7 +40,7 @@ Item {
       anchors.verticalCenter: parent.verticalCenter
       text: root.st ? root.st.format(root.st.remaining(root.now)) : ""
       font.family: root.api.theme.mono
-      font.pixelSize: 12
+      font.pixelSize: root.api.theme.textMd
       color: root.api.panelOpen ? root.api.theme.onAccent : root.api.theme.fg
     }
   }

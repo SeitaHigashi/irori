@@ -65,11 +65,11 @@ Island {
         Column {
           anchors.centerIn: parent
           spacing: 4
-          Icon { anchors.horizontalCenter: parent.horizontalCenter; code: opt.modelData.code; font.pixelSize: 20; color: opt.hi ? Theme.onAccent : Theme.fg }
+          Icon { anchors.horizontalCenter: parent.horizontalCenter; code: opt.modelData.code; font.pixelSize: Theme.iconXl; color: opt.hi ? Theme.onAccent : Theme.fg }
           Label {
             anchors.horizontalCenter: parent.horizontalCenter
             text: (Display.mode === opt.modelData.mode ? "• " : "") + opt.modelData.name
-            font.pixelSize: 11
+            font.pixelSize: Theme.textSm
             font.weight: Font.DemiBold
             color: opt.hi ? Theme.onAccent : Theme.fg
           }
@@ -80,7 +80,7 @@ Island {
   Icon {
     visible: !root.disp || !Display.hasExternal
     anchors.verticalCenter: parent.verticalCenter
-    font.pixelSize: 16
+    font.pixelSize: Theme.iconLg
     code: root.kind === "brightness" ? 0xF00DF
         : root.kind === "mic" ? (Audio.micOn ? 0xF036C : 0xF036D)
         : root.disp ? 0xF0379
@@ -97,7 +97,7 @@ Island {
     visible: root.disp && !Display.hasExternal
     anchors.verticalCenter: parent.verticalCenter
     text: "No external display"
-    font.pixelSize: 12
+    font.pixelSize: Theme.textMd
   }
   Label {
     visible: !root.disp
@@ -106,6 +106,6 @@ Island {
     horizontalAlignment: Text.AlignRight
     text: root.kind === "mic" ? (Audio.micOn ? "On" : "Muted") : root.value + "%"
     font.family: Theme.mono
-    font.pixelSize: 12
+    font.pixelSize: Theme.textMd
   }
 }

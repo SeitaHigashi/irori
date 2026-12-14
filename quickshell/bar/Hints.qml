@@ -189,7 +189,7 @@ Item {
         text: "<font color='#88ffffff'>" + root.typed + "</font>" + parent.modelData.label.slice(root.typed.length)
         color: "white"
         font.family: Theme.mono
-        font.pixelSize: 11
+        font.pixelSize: Theme.textSm
         font.weight: Font.Bold
       }
     }
@@ -210,7 +210,7 @@ Item {
       text: (root.frac * 10) + "%"
       color: "white"
       font.family: Theme.mono
-      font.pixelSize: 12
+      font.pixelSize: Theme.textMd
       font.weight: Font.Bold
     }
   }
