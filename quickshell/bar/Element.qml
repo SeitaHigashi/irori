@@ -250,7 +250,7 @@ Loader {
       readonly property bool low: Battery.percent <= 20 && !Battery.charging && !LowBattery.active
       readonly property color tint: LowBattery.active ? Theme.accent : low ? Theme.danger : Theme.fg
       columns: el.vertical ? 1 : 2
-      spacing: el.vertical ? 1 : 6
+      spacing: el.vertical ? 3 : 6   // the 12px cell sits lower in its line than a 15px glyph: 3px matches the others' gap
       horizontalItemAlignment: Grid.AlignHCenter
       verticalItemAlignment: Grid.AlignVCenter
       Row {
