@@ -10,7 +10,7 @@ import qs.services
 // (`island.vertical`). Peek (`island.compact`) and the hidden recording strip (`island.recOnly`) hide
 // everything except what the island itself keeps (the clock and power while recording).
 // Buttons ask the island for their panel (`island.panelRequested`); Bar opens it in that island.
-// A plugin element ("<id>/<name>") is a PluginElement instead.
+// A plugin element ("<id>/<name>") is a PluginElement instead. A separator ("Separator#<n>") is a hairline.
 Loader {
   id: el
   required property string name
@@ -19,8 +19,8 @@ Loader {
   // Peek and the recording strip hide buttons and indicators.
   readonly property bool reduced: island.compact || island.recOnly
   visible: item?.shown ?? false   // each part sets `shown`
-  sourceComponent: island.ownParts[name] ?? parts[name] ?? null
-  Component.onCompleted: if (!island.ownParts[name] && !parts[name]) setSource(Qt.resolvedUrl("PluginElement.qml"), { key: name, island: island })
+  sourceComponent: Config.isSeparator(name) ? partSeparator : island.ownParts[name] ?? parts[name] ?? null
+  Component.onCompleted: if (!Config.isSeparator(name) && !island.ownParts[name] && !parts[name]) setSource(Qt.resolvedUrl("PluginElement.qml"), { key: name, island: island })
 
   readonly property var parts: ({
     "Monitor name": partMonitor,
@@ -81,6 +81,40 @@ Loader {
       elide: Text.ElideRight
       horizontalAlignment: Text.AlignHCenter
       font.pixelSize: el.vertical ? Theme.textSm : Theme.textMd
+    }
+  }
+
+  // Separator: drawn only between two shown elements, and only once in a run of separators (the
+  // first after a shown element). Reads the siblings' visibility only, never another separator's.
+  function sepDrawn() {
+    const kids = el.parent ? Array.from(el.parent.children) : [];
+    const at = kids.indexOf(el);
+    if (at < 0) return false;
+    const named = k => typeof k.name === "string" && k.name !== "";
+    let before = false;
+    for (let i = at - 1; i >= 0 && !before; i--) {
+      if (!named(kids[i])) continue;
+      if (Config.isSeparator(kids[i].name)) return false;
+      before = kids[i].visible;
+    }
+    if (!before) return false;
+    for (let i = at + 1; i < kids.length; i++)
+      if (named(kids[i]) && !Config.isSeparator(kids[i].name) && kids[i].visible) return true;
+    return false;
+  }
+  // 1×16 line with 6px either side; a 16×1 line in the column.
+  Component {
+    id: partSeparator
+    Item {
+      property bool shown: !el.reduced && el.sepDrawn()
+      width: el.vertical ? 16 : 13
+      height: el.vertical ? 13 : 16
+      Rectangle {
+        anchors.centerIn: parent
+        width: el.vertical ? 16 : 1
+        height: el.vertical ? 1 : 16
+        color: Theme.ink(0.12)
+      }
     }
   }
 

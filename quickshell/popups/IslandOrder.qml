@@ -7,7 +7,8 @@ import qs.bar
 // reorder it, or into another column to move it to that island (written to Config once, on drop);
 // the switch shows or hides it. Workspaces and Now playing only reorder within their own island
 // (the other columns dim while one is dragged). REC and power are fixed rows, drawn with a lock;
-// the clock can move but not hide (the recording strip keeps it). One Reset restores all three.
+// the clock can move but not hide (the recording strip keeps it). "+ Separator" under a column adds a
+// hairline at its end (any number; × removes one). One Reset restores all three (and drops the separators).
 Item {
   id: root
   readonly property var groups: ["left", "center", "right"]
@@ -25,11 +26,12 @@ Item {
   property string dragName: ""
   function list(g) { return temp ? temp[g] : Config.ordered(g); }
   readonly property var lists: ({ "left": list("left"), "center": list("center"), "right": list("right") })
-  // Every element once (plugin elements included) plus the fixed rows.
-  readonly property var all: ["REC"].concat(Config.defaults.left, Config.defaults.center, Config.defaults.right, ["Power"])
-    .filter((n, i, a) => a.indexOf(n) === i)
+  // Every element once (plugin elements and the user's separators included) plus the fixed rows.
+  readonly property var all: ["REC"].concat(Config.defaults.left, Config.defaults.center, Config.defaults.right, ["Power"],
+    lists.left, lists.center, lists.right).filter((n, i, a) => a.indexOf(n) === i)
   function size(g) { return (head[g] ?? []).length + lists[g].length + (tail[g] ?? []).length; }
-  implicitHeight: head0 + Math.max(size("left"), size("center"), size("right")) * rowH
+  readonly property int addH: 36    // the "+ Separator" button under each column
+  implicitHeight: head0 + Math.max(size("left"), size("center"), size("right")) * rowH + addH
 
   // Can `name` go to column `g`?
   function allowed(name, g) { return !Config.stay[name] || Config.stay[name] === g; }
@@ -70,11 +72,28 @@ Item {
   }
 
   Repeater {
+    model: 3
+    PillButton {
+      required property int index
+      readonly property string group: root.groups[index]
+      visible: !root.dragName
+      x: index * (root.colW + root.gap)
+      y: root.head0 + root.size(group) * root.rowH + 6
+      height: 26
+      pad: 20
+      fontSize: Theme.textSm
+      text: "+ Separator"
+      onClicked: Config.addSeparator(group)
+    }
+  }
+
+  Repeater {
     model: root.all
     Item {
       id: row
       required property string modelData
       readonly property bool locked: modelData === "REC" || modelData === "Power"
+      readonly property bool sep: Config.isSeparator(modelData)
       readonly property string group: locked ? "right" : root.groups.find(g => root.lists[g].includes(modelData)) ?? ""
       readonly property int col: root.groups.indexOf(group)
       readonly property int slot: {
@@ -164,20 +183,29 @@ Item {
       }
       Label {
         x: row.plugin ? 44 : 26
-        width: parent.width - x - (sw.visible ? sw.width + 6 : 0)
+        width: parent.width - x - (sw.visible ? sw.width + 6 : row.sep ? 28 : 0)
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideRight
-        text: Plugins.label(row.modelData)
+        text: row.sep ? "Separator" : Plugins.label(row.modelData)
         font.pixelSize: Theme.textMd
         font.weight: Font.Medium
         color: row.locked || !row.on ? Theme.fgDim : Theme.fg
       }
       Switch {
         id: sw
-        visible: !row.locked && !root.noSwitch.includes(row.modelData)
+        visible: !row.locked && !row.sep && !root.noSwitch.includes(row.modelData)
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
         on: row.on
         onToggled: Config.setIsland(row.modelData, !on)
+      }
+      IconButton {
+        visible: row.sep && !row.dragging
+        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+        size: 22
+        iconSize: Theme.iconSm
+        color: "transparent"
+        code: 0xF0156   // close
+        onClicked: Config.removeSeparator(row.modelData)
       }
     }
   }
