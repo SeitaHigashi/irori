@@ -1,0 +1,25 @@
+name: commits
+
+# The commit rule (CONTRIBUTING.md): every PR title and every commit subject in the PR starts with a
+# Conventional Commits prefix, so release-please can number the release whether the PR is squashed
+# (the PR title becomes the commit) or rebased (each commit lands as is).
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: PR title and commit subjects
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 ci/commits.py --title "$TITLE" --range "$BASE..$HEAD"
