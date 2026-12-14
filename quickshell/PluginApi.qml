@@ -46,6 +46,18 @@ QtObject {
     readonly property int radius: Theme.radius
     readonly property int animMs: Theme.animMs
     readonly property int islandHeight: Theme.islandHeight
+    // Type scale (sizes in px): use these instead of numbers so plugins follow the shell.
+    readonly property int textXs: Theme.textXs
+    readonly property int textSm: Theme.textSm
+    readonly property int textMd: Theme.textMd
+    readonly property int textLg: Theme.textLg
+    readonly property int textXl: Theme.textXl
+    readonly property int textDisplay: Theme.textDisplay
+    readonly property int iconSm: Theme.iconSm
+    readonly property int iconMd: Theme.iconMd
+    readonly property int iconLg: Theme.iconLg
+    readonly property int iconXl: Theme.iconXl
+    readonly property int iconHero: Theme.iconHero
   }
 
   // Panels by their plugin.json name (default: this element's `panel`), on this monitor.

@@ -121,8 +121,8 @@ Item {
         leftPadding: 10
         bottomPadding: 14
         spacing: 8
-        Label { text: "irori"; font.pixelSize: 18; font.weight: Font.DemiBold }
-        Label { anchors.baseline: parent.children[0].baseline; text: "Settings"; font.pixelSize: 11; color: Theme.fgDim }
+        Label { text: "irori"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
+        Label { anchors.baseline: parent.children[0].baseline; text: "Settings"; font.pixelSize: Theme.textSm; color: Theme.fgDim }
       }
       Repeater {
         model: Object.keys(root.sections)
@@ -137,7 +137,7 @@ Item {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
             text: parent.modelData
-            font.pixelSize: 13
+            font.pixelSize: Theme.textLg
             font.weight: parent.on ? Font.Medium : Font.Normal
             color: parent.on ? Theme.onAccent : Theme.fg
           }
@@ -157,7 +157,7 @@ Item {
     Item {
       width: parent.width
       height: 40
-      Label { anchors.verticalCenter: parent.verticalCenter; text: root.sec; font.pixelSize: 16; font.weight: Font.DemiBold }
+      Label { anchors.verticalCenter: parent.verticalCenter; text: root.sec; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
       IconButton {
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
         size: 30
@@ -188,8 +188,8 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width - (row.r.t === "dir" ? 300 : 240)
           spacing: 2
-          Label { text: row.r.label; font.pixelSize: 13; font.weight: Font.Medium }
-          Label { visible: !!row.r.hint; width: parent.width; elide: Text.ElideRight; text: row.r.hint ?? ""; font.pixelSize: 11; color: Theme.fgDim }
+          Label { text: row.r.label; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
+          Label { visible: !!row.r.hint; width: parent.width; elide: Text.ElideRight; text: row.r.hint ?? ""; font.pixelSize: Theme.textSm; color: Theme.fgDim }
         }
         Divider { visible: !row.isHead; anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
 
@@ -213,7 +213,7 @@ Item {
           anchors { right: parent.right; verticalCenter: parent.verticalCenter }
           text: row.r.k ? Config.s[row.r.k] : row.r.value ?? ""
           font.family: Theme.mono
-          font.pixelSize: 12
+          font.pixelSize: Theme.textMd
           color: Theme.ink(0.7)
         }
         Field {
@@ -253,8 +253,8 @@ Item {
       Column {
         y: 16
         spacing: 2
-        Label { text: "Control Center tiles"; font.pixelSize: 13; font.weight: Font.Medium }
-        Label { text: "Reorder and hide tiles in the Control Center itself"; font.pixelSize: 11; color: Theme.fgDim }
+        Label { text: "Control Center tiles"; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
+        Label { text: "Reorder and hide tiles in the Control Center itself"; font.pixelSize: Theme.textSm; color: Theme.fgDim }
       }
       PillButton { anchors.right: parent.right; y: 18; text: "Edit"; onClicked: root.panelRequested("control-edit") }
     }
@@ -270,7 +270,7 @@ Item {
         wrapMode: Text.WordWrap
         text: Plugins.off ? "IRORI_NO_PLUGINS=1 is set: no plugin is loaded."
           : "Plugins run with your rights. Turn on only ones you trust. " + Plugins.dir.replace(Quickshell.env("HOME"), "~") + "/"
-        font.pixelSize: 11
+        font.pixelSize: Theme.textSm
         color: Theme.fgDim
       }
       Row {
@@ -292,7 +292,7 @@ Item {
       visible: root.sec === "Plugins" && !Plugins.off && Plugins.found.length === 0
       topPadding: 12
       text: "No plugins yet. Put one in the folder above and press Rescan."
-      font.pixelSize: 12
+      font.pixelSize: Theme.textMd
       color: Theme.fgDim
     }
     Repeater {
@@ -312,18 +312,18 @@ Item {
         }
         width: parent.width
         height: 52
-        Icon { anchors.verticalCenter: parent.verticalCenter; code: 0xF0431; font.pixelSize: 15; color: Theme.fgDim }
+        Icon { anchors.verticalCenter: parent.verticalCenter; code: 0xF0431; font.pixelSize: Theme.iconLg; color: Theme.fgDim }
         Column {
           x: 26
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width - x - 60
           spacing: 2
-          Label { text: prow.modelData.name; font.pixelSize: 13; font.weight: Font.Medium }
+          Label { text: prow.modelData.name; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
           Label {
             width: parent.width
             elide: Text.ElideRight
             text: prow.err || prow.parts
-            font.pixelSize: 11
+            font.pixelSize: Theme.textSm
             color: prow.err ? Theme.danger : Theme.fgDim
           }
         }

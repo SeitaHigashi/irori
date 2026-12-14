@@ -139,7 +139,7 @@ Every part declares `required property var api`:
 | --- | --- |
 | `active` | The part is on screen. Run timers and processes only while it is true. |
 | `compact`, `vertical` | The island shows its Peek form; the element sits in the 40px Vertical column. |
-| `theme` | `accent`, `fg`, `fgDim`, `subtle`, `outline`, `font`, `mono`, `radius`, `animMs`, `islandHeight` |
+| `theme` | `accent`, `fg`, `fgDim`, `subtle`, `outline`, `font`, `mono`, `radius`, `animMs`, `islandHeight`, `dark`, `card`, `onAccent`, `danger`, `ink(a)`, `onInk(a)`; sizes in px: `textXs` `textSm` `textMd` `textLg` `textXl` `textDisplay` (10–28), `iconSm` `iconMd` `iconLg` `iconXl` `iconHero` (12–48) |
 | `settings`, `set(key, value)` | The plugin's own settings (`pluginSettings.<id>` in settings.json). |
 | `state` | The plugin's `state` object, if any. |
 | `togglePanel(name)`, `openPanel(name)`, `closePanel()` | The plugin's panels (name defaults to the element's `panel`). |

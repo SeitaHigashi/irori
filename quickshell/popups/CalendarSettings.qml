@@ -48,8 +48,8 @@ Popup {
     onAccepted: root.save()
     onEscapePressed: root.backRequested()
   }
-  component FieldLabel: Label { font.pixelSize: 12; font.weight: Font.DemiBold }
-  component Btn: PillButton { height: 36; radius: 9; pad: primary ? 32 : 28; fontSize: 13 }
+  component FieldLabel: Label { font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
+  component Btn: PillButton { height: 36; radius: 9; pad: primary ? 32 : 28; fontSize: Theme.textLg }
 
   Item {
     width: parent.width
@@ -61,7 +61,7 @@ Popup {
       code: 0xF0141   // chevron-left
       onClicked: root.backRequested()
     }
-    Label { x: root.embedded ? 0 : 40; anchors.verticalCenter: parent.verticalCenter; text: root.embedded ? "Notion calendar" : "Notion"; font.pixelSize: root.embedded ? 13 : 16; font.weight: Font.DemiBold }
+    Label { x: root.embedded ? 0 : 40; anchors.verticalCenter: parent.verticalCenter; text: root.embedded ? "Notion calendar" : "Notion"; font.pixelSize: root.embedded ? Theme.textLg : Theme.textXl; font.weight: Font.DemiBold }
     Rectangle {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }
       width: statusLbl.implicitWidth + 16; height: 22; radius: 11
@@ -70,7 +70,7 @@ Popup {
         id: statusLbl
         anchors.centerIn: parent
         text: NotionCalendar.connected ? "Connected" : NotionCalendar.status.startsWith("error") ? NotionCalendar.status.replace("error: ", "") : "Not connected"
-        font.pixelSize: 11
+        font.pixelSize: Theme.textSm
         font.weight: Font.DemiBold
         color: NotionCalendar.connected ? Theme.ok : Theme.ink(0.6)
       }

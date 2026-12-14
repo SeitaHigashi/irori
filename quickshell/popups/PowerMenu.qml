@@ -58,7 +58,7 @@ Popup {
       x: 10
       anchors.verticalCenter: parent.verticalCenter
       text: "Power"
-      font.pixelSize: 12
+      font.pixelSize: Theme.textMd
       font.weight: Font.DemiBold
       font.letterSpacing: 0.72
     }
@@ -66,7 +66,7 @@ Popup {
       anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
       text: root.uptimeText
       font.family: Theme.mono
-      font.pixelSize: 11
+      font.pixelSize: Theme.textSm
       color: Theme.fgDim
     }
   }
@@ -95,7 +95,7 @@ Popup {
         anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
         text: row.modelData.key
         font.family: Theme.mono
-        font.pixelSize: 11
+        font.pixelSize: Theme.textSm
         color: row.on ? Theme.onInk(0.8) : Theme.ink(0.5)
       }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.press(row.modelData) }
@@ -115,7 +115,7 @@ Popup {
       wrapMode: Text.Wrap
       anchors.verticalCenter: parent.verticalCenter
       text: "Press again to " + (root.items.find(i => i.id === root.armed)?.label ?? "")
-      font.pixelSize: 12
+      font.pixelSize: Theme.textMd
       color: Theme.danger
     }
   }

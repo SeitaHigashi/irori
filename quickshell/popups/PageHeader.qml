@@ -1,4 +1,5 @@
 import QtQuick
+import qs
 import qs.bar
 
 // Header of a Control Center page: back arrow, title, the radio's switch.
@@ -11,12 +12,12 @@ Item {
   signal toggled()
   height: 28
 
-  IconButton { code: 0xF0141; iconSize: 16; onClicked: root.back() }   // chevron-left
+  IconButton { code: 0xF0141; iconSize: Theme.iconLg; onClicked: root.back() }   // chevron-left
   Label {
     x: 36
     anchors.verticalCenter: parent.verticalCenter
     text: root.title
-    font.pixelSize: 13
+    font.pixelSize: Theme.textLg
     font.weight: Font.DemiBold
   }
   Switch {

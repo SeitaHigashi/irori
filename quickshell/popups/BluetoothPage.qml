@@ -98,7 +98,7 @@ Column {
     bottomPadding: 6
     horizontalAlignment: Text.AlignHCenter
     text: !root.bt ? "No adapter" : "Bluetooth is off"
-    font.pixelSize: 12
+    font.pixelSize: Theme.textMd
     color: Theme.fgDim
   }
 
@@ -107,7 +107,7 @@ Column {
     property bool busy: false
     spacing: 6
     SectionLabel { id: lbl }
-    Spinner { visible: parent.busy; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
+    Spinner { visible: parent.busy; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }
   }
 
   ScrollColumn {
@@ -128,7 +128,7 @@ Column {
       x: 10
       height: 30
       text: "Searching…"
-      font.pixelSize: 12
+      font.pixelSize: Theme.textMd
       color: Theme.fgDim
     }
     Repeater {
@@ -181,7 +181,7 @@ Column {
         x: 10
         anchors.verticalCenter: parent.verticalCenter
         code: root.icon(row.d)
-        font.pixelSize: 15
+        font.pixelSize: Theme.iconLg
         color: row.mine && row.d.connected ? Theme.accent : row.mine ? Theme.fg : Theme.fgDim
       }
       Column {
@@ -193,7 +193,7 @@ Column {
           width: parent.width
           elide: Text.ElideRight
           text: row.d.name
-          font.pixelSize: 12
+          font.pixelSize: Theme.textMd
           font.weight: row.mine || row.prompt ? Font.DemiBold : Font.Normal
         }
         Label {
@@ -202,7 +202,7 @@ Column {
           elide: Text.ElideRight
           text: (row.d.connected ? "Connected" : "Not connected")
             + (row.d.connected && row.d.batteryAvailable ? " · " + Math.round(row.d.battery * 100) + "%" : "")
-          font.pixelSize: 11
+          font.pixelSize: Theme.textSm
           color: Theme.fgDim
         }
       }
@@ -224,7 +224,7 @@ Column {
           visible: t !== ""
           anchors.verticalCenter: parent.verticalCenter
           text: t
-          font.pixelSize: 11
+          font.pixelSize: Theme.textSm
           color: root.notes[row.d.address] ? Theme.danger : Theme.accent
         }
       }
@@ -249,7 +249,7 @@ Column {
           : row.prompt.kind === "type" ? "Type this code on " + row.d.name + ", then press Enter."
           : row.prompt.kind === "show" ? "Enter this PIN on " + row.d.name + "."
           : "Enter the PIN for " + row.d.name + " (often 0000)."
-        font.pixelSize: 12
+        font.pixelSize: Theme.textMd
         color: Theme.ink(0.72)
       }
       Text {
@@ -257,7 +257,7 @@ Column {
         // 6-digit passkeys read in two groups; PINs as they are.
         text: { const c = row.prompt?.code ?? ""; return c.length === 6 ? c.slice(0, 3) + " " + c.slice(3) : c; }
         font.family: Theme.mono
-        font.pixelSize: 26
+        font.pixelSize: Theme.textDisplay
         font.weight: Font.Medium
         font.letterSpacing: 4
         color: Theme.fg
@@ -266,7 +266,7 @@ Column {
         id: pinInput
         visible: row.prompt?.kind === "pin"
         maximumLength: 16
-        fontSize: 13
+        fontSize: Theme.textLg
         onAccepted: if (text) BtAgent.answer(text)
         onEscapePressed: BtAgent.cancel()
       }

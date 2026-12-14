@@ -138,14 +138,14 @@ Popup {
     height: 40
     radius: 9
     color: Theme.ink(0.05)
-    Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0349; font.pixelSize: 16; color: Theme.fgDim }
+    Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0349; font.pixelSize: Theme.iconLg; color: Theme.fgDim }
     TextInput {
       id: input
       x: 38
       width: parent.width - 38 - 50
       anchors.verticalCenter: parent.verticalCenter
       font.family: Theme.font
-      font.pixelSize: 14
+      font.pixelSize: Theme.textLg
       color: Theme.fg
       selectByMouse: true
       Text {
@@ -164,7 +164,7 @@ Popup {
         event.accepted = true;
       }
     }
-    Label { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: "Super"; font.family: Theme.mono; font.pixelSize: 11; color: Theme.fgDim }
+    Label { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: "Super"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.fgDim }
   }
 
   Repeater {
@@ -182,7 +182,7 @@ Popup {
         topPadding: rowItem.index > 0 ? 4 : 0
         leftPadding: 4
         text: rowItem.modelData.head ?? ""
-        font.pixelSize: 11
+        font.pixelSize: Theme.textSm
         font.weight: Font.DemiBold
         color: Theme.fgDim
       }
@@ -196,8 +196,8 @@ Popup {
           anchors.verticalCenter: parent.verticalCenter
           width: 30; height: 30; radius: 8
           color: rowItem.on ? Theme.onInk(0.2) : Theme.ink(0.07)
-          Label { visible: !rowItem.modelData.win; anchors.centerIn: parent; text: rowItem.modelData.letter ?? ""; font.pixelSize: 13; font.weight: Font.DemiBold; color: rowItem.on ? Theme.onAccent : Theme.fg }
-          Icon { visible: !!rowItem.modelData.win; anchors.centerIn: parent; code: 0xF05AF; font.pixelSize: 16; color: rowItem.on ? Theme.onAccent : Theme.fg }
+          Label { visible: !rowItem.modelData.win; anchors.centerIn: parent; text: rowItem.modelData.letter ?? ""; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: rowItem.on ? Theme.onAccent : Theme.fg }
+          Icon { visible: !!rowItem.modelData.win; anchors.centerIn: parent; code: 0xF05AF; font.pixelSize: Theme.iconLg; color: rowItem.on ? Theme.onAccent : Theme.fg }
         }
         Column {
           x: 52
@@ -209,17 +209,17 @@ Popup {
             elide: Text.ElideRight
             textFormat: rowItem.modelData.at?.length ? Text.StyledText : Text.PlainText
             text: rowItem.modelData.at?.length ? root.marked(rowItem.modelData.name, rowItem.modelData.at, rowItem.on) : rowItem.modelData.name
-            font.pixelSize: 13
+            font.pixelSize: Theme.textLg
             font.weight: Font.Medium
             color: rowItem.on ? Theme.onAccent : Theme.fg
           }
-          Label { visible: text !== ""; width: parent.width; elide: Text.ElideRight; text: rowItem.modelData.desc; font.pixelSize: 11; color: rowItem.on ? Theme.onInk(0.8) : Theme.fgDim }
+          Label { visible: text !== ""; width: parent.width; elide: Text.ElideRight; text: rowItem.modelData.desc; font.pixelSize: Theme.textSm; color: rowItem.on ? Theme.onInk(0.8) : Theme.fgDim }
         }
         Label {
           anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
           text: rowItem.on ? "Enter" : rowItem.index < 9 ? "Alt+" + (rowItem.index + 1) : ""
           font.family: Theme.mono
-          font.pixelSize: 11
+          font.pixelSize: Theme.textSm
           color: rowItem.on ? Theme.onInk(0.8) : Theme.fgDim
         }
         MouseArea {
@@ -237,7 +237,7 @@ Popup {
     visible: root.rows.length === 0 && root.q !== ""
     leftPadding: 4
     text: root.mode === "calc" ? "Type an expression" : root.mode === "cmd" ? "Type a command" : "No matches"
-    font.pixelSize: 12
+    font.pixelSize: Theme.textMd
     color: Theme.fgDim
   }
 }

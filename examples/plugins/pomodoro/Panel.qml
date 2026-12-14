@@ -21,15 +21,15 @@ Column {
   Item {
     width: parent.width
     height: 20
-    Text { text: "Pomodoro"; font.family: root.t.font; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.t.fg }
-    Text { anchors.right: parent.right; text: "plugin"; font.family: root.t.font; font.pixelSize: 11; color: root.t.fgDim }
+    Text { text: "Pomodoro"; font.family: root.t.font; font.pixelSize: root.t.textLg; font.weight: Font.DemiBold; color: root.t.fg }
+    Text { anchors.right: parent.right; text: "plugin"; font.family: root.t.font; font.pixelSize: root.t.textSm; color: root.t.fgDim }
   }
   Text {
     width: parent.width
     horizontalAlignment: Text.AlignHCenter
     text: root.st ? root.st.format(root.st.remaining(root.now)) : ""
     font.family: root.t.mono
-    font.pixelSize: 40
+    font.pixelSize: root.t.textDisplay
     color: root.t.fg
   }
   // Focus / Break
@@ -54,7 +54,7 @@ Column {
             anchors.centerIn: parent
             text: parent.modelData[1]
             font.family: root.t.font
-            font.pixelSize: 11
+            font.pixelSize: root.t.textSm
             font.weight: Font.Medium
             color: parent.on ? root.t.fg : root.t.fgDim
           }
@@ -75,7 +75,7 @@ Column {
         anchors.centerIn: parent
         text: root.st?.running ? "Pause" : "Start"
         font.family: root.t.font
-        font.pixelSize: 13
+        font.pixelSize: root.t.textLg
         font.weight: Font.DemiBold
         color: root.t.onAccent
       }
@@ -87,7 +87,7 @@ Column {
       height: 34
       radius: 9
       color: root.t.subtle
-      Text { anchors.centerIn: parent; text: "Reset"; font.family: root.t.font; font.pixelSize: 13; color: root.t.fg }
+      Text { anchors.centerIn: parent; text: "Reset"; font.family: root.t.font; font.pixelSize: root.t.textLg; color: root.t.fg }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.st?.reset() }
     }
   }

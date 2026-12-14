@@ -44,13 +44,13 @@ PanelWindow {
         Rectangle {
           width: 36; height: 36; radius: 10
           color: Theme.accent
-          Icon { anchors.centerIn: parent; code: 0xF033E; font.pixelSize: 16; color: Theme.onAccent }
+          Icon { anchors.centerIn: parent; code: 0xF033E; font.pixelSize: Theme.iconLg; color: Theme.onAccent }
         }
         Column {
           width: col.width - 48
           spacing: 4
-          Label { text: "Authentication required"; font.pixelSize: 15; font.weight: Font.DemiBold }
-          Label { width: parent.width; wrapMode: Text.Wrap; text: win.flow?.message ?? ""; font.pixelSize: 12; color: Theme.ink(0.65) }
+          Label { text: "Authentication required"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
+          Label { width: parent.width; wrapMode: Text.Wrap; text: win.flow?.message ?? ""; font.pixelSize: Theme.textMd; color: Theme.ink(0.65) }
         }
       }
 
@@ -59,7 +59,7 @@ PanelWindow {
         spacing: 6
         Label {
           text: "Password for " + (win.flow?.selectedIdentity?.displayName ?? Quickshell.env("USER"))
-          font.pixelSize: 12
+          font.pixelSize: Theme.textMd
           font.weight: Font.DemiBold
         }
         Rectangle {
@@ -76,7 +76,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             echoMode: win.flow?.responseVisible ? TextInput.Normal : TextInput.Password
             font.family: Theme.font
-            font.pixelSize: 14
+            font.pixelSize: Theme.textLg
             color: Theme.fg
             Keys.onReturnPressed: win.submit()
             Keys.onEnterPressed: win.submit()
@@ -86,18 +86,18 @@ PanelWindow {
         Label {
           visible: text !== ""
           text: win.flow?.failed ? "Wrong password, try again" : (win.flow?.supplementaryMessage ?? "")
-          font.pixelSize: 11
+          font.pixelSize: Theme.textSm
           color: win.flow?.failed || win.flow?.supplementaryIsError ? Theme.danger : Theme.fgDim
         }
       }
 
-      Label { text: win.flow?.actionId ?? ""; font.family: Theme.mono; font.pixelSize: 11; color: Theme.fgDim }
+      Label { text: win.flow?.actionId ?? ""; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.fgDim }
 
       Row {
         anchors.right: parent.right
         spacing: 8
-        PillButton { height: 36; radius: 9; pad: 28; fontSize: 13; text: "Cancel"; onClicked: win.flow?.cancelAuthenticationRequest() }
-        PillButton { height: 36; radius: 9; pad: 32; fontSize: 13; primary: true; text: "Authenticate"; onClicked: win.submit() }
+        PillButton { height: 36; radius: 9; pad: 28; fontSize: Theme.textLg; text: "Cancel"; onClicked: win.flow?.cancelAuthenticationRequest() }
+        PillButton { height: 36; radius: 9; pad: 32; fontSize: Theme.textLg; primary: true; text: "Authenticate"; onClicked: win.submit() }
       }
     }
   }
