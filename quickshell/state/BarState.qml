@@ -5,14 +5,22 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import qs
 
-// Event bus for Peek and keyboard-opened panels. Each Bar keeps its own state and listens here.
+// Event bus for Peek, panels and modes opened from IPC, keybinds or plugins. Each Bar keeps its own
+// state and listens here; requests without a monitor go to the focused one.
+//
+// IPC (`qs ipc call <target> <function>`), one target per thing, verbs by kind:
+//   panels  toggle / open / close    panel <name> (any panel), launcher / clipboard / capture / settings /
+//                                    overview (toggle; the shortcuts in hyprland.conf), plugins toggle <id>/<name>
+//   modes   toggle / on / off        hints, lowbattery (+ status)
+//   other   leader tap, display cycle / set / side / status, plugins rescan
 Singleton {
   id: root
   signal peekRequested(string monitor, string block)
-  signal panelRequested(string monitor, string name)
-  signal panelSet(string monitor, string name)   // open `name` ("" closes), not toggle
-  signal hintsRequested(string monitor, string mode)   // keyboard hint mode: "toggle" / "on" / "off"
-  signal leaderRequested(string monitor)               // Super leader tap
+  signal panelRequested(string monitor, string name, string mode)   // mode: "toggle" / "open" / "close" ("" closes any)
+  signal hintsRequested(string monitor, string mode)                // keyboard hint mode: "toggle" / "on" / "off"
+  signal leaderRequested(string monitor)                            // Super leader tap
+
+  function focused() { return Hyprland.focusedMonitor?.name ?? ""; }
 
   // Resting panels: monitor -> panel key a plugin keeps open under its island while no other panel is
   // open (api.hold). One per monitor; the last hold wins. rows: monitor -> true when that panel takes the
@@ -32,31 +40,42 @@ Singleton {
 
   function peek(block, monitor) {
     if (Date.now() - startedAt < 2000) return;
-    peekRequested(monitor ?? Hyprland.focusedMonitor?.name ?? "", block);
+    peekRequested(monitor ?? focused(), block);
   }
 
   // Peek the island an element is placed in (Settings > Islands can move it).
   function peekItem(name, monitor) { peek(Config.placeOf(name), monitor); }
 
-  // `qs ipc call <launcher|clipboard|capture|settings> toggle` (Super, Super+V, Print in hyprland.conf)
-  // toggles that panel on the focused monitor.
-  function request(name) { panelRequested(Hyprland.focusedMonitor?.name ?? "", name); }
+  // Panels by name (Bar.panels; plugin panels "<id>/<name>"). close: only `name` if it is the open one,
+  // any open panel for "".
+  function panel(name, mode, monitor) { panelRequested(monitor || focused(), name, mode); }
+  function request(name) { panel(name, "toggle"); }
+
+  IpcHandler {
+    target: "panel"
+    function toggle(name: string): void { root.panel(name, "toggle"); }
+    function open(name: string): void { root.panel(name, "open"); }
+    function close(name: string): void { root.panel(name, "close"); }
+  }
+  // Shortcuts kept for keybinds (Super, Super+V, Print in hyprland.conf and the dotfiles).
   IpcHandler { target: "launcher"; function toggle(): void { root.request("launcher"); } }
   IpcHandler { target: "clipboard"; function toggle(): void { root.request("clipboard"); } }
   IpcHandler { target: "capture"; function toggle(): void { root.request("capture"); } }
   IpcHandler { target: "settings"; function toggle(): void { root.request("settings"); } }
   IpcHandler { target: "overview"; function toggle(): void { root.request("overview"); } }
   // Keyboard hint mode (bar/Hints.qml) on the focused monitor: Super tap on the host, ALT+; in the VM.
+  function hints(mode) { hintsRequested(focused(), mode); }
   IpcHandler {
     target: "hints"
-    function toggle(): void { root.hintsRequested(Hyprland.focusedMonitor?.name ?? "", "toggle"); }
-    function on(): void { root.hintsRequested(Hyprland.focusedMonitor?.name ?? "", "on"); }
-    function off(): void { root.hintsRequested(Hyprland.focusedMonitor?.name ?? "", "off"); }
+    function toggle(): void { root.hints("toggle"); }
+    function on(): void { root.hints("on"); }
+    function off(): void { root.hints("off"); }
   }
   // Super leader (seita-thinkpad: bindr SUPER_L): islands + 2 s for a key: a character starts the launcher
   // search with it, a second tap starts hint mode. A tap while the launcher or hint mode is open closes it.
-  IpcHandler { target: "leader"; function tap(): void { root.leaderRequested(Hyprland.focusedMonitor?.name ?? ""); } }
-  // Plugin panels by key: `qs ipc call plugins toggle <id>/<name>`; `rescan` re-reads the plugin folder.
+  IpcHandler { target: "leader"; function tap(): void { root.leaderRequested(root.focused()); } }
+  // Plugin panels by key: `qs ipc call plugins toggle <id>/<name>` (same as `panel toggle`); `rescan`
+  // re-reads the plugin folder.
   IpcHandler {
     target: "plugins"
     function toggle(name: string): void { root.request(name); }

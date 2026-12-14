@@ -104,16 +104,17 @@ Popup {
     color: lit ? Theme.accent : Theme.subtle
     border.width: editing ? 1 : 0
     border.color: Theme.ink(0.18)
-    Icon { visible: tile.editing; x: 6; anchors.verticalCenter: parent.verticalCenter; code: 0xF01DD; font.pixelSize: 14; color: Theme.fgDim }   // drag-vertical
-    Icon { x: tile.editing ? 22 : 12; anchors.verticalCenter: parent.verticalCenter; code: tile.code; font.pixelSize: 16; color: tile.lit ? Theme.onAccent : tile.on ? Theme.accent : Theme.fg }
+    Icon { visible: tile.editing; x: 6; anchors.verticalCenter: parent.verticalCenter; code: 0xF01DD; font.pixelSize: Theme.iconMd; color: Theme.fgDim }   // drag-vertical
+    Icon { x: tile.editing ? 22 : 12; anchors.verticalCenter: parent.verticalCenter; code: tile.code; font.pixelSize: Theme.iconLg; color: tile.lit ? Theme.onAccent : tile.on ? Theme.accent : Theme.fg }
     Column {
       x: tile.editing ? 46 : 38
       width: parent.width - x - (tile.chevron ? 34 : 10)
       anchors.verticalCenter: parent.verticalCenter
       spacing: 1
-      Label { text: tile.label; font.pixelSize: 12; font.weight: Font.DemiBold; color: tile.lit ? Theme.onAccent : Theme.fg }
-      Label { width: parent.width; elide: Text.ElideRight; text: tile.sub; font.pixelSize: 11; color: tile.lit ? Theme.onInk(0.8) : Theme.fgDim }
+      Label { text: tile.label; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; color: tile.lit ? Theme.onAccent : Theme.fg }
+      Label { width: parent.width; elide: Text.ElideRight; text: tile.sub; font.pixelSize: Theme.textSm; color: tile.lit ? Theme.onInk(0.8) : Theme.fgDim }
     }
+    // allow-raw: tile body
     MouseArea {
       width: parent.width - (tile.chevron ? 28 : 0)
       height: parent.height
@@ -127,7 +128,8 @@ Popup {
       width: 28
       height: parent.height
       Rectangle { width: 1; height: parent.height - 16; y: 8; color: tile.lit ? Theme.onInk(0.25) : Theme.ink(0.1) }
-      Icon { anchors.centerIn: parent; code: 0xF0142; font.pixelSize: 16; color: tile.lit ? Theme.onAccent : Theme.fg }   // chevron-right
+      Icon { anchors.centerIn: parent; code: 0xF0142; font.pixelSize: Theme.iconLg; color: tile.lit ? Theme.onAccent : Theme.fg }   // chevron-right
+      // allow-raw: tile chevron
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.moreClicked() }
     }
     // Minus badge: hides the tile (edit mode only).
@@ -139,7 +141,8 @@ Popup {
       width: 20; height: 20; radius: 10
       color: Theme.card
       border.color: Theme.ink(0.14)
-      Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: 12 }   // minus
+      Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: Theme.iconSm }   // minus
+      // allow-raw: tile minus badge (edit mode)
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.hideClicked() }
     }
   }
@@ -155,13 +158,13 @@ Popup {
     Item {
       width: parent.width
       height: 14
-      Label { text: slider.label; font.pixelSize: 11; color: Theme.ink(0.6) }
-      Label { anchors.right: parent.right; text: slider.value + "%"; font.family: Theme.mono; font.pixelSize: 11; color: Theme.ink(0.6) }
+      Label { text: slider.label; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
+      Label { anchors.right: parent.right; text: slider.value + "%"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
     }
     Item {
       width: parent.width
       height: 14
-      Icon { anchors.verticalCenter: parent.verticalCenter; code: slider.code; font.pixelSize: 14 }
+      Icon { anchors.verticalCenter: parent.verticalCenter; code: slider.code; font.pixelSize: Theme.iconMd }
       Rectangle {
         id: track
         x: 24
@@ -172,6 +175,7 @@ Popup {
         color: Theme.ink(0.1)
         Rectangle { width: parent.width * Math.min(1, slider.value / 100); height: parent.height; radius: 3; color: Theme.accent }
       }
+      // allow-raw: slider track, press and drag
       MouseArea {
         x: track.x
         width: track.width
@@ -188,38 +192,15 @@ Popup {
     visible: root.main
     width: parent.width
     height: 28
-    Label { anchors.verticalCenter: parent.verticalCenter; text: "irori"; font.pixelSize: 13; font.weight: Font.DemiBold }
+    Label { anchors.verticalCenter: parent.verticalCenter; text: "irori"; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold }
     Row {
       anchors.right: parent.right
       spacing: 6
       // Edit mode: Reset and Done; otherwise the pencil that starts it.
-      Rectangle {
-        visible: root.editing
-        width: resetLbl.implicitWidth + 16; height: 28; radius: 8
-        color: "transparent"
-        Label { id: resetLbl; anchors.centerIn: parent; text: "Reset"; font.pixelSize: 12; color: Theme.fgDim }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.reset() }
-      }
-      Rectangle {
-        visible: root.editing
-        width: doneLbl.implicitWidth + 24; height: 28; radius: 8
-        color: Theme.accent
-        Label { id: doneLbl; anchors.centerIn: parent; text: "Done"; font.pixelSize: 12; font.weight: Font.DemiBold; color: Theme.onAccent }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editing = false }
-      }
-      Rectangle {
-        visible: !root.editing
-        width: 28; height: 28; radius: 8
-        color: Theme.subtle
-        Icon { anchors.centerIn: parent; code: 0xF03EB; font.pixelSize: 14 }   // pencil
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editing = true }
-      }
-      Rectangle {
-        width: 28; height: 28; radius: 8
-        color: Theme.subtle
-        Icon { anchors.centerIn: parent; code: 0xF0493; font.pixelSize: 14 }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.settingsRequested() }
-      }
+      PillButton { visible: root.editing; height: 28; flat: true; pad: 16; text: "Reset"; onClicked: root.reset() }
+      PillButton { visible: root.editing; height: 28; primary: true; text: "Done"; onClicked: root.editing = false }
+      IconButton { visible: !root.editing; code: 0xF03EB; onClicked: root.editing = true }   // pencil
+      IconButton { code: 0xF0493; onClicked: root.settingsRequested() }                       // cog
     }
   }
 
@@ -274,6 +255,7 @@ Popup {
         onMoreClicked: root.page = d.page
         onHideClicked: Config.setControl(modelData, false)
 
+        // allow-raw: tile drag in edit mode
         MouseArea {
           id: dragArea
           anchors.fill: parent
@@ -311,7 +293,7 @@ Popup {
     visible: root.main && root.editing && hidden.length > 0
     width: parent.width
     spacing: 6
-    Label { text: "HIDDEN"; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.66; color: Theme.fgDim }
+    SectionLabel { text: "HIDDEN" }
     Flow {
       width: parent.width
       spacing: 6
@@ -327,9 +309,10 @@ Popup {
             id: chipRow
             anchors.centerIn: parent
             spacing: 6
-            Icon { code: 0xF0415; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }   // plus
-            Label { text: Plugins.label(chip.modelData); font.pixelSize: 12; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
+            Icon { code: 0xF0415; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }   // plus
+            Label { text: Plugins.label(chip.modelData); font.pixelSize: Theme.textMd; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
           }
+          // allow-raw: dashed add-tile chip (edit mode)
           MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
@@ -352,7 +335,7 @@ Popup {
       readonly property bool on: Config.control(modelData)
       width: parent.width
       height: 28
-      Label { anchors.verticalCenter: parent.verticalCenter; text: er.modelData; font.pixelSize: 12; font.weight: Font.DemiBold; color: er.on ? Theme.fg : Theme.fgDim }
+      Label { anchors.verticalCenter: parent.verticalCenter; text: er.modelData; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; color: er.on ? Theme.fg : Theme.fgDim }
       Switch { anchors { right: parent.right; verticalCenter: parent.verticalCenter } on: er.on; onToggled: Config.setControl(er.modelData, !on) }
     }
   }
@@ -376,61 +359,30 @@ Popup {
     visible: root.main && !root.editing && Config.control("Audio visualizer")
     width: parent.width
     height: 26
-    Label { anchors.verticalCenter: parent.verticalCenter; text: "Audio visualizer"; font.pixelSize: 12; font.weight: Font.DemiBold }
+    Label { anchors.verticalCenter: parent.verticalCenter; text: "Audio visualizer"; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
     Switch { anchors.right: parent.right; on: Config.s.visualizer; onToggled: Config.set("visualizer", !on) }
   }
 
-  Rectangle {
-    visible: root.main && !root.editing && ((Battery.present && Config.control("Battery")) || Config.control("Power profile"))
-    width: parent.width; height: 1; color: Theme.outline
-  }
+  Divider { visible: root.main && !root.editing && ((Battery.present && Config.control("Battery")) || Config.control("Power profile")) }
 
   Item {
     visible: root.main && !root.editing && Battery.present && Config.control("Battery")
     width: parent.width
     height: 16
-    Label { text: "Battery " + Battery.percent + "%"; font.pixelSize: 12; font.weight: Font.DemiBold }
-    Label { anchors.right: parent.right; text: Battery.eta; font.pixelSize: 12; color: Theme.ink(0.6) }
+    Label { text: "Battery " + Battery.percent + "%"; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
+    Label { anchors.right: parent.right; text: Battery.eta; font.pixelSize: Theme.textMd; color: Theme.ink(0.6) }
   }
 
-  Rectangle {
+  // power-profiles-daemon may lack Performance (the VM: placeholder driver).
+  Segmented {
+    readonly property var profiles: ({ Saver: PowerProfile.PowerSaver, Balanced: PowerProfile.Balanced, Performance: PowerProfile.Performance })
     visible: root.main && !root.editing && Config.control("Power profile")
-    width: parent.width
     height: 34
-    radius: 9
-    color: Theme.ink(0.05)
-    Row {
-      x: 3
-      y: 3
-      spacing: 4
-      Repeater {
-        model: [
-          { name: "Saver", profile: PowerProfile.PowerSaver },
-          { name: "Balanced", profile: PowerProfile.Balanced },
-          { name: "Performance", profile: PowerProfile.Performance }
-        ]
-        Rectangle {
-          required property var modelData
-          readonly property bool on: PowerProfiles.profile === modelData.profile
-          // power-profiles-daemon may lack Performance (the VM: placeholder driver).
-          readonly property bool avail: modelData.profile !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile
-          opacity: avail ? 1 : 0.4
-          width: (root.width - 2 * root.pad - 6 - 8) / 3
-          height: 28
-          radius: 7
-          color: on ? Theme.card : "transparent"
-          border.color: on ? Theme.ink(0.12) : "transparent"
-          Label {
-            anchors.centerIn: parent
-            text: parent.modelData.name
-            font.pixelSize: 11
-            font.weight: Font.Medium
-            color: parent.on ? Theme.fg : Theme.ink(0.6)
-          }
-          MouseArea { anchors.fill: parent; enabled: parent.avail; cursorShape: Qt.PointingHandCursor; onClicked: PowerProfiles.profile = parent.modelData.profile }
-        }
-      }
-    }
+    fontSize: Theme.textSm
+    options: Object.keys(profiles)
+    value: options.find(n => profiles[n] === PowerProfiles.profile) ?? ""
+    enabledFor: n => n !== "Performance" || PowerProfiles.hasPerformanceProfile
+    onPicked: n => PowerProfiles.profile = profiles[n]
   }
 
   WifiPage {

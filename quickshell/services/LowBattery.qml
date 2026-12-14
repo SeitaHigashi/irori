@@ -109,17 +109,31 @@ Singleton {
     },
     hypr: {
       apply: `for o in animations:enabled decoration:blur:enabled decoration:shadow:enabled; do
-          printf 'keyword %s %s;' "$o" "$(hyprctl -j getoption "$o" | jq .int)"; done; echo
-        hyprctl --batch 'keyword animations:enabled 0; keyword decoration:blur:enabled 0; keyword decoration:shadow:enabled 0' >/dev/null`,
-      restore: `hyprctl --batch "$1" >/dev/null`
+          printf 'keyword %s %s;' "$o" "$(hyprctl -j getoption "$o" | jq '.int // (.bool | if . == null then null elif . then 1 else 0 end)')"; done; echo
+        if lua; then hyprctl eval 'hl.config({ animations = { enabled = false }, decoration = { blur = { enabled = false }, shadow = { enabled = false } } })'
+        else hyprctl --batch 'keyword animations:enabled 0; keyword decoration:blur:enabled 0; keyword decoration:shadow:enabled 0'; fi >/dev/null`,
+      // $1 is "keyword <option> <0|1>;…" (the hyprlang batch); Lua takes the same as one hl.config table.
+      restore: `if lua; then hyprctl eval "hl.config({ $(printf %s "$1" | sed -E 's/keyword ([^ ;]+) ([^;]*);/["\\1"] = \\2, /g' | tr : .) })"
+        else hyprctl --batch "$1"; fi >/dev/null`
     },
     hz: {
       apply: `m=$(hyprctl -j monitors | jq -r 'first(.[] | select(.name | startswith("eDP"))) | select(.refreshRate > 61)
           | "\\(.name),\\(.width)x\\(.height)@\\(.refreshRate),\\(.x)x\\(.y),\\(.scale)"'); [ -n "$m" ] || exit 1
-        echo "$m"; hyprctl keyword monitor "$(echo "$m" | sed -E 's/@[0-9.]+,/@60,/')" >/dev/null`,
-      restore: `hyprctl keyword monitor "$1" >/dev/null`
+        echo "$m"; monitor "$(echo "$m" | sed -E 's/@[0-9.]+,/@60,/')"`,
+      restore: `monitor "$1"`
     }
   })
+
+  // Prepended to every script. Hyprland 0.57 (Lua config) has no `hyprctl keyword`: options go
+  // through `hl.config` and monitor rules through `hl.monitor` with `hyprctl eval`, which answers
+  // "ok" there and an error on older versions.
+  readonly property string prelude: `lua() { [ "$(hyprctl eval 'return 1' 2>/dev/null)" = ok ]; }
+    monitor() {  # name,WxH@Hz,XxY,scale
+      if lua; then o=\${1%%,*}; r=\${1#*,}; md=\${r%%,*}; r=\${r#*,}; p=\${r%%,*}; sc=\${r#*,}
+        hyprctl eval "hl.monitor({ output = \\"$o\\", mode = \\"$md\\", position = \\"$p\\", scale = \\"$sc\\" })"
+      else hyprctl keyword monitor "$1"; fi >/dev/null
+    }
+`
 
   function want(k) { return active && !!measure(k); }
   function apply(k) {
@@ -136,7 +150,7 @@ Singleton {
     if (v === undefined) return;
     keep(k, undefined);
     if (k === "profile") PowerProfiles.profile = v;
-    else Quickshell.execDetached(["sh", "-c", scripts[k].restore, "sh", String(v)]);
+    else Quickshell.execDetached(["sh", "-c", prelude + scripts[k].restore, "sh", String(v)]);
     if (k === "dim") Controls.refreshBrightness();
   }
   function sync(k) { if (want(k)) apply(k); else restore(k); }
@@ -160,7 +174,7 @@ Singleton {
       required property string modelData
       function start() {
         if (proc.running) return;
-        proc.command = ["sh", "-c", root.scripts[modelData].apply, "sh", String(root.measure("dim"))];
+        proc.command = ["sh", "-c", root.prelude + root.scripts[modelData].apply, "sh", String(root.measure("dim"))];
         proc.running = true;
       }
       property Process proc: Process {

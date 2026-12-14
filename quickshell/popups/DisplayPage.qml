@@ -15,8 +15,6 @@ Column {
   Keys.onEscapePressed: root.back()
   onActiveChanged: if (active) { forceActiveFocus(); Display.refresh(); }
 
-  component Heading: Label { font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.66; color: Theme.fgDim }
-
   PageHeader {
     width: parent.width
     title: "Display"
@@ -24,7 +22,7 @@ Column {
     onBack: root.back()
   }
 
-  Heading { text: "MODE" }
+  SectionLabel { text: "MODE" }
   Column {
     width: parent.width
     spacing: 2
@@ -43,28 +41,29 @@ Column {
         height: 36
         radius: 9
         color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.03) : "transparent"
-        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: mrow.modelData.code; font.pixelSize: 16; color: mrow.sel ? Theme.accent : Theme.fg }
+        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: mrow.modelData.code; font.pixelSize: Theme.iconLg; color: mrow.sel ? Theme.accent : Theme.fg }
         Label {
           x: 36
           anchors.verticalCenter: parent.verticalCenter
           text: Display.modeNames[mrow.modelData.mode]
-          font.pixelSize: 12
+          font.pixelSize: Theme.textMd
           font.weight: mrow.sel ? Font.DemiBold : Font.Normal
         }
         Label {
           anchors { right: parent.right; rightMargin: mrow.sel ? 32 : 10; verticalCenter: parent.verticalCenter }
           text: mrow.modelData.hint
-          font.pixelSize: 11
+          font.pixelSize: Theme.textSm
           color: Theme.fgDim
         }
-        Icon { visible: mrow.sel; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } code: 0xF012C; font.pixelSize: 14; color: Theme.accent }   // check
+        Icon { visible: mrow.sel; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } code: 0xF012C; font.pixelSize: Theme.iconMd; color: Theme.accent }   // check
+        // allow-raw: list row
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Display.set(mrow.modelData.mode) }
       }
     }
   }
 
   // Extend: one picker per external, the built-in in the middle and a slot on each side.
-  Heading { visible: Display.mode === "extend"; text: "ARRANGEMENT" }
+  SectionLabel { visible: Display.mode === "extend"; text: "ARRANGEMENT" }
   Repeater {
     model: Display.mode === "extend" ? Display.externals.filter(m => !m.disabled) : []
     Rectangle {
@@ -79,7 +78,7 @@ Column {
       Rectangle {
         x: arr.cx - 31; y: 50; width: 62; height: 40; radius: 5
         color: Theme.ink(0.12)
-        Label { anchors.centerIn: parent; text: Display.internal?.name ?? ""; font.pixelSize: 10; color: Theme.fgDim }
+        Label { anchors.centerIn: parent; text: Display.internal?.name ?? ""; font.pixelSize: Theme.textXs; color: Theme.fgDim }
       }
       Repeater {
         model: [
@@ -98,21 +97,22 @@ Column {
           border.color: Theme.ink(0.2)
           Column {
             anchors.centerIn: parent
-            Label { visible: slot.sel; anchors.horizontalCenter: parent.horizontalCenter; text: arr.modelData.name; font.pixelSize: 10; font.weight: Font.DemiBold; color: Theme.onAccent }
+            Label { visible: slot.sel; anchors.horizontalCenter: parent.horizontalCenter; text: arr.modelData.name; font.pixelSize: Theme.textXs; font.weight: Font.DemiBold; color: Theme.onAccent }
             Label {
               anchors.horizontalCenter: parent.horizontalCenter
               text: Display.sideNames[slot.modelData.side]
-              font.pixelSize: 10
+              font.pixelSize: Theme.textXs
               color: slot.sel ? Theme.onInk(0.8) : Theme.fgDim
             }
           }
+          // allow-raw: monitor slot in the arrangement
           MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (!slot.sel) Display.setSide(arr.modelData, slot.modelData.side) }
         }
       }
     }
   }
 
-  Heading { text: "DISPLAYS" }
+  SectionLabel { text: "DISPLAYS" }
   Column {
     width: parent.width
     spacing: 2
@@ -125,19 +125,19 @@ Column {
         readonly property bool builtin: m === Display.internal
         width: parent.width
         height: 40
-        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: drow.builtin ? 0xF0322 : 0xF0379; font.pixelSize: 16; color: drow.m.disabled ? Theme.fgDim : Theme.fg }
+        Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: drow.builtin ? 0xF0322 : 0xF0379; font.pixelSize: Theme.iconLg; color: drow.m.disabled ? Theme.fgDim : Theme.fg }
         Column {
           x: 36
           width: parent.width - x - modeLbl.implicitWidth - 20
           anchors.verticalCenter: parent.verticalCenter
           spacing: 1
-          Label { text: drow.m.name; font.pixelSize: 12; font.weight: Font.DemiBold; color: drow.m.disabled ? Theme.fgDim : Theme.fg }
+          Label { text: drow.m.name; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; color: drow.m.disabled ? Theme.fgDim : Theme.fg }
           Label {
             width: parent.width
             elide: Text.ElideRight
             text: [drow.builtin ? "Built-in" : [drow.m.make, drow.m.model].filter(s => s && s !== "Unknown").join(" ") || drow.m.description,
                    drow.m.disabled ? "Off" : Display.mirrorName(drow.m) ? "Mirrors " + Display.mirrorName(drow.m) : drow.m.scale + "×"].filter(s => s).join(" · ")
-            font.pixelSize: 11
+            font.pixelSize: Theme.textSm
             color: Theme.fgDim
           }
         }
@@ -146,7 +146,7 @@ Column {
           anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
           text: drow.m.width + "×" + drow.m.height + "@" + Math.round(drow.m.refreshRate)
           font.family: Theme.mono
-          font.pixelSize: 11
+          font.pixelSize: Theme.textSm
           color: Theme.fgDim
         }
       }

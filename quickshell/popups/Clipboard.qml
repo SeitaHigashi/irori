@@ -58,14 +58,15 @@ Popup {
     height: 40
     radius: 9
     color: Theme.ink(0.05)
-    Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0349; font.pixelSize: 16; color: Theme.fgDim }
+    Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0349; font.pixelSize: Theme.iconLg; color: Theme.fgDim }
+    // allow-raw: launcher-style search line with icon and list keys, not a card field
     TextInput {
       id: input
       x: 38
       width: parent.width - 38 - 64
       anchors.verticalCenter: parent.verticalCenter
       font.family: Theme.font
-      font.pixelSize: 14
+      font.pixelSize: Theme.textLg
       color: Theme.fg
       Text { visible: !input.text; text: "Search clipboard"; font: input.font; color: Theme.fgDim }
       Keys.onPressed: event => {
@@ -77,16 +78,14 @@ Popup {
         event.accepted = true;
       }
     }
-    Rectangle {
+    PillButton {
       anchors { right: parent.right; rightMargin: 7; verticalCenter: parent.verticalCenter }
-      width: clearLbl.implicitWidth + 20; height: 26; radius: 7
-      color: Theme.subtle
-      Label { id: clearLbl; anchors.centerIn: parent; text: "Clear"; font.pixelSize: 11 }
-      MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: { Quickshell.execDetached(["cliphist", "wipe"]); root.entries = []; }
-      }
+      height: 26
+      radius: 7
+      pad: 20
+      fontSize: Theme.textSm
+      text: "Clear"
+      onClicked: { Quickshell.execDetached(["cliphist", "wipe"]); root.entries = []; }
     }
   }
 
@@ -108,7 +107,7 @@ Popup {
         anchors.verticalCenter: parent.verticalCenter
         width: 44; height: 18; radius: 5
         color: row.on ? Theme.onInk(0.2) : Theme.subtle
-        Label { anchors.centerIn: parent; text: row.modelData.kind; font.pixelSize: 10; font.weight: Font.DemiBold; color: row.on ? Theme.onAccent : Theme.fg }
+        Label { anchors.centerIn: parent; text: row.modelData.kind; font.pixelSize: Theme.textXs; font.weight: Font.DemiBold; color: row.on ? Theme.onAccent : Theme.fg }
       }
       Label {
         x: 64
@@ -119,9 +118,10 @@ Popup {
         textFormat: Text.PlainText
         text: root.pretty(row.modelData).replace(/\s+/g, " ")
         font.family: row.mono ? Theme.mono : Theme.font
-        font.pixelSize: 12
+        font.pixelSize: Theme.textMd
         color: row.on ? Theme.onAccent : Theme.fg
       }
+      // allow-raw: list row
       MouseArea {
         anchors.fill: parent
         hoverEnabled: true
@@ -139,7 +139,7 @@ Popup {
     bottomPadding: 20
     horizontalAlignment: Text.AlignHCenter
     text: root.q ? "No matches" : "Clipboard is empty"
-    font.pixelSize: 12
+    font.pixelSize: Theme.textMd
     color: Theme.fgDim
   }
 }

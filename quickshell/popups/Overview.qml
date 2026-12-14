@@ -57,10 +57,11 @@ Popup {
               visible: !card.wins.length
               anchors.centerIn: parent
               text: card.modelData
-              font.pixelSize: 20
+              font.pixelSize: Theme.textXl
               font.weight: Font.DemiBold
               color: Theme.ink(0.3)
             }
+            // allow-raw: workspace card
             MouseArea {
               anchors.fill: parent
               cursorShape: Qt.PointingHandCursor
@@ -91,7 +92,7 @@ Popup {
                   width: parent.width - 8
                   elide: Text.ElideRight
                   text: win.ipc?.class ?? ""
-                  font.pixelSize: 8
+                  font.pixelSize: Theme.textXs
                   color: Theme.fgDim
                 }
                 ScreencopyView {
@@ -100,11 +101,12 @@ Popup {
                   captureSource: win.modelData.wayland
                   live: false
                 }
+                // allow-raw: window thumbnail
                 MouseArea {
                   anchors.fill: parent
                   cursorShape: Qt.PointingHandCursor
                   onClicked: {
-                    Hyprland.dispatch("focuswindow address:" + win.ipc?.address);
+                    Hypr.focusWindow(win.ipc?.address);
                     root.closeRequested();
                   }
                 }
@@ -114,7 +116,7 @@ Popup {
           Label {
             leftPadding: 2
             text: card.modelData + (card.wins.length ? "  · " + card.wins.length : "")
-            font.pixelSize: 11
+            font.pixelSize: Theme.textSm
             font.weight: Font.DemiBold
             color: card.current ? Theme.accent : Theme.fg
           }

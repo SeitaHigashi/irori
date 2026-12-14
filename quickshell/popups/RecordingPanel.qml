@@ -12,11 +12,11 @@ Popup {
 
   Row {
     spacing: 10
-    Label { id: big; text: Capture.clock; font.family: Theme.mono; font.pixelSize: 28; font.weight: Font.Medium }
+    Label { id: big; text: Capture.clock; font.family: Theme.mono; font.pixelSize: Theme.textDisplay; font.weight: Font.Medium }
     Label {
       anchors.baseline: big.baseline
       text: [Capture.area, Capture.resolution.replace("x", "×"), Capture.sizeText].join(" · ")
-      font.pixelSize: 12
+      font.pixelSize: Theme.textMd
       color: Theme.ink(0.6)
     }
   }
@@ -25,7 +25,7 @@ Popup {
     elide: Text.ElideMiddle
     text: Capture.path.replace(/^\/home\/[^/]+/, "~")
     font.family: Theme.mono
-    font.pixelSize: 11
+    font.pixelSize: Theme.textSm
     color: Theme.ink(0.6)
   }
   // ponytail: shows what is being recorded; wf-recorder can't switch devices mid-recording.
@@ -41,7 +41,8 @@ Popup {
     height: 40
     radius: 10
     color: Theme.danger
-    Label { anchors.centerIn: parent; text: "Stop and save"; font.pixelSize: 13; font.weight: Font.DemiBold; color: Theme.onAccent }
+    Label { anchors.centerIn: parent; text: "Stop and save"; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: Theme.onAccent }
+    // allow-raw: 40px full-width action; no shared widget this size
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.closeRequested(); Capture.stop(); } }
   }
 }

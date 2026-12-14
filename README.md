@@ -86,8 +86,16 @@ layerrule = match:namespace qs-bar, blur on
 layerrule = match:namespace qs-bar, ignore_alpha 0.1
 ```
 
-IPC targets: `launcher`, `clipboard`, `capture`, `settings` (for example `qs ipc call settings toggle`), and
-`plugins` (`toggle <id>/<panel>`, `rescan`).
+IPC (`qs ipc call <target> <function>`):
+
+| Target | Functions |
+|---|---|
+| `panel` | `toggle <name>`, `open <name>`, `close <name>` (`close ""` closes any open panel). Names: `launcher`, `clipboard`, `capture`, `settings`, `overview`, `control`, `calendar`, `media`, `notif`, `power`, `picker`, `rec`, or a plugin's `<id>/<panel>` |
+| `launcher`, `clipboard`, `capture`, `settings`, `overview` | `toggle` (short form of `panel toggle <name>` for keybinds) |
+| `hints`, `lowbattery` | `toggle`, `on`, `off` (`lowbattery status` prints `on` / `auto` / `off`) |
+| `leader` | `tap` (Super leader: islands, then a key starts the launcher, a second tap hint mode) |
+| `display` | `cycle`, `set <extend\|mirror\|external\|internal>`, `side <left\|right\|up\|down>`, `status` |
+| `plugins` | `toggle <id>/<panel>`, `rescan` |
 
 ## Settings
 
@@ -131,7 +139,7 @@ Every part declares `required property var api`:
 | --- | --- |
 | `active` | The part is on screen. Run timers and processes only while it is true. |
 | `compact`, `vertical` | The island shows its Peek form; the element sits in the 40px Vertical column. |
-| `theme` | `accent`, `fg`, `fgDim`, `subtle`, `outline`, `font`, `mono`, `radius`, `animMs`, `islandHeight` |
+| `theme` | `accent`, `fg`, `fgDim`, `subtle`, `outline`, `font`, `mono`, `radius`, `animMs`, `islandHeight`, `dark`, `card`, `onAccent`, `danger`, `ink(a)`, `onInk(a)`; sizes in px: `textXs` `textSm` `textMd` `textLg` `textXl` `textDisplay` (10–28), `iconSm` `iconMd` `iconLg` `iconXl` `iconHero` (12–48) |
 | `settings`, `set(key, value)` | The plugin's own settings (`pluginSettings.<id>` in settings.json). |
 | `state` | The plugin's `state` object, if any. |
 | `togglePanel(name)`, `openPanel(name)`, `closePanel()` | The plugin's panels (name defaults to the element's `panel`). |

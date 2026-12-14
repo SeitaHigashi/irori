@@ -41,59 +41,27 @@ Popup {
     NotionCalendar.test(token.text.trim());
   }
 
-  component Field: Rectangle {
-    id: field
-    property alias text: ti.text
-    property int echoMode: TextInput.Normal
-    property int rightInset: 0   // room for a trailing button
-    property bool mono: true
-    function focusInput() { ti.forceActiveFocus(); }
-    property string placeholder: ""
-    width: parent.width
+  component Input: Field {
     height: 38
     radius: 9
-    color: Theme.card
-    border.color: ti.activeFocus ? Theme.accent : Theme.ink(0.14)
-    TextInput {
-      id: ti
-      x: 12
-      width: parent.width - 24 - parent.rightInset
-      anchors.verticalCenter: parent.verticalCenter
-      clip: true
-      echoMode: parent.echoMode
-      font.family: parent.mono ? Theme.mono : Theme.font
-      font.pixelSize: parent.mono ? 12 : 13
-      color: Theme.fg
-      selectByMouse: true
-      Keys.onReturnPressed: root.save()
-      Keys.onEscapePressed: root.backRequested()
-      Text { visible: !ti.text; text: field.placeholder; font: ti.font; color: Theme.ink(0.4) }
-    }
+    inset: 12
+    onAccepted: root.save()
+    onEscapePressed: root.backRequested()
   }
-  component Caption: Label { font.pixelSize: 12; font.weight: Font.DemiBold }
-  component Btn: Rectangle {
-    property string text
-    property bool primary: false
-    signal clicked()
-    width: lbl.implicitWidth + (primary ? 32 : 28)
-    height: 36
-    radius: 9
-    color: primary ? Theme.accent : Theme.subtle
-    Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: 13; font.weight: parent.primary ? Font.DemiBold : Font.Normal; color: parent.primary ? Theme.onAccent : Theme.fg }
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
-  }
+  component FieldLabel: Label { font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
+  component Btn: PillButton { height: 36; radius: 9; pad: primary ? 32 : 28; fontSize: Theme.textLg }
 
   Item {
     width: parent.width
     height: 30
-    Rectangle {
+    IconButton {
       visible: !root.embedded
-      width: 30; height: 30; radius: 8
+      size: 30
       color: Theme.ink(0.05)
-      Icon { anchors.centerIn: parent; code: 0xF0141; font.pixelSize: 14 }
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.backRequested() }
+      code: 0xF0141   // chevron-left
+      onClicked: root.backRequested()
     }
-    Label { x: root.embedded ? 0 : 40; anchors.verticalCenter: parent.verticalCenter; text: root.embedded ? "Notion calendar" : "Notion"; font.pixelSize: root.embedded ? 13 : 16; font.weight: Font.DemiBold }
+    Label { x: root.embedded ? 0 : 40; anchors.verticalCenter: parent.verticalCenter; text: root.embedded ? "Notion calendar" : "Notion"; font.pixelSize: root.embedded ? Theme.textLg : Theme.textXl; font.weight: Font.DemiBold }
     Rectangle {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }
       width: statusLbl.implicitWidth + 16; height: 22; radius: 11
@@ -102,7 +70,7 @@ Popup {
         id: statusLbl
         anchors.centerIn: parent
         text: NotionCalendar.connected ? "Connected" : NotionCalendar.status.startsWith("error") ? NotionCalendar.status.replace("error: ", "") : "Not connected"
-        font.pixelSize: 11
+        font.pixelSize: Theme.textSm
         font.weight: Font.DemiBold
         color: NotionCalendar.connected ? Theme.ok : Theme.ink(0.6)
       }
@@ -112,26 +80,26 @@ Popup {
   Column {
     width: parent.width
     spacing: 6
-    Caption { text: "Integration token" }
-    Field {
+    FieldLabel { text: "Integration token" }
+    Input {
       id: token
       placeholder: NotionCalendar.hasToken ? "Saved · type to replace" : "ntn_..."
       echoMode: root.reveal ? TextInput.Normal : TextInput.Password
       rightInset: 34
-      Rectangle {
+      IconButton {
         anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter }
-        width: 28; height: 28; radius: 7
+        radius: 7
         color: Theme.ink(0.05)
-        Icon { anchors.centerIn: parent; code: root.reveal ? 0xF0209 : 0xF0208; font.pixelSize: 14 }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.reveal = !root.reveal }
+        code: root.reveal ? 0xF0209 : 0xF0208   // eye-off / eye
+        onClicked: root.reveal = !root.reveal
       }
     }
   }
   Column {
     width: parent.width
     spacing: 6
-    Caption { text: "Database ID" }
-    Field { id: dbId; placeholder: "32-character database ID" }
+    FieldLabel { text: "Database ID" }
+    Input { id: dbId; placeholder: "32-character database ID" }
   }
   Row {
     width: parent.width
@@ -139,20 +107,20 @@ Popup {
     Column {
       width: (parent.width - 10) / 2
       spacing: 6
-      Caption { text: "Date property" }
-      Field { id: dateProp; mono: false }
+      FieldLabel { text: "Date property" }
+      Input { id: dateProp; mono: false }
     }
     Column {
       width: (parent.width - 10) / 2
       spacing: 6
-      Caption { text: "Title property" }
-      Field { id: titleProp; mono: false }
+      FieldLabel { text: "Title property" }
+      Input { id: titleProp; mono: false }
     }
   }
   Column {
     width: parent.width
     spacing: 6
-    Caption { text: "Sync every" }
+    FieldLabel { text: "Sync every" }
     Segmented { options: ["1 min", "5 min", "15 min", "1 h"]; value: root.interval; onPicked: n => root.interval = n }
   }
   Row {

@@ -7,6 +7,6 @@ Text {
   text: String.fromCodePoint(code)
   color: Theme.fg
   font.family: Theme.mono
-  font.pixelSize: 15
+  font.pixelSize: Theme.iconLg
   verticalAlignment: Text.AlignVCenter
 }

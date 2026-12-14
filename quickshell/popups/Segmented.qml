@@ -3,12 +3,14 @@ import QtQuick
 import qs
 import qs.bar
 
-// Segmented control: equal-width options on a tinted track, the selected one raised.
+// Segmented control: equal-width options on a tinted track, the selected one raised; options that
+// `enabledFor` refuses are dimmed and can't be picked.
 Rectangle {
   id: root
   property var options: []
   property string value: ""
   property var enabledFor: name => true
+  property int fontSize: Theme.textMd
   signal picked(string name)
 
   width: parent?.width ?? 0
@@ -25,12 +27,12 @@ Rectangle {
         readonly property bool on: root.value === modelData
         readonly property bool avail: root.enabledFor(modelData)
         width: (root.width - 6 - 4 * (root.options.length - 1)) / root.options.length
-        height: 30
+        height: root.height - 6
         radius: 7
         opacity: avail ? 1 : 0.4
         color: on ? Theme.card : "transparent"
         border.color: on ? Theme.ink(0.12) : "transparent"
-        Label { anchors.centerIn: parent; text: parent.modelData; font.pixelSize: 12; font.weight: Font.Medium; color: parent.on ? Theme.fg : Theme.ink(0.6) }
+        Label { anchors.centerIn: parent; text: parent.modelData; font.pixelSize: root.fontSize; font.weight: Font.Medium; color: parent.on ? Theme.fg : Theme.ink(0.6) }
         MouseArea { anchors.fill: parent; enabled: parent.avail; cursorShape: Qt.PointingHandCursor; onClicked: root.picked(parent.modelData) }
       }
     }

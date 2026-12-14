@@ -40,7 +40,7 @@ Item {
     verticalAlignment: Text.AlignTop
     elide: Text.ElideRight
     text: "Drag the grip to reorder, or into another column to move it to that island."
-    font.pixelSize: 11
+    font.pixelSize: Theme.textSm
     color: Theme.fgDim
   }
   Label {
@@ -49,14 +49,15 @@ Item {
     height: root.hintH
     verticalAlignment: Text.AlignTop
     text: "Reset"
-    font.pixelSize: 11
+    font.pixelSize: Theme.textSm
     color: resetArea.containsMouse ? Theme.fg : Theme.fgDim
+    // allow-raw: text-only link label
     MouseArea { id: resetArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Config.resetIslands() }
   }
 
   Repeater {
     model: 3
-    Label {
+    SectionLabel {
       required property int index
       x: index * (root.colW + root.gap)
       y: root.hintH
@@ -65,10 +66,6 @@ Item {
       bottomPadding: 4
       opacity: root.dragName && !root.allowed(root.dragName, root.groups[index]) ? 0.35 : 1
       text: root.titles[index]
-      font.pixelSize: 11
-      font.weight: Font.DemiBold
-      font.letterSpacing: 0.66
-      color: Theme.fgDim
     }
   }
 
@@ -109,15 +106,16 @@ Item {
         color: Theme.card
         border.color: Theme.accent
       }
-      Rectangle { visible: !row.dragging; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.ink(0.06) }
+      Divider { visible: !row.dragging; anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
 
       Icon {
         x: 2
         anchors.verticalCenter: parent.verticalCenter
         code: row.locked ? 0xF033E : 0xF01DD   // lock / drag-vertical
-        font.pixelSize: row.locked ? 12 : 16
+        font.pixelSize: row.locked ? Theme.iconSm : Theme.iconLg
         color: Theme.fgDim
       }
+      // allow-raw: drag handle
       MouseArea {
         id: grip
         width: 22
@@ -161,7 +159,7 @@ Item {
         x: 26
         anchors.verticalCenter: parent.verticalCenter
         code: 0xF0431   // puzzle
-        font.pixelSize: 13
+        font.pixelSize: Theme.iconSm
         color: Theme.fgDim
       }
       Label {
@@ -170,7 +168,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideRight
         text: Plugins.label(row.modelData)
-        font.pixelSize: 12
+        font.pixelSize: Theme.textMd
         font.weight: Font.Medium
         color: row.locked || !row.on ? Theme.fgDim : Theme.fg
       }

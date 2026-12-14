@@ -18,6 +18,7 @@ Item {
   implicitHeight: Math.min(part.implicitHeight, vertical ? 120 : Theme.islandHeight)
   clip: true
 
+  // allow-raw: wraps a plugin's island item
   MouseArea {
     anchors.fill: parent
     enabled: !!part.part?.panel

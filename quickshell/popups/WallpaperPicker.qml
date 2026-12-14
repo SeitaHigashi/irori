@@ -37,7 +37,7 @@ Popup {
       anchors.right: parent.right
       text: Config.s.wallpaperDir + (Wallpaper.model.count ? " · " + Wallpaper.model.count + " images" : "")
       font.family: Theme.mono
-      font.pixelSize: 11
+      font.pixelSize: Theme.textSm
       color: Theme.fgDim
     }
   }
@@ -100,9 +100,10 @@ Popup {
           width: parent.width - 12
           elide: Text.ElideRight
           text: thumb.fileBaseName
-          font.pixelSize: 11
+          font.pixelSize: Theme.textSm
           color: Theme.fg
         }
+        // allow-raw: wallpaper thumbnail
         MouseArea {
           anchors.fill: parent
           cursorShape: Qt.PointingHandCursor
@@ -146,11 +147,11 @@ Popup {
   Label {
     visible: Wallpaper.model.count === 0
     text: "No images in " + Config.s.wallpaperDir
-    font.pixelSize: 12
+    font.pixelSize: Theme.textMd
     color: Theme.fgDim
   }
 
-  Rectangle { width: parent.width; height: 1; color: Theme.outline }
+  Divider {}
 
   Item {
     width: parent.width
@@ -177,8 +178,8 @@ Popup {
         width: swatches.cell
         spacing: 6
         Rectangle { width: parent.width; height: 40; radius: 8; color: parent.modelData.color; border.color: Theme.ink(0.1) }
-        Label { text: parent.modelData.name; font.pixelSize: 11; font.weight: Font.DemiBold }
-        Label { text: parent.modelData.val; font.family: Theme.mono; font.pixelSize: 10; color: Theme.ink(0.6) }
+        Label { text: parent.modelData.name; font.pixelSize: Theme.textSm; font.weight: Font.DemiBold }
+        Label { text: parent.modelData.val; font.family: Theme.mono; font.pixelSize: Theme.textXs; color: Theme.ink(0.6) }
       }
     }
   }
@@ -187,7 +188,7 @@ Popup {
   Column {
     width: parent.width
     spacing: 8
-    Label { text: "Apply to"; font.pixelSize: 12; font.weight: Font.DemiBold }
+    Label { text: "Apply to"; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
     Flow {
       width: parent.width
       spacing: 6
@@ -199,7 +200,8 @@ Popup {
           width: chip.implicitWidth + 24; height: 28; radius: 14
           color: on ? root.seed : "transparent"
           border.color: on ? root.seed : Theme.ink(0.2)
-          Label { id: chip; anchors.centerIn: parent; text: parent.modelData; font.pixelSize: 12; color: parent.on ? Theme.onAccent : Theme.fg }
+          Label { id: chip; anchors.centerIn: parent; text: parent.modelData; font.pixelSize: Theme.textMd; color: parent.on ? Theme.onAccent : Theme.fg }
+          // allow-raw: Apply to chip; no shared chip yet
           MouseArea {
             anchors.fill: parent
             enabled: parent.modelData !== "Shell"
@@ -221,14 +223,14 @@ Popup {
       x: 10
       anchors.verticalCenter: parent.verticalCenter
       spacing: 8
-      Label { text: "Preview"; font.pixelSize: 11; color: Theme.ink(0.6); anchors.verticalCenter: parent.verticalCenter }
+      Label { text: "Preview"; font.pixelSize: Theme.textSm; color: Theme.ink(0.6); anchors.verticalCenter: parent.verticalCenter }
       Rectangle {
         width: 22; height: 22; radius: 11; color: root.seed
-        Label { anchors.centerIn: parent; text: "2"; color: Theme.onAccent; font.pixelSize: 11; font.weight: Font.DemiBold }
+        Label { anchors.centerIn: parent; text: "2"; color: Theme.onAccent; font.pixelSize: Theme.textSm; font.weight: Font.DemiBold }
       }
       Rectangle {
         width: 22; height: 22; radius: 11; color: Theme.ink(0.07)
-        Label { anchors.centerIn: parent; text: "3"; font.pixelSize: 11; font.weight: Font.DemiBold }
+        Label { anchors.centerIn: parent; text: "3"; font.pixelSize: Theme.textSm; font.weight: Font.DemiBold }
       }
       Rectangle {
         anchors.verticalCenter: parent.verticalCenter
@@ -239,7 +241,7 @@ Popup {
     Label {
       anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
       text: root.current
-      font.pixelSize: 11
+      font.pixelSize: Theme.textSm
       color: Theme.ink(0.6)
     }
   }

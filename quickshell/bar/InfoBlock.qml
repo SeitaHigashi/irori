@@ -46,12 +46,12 @@ Island {
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.ink(0.12)
       }
-      Icon { code: 0xF075A; font.pixelSize: 14; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+      Icon { code: 0xF075A; font.pixelSize: Theme.iconMd; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
       Label {
         visible: root.compact
         anchors.verticalCenter: parent.verticalCenter
         text: "NOW PLAYING"
-        font.pixelSize: 11
+        font.pixelSize: Theme.textSm
         font.weight: Font.DemiBold
         font.letterSpacing: 0.66
         color: Theme.ink(0.6)
@@ -63,6 +63,7 @@ Island {
         text: Media.title
         font.weight: Font.Medium
         color: root.popup === "media" ? Theme.accent : Theme.fg
+        // allow-raw: track title in the island row opens the player
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("media") }
       }
       Label {
@@ -85,7 +86,8 @@ Island {
         width: 26; height: 26; radius: 8
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.subtle
-        Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: 14 }
+        Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: Theme.iconMd }
+        // allow-raw: media button in the island row
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.togglePlaying() }
       }
       Rectangle {
@@ -93,7 +95,8 @@ Island {
         width: 26; height: 26; radius: 8
         anchors.verticalCenter: parent.verticalCenter
         color: "transparent"
-        Icon { anchors.centerIn: parent; code: 0xF04AD; font.pixelSize: 14 }
+        Icon { anchors.centerIn: parent; code: 0xF04AD; font.pixelSize: Theme.iconMd }
+        // allow-raw: media button in the island row
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.next() }
       }
       Rectangle {

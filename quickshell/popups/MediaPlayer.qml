@@ -25,7 +25,8 @@ Popup {
     signal clicked()
     width: size; height: size; radius: size / 4
     color: on ? Theme.accentContainer : "transparent"
-    Icon { anchors.centerIn: parent; code: parent.code; font.pixelSize: parent.size > 32 ? 18 : 14 }
+    Icon { anchors.centerIn: parent; code: parent.code; font.pixelSize: parent.size > 32 ? Theme.iconXl : Theme.iconMd }
+    // allow-raw: local Btn: square icon button with accent-container state
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
 
@@ -33,7 +34,7 @@ Popup {
     anchors.horizontalCenter: parent.horizontalCenter
     width: 220; height: 220; radius: 14
     color: Theme.subtle
-    Icon { anchors.centerIn: parent; visible: art.status !== Image.Ready; code: 0xF075A; font.pixelSize: 48; color: Theme.fgDim }
+    Icon { anchors.centerIn: parent; visible: art.status !== Image.Ready; code: 0xF075A; font.pixelSize: Theme.iconHero; color: Theme.fgDim }
     Image {
       id: art
       anchors.fill: parent
@@ -47,8 +48,8 @@ Popup {
   Column {
     width: parent.width
     spacing: 3
-    Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Media.title || "Nothing playing"; font.pixelSize: 16; font.weight: Font.DemiBold }
-    Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Media.artist; font.pixelSize: 13; color: Theme.ink(0.6) }
+    Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Media.title || "Nothing playing"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
+    Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Media.artist; font.pixelSize: Theme.textLg; color: Theme.ink(0.6) }
   }
 
   Column {
@@ -58,6 +59,7 @@ Popup {
       width: parent.width; height: 4; radius: 2
       color: Theme.ink(0.1)
       Rectangle { width: parent.width * Media.progress; height: 4; radius: 2; color: Theme.accent }
+      // allow-raw: seek bar, press and drag
       MouseArea {
         anchors.fill: parent
         anchors.margins: -6   // easier to hit than 4px
@@ -68,8 +70,8 @@ Popup {
     }
     Item {
       width: parent.width; height: 14
-      Label { text: Media.time(root.p?.position ?? 0); font.family: Theme.mono; font.pixelSize: 11; color: Theme.ink(0.6) }
-      Label { anchors.right: parent.right; text: Media.time(root.p?.length ?? 0); font.family: Theme.mono; font.pixelSize: 11; color: Theme.ink(0.6) }
+      Label { text: Media.time(root.p?.position ?? 0); font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
+      Label { anchors.right: parent.right; text: Media.time(root.p?.length ?? 0); font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
     }
   }
 
@@ -87,7 +89,8 @@ Popup {
     Rectangle {
       width: 52; height: 52; radius: 26
       color: Theme.accent
-      Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: 22; color: Theme.onAccent }
+      Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: Theme.iconXl; color: Theme.onAccent }
+      // allow-raw: round play / pause button
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.p?.togglePlaying() }
     }
     Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AD; onClicked: root.p?.next() }
@@ -103,12 +106,12 @@ Popup {
     }
   }
 
-  Rectangle { visible: Media.players.length > 1; width: parent.width; height: 1; color: Theme.outline }
+  Divider { visible: Media.players.length > 1 }
   Item {
     visible: Media.players.length > 1
     width: parent.width
     height: 32
-    Label { anchors.verticalCenter: parent.verticalCenter; text: "Playing on"; font.pixelSize: 12; color: Theme.ink(0.6) }
+    Label { anchors.verticalCenter: parent.verticalCenter; text: "Playing on"; font.pixelSize: Theme.textMd; color: Theme.ink(0.6) }
     Rectangle {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }
       width: seg.implicitWidth + 6; height: 32; radius: 9
@@ -125,7 +128,8 @@ Popup {
             width: name.implicitWidth + 20; height: 26; radius: 7
             color: on ? Theme.card : "transparent"
             border.color: on ? Theme.ink(0.12) : "transparent"
-            Label { id: name; anchors.centerIn: parent; text: parent.modelData.identity || "Player"; font.pixelSize: 11; color: parent.on ? Theme.fg : Theme.ink(0.6) }
+            Label { id: name; anchors.centerIn: parent; text: parent.modelData.identity || "Player"; font.pixelSize: Theme.textSm; color: parent.on ? Theme.fg : Theme.ink(0.6) }
+            // allow-raw: player chip; no shared chip yet
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.pinned = parent.modelData }
           }
         }

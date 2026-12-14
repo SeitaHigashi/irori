@@ -11,6 +11,6 @@ Rectangle {
   height: 34
   radius: 9
   color: on ? Theme.accent : Theme.subtle
-  Label { anchors.centerIn: parent; text: root.text; font.pixelSize: 12; color: root.on ? Theme.onAccent : Theme.fg }
+  Label { anchors.centerIn: parent; text: root.text; font.pixelSize: Theme.textMd; color: root.on ? Theme.onAccent : Theme.fg }
   MouseArea { anchors.fill: parent; enabled: root.enabled; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
 }

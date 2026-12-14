@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell.Hyprland
 import qs.state
 import qs.services
 
@@ -47,15 +46,27 @@ QtObject {
     readonly property int radius: Theme.radius
     readonly property int animMs: Theme.animMs
     readonly property int islandHeight: Theme.islandHeight
+    // Type scale (sizes in px): use these instead of numbers so plugins follow the shell.
+    readonly property int textXs: Theme.textXs
+    readonly property int textSm: Theme.textSm
+    readonly property int textMd: Theme.textMd
+    readonly property int textLg: Theme.textLg
+    readonly property int textXl: Theme.textXl
+    readonly property int textDisplay: Theme.textDisplay
+    readonly property int iconSm: Theme.iconSm
+    readonly property int iconMd: Theme.iconMd
+    readonly property int iconLg: Theme.iconLg
+    readonly property int iconXl: Theme.iconXl
+    readonly property int iconHero: Theme.iconHero
   }
 
   // Panels by their plugin.json name (default: this element's `panel`), on this monitor.
   // Tiles and State have no monitor of their own: they use the focused one.
   function key(name) { return name ? pluginId + "/" + name : panel; }
-  function mon() { return monitor || (Hyprland.focusedMonitor?.name ?? ""); }
-  function togglePanel(name) { BarState.panelRequested(mon(), key(name)); }
-  function openPanel(name) { BarState.panelSet(mon(), key(name)); }
-  function closePanel() { BarState.panelSet(mon(), ""); }
+  function mon() { return monitor || BarState.focused(); }
+  function togglePanel(name) { BarState.panel(key(name), "toggle", mon()); }
+  function openPanel(name) { BarState.panel(key(name), "open", mon()); }
+  function closePanel() { BarState.panel("", "close", mon()); }
   // Keeps panel `name` open under its island while no other panel is, with the island in its short form,
   // until hold(name, false) (or the plugin goes off). Not over a fullscreen window. For things that
   // follow playback (lyrics); call it on state changes, never on a timer.

@@ -19,7 +19,8 @@ Popup {
     height: 26
     radius: 7
     color: on ? Theme.accent : Theme.subtle
-    Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: 11; color: parent.on ? Theme.onAccent : Theme.fg }
+    Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: Theme.textSm; color: parent.on ? Theme.onAccent : Theme.fg }
+    // allow-raw: local Chip; no shared chip yet
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
 
@@ -29,8 +30,8 @@ Popup {
     Row {
       anchors.verticalCenter: parent.verticalCenter
       spacing: 8
-      Label { text: "Notifications"; font.pixelSize: 14; font.weight: Font.DemiBold }
-      Label { anchors.baseline: parent.children[0].baseline; text: Notifications.list.length + " new"; font.pixelSize: 11; color: Theme.fgDim }
+      Label { text: "Notifications"; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold }
+      Label { anchors.baseline: parent.children[0].baseline; text: Notifications.list.length + " new"; font.pixelSize: Theme.textSm; color: Theme.fgDim }
     }
     Row {
       anchors.right: parent.right
@@ -53,7 +54,7 @@ Popup {
     bottomPadding: 24
     horizontalAlignment: Text.AlignHCenter
     text: "No notifications"
-    font.pixelSize: 12
+    font.pixelSize: Theme.textMd
     color: Theme.fgDim
   }
 }

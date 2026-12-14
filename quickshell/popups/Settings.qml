@@ -121,8 +121,8 @@ Item {
         leftPadding: 10
         bottomPadding: 14
         spacing: 8
-        Label { text: "irori"; font.pixelSize: 18; font.weight: Font.DemiBold }
-        Label { anchors.baseline: parent.children[0].baseline; text: "Settings"; font.pixelSize: 11; color: Theme.fgDim }
+        Label { text: "irori"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
+        Label { anchors.baseline: parent.children[0].baseline; text: "Settings"; font.pixelSize: Theme.textSm; color: Theme.fgDim }
       }
       Repeater {
         model: Object.keys(root.sections)
@@ -137,10 +137,11 @@ Item {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
             text: parent.modelData
-            font.pixelSize: 13
+            font.pixelSize: Theme.textLg
             font.weight: parent.on ? Font.Medium : Font.Normal
             color: parent.on ? Theme.onAccent : Theme.fg
           }
+          // allow-raw: section list row
           MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.sec = parent.modelData }
         }
       }
@@ -157,13 +158,13 @@ Item {
     Item {
       width: parent.width
       height: 40
-      Label { anchors.verticalCenter: parent.verticalCenter; text: root.sec; font.pixelSize: 16; font.weight: Font.DemiBold }
-      Rectangle {
+      Label { anchors.verticalCenter: parent.verticalCenter; text: root.sec; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
+      IconButton {
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-        width: 30; height: 30; radius: 8
+        size: 30
         color: Theme.ink(0.05)
-        Icon { anchors.centerIn: parent; code: 0xF0156; font.pixelSize: 14 }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.closeRequested() }
+        code: 0xF0156   // close
+        onClicked: root.closeRequested()
       }
     }
 
@@ -177,25 +178,21 @@ Item {
         width: parent.width
         height: isHead ? 30 : r.hint ? 50 : 38
 
-        Label {
+        SectionLabel {
           visible: row.isHead
           anchors.bottom: parent.bottom
           bottomPadding: 4
           text: row.r.label
-          font.pixelSize: 11
-          font.weight: Font.DemiBold
-          font.letterSpacing: 0.66
-          color: Theme.fgDim
         }
         Column {
           visible: !row.isHead
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width - (row.r.t === "dir" ? 300 : 240)
           spacing: 2
-          Label { text: row.r.label; font.pixelSize: 13; font.weight: Font.Medium }
-          Label { visible: !!row.r.hint; width: parent.width; elide: Text.ElideRight; text: row.r.hint ?? ""; font.pixelSize: 11; color: Theme.fgDim }
+          Label { text: row.r.label; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
+          Label { visible: !!row.r.hint; width: parent.width; elide: Text.ElideRight; text: row.r.hint ?? ""; font.pixelSize: Theme.textSm; color: Theme.fgDim }
         }
-        Rectangle { visible: !row.isHead; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.ink(0.06) }
+        Divider { visible: !row.isHead; anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
 
         Switch {
           visible: row.r.t === "sw"
@@ -217,42 +214,29 @@ Item {
           anchors { right: parent.right; verticalCenter: parent.verticalCenter }
           text: row.r.k ? Config.s[row.r.k] : row.r.value ?? ""
           font.family: Theme.mono
-          font.pixelSize: 12
+          font.pixelSize: Theme.textMd
           color: Theme.ink(0.7)
         }
-        Rectangle {
+        Field {
           visible: row.r.t === "dir"
           anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-          width: 280; height: 32; radius: 8
-          color: Theme.card
-          border.color: dirInput.activeFocus ? Theme.accent : Theme.ink(0.14)
-          TextInput {
-            id: dirInput
-            x: 10
-            width: parent.width - 20
-            anchors.verticalCenter: parent.verticalCenter
-            clip: true
-            selectByMouse: true
-            text: row.r.t === "dir" ? Config.s[row.r.k] : ""
-            font.family: Theme.mono
-            font.pixelSize: 12
-            color: Theme.fg
-            function save() {
-              const v = text.trim().replace(/(.)\/+$/, "$1");
-              if (v && v !== Config.s[row.r.k]) Config.set(row.r.k, v);
-              text = Qt.binding(() => Config.s[row.r.k]);
-            }
-            onEditingFinished: save()
-            Keys.onEscapePressed: { text = Qt.binding(() => Config.s[row.r.k]); keys.forceActiveFocus(); }
+          width: 280
+          height: 32
+          inset: 10
+          text: row.r.t === "dir" ? Config.s[row.r.k] : ""
+          function save() {
+            const v = text.trim().replace(/(.)\/+$/, "$1");
+            if (v && v !== Config.s[row.r.k]) Config.set(row.r.k, v);
+            text = Qt.binding(() => Config.s[row.r.k]);
           }
+          onEditingFinished: save()
+          onEscapePressed: { text = Qt.binding(() => Config.s[row.r.k]); keys.forceActiveFocus(); }
         }
-        Rectangle {
+        PillButton {
           visible: row.r.t === "link"
           anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-          width: linkLbl.implicitWidth + 24; height: 30; radius: 8
-          color: Theme.subtle
-          Label { id: linkLbl; anchors.centerIn: parent; text: row.r.value ?? ""; font.pixelSize: 12 }
-          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested(row.r.panel) }
+          text: row.r.value ?? ""
+          onClicked: root.panelRequested(row.r.panel)
         }
       }
     }
@@ -266,21 +250,14 @@ Item {
       visible: root.sec === "Islands"
       width: parent.width
       height: 56
-      Rectangle { y: 6; width: parent.width; height: 1; color: Theme.outline }
+      Divider { y: 6 }
       Column {
         y: 16
         spacing: 2
-        Label { text: "Control Center tiles"; font.pixelSize: 13; font.weight: Font.Medium }
-        Label { text: "Reorder and hide tiles in the Control Center itself"; font.pixelSize: 11; color: Theme.fgDim }
+        Label { text: "Control Center tiles"; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
+        Label { text: "Reorder and hide tiles in the Control Center itself"; font.pixelSize: Theme.textSm; color: Theme.fgDim }
       }
-      Rectangle {
-        anchors.right: parent.right
-        y: 18
-        width: editLbl.implicitWidth + 24; height: 30; radius: 8
-        color: Theme.subtle
-        Label { id: editLbl; anchors.centerIn: parent; text: "Edit"; font.pixelSize: 12 }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("control-edit") }
-      }
+      PillButton { anchors.right: parent.right; y: 18; text: "Edit"; onClicked: root.panelRequested("control-edit") }
     }
 
     // Plugins: one row per plugin folder, with its parts and an on/off switch (or its error).
@@ -294,7 +271,7 @@ Item {
         wrapMode: Text.WordWrap
         text: Plugins.off ? "IRORI_NO_PLUGINS=1 is set: no plugin is loaded."
           : "Plugins run with your rights. Turn on only ones you trust. " + Plugins.dir.replace(Quickshell.env("HOME"), "~") + "/"
-        font.pixelSize: 11
+        font.pixelSize: Theme.textSm
         color: Theme.fgDim
       }
       Row {
@@ -304,12 +281,10 @@ Item {
         Repeater {
           model: [["Open folder", () => Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && xdg-open "$1"', "sh", Plugins.dir])],
                   ["Rescan", () => Plugins.rescan()]]
-          Rectangle {
+          PillButton {
             required property var modelData
-            width: btnLbl.implicitWidth + 24; height: 30; radius: 8
-            color: Theme.subtle
-            Label { id: btnLbl; anchors.centerIn: parent; text: parent.modelData[0]; font.pixelSize: 12 }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.modelData[1]() }
+            text: modelData[0]
+            onClicked: modelData[1]()
           }
         }
       }
@@ -318,7 +293,7 @@ Item {
       visible: root.sec === "Plugins" && !Plugins.off && Plugins.found.length === 0
       topPadding: 12
       text: "No plugins yet. Put one in the folder above and press Rescan."
-      font.pixelSize: 12
+      font.pixelSize: Theme.textMd
       color: Theme.fgDim
     }
     Repeater {
@@ -338,18 +313,18 @@ Item {
         }
         width: parent.width
         height: 52
-        Icon { anchors.verticalCenter: parent.verticalCenter; code: 0xF0431; font.pixelSize: 15; color: Theme.fgDim }
+        Icon { anchors.verticalCenter: parent.verticalCenter; code: 0xF0431; font.pixelSize: Theme.iconLg; color: Theme.fgDim }
         Column {
           x: 26
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width - x - 60
           spacing: 2
-          Label { text: prow.modelData.name; font.pixelSize: 13; font.weight: Font.Medium }
+          Label { text: prow.modelData.name; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
           Label {
             width: parent.width
             elide: Text.ElideRight
             text: prow.err || prow.parts
-            font.pixelSize: 11
+            font.pixelSize: Theme.textSm
             color: prow.err ? Theme.danger : Theme.fgDim
           }
         }
@@ -359,7 +334,7 @@ Item {
           on: Plugins.isOn(prow.modelData.id)
           onToggled: Plugins.setOn(prow.modelData.id, !on)
         }
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.ink(0.06) }
+        Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
       }
     }
 

@@ -17,5 +17,5 @@ Singleton {
     return out;
   }
 
-  function go(id) { Hyprland.dispatch("workspace " + id); }
+  function go(id) { Hypr.workspace(id); }
 }

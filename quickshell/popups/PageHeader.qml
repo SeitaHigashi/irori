@@ -12,17 +12,12 @@ Item {
   signal toggled()
   height: 28
 
-  Rectangle {
-    width: 28; height: 28; radius: 8
-    color: Theme.subtle
-    Icon { anchors.centerIn: parent; code: 0xF0141; font.pixelSize: 16 }   // chevron-left
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.back() }
-  }
+  IconButton { code: 0xF0141; iconSize: Theme.iconLg; onClicked: root.back() }   // chevron-left
   Label {
     x: 36
     anchors.verticalCenter: parent.verticalCenter
     text: root.title
-    font.pixelSize: 13
+    font.pixelSize: Theme.textLg
     font.weight: Font.DemiBold
   }
   Switch {

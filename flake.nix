@@ -30,13 +30,17 @@
         modules = [ ./qs-dev.nix ];
       };
 
-      # `nix run .#qmllint` (run from the repo root): qmllint over quickshell/ against the pinned Qt + Quickshell.
+      # `nix run .#qmllint` (run from the repo root): the shared-component / type-scale check (ci/components.py),
+      # then qmllint over quickshell/ against the pinned Qt + Quickshell. Fails if either fails.
       packages.x86_64-linux.qmllint = pkgs.writeShellApplication {
         name = "irori-qmllint";
-        runtimeInputs = [ pkgs.qt6.qtdeclarative pkgs.coreutils pkgs.findutils pkgs.gnugrep pkgs.gnused ];
+        runtimeInputs = [ pkgs.qt6.qtdeclarative pkgs.python3 pkgs.coreutils pkgs.findutils pkgs.gnugrep pkgs.gnused ];
         text = ''
           export QUICKSHELL_QML=${pkgs.quickshell}/${qmlDir}
-          exec bash ci/qmllint.sh -I ${pkgs.qt6.qtdeclarative}/${qmlDir} "$@"
+          status=0
+          python3 ci/components.py || status=$?
+          bash ci/qmllint.sh -I ${pkgs.qt6.qtdeclarative}/${qmlDir} "$@" || status=$?
+          exit "$status"
         '';
       };
     };

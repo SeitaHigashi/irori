@@ -34,8 +34,19 @@ designed behaviour and dev-VM tooling (`qs-dev.nix`, `hyprland.conf`) are exempt
 3. `qsdev log [n]` for errors, `qsdev shot [path]` then Read the PNG (default `~/share/out/qs-dev/`).
 4. `qsdev click x y` / `type text` / `key name` / `ipc ...` / `hypr ...` to exercise it.
 
-Lint: `nix run .#qmllint` from the repo root (`ci/qmllint.sh` builds the `qs` module's qmldirs in a temp dir);
-CI runs it on pushes / PRs touching `quickshell/` and fails only on syntax errors (warnings become annotations).
+Lint: `nix run .#qmllint` from the repo root (`ci/components.py`, then `ci/qmllint.sh`, which builds the `qs` module's
+qmldirs in a temp dir); CI runs it on pushes / PRs touching `quickshell/` and fails on qmllint syntax errors and on any
+components violation (qmllint warnings become annotations). `python3 ci/components.py` alone runs in a second.
+
+## Shared components and sizes (enforced by `ci/components.py`)
+
+- No raw `MouseArea` outside the shared widgets in `popups/` (list below): use `PillButton`, `TextButton`, `IconButton`,
+  `Switch`, `Toggle`, `Segmented`, … No raw `TextInput` / `TextField` / `TextEdit` outside `popups/Field.qml`: use `Field`.
+- No numbers in `font.pixelSize` / `pointSize` / `fontSize` / `iconSize` outside `Theme.qml`: use `Theme.text*` /
+  `Theme.icon*` (plugins: `api.theme.*`; only this rule applies to `examples/plugins/`, which can't import irori's widgets).
+- A site that really needs the raw element (island row items, list rows, sliders, drag handles, a look no shared widget
+  has yet) says why on the line above or at the end of the line: `// allow-raw: slider track, press and drag`.
+  A marker without a reason fails. Prefer adding or extending a shared widget (design first) over another marker.
 
 `qsdev up` boots (rebuilds if the guest changed — reboot the VM to apply), `qsdev down` powers off,
 `qsdev ssh <cmd>` runs a guest command. People connect with a VNC viewer to `<host tailnet name>:5900`.
@@ -46,6 +57,11 @@ The bar follows the design doc https://claude.ai/artifact/Rq3sPihacsUWLrFUq2jdNE
 https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config.qml` (settings), `state/BarState.qml` (Peek bus),
 `services/` (singletons), `bar/` (windows + islands), `popups/` (panels an island shows below its row).
 
+- Shared panel widgets live in `popups/`: `PillButton` (labelled), `TextButton` (small row action), `IconButton`,
+  `Field` (text field), `Switch`, `Toggle`, `Segmented`, `SectionLabel` (small caps heading), `Divider`,
+  `ScrollColumn`, `Notes`, `PageHeader`, `Spinner`. Use them instead of a new Rectangle + MouseArea.
+- IPC: `state/BarState.qml` holds the panel / hint / leader targets (`panel toggle|open|close <name>`; the per-panel
+  `toggle` targets stay for keybinds); modes use `toggle|on|off|status`. Table in README.
 - QML property names starting with `on` + capital (`onSurface`) are parsed as signal handlers: use `fg`/`fgDim`.
 - `Quickshell.Networking` exports a `Network` type that shadows `services/Network`; import it `as QsNet`.
 - swww is packaged as `awww` / `awww-daemon` (renamed upstream).
@@ -110,7 +126,7 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   Test audio: an mpv-rendered file (`~/tone.sh` in the guest); lavfi sources report a growing length and can't seek.
 - Media player: click the track title. Artwork = `trackArtUrl` (mpv-mpris picks up `cover.jpg` beside the file).
 - ThemeSync (`services/ThemeSync.qml`, templates in `quickshell/matugen/templates/`): one `matugen image` with a
-  generated config of the enabled "Apply to" targets; Hyprland borders via `hyprctl keyword`. ~/.config is root-owned
+  generated config of the enabled "Apply to" targets; Hyprland borders via `hyprctl keyword` (0.57 Lua config: `hyprctl eval 'hl.config{...}'`). ~/.config is root-owned
   by the 9p mount on a fresh guest (tmpfiles fixes it after a reboot).
 - Plugins (`Plugins.qml`, `PluginApi.qml`, `bar/PluginPart.qml` / `PluginElement.qml`, `popups/PluginPanel.qml`): folders in
   ~/.config/irori/plugins/, off until switched on in Settings > Plugins (`Config.s.plugins`). Parts are keyed `<id>/<name>`
@@ -125,6 +141,9 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   A running secret agent (nm-applet without `--no-agent`) takes the password prompt away from irori. Bluetooth pairing
   questions come from `bluetoothctl` run as the default agent only during a pairing started here (`services/BtAgent.qml`);
   the VM has no adapter, so Bluetooth needs a real device.
+- Hyprland 0.57 (Lua config, seita-thinkpad) vs 0.55 (hyprlang, VM / Mac): 0.57 has no `hyprctl keyword` and `dispatch X` runs
+  `hl.dispatch(X)`. Dispatch through `services/Hypr.qml` (`Hyprland.usingLua` picks `hl.dsp.*` or the old syntax); scripts check
+  `hyprctl eval 'return 1'` (= `ok` only with Lua) and set options with `hl.config`, monitors with `hl.monitor`.
 - Low battery mode (`services/LowBattery.qml`, Settings > Battery, CC tile "Low Battery", `qs ipc call lowbattery toggle|on|off|status`):
   measures with something to restore (profile, dim, kbd, hypr, hz) save the replaced value in `saved` and
   ~/.cache/irori/lowbattery.json and put it back when the mode or the measure turns off; viz / motion / cal are read as

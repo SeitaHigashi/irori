@@ -35,14 +35,8 @@ Popup {
   readonly property bool thisMonth: offset === 0
   readonly property color sunday: Theme.danger
 
-  component NavBtn: Rectangle {
-    property int code
-    signal clicked()
-    width: 30; height: 30; radius: 8
-    color: Theme.ink(0.05)
-    Icon { anchors.centerIn: parent; code: parent.code; font.pixelSize: 14 }
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
-  }
+  component NavBtn: IconButton { size: 30; color: Theme.ink(0.05) }
+
 
   Item {
     width: parent.width
@@ -50,8 +44,8 @@ Popup {
     Column {
       anchors.verticalCenter: parent.verticalCenter
       spacing: 2
-      Label { text: Qt.locale("en_US").toString(root.today, "dddd"); font.pixelSize: 12; color: Theme.fgDim }
-      Label { text: Qt.locale("en_US").toString(root.first, "MMMM yyyy"); font.pixelSize: 18; font.weight: Font.DemiBold }
+      Label { text: Qt.locale("en_US").toString(root.today, "dddd"); font.pixelSize: Theme.textMd; color: Theme.fgDim }
+      Label { text: Qt.locale("en_US").toString(root.first, "MMMM yyyy"); font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
     }
     Row {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }
@@ -75,7 +69,7 @@ Popup {
         width: grid.cell
         horizontalAlignment: Text.AlignHCenter
         text: modelData
-        font.pixelSize: 11
+        font.pixelSize: Theme.textSm
         color: index === 5 ? Theme.accent : index === 6 ? root.sunday : Theme.fgDim
       }
     }
@@ -100,7 +94,7 @@ Popup {
           Label {
             anchors.horizontalCenter: parent.horizontalCenter
             text: cell.modelData
-            font.pixelSize: 12
+            font.pixelSize: Theme.textMd
             font.weight: cell.isToday || cell.picked ? Font.DemiBold : Font.Normal
             color: cell.isToday ? Theme.onAccent : cell.picked ? Theme.fg : cell.index % 7 === 6 ? root.sunday : cell.index % 7 === 5 ? Theme.accent : Theme.fg
           }
@@ -110,27 +104,28 @@ Popup {
             color: !cell.hasEvents ? "transparent" : cell.isToday ? Theme.onAccent : Theme.accent
           }
         }
+        // allow-raw: day cell in the month grid
         MouseArea { anchors.fill: parent; enabled: cell.modelData > 0; cursorShape: Qt.PointingHandCursor; onClicked: root.sel = cell.day }
       }
     }
   }
 
-  Rectangle { width: parent.width; height: 1; color: Theme.outline }
-  Label { text: Qt.locale("en_US").toString(root.sel, "MMM d"); font.pixelSize: 12; font.weight: Font.DemiBold }
+  Divider {}
+  Label { text: Qt.locale("en_US").toString(root.sel, "MMM d"); font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
   Repeater {
     model: root.selEvents
     Row {
       required property var modelData
       spacing: 10
       Rectangle { width: 3; height: 28; radius: 2; color: Theme.accent }
-      Label { width: 50; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.t; font.family: Theme.mono; font.pixelSize: 12; color: Theme.ink(0.6) }
-      Label { width: root.width - 2 * root.pad - 63; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: parent.modelData.title; font.pixelSize: 12 }
+      Label { width: 50; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.t; font.family: Theme.mono; font.pixelSize: Theme.textMd; color: Theme.ink(0.6) }
+      Label { width: root.width - 2 * root.pad - 63; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: parent.modelData.title; font.pixelSize: Theme.textMd }
     }
   }
   Label {
     visible: root.selEvents.length === 0
     text: NotionCalendar.settings.dbId ? "No events" : "No events · connect Notion with the gear"
-    font.pixelSize: 12
+    font.pixelSize: Theme.textMd
     color: Theme.fgDim
   }
 }

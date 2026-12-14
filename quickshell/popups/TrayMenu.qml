@@ -102,7 +102,7 @@ Item {
             text: level.index === 0 ? root.title : root.plain(level.handle?.text ?? "")
             color: level.index === 0 ? Theme.fg : Theme.fgDim
             elide: Text.ElideRight
-            font.pixelSize: 12
+            font.pixelSize: Theme.textMd
             font.weight: Font.DemiBold
             font.letterSpacing: 0.7
           }
@@ -166,7 +166,7 @@ Item {
                           && entryItem.entry.checkState === Qt.Checked
                         anchors.centerIn: parent
                         code: 0xF012C
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.iconMd
                         color: Theme.accent
                       }
                       Rectangle {
@@ -180,7 +180,7 @@ Item {
                         visible: !entryItem.checkable && entryItem.entry.hasChildren
                         anchors.centerIn: parent
                         code: 0xF0141
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.iconMd
                         color: Theme.fgDim
                       }
                       IconImage {
@@ -205,6 +205,7 @@ Item {
                         if (entryItem.entry.enabled) root.hoverRow(level.index, entryItem.entry);
                       }
                     }
+                    // allow-raw: menu row
                     MouseArea {
                       anchors.fill: parent
                       enabled: !entryItem.sep && entryItem.entry.enabled
