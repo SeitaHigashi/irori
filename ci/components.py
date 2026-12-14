@@ -16,6 +16,9 @@ shared widgets don't have yet) says why in a marker on the same line or on the l
 
 The marker must carry a reason. Output uses qmllint's "Error: file:line:col: message" form, so CI turns it into
 annotations. Exit status 1 when there is any violation.
+
+`components.py --plugin DIR...` checks plugin folders outside this repo (their CI fetches this file), size rule only,
+with paths relative to the current directory.
 """
 import os
 import re
@@ -78,7 +81,7 @@ def allowed(lines, i):
     return False, None
 
 
-def check(rel, text):
+def check(rel, text, plugin=None):
     out = []
     lines = text.split("\n")
     in_block = False
@@ -106,7 +109,8 @@ def check(rel, text):
                 out.append(f"Error: {rel}:{i + 1}:{col + 1}: [{rule}] {msg} (or say why with `// allow-raw: <reason>`)")
 
         # Plugins can't import irori's modules (PluginApi.qml), so only the size rule applies to them.
-        plugin = not rel.startswith("quickshell/")
+        if plugin is None:
+            plugin = not rel.startswith("quickshell/")
         if not plugin and rel not in SHARED:
             for m in MOUSE.finditer(code):
                 report(m.start(), "raw-mousearea",
@@ -125,17 +129,20 @@ def check(rel, text):
 
 def main():
     errors = []
-    for top in SCAN:
-        base = os.path.join(ROOT, top)
+    args = sys.argv[1:]
+    plugin_mode = bool(args) and args[0] == "--plugin"
+    tops = (args[1:] or ["."]) if plugin_mode else SCAN
+    for top in tops:
+        base = top if plugin_mode else os.path.join(ROOT, top)
         for dirpath, dirnames, filenames in os.walk(base):
             dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
             for name in sorted(filenames):
                 if not name.endswith(".qml"):
                     continue
                 path = os.path.join(dirpath, name)
-                rel = os.path.relpath(path, ROOT)
+                rel = os.path.relpath(path, "." if plugin_mode else ROOT)
                 with open(path, encoding="utf-8") as f:
-                    errors += check(rel, f.read())
+                    errors += check(rel, f.read(), True if plugin_mode else None)
     for e in errors:
         print(e)
     if errors:
