@@ -40,12 +40,15 @@ components violation (qmllint warnings become annotations). `python3 ci/componen
 
 ## Versioning (release-please)
 
-Commit subjects follow Conventional Commits (`feat(display): ...`, `fix: ...`, `perf:`, `refactor:`, `docs:`, `chore:`;
-a breaking change = `!` or a `BREAKING CHANGE:` footer). On a squash merge the PR title is the commit, so give it the prefix
-too (the rest of the title may stay Japanese). `.github/workflows/release.yml` keeps a release PR open from them; merging it
-bumps `quickshell/Version.qml` (Settings > About), `.release-please-manifest.json` (flake `lib.version`) and `CHANGELOG.md`,
-tags `vX.Y.Z` and publishes the GitHub Release. Before 1.0, `feat` bumps the minor and `fix` the patch. Never edit the
-version by hand. Subjects without a prefix are left out of the changelog.
+Commit rule (CONTRIBUTING.md, checked by `.github/workflows/commits.yml` / `ci/commits.py`): every commit subject AND
+every PR title is `<type>[(<scope>)][!]: <summary>` with type `feat` `fix` `perf` `refactor` `docs` `chore` `ci` `build`
+`test` `style` `revert` (the summary may stay Japanese); a breaking change = `!` or a `BREAKING CHANGE:` footer.
+`git config core.hooksPath .githooks` checks it on commit. PRs are squash-merged with the PR title as the subject.
+`.github/workflows/release.yml` keeps a release PR open from them; merging it bumps `quickshell/Version.qml`
+(Settings > About), `.release-please-manifest.json` (flake `lib.version`) and `CHANGELOG.md`, tags `vX.Y.Z` and publishes
+the GitHub Release. Before 1.0, `feat` and `!` bump the minor, `fix`/`perf` the patch. Never edit the version by hand.
+A subject without a prefix is invisible to release-please: fix it with a `BEGIN_COMMIT_OVERRIDE` block in the merged
+PR's body (CONTRIBUTING.md).
 
 ## Shared components and sizes (enforced by `ci/components.py`)
 
