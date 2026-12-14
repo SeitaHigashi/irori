@@ -101,7 +101,7 @@ Item {
     ],
     "Plugins": [],   // PluginList below the title
     "About": [
-      { t: "text", label: "Version", value: "irori 0.1.0" },
+      { t: "text", label: "Version", value: "irori " + Version.version },
       { t: "text", label: "Quickshell", value: root.qsVersion },
       { t: "text", label: "Config file", value: Config.path.replace(Quickshell.env("HOME"), "~") },
       { t: "text", label: "Host", value: host.text().trim() }
