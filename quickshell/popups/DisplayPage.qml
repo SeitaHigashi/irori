@@ -15,8 +15,6 @@ Column {
   Keys.onEscapePressed: root.back()
   onActiveChanged: if (active) { forceActiveFocus(); Display.refresh(); }
 
-  component Heading: Label { font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.66; color: Theme.fgDim }
-
   PageHeader {
     width: parent.width
     title: "Display"
@@ -24,7 +22,7 @@ Column {
     onBack: root.back()
   }
 
-  Heading { text: "MODE" }
+  SectionLabel { text: "MODE" }
   Column {
     width: parent.width
     spacing: 2
@@ -64,7 +62,7 @@ Column {
   }
 
   // Extend: one picker per external, the built-in in the middle and a slot on each side.
-  Heading { visible: Display.mode === "extend"; text: "ARRANGEMENT" }
+  SectionLabel { visible: Display.mode === "extend"; text: "ARRANGEMENT" }
   Repeater {
     model: Display.mode === "extend" ? Display.externals.filter(m => !m.disabled) : []
     Rectangle {
@@ -112,7 +110,7 @@ Column {
     }
   }
 
-  Heading { text: "DISPLAYS" }
+  SectionLabel { text: "DISPLAYS" }
   Column {
     width: parent.width
     spacing: 2

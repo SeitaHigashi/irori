@@ -56,7 +56,7 @@ Item {
 
   Repeater {
     model: 3
-    Label {
+    SectionLabel {
       required property int index
       x: index * (root.colW + root.gap)
       y: root.hintH
@@ -65,10 +65,6 @@ Item {
       bottomPadding: 4
       opacity: root.dragName && !root.allowed(root.dragName, root.groups[index]) ? 0.35 : 1
       text: root.titles[index]
-      font.pixelSize: 11
-      font.weight: Font.DemiBold
-      font.letterSpacing: 0.66
-      color: Theme.fgDim
     }
   }
 
@@ -109,7 +105,7 @@ Item {
         color: Theme.card
         border.color: Theme.accent
       }
-      Rectangle { visible: !row.dragging; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.ink(0.06) }
+      Divider { visible: !row.dragging; anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
 
       Icon {
         x: 2

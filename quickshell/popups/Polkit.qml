@@ -96,18 +96,8 @@ PanelWindow {
       Row {
         anchors.right: parent.right
         spacing: 8
-        Rectangle {
-          width: cancelLbl.implicitWidth + 28; height: 36; radius: 9
-          color: Theme.subtle
-          Label { id: cancelLbl; anchors.centerIn: parent; text: "Cancel"; font.pixelSize: 13 }
-          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.flow?.cancelAuthenticationRequest() }
-        }
-        Rectangle {
-          width: authLbl.implicitWidth + 32; height: 36; radius: 9
-          color: Theme.accent
-          Label { id: authLbl; anchors.centerIn: parent; text: "Authenticate"; font.pixelSize: 13; font.weight: Font.DemiBold; color: Theme.onAccent }
-          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.submit() }
-        }
+        PillButton { height: 36; radius: 9; pad: 28; fontSize: 13; text: "Cancel"; onClicked: win.flow?.cancelAuthenticationRequest() }
+        PillButton { height: 36; radius: 9; pad: 32; fontSize: 13; primary: true; text: "Authenticate"; onClicked: win.submit() }
       }
     }
   }

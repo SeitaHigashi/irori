@@ -52,14 +52,9 @@ Column {
   Keys.onEscapePressed: { if (BtAgent.prompt) BtAgent.cancel(); else root.back(); }
 
   // Short-lived notes on a row ("Couldn't pair"), by address.
-  property var notes: ({})
-  function note(addr, text) {
-    const n = Object.assign({}, notes);
-    if (text) n[addr] = text; else delete n[addr];
-    notes = n;
-    if (text) noteTimer.restart();
-  }
-  Timer { id: noteTimer; interval: 4000; onTriggered: root.notes = ({}) }
+  Notes { id: noteStore }
+  readonly property var notes: noteStore.map
+  function note(addr, text) { noteStore.set(addr, text); }
 
   // Devices we started pairing / connecting, by address, so their end can be told apart from a failure.
   property var pairing: ({})
@@ -111,43 +106,34 @@ Column {
     property alias text: lbl.text
     property bool busy: false
     spacing: 6
-    Label { id: lbl; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.66; color: Theme.fgDim }
+    SectionLabel { id: lbl }
     Spinner { visible: parent.busy; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
   }
 
-  Flickable {
+  ScrollColumn {
+    id: list
     visible: !!root.bt && Controls.btOn
     width: parent.width
-    height: Math.min(list.implicitHeight, 380)
-    contentHeight: list.implicitHeight
-    clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    interactive: contentHeight > height
+    maxHeight: 380
 
-    Column {
-      id: list
-      width: parent.width
-      spacing: 2
-
-      Heading { visible: root.shownMine.length > 0; text: "MY DEVICES"; bottomPadding: 4 }
-      Repeater {
-        model: root.shownMine
-        DeviceRow { mine: true }
-      }
-      Item { visible: root.shownMine.length > 0; width: 1; height: 8 }
-      Heading { text: "NEARBY"; busy: root.bt?.discovering ?? false; bottomPadding: 4 }
-      Label {
-        visible: root.shownNear.length === 0
-        x: 10
-        height: 30
-        text: "Searching…"
-        font.pixelSize: 12
-        color: Theme.fgDim
-      }
-      Repeater {
-        model: root.shownNear
-        DeviceRow { mine: false }
-      }
+    Heading { visible: root.shownMine.length > 0; text: "MY DEVICES"; bottomPadding: 4 }
+    Repeater {
+      model: root.shownMine
+      DeviceRow { mine: true }
+    }
+    Item { visible: root.shownMine.length > 0; width: 1; height: 8 }
+    Heading { text: "NEARBY"; busy: root.bt?.discovering ?? false; bottomPadding: 4 }
+    Label {
+      visible: root.shownNear.length === 0
+      x: 10
+      height: 30
+      text: "Searching…"
+      font.pixelSize: 12
+      color: Theme.fgDim
+    }
+    Repeater {
+      model: root.shownNear
+      DeviceRow { mine: false }
     }
   }
 
@@ -253,7 +239,7 @@ Column {
       width: parent.width - x - 10
       spacing: 10
       bottomPadding: 12
-      onVisibleChanged: if (visible && row.prompt?.kind === "pin") { pinInput.text = ""; pinInput.forceActiveFocus(); }
+      onVisibleChanged: if (visible && row.prompt?.kind === "pin") { pinInput.text = ""; pinInput.focusInput(); }
 
       Label {
         width: parent.width
@@ -276,26 +262,13 @@ Column {
         font.letterSpacing: 4
         color: Theme.fg
       }
-      Rectangle {
+      Field {
+        id: pinInput
         visible: row.prompt?.kind === "pin"
-        width: parent.width
-        height: 30
-        radius: 8
-        color: Theme.card
-        border.color: pinInput.activeFocus ? Theme.accent : Theme.ink(0.14)
-        TextInput {
-          id: pinInput
-          x: 8
-          width: parent.width - 16
-          anchors.verticalCenter: parent.verticalCenter
-          clip: true
-          maximumLength: 16
-          font.family: Theme.mono
-          font.pixelSize: 13
-          color: Theme.fg
-          onAccepted: if (text) BtAgent.answer(text)
-          Keys.onEscapePressed: BtAgent.cancel()
-        }
+        maximumLength: 16
+        fontSize: 13
+        onAccepted: if (text) BtAgent.answer(text)
+        onEscapePressed: BtAgent.cancel()
       }
       Row {
         anchors.right: parent.right

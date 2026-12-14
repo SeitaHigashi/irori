@@ -86,8 +86,16 @@ layerrule = match:namespace qs-bar, blur on
 layerrule = match:namespace qs-bar, ignore_alpha 0.1
 ```
 
-IPC targets: `launcher`, `clipboard`, `capture`, `settings` (for example `qs ipc call settings toggle`), and
-`plugins` (`toggle <id>/<panel>`, `rescan`).
+IPC (`qs ipc call <target> <function>`):
+
+| Target | Functions |
+|---|---|
+| `panel` | `toggle <name>`, `open <name>`, `close <name>` (`close ""` closes any open panel). Names: `launcher`, `clipboard`, `capture`, `settings`, `overview`, `control`, `calendar`, `media`, `notif`, `power`, `picker`, `rec`, or a plugin's `<id>/<panel>` |
+| `launcher`, `clipboard`, `capture`, `settings`, `overview` | `toggle` (short form of `panel toggle <name>` for keybinds) |
+| `hints`, `lowbattery` | `toggle`, `on`, `off` (`lowbattery status` prints `on` / `auto` / `off`) |
+| `leader` | `tap` (Super leader: islands, then a key starts the launcher, a second tap hint mode) |
+| `display` | `cycle`, `set <extend\|mirror\|external\|internal>`, `side <left\|right\|up\|down>`, `status` |
+| `plugins` | `toggle <id>/<panel>`, `rescan` |
 
 ## Settings
 

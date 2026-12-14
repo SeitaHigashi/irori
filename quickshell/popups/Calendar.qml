@@ -35,14 +35,8 @@ Popup {
   readonly property bool thisMonth: offset === 0
   readonly property color sunday: Theme.danger
 
-  component NavBtn: Rectangle {
-    property int code
-    signal clicked()
-    width: 30; height: 30; radius: 8
-    color: Theme.ink(0.05)
-    Icon { anchors.centerIn: parent; code: parent.code; font.pixelSize: 14 }
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
-  }
+  component NavBtn: IconButton { size: 30; color: Theme.ink(0.05) }
+
 
   Item {
     width: parent.width
@@ -115,7 +109,7 @@ Popup {
     }
   }
 
-  Rectangle { width: parent.width; height: 1; color: Theme.outline }
+  Divider {}
   Label { text: Qt.locale("en_US").toString(root.sel, "MMM d"); font.pixelSize: 12; font.weight: Font.DemiBold }
   Repeater {
     model: root.selEvents

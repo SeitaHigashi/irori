@@ -150,7 +150,7 @@ Popup {
     color: Theme.fgDim
   }
 
-  Rectangle { width: parent.width; height: 1; color: Theme.outline }
+  Divider {}
 
   Item {
     width: parent.width

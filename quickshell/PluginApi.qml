@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell.Hyprland
 import qs.state
 import qs.services
 
@@ -52,10 +51,10 @@ QtObject {
   // Panels by their plugin.json name (default: this element's `panel`), on this monitor.
   // Tiles and State have no monitor of their own: they use the focused one.
   function key(name) { return name ? pluginId + "/" + name : panel; }
-  function mon() { return monitor || (Hyprland.focusedMonitor?.name ?? ""); }
-  function togglePanel(name) { BarState.panelRequested(mon(), key(name)); }
-  function openPanel(name) { BarState.panelSet(mon(), key(name)); }
-  function closePanel() { BarState.panelSet(mon(), ""); }
+  function mon() { return monitor || BarState.focused(); }
+  function togglePanel(name) { BarState.panel(key(name), "toggle", mon()); }
+  function openPanel(name) { BarState.panel(key(name), "open", mon()); }
+  function closePanel() { BarState.panel("", "close", mon()); }
   // Keeps panel `name` open under its island while no other panel is, with the island in its short form,
   // until hold(name, false) (or the plugin goes off). Not over a fullscreen window. For things that
   // follow playback (lyrics); call it on state changes, never on a timer.

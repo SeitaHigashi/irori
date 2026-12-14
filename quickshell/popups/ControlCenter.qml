@@ -193,33 +193,10 @@ Popup {
       anchors.right: parent.right
       spacing: 6
       // Edit mode: Reset and Done; otherwise the pencil that starts it.
-      Rectangle {
-        visible: root.editing
-        width: resetLbl.implicitWidth + 16; height: 28; radius: 8
-        color: "transparent"
-        Label { id: resetLbl; anchors.centerIn: parent; text: "Reset"; font.pixelSize: 12; color: Theme.fgDim }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.reset() }
-      }
-      Rectangle {
-        visible: root.editing
-        width: doneLbl.implicitWidth + 24; height: 28; radius: 8
-        color: Theme.accent
-        Label { id: doneLbl; anchors.centerIn: parent; text: "Done"; font.pixelSize: 12; font.weight: Font.DemiBold; color: Theme.onAccent }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editing = false }
-      }
-      Rectangle {
-        visible: !root.editing
-        width: 28; height: 28; radius: 8
-        color: Theme.subtle
-        Icon { anchors.centerIn: parent; code: 0xF03EB; font.pixelSize: 14 }   // pencil
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editing = true }
-      }
-      Rectangle {
-        width: 28; height: 28; radius: 8
-        color: Theme.subtle
-        Icon { anchors.centerIn: parent; code: 0xF0493; font.pixelSize: 14 }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.settingsRequested() }
-      }
+      PillButton { visible: root.editing; height: 28; flat: true; pad: 16; text: "Reset"; onClicked: root.reset() }
+      PillButton { visible: root.editing; height: 28; primary: true; text: "Done"; onClicked: root.editing = false }
+      IconButton { visible: !root.editing; code: 0xF03EB; onClicked: root.editing = true }   // pencil
+      IconButton { code: 0xF0493; onClicked: root.settingsRequested() }                       // cog
     }
   }
 
@@ -311,7 +288,7 @@ Popup {
     visible: root.main && root.editing && hidden.length > 0
     width: parent.width
     spacing: 6
-    Label { text: "HIDDEN"; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.66; color: Theme.fgDim }
+    SectionLabel { text: "HIDDEN" }
     Flow {
       width: parent.width
       spacing: 6
@@ -380,10 +357,7 @@ Popup {
     Switch { anchors.right: parent.right; on: Config.s.visualizer; onToggled: Config.set("visualizer", !on) }
   }
 
-  Rectangle {
-    visible: root.main && !root.editing && ((Battery.present && Config.control("Battery")) || Config.control("Power profile"))
-    width: parent.width; height: 1; color: Theme.outline
-  }
+  Divider { visible: root.main && !root.editing && ((Battery.present && Config.control("Battery")) || Config.control("Power profile")) }
 
   Item {
     visible: root.main && !root.editing && Battery.present && Config.control("Battery")
@@ -393,44 +367,16 @@ Popup {
     Label { anchors.right: parent.right; text: Battery.eta; font.pixelSize: 12; color: Theme.ink(0.6) }
   }
 
-  Rectangle {
+  // power-profiles-daemon may lack Performance (the VM: placeholder driver).
+  Segmented {
+    readonly property var profiles: ({ Saver: PowerProfile.PowerSaver, Balanced: PowerProfile.Balanced, Performance: PowerProfile.Performance })
     visible: root.main && !root.editing && Config.control("Power profile")
-    width: parent.width
     height: 34
-    radius: 9
-    color: Theme.ink(0.05)
-    Row {
-      x: 3
-      y: 3
-      spacing: 4
-      Repeater {
-        model: [
-          { name: "Saver", profile: PowerProfile.PowerSaver },
-          { name: "Balanced", profile: PowerProfile.Balanced },
-          { name: "Performance", profile: PowerProfile.Performance }
-        ]
-        Rectangle {
-          required property var modelData
-          readonly property bool on: PowerProfiles.profile === modelData.profile
-          // power-profiles-daemon may lack Performance (the VM: placeholder driver).
-          readonly property bool avail: modelData.profile !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile
-          opacity: avail ? 1 : 0.4
-          width: (root.width - 2 * root.pad - 6 - 8) / 3
-          height: 28
-          radius: 7
-          color: on ? Theme.card : "transparent"
-          border.color: on ? Theme.ink(0.12) : "transparent"
-          Label {
-            anchors.centerIn: parent
-            text: parent.modelData.name
-            font.pixelSize: 11
-            font.weight: Font.Medium
-            color: parent.on ? Theme.fg : Theme.ink(0.6)
-          }
-          MouseArea { anchors.fill: parent; enabled: parent.avail; cursorShape: Qt.PointingHandCursor; onClicked: PowerProfiles.profile = parent.modelData.profile }
-        }
-      }
-    }
+    fontSize: 11
+    options: Object.keys(profiles)
+    value: options.find(n => profiles[n] === PowerProfiles.profile) ?? ""
+    enabledFor: n => n !== "Performance" || PowerProfiles.hasPerformanceProfile
+    onPicked: n => PowerProfiles.profile = profiles[n]
   }
 
   WifiPage {

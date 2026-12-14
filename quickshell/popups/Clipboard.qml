@@ -77,16 +77,14 @@ Popup {
         event.accepted = true;
       }
     }
-    Rectangle {
+    PillButton {
       anchors { right: parent.right; rightMargin: 7; verticalCenter: parent.verticalCenter }
-      width: clearLbl.implicitWidth + 20; height: 26; radius: 7
-      color: Theme.subtle
-      Label { id: clearLbl; anchors.centerIn: parent; text: "Clear"; font.pixelSize: 11 }
-      MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: { Quickshell.execDetached(["cliphist", "wipe"]); root.entries = []; }
-      }
+      height: 26
+      radius: 7
+      pad: 20
+      fontSize: 11
+      text: "Clear"
+      onClicked: { Quickshell.execDetached(["cliphist", "wipe"]); root.entries = []; }
     }
   }
 
