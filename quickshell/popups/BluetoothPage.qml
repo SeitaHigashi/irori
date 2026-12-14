@@ -167,6 +167,7 @@ Column {
     property bool wasConnecting: false
 
     HoverHandler { id: hover }
+    // allow-raw: list row
     MouseArea {
       width: parent.width
       height: row.mine ? 40 : 36

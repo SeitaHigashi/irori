@@ -328,6 +328,7 @@ PanelWindow {
       anchors.fill: parent
       visible: bar.catchOutside
       color: bar.popup === "settings" ? Qt.rgba(0, 0, 0, 0.12) : "transparent"
+      // allow-raw: outside-click layer behind the islands, not a control
       MouseArea { anchors.fill: parent; onClicked: bar.popup = "" }
     }
 

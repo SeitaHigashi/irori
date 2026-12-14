@@ -63,6 +63,7 @@ Island {
         text: Media.title
         font.weight: Font.Medium
         color: root.popup === "media" ? Theme.accent : Theme.fg
+        // allow-raw: track title in the island row opens the player
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("media") }
       }
       Label {
@@ -86,6 +87,7 @@ Island {
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.subtle
         Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: Theme.iconMd }
+        // allow-raw: media button in the island row
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.togglePlaying() }
       }
       Rectangle {
@@ -94,6 +96,7 @@ Island {
         anchors.verticalCenter: parent.verticalCenter
         color: "transparent"
         Icon { anchors.centerIn: parent; code: 0xF04AD; font.pixelSize: Theme.iconMd }
+        // allow-raw: media button in the island row
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.next() }
       }
       Rectangle {

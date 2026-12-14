@@ -56,6 +56,7 @@ Column {
           color: Theme.fgDim
         }
         Icon { visible: mrow.sel; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } code: 0xF012C; font.pixelSize: Theme.iconMd; color: Theme.accent }   // check
+        // allow-raw: list row
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Display.set(mrow.modelData.mode) }
       }
     }
@@ -104,6 +105,7 @@ Column {
               color: slot.sel ? Theme.onInk(0.8) : Theme.fgDim
             }
           }
+          // allow-raw: monitor slot in the arrangement
           MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (!slot.sel) Display.setSide(arr.modelData, slot.modelData.side) }
         }
       }

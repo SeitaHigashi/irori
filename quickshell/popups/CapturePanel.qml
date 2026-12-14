@@ -35,6 +35,7 @@ Popup {
     radius: 10
     color: root.isRec ? Theme.danger : Theme.accent
     Label { anchors.centerIn: parent; text: (root.isRec ? "Start recording · " : "Capture · ") + root.area; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: Theme.onAccent }
+    // allow-raw: 40px full-width action; no shared widget this size
     MouseArea {
       anchors.fill: parent
       cursorShape: Qt.PointingHandCursor

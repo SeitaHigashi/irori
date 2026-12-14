@@ -51,6 +51,7 @@ Item {
     text: "Reset"
     font.pixelSize: Theme.textSm
     color: resetArea.containsMouse ? Theme.fg : Theme.fgDim
+    // allow-raw: text-only link label
     MouseArea { id: resetArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Config.resetIslands() }
   }
 
@@ -114,6 +115,7 @@ Item {
         font.pixelSize: row.locked ? Theme.iconSm : Theme.iconLg
         color: Theme.fgDim
       }
+      // allow-raw: drag handle
       MouseArea {
         id: grip
         width: 22

@@ -26,6 +26,7 @@ Grid {
       required property var modelData
       width: 16; height: 16
       IconImage { anchors.fill: parent; source: it.modelData.icon }
+      // allow-raw: tray icon: left / right click
       MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -44,6 +45,7 @@ Grid {
     color: chevHover.hovered ? Theme.subtle : "transparent"
     Icon { anchors.centerIn: parent; code: root.expanded ? 0xF0143 : 0xF0140; font.pixelSize: Theme.iconSm }
     HoverHandler { id: chevHover }
+    // allow-raw: 18px hover-only chevron; no shared widget this size
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.expanded = !root.expanded }
   }
 }

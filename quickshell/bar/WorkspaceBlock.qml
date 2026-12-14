@@ -93,6 +93,7 @@ Island {
             font.weight: Font.DemiBold
             color: parent.modelData.active ? Theme.onAccent : parent.modelData.used ? Theme.fg : Theme.fgDim
           }
+          // allow-raw: workspace dot in the island row
           MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor

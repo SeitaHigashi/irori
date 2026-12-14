@@ -103,6 +103,7 @@ Popup {
           font.pixelSize: Theme.textSm
           color: Theme.fg
         }
+        // allow-raw: wallpaper thumbnail
         MouseArea {
           anchors.fill: parent
           cursorShape: Qt.PointingHandCursor
@@ -200,6 +201,7 @@ Popup {
           color: on ? root.seed : "transparent"
           border.color: on ? root.seed : Theme.ink(0.2)
           Label { id: chip; anchors.centerIn: parent; text: parent.modelData; font.pixelSize: Theme.textMd; color: parent.on ? Theme.onAccent : Theme.fg }
+          // allow-raw: Apply to chip; no shared chip yet
           MouseArea {
             anchors.fill: parent
             enabled: parent.modelData !== "Shell"

@@ -59,6 +59,7 @@ Popup {
     radius: 9
     color: Theme.ink(0.05)
     Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0349; font.pixelSize: Theme.iconLg; color: Theme.fgDim }
+    // allow-raw: launcher-style search line with icon and list keys, not a card field
     TextInput {
       id: input
       x: 38
@@ -120,6 +121,7 @@ Popup {
         font.pixelSize: Theme.textMd
         color: row.on ? Theme.onAccent : Theme.fg
       }
+      // allow-raw: list row
       MouseArea {
         anchors.fill: parent
         hoverEnabled: true

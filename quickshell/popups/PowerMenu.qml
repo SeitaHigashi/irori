@@ -98,6 +98,7 @@ Popup {
         font.pixelSize: Theme.textSm
         color: row.on ? Theme.onInk(0.8) : Theme.ink(0.5)
       }
+      // allow-raw: list row
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.press(row.modelData) }
     }
   }

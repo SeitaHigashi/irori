@@ -139,6 +139,7 @@ Popup {
     radius: 9
     color: Theme.ink(0.05)
     Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0349; font.pixelSize: Theme.iconLg; color: Theme.fgDim }
+    // allow-raw: launcher search line with icon and list keys, not a card field
     TextInput {
       id: input
       x: 38
@@ -222,6 +223,7 @@ Popup {
           font.pixelSize: Theme.textSm
           color: rowItem.on ? Theme.onInk(0.8) : Theme.fgDim
         }
+        // allow-raw: list row
         MouseArea {
           anchors.fill: parent
           cursorShape: Qt.PointingHandCursor

@@ -114,6 +114,7 @@ Popup {
       Label { text: tile.label; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; color: tile.lit ? Theme.onAccent : Theme.fg }
       Label { width: parent.width; elide: Text.ElideRight; text: tile.sub; font.pixelSize: Theme.textSm; color: tile.lit ? Theme.onInk(0.8) : Theme.fgDim }
     }
+    // allow-raw: tile body
     MouseArea {
       width: parent.width - (tile.chevron ? 28 : 0)
       height: parent.height
@@ -128,6 +129,7 @@ Popup {
       height: parent.height
       Rectangle { width: 1; height: parent.height - 16; y: 8; color: tile.lit ? Theme.onInk(0.25) : Theme.ink(0.1) }
       Icon { anchors.centerIn: parent; code: 0xF0142; font.pixelSize: Theme.iconLg; color: tile.lit ? Theme.onAccent : Theme.fg }   // chevron-right
+      // allow-raw: tile chevron
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.moreClicked() }
     }
     // Minus badge: hides the tile (edit mode only).
@@ -140,6 +142,7 @@ Popup {
       color: Theme.card
       border.color: Theme.ink(0.14)
       Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: Theme.iconSm }   // minus
+      // allow-raw: tile minus badge (edit mode)
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.hideClicked() }
     }
   }
@@ -172,6 +175,7 @@ Popup {
         color: Theme.ink(0.1)
         Rectangle { width: parent.width * Math.min(1, slider.value / 100); height: parent.height; radius: 3; color: Theme.accent }
       }
+      // allow-raw: slider track, press and drag
       MouseArea {
         x: track.x
         width: track.width
@@ -251,6 +255,7 @@ Popup {
         onMoreClicked: root.page = d.page
         onHideClicked: Config.setControl(modelData, false)
 
+        // allow-raw: tile drag in edit mode
         MouseArea {
           id: dragArea
           anchors.fill: parent
@@ -307,6 +312,7 @@ Popup {
             Icon { code: 0xF0415; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }   // plus
             Label { text: Plugins.label(chip.modelData); font.pixelSize: Theme.textMd; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
           }
+          // allow-raw: dashed add-tile chip (edit mode)
           MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
