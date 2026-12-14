@@ -158,11 +158,12 @@ Singleton {
   // Hyprland 0.57 with a Lua config has no `keyword`: there a rule is `hl.monitor{...}` through
   // `hyprctl eval`. hl.monitor merges into the output's earlier rule, so every field is spelled out
   // (mirror "" ends a mirror). Older Hyprland (hyprlang config) answers eval with an error.
-  property bool lua: false
+  readonly property bool lua: Hypr.lua || evalOk
+  property bool evalOk: false   // for a Quickshell without Hyprland.usingLua
   Process {
     running: true
     command: ["hyprctl", "eval", "return 1"]
-    stdout: StdioCollector { onStreamFinished: root.lua = text.trim() === "ok" }
+    stdout: StdioCollector { onStreamFinished: root.evalOk = text.trim() === "ok" }
   }
   function keyword(r) {
     return "keyword monitor " + (r.disabled ? `${r.output},disable`
