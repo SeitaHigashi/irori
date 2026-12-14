@@ -38,6 +38,15 @@ Lint: `nix run .#qmllint` from the repo root (`ci/components.py`, then `ci/qmlli
 qmldirs in a temp dir); CI runs it on pushes / PRs touching `quickshell/` and fails on qmllint syntax errors and on any
 components violation (qmllint warnings become annotations). `python3 ci/components.py` alone runs in a second.
 
+## Versioning (release-please)
+
+Commit subjects follow Conventional Commits (`feat(display): ...`, `fix: ...`, `perf:`, `refactor:`, `docs:`, `chore:`;
+a breaking change = `!` or a `BREAKING CHANGE:` footer). On a squash merge the PR title is the commit, so give it the prefix
+too (the rest of the title may stay Japanese). `.github/workflows/release.yml` keeps a release PR open from them; merging it
+bumps `quickshell/Version.qml` (Settings > About), `.release-please-manifest.json` (flake `lib.version`) and `CHANGELOG.md`,
+tags `vX.Y.Z` and publishes the GitHub Release. Before 1.0, `feat` bumps the minor and `fix` the patch. Never edit the
+version by hand. Subjects without a prefix are left out of the changelog.
+
 ## Shared components and sizes (enforced by `ci/components.py`)
 
 - No raw `MouseArea` outside the shared widgets in `popups/` (list below): use `PillButton`, `TextButton`, `IconButton`,

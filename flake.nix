@@ -19,8 +19,10 @@
         [ "$(jq -r .id $out/plugin.json)" = ${pkgs.lib.escapeShellArg id} ] \
           || { echo "plugin.json: id is not ${id}" >&2; exit 1; }
       '';
+      # irori's version (vX.Y.Z tags; release-please bumps the manifest with quickshell/Version.qml).
+      version = (builtins.fromJSON (builtins.readFile ./.release-please-manifest.json)).".";
     in {
-      lib = { inherit mkPlugin; };
+      lib = { inherit mkPlugin version; };
       # home-manager: programs.irori.plugins = [ ... ];  (Nix installs them; Settings > Plugins turns them on)
       homeManagerModules.default = import ./nix/hm-module.nix;
       packages.x86_64-linux.plugin-pomodoro = mkPlugin { inherit pkgs; id = "pomodoro"; src = ./examples/plugins/pomodoro; };
