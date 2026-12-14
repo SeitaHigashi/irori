@@ -39,12 +39,16 @@ release-please (`.github/workflows/release.yml`) reads those prefixes on `main` 
 `chore(main): release X.Y.Z` PR open. Merging it bumps `quickshell/Version.qml`, `.release-please-manifest.json` and
 `CHANGELOG.md`, tags `vX.Y.Z` and publishes the GitHub Release. Never edit the version by hand.
 
-A commit that landed without a prefix can be corrected after the fact: add to the body of its merged PR
+A commit that landed without a prefix can be corrected after the fact: put a block like this in the body of its
+merged PR, with a blank line between entries, and run the release workflow again (Actions > release > Run workflow):
 
 ```
 BEGIN_COMMIT_OVERRIDE
 feat(scope): what it should have said
+
+fix: another change in the same PR
 END_COMMIT_OVERRIDE
 ```
 
-and re-run the release workflow (one line per change; several lines are fine).
+The block replaces that PR's commit messages entirely. Don't write the marker word anywhere else in the body (not even
+in prose or code spans before the block): release-please takes the text after its first occurrence.
