@@ -47,14 +47,9 @@ Column {
   property string pwFor: ""
   property string pwError: ""
   // Short-lived notes on a row ("Couldn't connect"), by network name.
-  property var notes: ({})
-  function note(name, text) {
-    const n = Object.assign({}, notes);
-    if (text) n[name] = text; else delete n[name];
-    notes = n;
-    if (text) noteTimer.restart();
-  }
-  Timer { id: noteTimer; interval: 4000; onTriggered: root.notes = ({}) }
+  Notes { id: noteStore }
+  readonly property var notes: noteStore.map
+  function note(name, text) { noteStore.set(name, text); }
 
   function isPsk(n) {
     const s = n.security;
@@ -109,177 +104,156 @@ Column {
     color: Theme.fgDim
   }
 
-  Flickable {
+  ScrollColumn {
+    id: list
     visible: Controls.wifiOn && root.shown.length > 0
     width: parent.width
-    height: Math.min(list.implicitHeight, 360)
-    contentHeight: list.implicitHeight
-    clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    interactive: contentHeight > height
+    maxHeight: 360
 
-    Column {
-      id: list
-      width: parent.width
-      spacing: 2
+    Repeater {
+      model: root.shown
+      Rectangle {
+        id: row
+        required property var modelData
+        readonly property var n: modelData
+        readonly property bool pw: root.pwFor === n.name
+        readonly property bool busy: n.stateChanging
+        readonly property bool ent: root.isEnterprise(n)
+        readonly property int bars: Math.max(1, Math.ceil(n.signalStrength * 4))
+        property bool connecting: false
+        width: list.width
+        height: 36 + (pw ? pwBox.height : 0)
+        radius: 9
+        color: pw || hover.hovered ? Theme.ink(0.04) : "transparent"
 
-      Repeater {
-        model: root.shown
-        Rectangle {
-          id: row
-          required property var modelData
-          readonly property var n: modelData
-          readonly property bool pw: root.pwFor === n.name
-          readonly property bool busy: n.stateChanging
-          readonly property bool ent: root.isEnterprise(n)
-          readonly property int bars: Math.max(1, Math.ceil(n.signalStrength * 4))
-          property bool connecting: false
-          width: list.width
-          height: 36 + (pw ? pwBox.height : 0)
-          radius: 9
-          color: pw || hover.hovered ? Theme.ink(0.04) : "transparent"
-
-          Connections {
-            target: row.n
-            // Wrong or missing password: (re)open the password row with the error.
-            function onConnectionFailed(reason) {
-              if (reason === QsNet.ConnectionFailReason.NoSecrets && root.isPsk(row.n)) {
-                root.note(row.n.name, "");
-                root.pwError = root.pwFor === row.n.name ? "Wrong password" : "";
-                root.pwFor = row.n.name;
-              } else {
-                root.failed(row.n);
-              }
-            }
-            function onConnectedChanged() { if (row.n.connected && root.pwFor === row.n.name) root.pwFor = ""; }
-            // An attempt that ends unconnected without a reason (e.g. no DHCP answer) is a failure too.
-            function onStateChanged() {
-              if (row.n.state === QsNet.ConnectionState.Connecting) row.connecting = true;
-              else if (row.connecting && !row.n.stateChanging) {
-                row.connecting = false;
-                if (!row.n.connected) Qt.callLater(root.failed, row.n);
-              }
+        Connections {
+          target: row.n
+          // Wrong or missing password: (re)open the password row with the error.
+          function onConnectionFailed(reason) {
+            if (reason === QsNet.ConnectionFailReason.NoSecrets && root.isPsk(row.n)) {
+              root.note(row.n.name, "");
+              root.pwError = root.pwFor === row.n.name ? "Wrong password" : "";
+              root.pwFor = row.n.name;
+            } else {
+              root.failed(row.n);
             }
           }
-
-          HoverHandler { id: hover }
-          MouseArea {
-            width: parent.width
-            height: 36
-            cursorShape: row.ent || row.n.connected ? Qt.ArrowCursor : Qt.PointingHandCursor
-            onClicked: root.choose(row.n)
-          }
-
-          Item {
-            width: parent.width
-            height: 36
-            Icon {
-              x: 10
-              anchors.verticalCenter: parent.verticalCenter
-              code: [0xF091F, 0xF0922, 0xF0925, 0xF0928][row.bars - 1]   // wifi-strength-1..4
-              font.pixelSize: 15
-            }
-            Label {
-              x: 36
-              width: parent.width - x - right.width - 16
-              anchors.verticalCenter: parent.verticalCenter
-              elide: Text.ElideRight
-              text: row.n.name
-              font.pixelSize: 12
-              font.weight: row.n.connected ? Font.DemiBold : Font.Normal
-            }
-            Row {
-              id: right
-              anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-              spacing: 8
-              Spinner { visible: row.busy; anchors.verticalCenter: parent.verticalCenter }
-              // Hover actions: Disconnect on the connected network, Forget on saved ones.
-              TextButton {
-                visible: hover.hovered && !row.busy && row.n.connected
-                text: "Disconnect"
-                onClicked: row.n.disconnect()
-              }
-              TextButton {
-                visible: hover.hovered && !row.busy && row.n.known
-                text: "Forget"
-                onClicked: { if (root.pwFor === row.n.name) root.pwFor = ""; row.n.forget(); }
-              }
-              Label {
-                readonly property string t: root.notes[row.n.name]
-                  ?? (row.busy ? (row.n.connected ? "Disconnecting…" : "Connecting…")
-                  : hover.hovered && (row.n.connected || row.n.known) ? ""
-                  : row.n.connected ? "Connected" : row.ent ? "Enterprise" : row.n.known ? "Saved" : "")
-                visible: t !== ""
-                anchors.verticalCenter: parent.verticalCenter
-                text: t
-                font.pixelSize: 11
-                color: root.notes[row.n.name] ? Theme.danger : row.n.connected && !row.busy ? Theme.accent : Theme.fgDim
-              }
-              Icon {
-                visible: !root.isOpen(row.n)
-                anchors.verticalCenter: parent.verticalCenter
-                code: 0xF033E   // lock
-                font.pixelSize: 12
-                color: Theme.fgDim
-              }
+          function onConnectedChanged() { if (row.n.connected && root.pwFor === row.n.name) root.pwFor = ""; }
+          // An attempt that ends unconnected without a reason (e.g. no DHCP answer) is a failure too.
+          function onStateChanged() {
+            if (row.n.state === QsNet.ConnectionState.Connecting) row.connecting = true;
+            else if (row.connecting && !row.n.stateChanging) {
+              row.connecting = false;
+              if (!row.n.connected) Qt.callLater(root.failed, row.n);
             }
           }
+        }
 
-          // Password row: Enter connects, Esc closes it (then Esc goes back a page).
-          Column {
-            id: pwBox
-            visible: row.pw
+        HoverHandler { id: hover }
+        MouseArea {
+          width: parent.width
+          height: 36
+          cursorShape: row.ent || row.n.connected ? Qt.ArrowCursor : Qt.PointingHandCursor
+          onClicked: root.choose(row.n)
+        }
+
+        Item {
+          width: parent.width
+          height: 36
+          Icon {
+            x: 10
+            anchors.verticalCenter: parent.verticalCenter
+            code: [0xF091F, 0xF0922, 0xF0925, 0xF0928][row.bars - 1]   // wifi-strength-1..4
+            font.pixelSize: 15
+          }
+          Label {
             x: 36
-            y: 36
-            width: parent.width - x - 10
+            width: parent.width - x - right.width - 16
+            anchors.verticalCenter: parent.verticalCenter
+            elide: Text.ElideRight
+            text: row.n.name
+            font.pixelSize: 12
+            font.weight: row.n.connected ? Font.DemiBold : Font.Normal
+          }
+          Row {
+            id: right
+            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
             spacing: 8
-            bottomPadding: 10
-            onVisibleChanged: if (visible) { pwInput.text = ""; pwInput.forceActiveFocus(); }
-
-            Rectangle {
-              width: parent.width
-              height: 30
-              radius: 8
-              color: Theme.card
-              border.color: root.pwError ? Theme.danger : pwInput.activeFocus ? Theme.accent : Theme.ink(0.14)
-              TextInput {
-                id: pwInput
-                x: 8
-                width: parent.width - 16 - showBtn.width - 6
-                anchors.verticalCenter: parent.verticalCenter
-                clip: true
-                echoMode: showBtn.shown ? TextInput.Normal : TextInput.Password
-                font.family: Theme.mono
-                font.pixelSize: 12
-                color: Theme.fg
-                onAccepted: root.submit(row.n, text)
-                Keys.onEscapePressed: root.pwFor = ""
-              }
-              TextButton {
-                id: showBtn
-                property bool shown: false
-                anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
-                text: shown ? "Hide" : "Show"
-                onClicked: shown = !shown
-              }
+            Spinner { visible: row.busy; anchors.verticalCenter: parent.verticalCenter }
+            // Hover actions: Disconnect on the connected network, Forget on saved ones.
+            TextButton {
+              visible: hover.hovered && !row.busy && row.n.connected
+              text: "Disconnect"
+              onClicked: row.n.disconnect()
+            }
+            TextButton {
+              visible: hover.hovered && !row.busy && row.n.known
+              text: "Forget"
+              onClicked: { if (root.pwFor === row.n.name) root.pwFor = ""; row.n.forget(); }
             }
             Label {
-              visible: root.pwError !== ""
-              text: root.pwError
+              readonly property string t: root.notes[row.n.name]
+                ?? (row.busy ? (row.n.connected ? "Disconnecting…" : "Connecting…")
+                : hover.hovered && (row.n.connected || row.n.known) ? ""
+                : row.n.connected ? "Connected" : row.ent ? "Enterprise" : row.n.known ? "Saved" : "")
+              visible: t !== ""
+              anchors.verticalCenter: parent.verticalCenter
+              text: t
               font.pixelSize: 11
-              color: Theme.danger
+              color: root.notes[row.n.name] ? Theme.danger : row.n.connected && !row.busy ? Theme.accent : Theme.fgDim
             }
-            Row {
-              anchors.right: parent.right
-              spacing: 6
-              TextButton { height: 26; text: "Cancel"; onClicked: root.pwFor = "" }
-              TextButton {
-                height: 26
-                text: "Connect"
-                filled: true
-                enabled: pwInput.text.length >= 8 && !row.busy
-                onClicked: root.submit(row.n, pwInput.text)
-              }
+            Icon {
+              visible: !root.isOpen(row.n)
+              anchors.verticalCenter: parent.verticalCenter
+              code: 0xF033E   // lock
+              font.pixelSize: 12
+              color: Theme.fgDim
+            }
+          }
+        }
+
+        // Password row: Enter connects, Esc closes it (then Esc goes back a page).
+        Column {
+          id: pwBox
+          visible: row.pw
+          x: 36
+          y: 36
+          width: parent.width - x - 10
+          spacing: 8
+          bottomPadding: 10
+          onVisibleChanged: if (visible) { pwInput.text = ""; pwInput.focusInput(); }
+
+          Field {
+            id: pwInput
+            error: root.pwError !== ""
+            rightInset: showBtn.width + 6
+            echoMode: showBtn.shown ? TextInput.Normal : TextInput.Password
+            onAccepted: root.submit(row.n, text)
+            onEscapePressed: root.pwFor = ""
+            TextButton {
+              id: showBtn
+              property bool shown: false
+              anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
+              text: shown ? "Hide" : "Show"
+              onClicked: shown = !shown
+            }
+          }
+          Label {
+            visible: root.pwError !== ""
+            text: root.pwError
+            font.pixelSize: 11
+            color: Theme.danger
+          }
+          Row {
+            anchors.right: parent.right
+            spacing: 6
+            TextButton { height: 26; text: "Cancel"; onClicked: root.pwFor = "" }
+            TextButton {
+              height: 26
+              text: "Connect"
+              filled: true
+              enabled: pwInput.text.length >= 8 && !row.busy
+              onClicked: root.submit(row.n, pwInput.text)
             }
           }
         }

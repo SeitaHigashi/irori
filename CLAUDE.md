@@ -46,6 +46,11 @@ The bar follows the design doc https://claude.ai/artifact/Rq3sPihacsUWLrFUq2jdNE
 https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config.qml` (settings), `state/BarState.qml` (Peek bus),
 `services/` (singletons), `bar/` (windows + islands), `popups/` (panels an island shows below its row).
 
+- Shared panel widgets live in `popups/`: `PillButton` (labelled), `TextButton` (small row action), `IconButton`,
+  `Field` (text field), `Switch`, `Toggle`, `Segmented`, `SectionLabel` (small caps heading), `Divider`,
+  `ScrollColumn`, `Notes`, `PageHeader`, `Spinner`. Use them instead of a new Rectangle + MouseArea.
+- IPC: `state/BarState.qml` holds the panel / hint / leader targets (`panel toggle|open|close <name>`; the per-panel
+  `toggle` targets stay for keybinds); modes use `toggle|on|off|status`. Table in README.
 - QML property names starting with `on` + capital (`onSurface`) are parsed as signal handlers: use `fg`/`fgDim`.
 - `Quickshell.Networking` exports a `Network` type that shadows `services/Network`; import it `as QsNet`.
 - swww is packaged as `awww` / `awww-daemon` (renamed upstream).

@@ -103,7 +103,7 @@ Popup {
     }
   }
 
-  Rectangle { visible: Media.players.length > 1; width: parent.width; height: 1; color: Theme.outline }
+  Divider { visible: Media.players.length > 1 }
   Item {
     visible: Media.players.length > 1
     width: parent.width

@@ -272,11 +272,13 @@ PanelWindow {
   Connections {
     target: BarState
     function onPeekRequested(monitor, block) { if (monitor === bar.monitor?.name) bar.peek(block); }
-    function onPanelRequested(monitor, name) {
-      if (monitor !== bar.monitor?.name) return;
-      if (!bar.panels[name]) return;
-      if (bar.popup === name || bar.deferred === name) { bar.cancelDeferred(); bar.popup = ""; return; }
-      bar.openFromRemote(name);
+    // toggle / open / close (BarState.panel): a closed or unknown name is left alone by close.
+    function onPanelRequested(monitor, name, mode) {
+      if (monitor !== bar.monitor?.name || (name ? !bar.panels[name] : mode !== "close")) return;
+      const isOpen = name ? bar.popup === name || bar.deferred === name : !!(bar.popup || bar.deferred);
+      if (mode === "close" || (mode === "toggle" && isOpen)) {
+        if (isOpen) { bar.cancelDeferred(); bar.popup = ""; }
+      } else bar.openFromRemote(name);
     }
     function onLeaderRequested(monitor) {
       if (monitor !== bar.monitor?.name) return;
@@ -288,11 +290,6 @@ PanelWindow {
     function onHintsRequested(monitor, mode) {
       if (monitor !== bar.monitor?.name) return;
       bar.hinting = mode === "toggle" ? !bar.hinting : mode === "on";
-    }
-    function onPanelSet(monitor, name) {
-      if (monitor !== bar.monitor?.name || (name && !bar.panels[name])) return;
-      if (!name) { bar.cancelDeferred(); bar.popup = ""; return; }
-      bar.openFromRemote(name);
     }
   }
 
