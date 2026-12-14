@@ -1,14 +1,22 @@
-{ pkgs, ... }:
+{ pkgs, hyprland, ... }:
 {
   system.stateVersion = "26.05";
   networking.hostName = "qs-dev";
   time.timeZone = "Asia/Tokyo";
 
-  programs.hyprland.enable = true;
+  # Hyprland 0.57 from its flake (nixpkgs is behind), with the mesa of the nixpkgs it was built
+  # against, as on the laptops (dotfiles nixos/shared/hyprland-irori.nix).
+  programs.hyprland = {
+    enable = true;
+    package = hyprland.packages.x86_64-linux.hyprland;
+    portalPackage = hyprland.packages.x86_64-linux.xdg-desktop-portal-hyprland;
+  };
+  hardware.graphics.package = hyprland.inputs.nixpkgs.legacyPackages.x86_64-linux.mesa;
+  # Quickshell 0.3.2 like the laptops (workspace addresses, which Hyprland 0.57 reports); ours has 0.3.0.
   hardware.graphics.enable = true;
   programs.ydotool.enable = true;
   programs.hyprlock.enable = true;   # power menu "lock" (also sets up its PAM service)
-  environment.systemPackages = with pkgs; [ quickshell wayvnc grim slurp wtype jq foot swww matugen
+  environment.systemPackages = with pkgs; [ hyprland.inputs.nixpkgs.legacyPackages.x86_64-linux.quickshell wayvnc grim slurp wtype jq foot swww matugen
     hyprsunset brightnessctl   # Control Center: night light, brightness
     cliphist wl-clipboard wf-recorder libnotify   # clipboard history, capture, notify-send
     curl libsecret             # Notion calendar sync (secret-tool for the token)
@@ -108,7 +116,7 @@
   security.polkit.enable = true;   # Quickshell is the agent (popups/Polkit.qml)
   # IME indicator in the right island reads fcitx5-remote.
   i18n.inputMethod = { enable = true; type = "fcitx5"; fcitx5.addons = [ pkgs.fcitx5-mozc ]; };   # no adapter in the VM; the tile shows "No adapter"
-  environment.etc."hypr/hyprland.conf".source = ./hyprland.conf;
+  environment.etc."hypr/hyprland.lua".source = ./hyprland.lua;
 
   # uid 1000 = host seita, so the 9p-shared quickshell dir is writable from both sides.
   users.users.dev = {
@@ -133,7 +141,7 @@
 
   services.greetd = {
     enable = true;
-    settings.default_session = { command = "Hyprland --config /etc/hypr/hyprland.conf"; user = "dev"; };
+    settings.default_session = { command = "Hyprland --config /etc/hypr/hyprland.lua"; user = "dev"; };
   };
   networking.firewall.allowedTCPPorts = [ 22 5900 ];
 

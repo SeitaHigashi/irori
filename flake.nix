@@ -3,8 +3,12 @@
 
   # Same nixpkgs rev as the host flake so the VM closure reuses the host store.
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/1f607aa79b6356ed45d3cd3c8079c196e79efa2c";
+  # The dev VM runs the Hyprland the laptops run (0.57, Lua config only); irori needs 0.57+.
+  # Its own nixpkgs (not ours) so hyprland.cachix.org has the build. Users of the flake can
+  # point it at theirs: inputs.irori.inputs.hyprland.follows = "hyprland".
+  inputs.hyprland.url = "github:hyprwm/Hyprland/v0.57.0";
 
-  outputs = { nixpkgs, ... }:
+  outputs = { nixpkgs, hyprland, ... }:
     let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       qmlDir = pkgs.qt6.qtbase.qtQmlPrefix;
@@ -27,6 +31,7 @@
 
       nixosConfigurations.qs-dev = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
+        specialArgs = { inherit hyprland; };
         modules = [ ./qs-dev.nix ];
       };
 

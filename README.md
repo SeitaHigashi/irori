@@ -57,7 +57,7 @@ They are drawn in translucent white, with an accent color taken from the wallpap
 
 ## Requirements
 
-- Hyprland and Quickshell
+- Hyprland 0.57+ (Lua config) and Quickshell 0.3+
 - Tools used by individual features: `awww` (formerly swww), `matugen`, `cava`, `cliphist`, `wl-clipboard`,
   `grim`, `slurp`, `wf-recorder`, `hyprsunset`, `brightnessctl`, `hyprlock`, `libnotify`, `jq`, `curl`, `libsecret`
 - Fonts: Inter, JetBrains Mono Nerd Font
@@ -67,23 +67,27 @@ See [`qs-dev.nix`](qs-dev.nix) for the full set installed in the dev VM.
 
 ## Usage
 
-Put (or symlink) `quickshell/` at `~/.config/quickshell` and start it from Hyprland:
+Put (or symlink) `quickshell/` at `~/.config/quickshell` and start it from Hyprland. irori needs
+Hyprland 0.57 or newer with the Lua config (`hyprland.lua`); the older hyprlang config is not supported.
 
-```conf
-exec-once = qs
-exec-once = awww-daemon
-exec-once = wl-paste --watch cliphist store
+```lua
+hl.on("hyprland.start", function()
+    hl.exec_cmd("qs")
+    hl.exec_cmd("awww-daemon")
+    hl.exec_cmd("wl-paste --watch cliphist store")
+end)
 
-bindr = SUPER, SUPER_L, exec, qs ipc call launcher toggle
-bind  = SUPER, V,       exec, qs ipc call clipboard toggle
-bind  = , Print,        exec, qs ipc call capture toggle
+local function qs(call) return hl.dsp.exec_cmd("qs ipc call " .. call) end
+hl.bind("SUPER + SUPER_L", qs("launcher toggle"), { release = true })
+hl.bind("SUPER + V", qs("clipboard toggle"))
+hl.bind("Print", qs("capture toggle"))
+hl.bind("XF86Display", qs("display cycle"))
 ```
 
 Blur behind the islands is set on the layer namespace `qs-bar`:
 
-```conf
-layerrule = match:namespace qs-bar, blur on
-layerrule = match:namespace qs-bar, ignore_alpha 0.1
+```lua
+hl.layer_rule({ match = { namespace = "qs-bar" }, blur = true, ignore_alpha = 0.1 })
 ```
 
 IPC (`qs ipc call <target> <function>`):
@@ -190,7 +194,7 @@ quickshell/          the shell
   popups/            panels that open below an island
   matugen/templates/ theme sync templates
 qs-dev.nix           dev VM (guest NixOS config)
-hyprland.conf        Hyprland config for the dev VM (mod = ALT)
+hyprland.lua         Hyprland config for the dev VM (Lua, 0.57; mod = ALT)
 flake.nix            nixosConfigurations.qs-dev, homeManagerModules.default, lib.mkPlugin
 nix/hm-module.nix    programs.irori.plugins
 examples/plugins/    sample plugins

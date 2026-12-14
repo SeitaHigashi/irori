@@ -108,13 +108,17 @@ Singleton {
       restore: `brightnessctl -q -d "\${1%,*}" set "\${1#*,}"`
     },
     hypr: {
+      // Saves "<animations> <blur> <shadow>" as true / false ("-" = unknown, left alone on restore).
       apply: `for o in animations:enabled decoration:blur:enabled decoration:shadow:enabled; do
-          printf 'keyword %s %s;' "$o" "$(hyprctl -j getoption "$o" | jq '.int // (.bool | if . == null then null elif . then 1 else 0 end)')"; done; echo
-        if lua; then hyprctl eval 'hl.config({ animations = { enabled = false }, decoration = { blur = { enabled = false }, shadow = { enabled = false } } })'
-        else hyprctl --batch 'keyword animations:enabled 0; keyword decoration:blur:enabled 0; keyword decoration:shadow:enabled 0'; fi >/dev/null`,
-      // $1 is "keyword <option> <0|1>;…" (the hyprlang batch); Lua takes the same as one hl.config table.
-      restore: `if lua; then hyprctl eval "hl.config({ $(printf %s "$1" | sed -E 's/keyword ([^ ;]+) ([^;]*);/["\\1"] = \\2, /g' | tr : .) })"
-        else hyprctl --batch "$1"; fi >/dev/null`
+          printf '%s ' "$(hyprctl -j getoption "$o" | jq -r '.int // .bool | if . == null then "-" elif . == true or . == 1 then "true" else "false" end')"; done; echo
+        hyprctl eval 'hl.config({ animations = { enabled = false }, decoration = { blur = { enabled = false }, shadow = { enabled = false } } })' >/dev/null`,
+      // Also takes the "keyword <option> <0|1>;…" a pre-0.57 irori saved: keep only the values.
+      restore: `set -- $(printf %s "$1" | sed -E 's/keyword [^ ]+ //g; s/;/ /g; s/\\b1\\b/true/g; s/\\b0\\b/false/g')
+        t=""; [ "$1" = true ] || [ "$1" = false ] && t="$t animations = { enabled = $1 },"
+        d=""; [ "$2" = true ] || [ "$2" = false ] && d="$d blur = { enabled = $2 },"
+        [ "$3" = true ] || [ "$3" = false ] && d="$d shadow = { enabled = $3 },"
+        [ -n "$d" ] && t="$t decoration = {$d },"
+        [ -n "$t" ] && hyprctl eval "hl.config({$t })" >/dev/null; exit 0`
     },
     hz: {
       apply: `m=$(hyprctl -j monitors | jq -r 'first(.[] | select(.name | startswith("eDP"))) | select(.refreshRate > 61)
@@ -124,14 +128,11 @@ Singleton {
     }
   })
 
-  // Prepended to every script. Hyprland 0.57 (Lua config) has no `hyprctl keyword`: options go
-  // through `hl.config` and monitor rules through `hl.monitor` with `hyprctl eval`, which answers
-  // "ok" there and an error on older versions.
-  readonly property string prelude: `lua() { [ "$(hyprctl eval 'return 1' 2>/dev/null)" = ok ]; }
-    monitor() {  # name,WxH@Hz,XxY,scale
-      if lua; then o=\${1%%,*}; r=\${1#*,}; md=\${r%%,*}; r=\${r#*,}; p=\${r%%,*}; sc=\${r#*,}
-        hyprctl eval "hl.monitor({ output = \\"$o\\", mode = \\"$md\\", position = \\"$p\\", scale = \\"$sc\\" })"
-      else hyprctl keyword monitor "$1"; fi >/dev/null
+  // Prepended to every script. Hyprland 0.57's Lua config has no `hyprctl keyword`: options go
+  // through `hl.config` and monitor rules through `hl.monitor`, both with `hyprctl eval`.
+  readonly property string prelude: `monitor() {  # name,WxH@Hz,XxY,scale
+      o=\${1%%,*}; r=\${1#*,}; md=\${r%%,*}; r=\${r#*,}; p=\${r%%,*}; sc=\${r#*,}
+      hyprctl eval "hl.monitor({ output = \\"$o\\", mode = \\"$md\\", position = \\"$p\\", scale = \\"$sc\\" })" >/dev/null
     }
 `
 

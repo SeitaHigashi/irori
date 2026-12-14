@@ -50,9 +50,7 @@ Singleton {
           done ;;
         # Hyprland 0.57 (Lua config) has no keyword: set it with hl.config through eval.
         hypr) c="rgb(\${ACCENT#\\#})"
-              if [ "$(hyprctl eval 'return 1' 2>/dev/null)" = ok ]; then
-                hyprctl eval "hl.config({ general = { col = { active_border = \\"$c\\" } } })"
-              else hyprctl keyword general:col.active_border "$c"; fi >/dev/null ;;
+              hyprctl eval "hl.config({ general = { col = { active_border = \\"$c\\" } } })" >/dev/null ;;
         gtk) add gtk3 gtk.css "$C/gtk-3.0/gtk.css"; add gtk4 gtk.css "$C/gtk-4.0/gtk.css" ;;
         qt) add qt5 qtct.conf "$C/qt5ct/colors/matugen.conf"; add qt6 qtct.conf "$C/qt6ct/colors/matugen.conf" ;;
         term) add kitty kitty.conf "$C/kitty/matugen.conf"; add wezterm wezterm.toml "$C/wezterm/colors/matugen.toml" ;;

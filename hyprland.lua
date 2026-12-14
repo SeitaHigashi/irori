@@ -1,0 +1,44 @@
+-- Guest Hyprland config of the dev VM (Hyprland 0.57: Lua only). ALT is the mod: Windows grabs
+-- the Super key before it reaches the VNC viewer.
+
+hl.monitor({ output = "Virtual-1", mode = "1920x1080@60", position = "0x0", scale = "1" })
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "1" })
+
+hl.config({
+    cursor = { no_hardware_cursors = 1 },   -- VNC has no hardware cursor plane
+    -- Blur behind the bar islands (namespace "qs-bar" set by WlrLayershell.namespace in the QML).
+    decoration = { blur = { enabled = true, size = 8, passes = 2 } },
+    -- Lets `pkill hyprlock` + a new hyprlock recover a lock from ssh while testing the power menu.
+    misc = { allow_session_lock_restore = true },
+})
+hl.layer_rule({ match = { namespace = "qs-bar" }, blur = true, ignore_alpha = 0.1 })
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd("awww-daemon")                         -- swww was renamed to awww upstream
+    hl.exec_cmd("qs")
+    hl.exec_cmd("wayvnc 0.0.0.0 5900")
+    hl.exec_cmd("wl-paste --watch cliphist store")     -- clipboard history panel
+    hl.exec_cmd("fcitx5 -d")                           -- IME indicator
+    hl.exec_cmd("nm-applet --indicator --no-agent")    -- a tray item; --no-agent: irori asks for Wi-Fi passwords
+end)
+
+local mod = "ALT"
+local function key(...) return table.concat({ ... }, " + ") end
+local function qs(call) return hl.dsp.exec_cmd("qs ipc call " .. call) end
+
+hl.bind(key(mod, "Return"), hl.dsp.exec_cmd("foot"))
+hl.bind(key(mod, "Q"), hl.dsp.window.close())
+hl.bind(key(mod, "SHIFT", "E"), hl.dsp.exit())
+-- Launcher: Super alone (release) as designed; ALT+Space for VNC, where Windows eats Super.
+hl.bind(key("SUPER", "SUPER_L"), qs("launcher toggle"), { release = true })
+hl.bind(key(mod, "Space"), qs("launcher toggle"))
+-- Clipboard history (Super+V; ALT+V over VNC) and screenshot / record (Print).
+hl.bind(key("SUPER", "V"), qs("clipboard toggle"))
+hl.bind(key(mod, "V"), qs("clipboard toggle"))
+hl.bind("Print", qs("capture toggle"))
+-- Display key: Extend / Mirror / External only / Built-in only (ALT+P over VNC).
+hl.bind("XF86Display", qs("display cycle"))
+hl.bind(key(mod, "P"), qs("display cycle"))
+hl.bind(key(mod, "Tab"), qs("overview toggle"))
+-- Super leader (Super tap on seita-thinkpad): then a key = search, again = hint mode.
+hl.bind(key(mod, "semicolon"), qs("leader tap"))
