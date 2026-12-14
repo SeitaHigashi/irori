@@ -6,7 +6,7 @@ from the wallpaper. The shell itself is `quickshell/`; the rest is the dev VM it
 
 - `quickshell/` — the shell (Quickshell QML), 9p-mounted at the guest's `~/.config/quickshell`.
 - `qs-dev.nix` — guest NixOS config of the dev VM (`nixosConfigurations.qs-dev`); nixpkgs pinned to the host's rev.
-- `hyprland.conf` — guest Hyprland config (mod = ALT), starts `qs` and `wayvnc 0.0.0.0 5900`.
+- `hyprland.lua` — guest Hyprland config (Lua, Hyprland 0.57 from the `hyprland` flake input; mod = ALT), starts `qs` and `wayvnc 0.0.0.0 5900`.
 
 The VM keeps its tooling name `qs-dev`: host side (the `qsdev` wrapper, 5900 on tailscale0) is
 `~/.dotfiles/seita-nixos-baremetal/modules/qs-dev.nix`, which references this flake by path only.
@@ -25,7 +25,7 @@ Every change to the shell's look or behaviour goes through the design before any
 3. Only then implement in `quickshell/` to match, and verify in the VM.
 
 This holds for small tweaks too (sizes, amplitudes, a new setting row). Pure bug fixes that keep the
-designed behaviour and dev-VM tooling (`qs-dev.nix`, `hyprland.conf`) are exempt.
+designed behaviour and dev-VM tooling (`qs-dev.nix`, `hyprland.lua`) are exempt.
 
 ## Work loop
 
@@ -37,6 +37,15 @@ designed behaviour and dev-VM tooling (`qs-dev.nix`, `hyprland.conf`) are exempt
 Lint: `nix run .#qmllint` from the repo root (`ci/components.py`, then `ci/qmllint.sh`, which builds the `qs` module's
 qmldirs in a temp dir); CI runs it on pushes / PRs touching `quickshell/` and fails on qmllint syntax errors and on any
 components violation (qmllint warnings become annotations). `python3 ci/components.py` alone runs in a second.
+
+## Versioning (release-please)
+
+Commit subjects follow Conventional Commits (`feat(display): ...`, `fix: ...`, `perf:`, `refactor:`, `docs:`, `chore:`;
+a breaking change = `!` or a `BREAKING CHANGE:` footer). On a squash merge the PR title is the commit, so give it the prefix
+too (the rest of the title may stay Japanese). `.github/workflows/release.yml` keeps a release PR open from them; merging it
+bumps `quickshell/Version.qml` (Settings > About), `.release-please-manifest.json` (flake `lib.version`) and `CHANGELOG.md`,
+tags `vX.Y.Z` and publishes the GitHub Release. Before 1.0, `feat` bumps the minor and `fix` the patch. Never edit the
+version by hand. Subjects without a prefix are left out of the changelog.
 
 ## Shared components and sizes (enforced by `ci/components.py`)
 
@@ -69,7 +78,7 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   `.colors.<name>.light.color`.
 - Sample wallpapers live in `wallpapers/` (gitignored, 9p-mounted at the guest's `~/Pictures/wallpapers`).
 - Test events: `wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.4` (null sink), mpv with the MPRIS script for media,
-  `hyprctl dispatch workspace N`. A warp alone (`hyprctl dispatch movecursor X Y`) doesn't update Quickshell
+  `qsdev hypr dispatch 'hl.dsp.focus({ workspace = "N" })'`. A warp alone (`hyprctl dispatch movecursor X Y`) doesn't update Quickshell
   hover inside a surface; follow it with a real 1px move (`ydotool mousemove -x 1 -y 0`).
 - Islands hang from the top edge (`bar/Island.qml`): the top/flush sides are pushed off-screen and the
   concave fillets are a thick ring clipped to 14px (QtQuick.Shapes `PathArc` came out convex and was dropped).
@@ -90,8 +99,8 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   `keepOnReload` survives `qs` config reloads, not `qsdev reload` (process restart). Test: `notify-send -A reply=Reply`.
 - Capture: grim/slurp + wf-recorder (`services/Capture.qml`). wf-recorder only writes on screen damage and x264
   buffers, so a static VM screen shows ~0 KB for a while. ~/Pictures is root-owned (wallpapers mount): the
-  output dirs come from tmpfiles. Clipboard = cliphist (`wl-paste --watch` in hyprland.conf).
-- Polkit agent = `popups/Polkit.qml`; test with `qsdev hypr dispatch exec "'pkexec touch /root/x'"` (password `dev`).
+  output dirs come from tmpfiles. Clipboard = cliphist (`wl-paste --watch` in hyprland.lua).
+- Polkit agent = `popups/Polkit.qml`; test with `qsdev hypr dispatch "'hl.dsp.exec_cmd(\"pkexec touch /root/x\")'"` (password `dev`).
 - Privacy dots use `PwNode.type` (`properties` is empty for untracked nodes). Tray menus are drawn by irori
   (`popups/TrayMenu.qml`, panel `traymenu`, QsMenuOpener only while open; submenus add columns to the left, from the top), not
   `SystemTrayItem.display()`, so shell.qml needs no `UseQApplication`. Test with any SNI app in the guest.
@@ -126,7 +135,7 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   Test audio: an mpv-rendered file (`~/tone.sh` in the guest); lavfi sources report a growing length and can't seek.
 - Media player: click the track title. Artwork = `trackArtUrl` (mpv-mpris picks up `cover.jpg` beside the file).
 - ThemeSync (`services/ThemeSync.qml`, templates in `quickshell/matugen/templates/`): one `matugen image` with a
-  generated config of the enabled "Apply to" targets; Hyprland borders via `hyprctl keyword` (0.57 Lua config: `hyprctl eval 'hl.config{...}'`). ~/.config is root-owned
+  generated config of the enabled "Apply to" targets; Hyprland borders via `hyprctl eval 'hl.config{...}'`. ~/.config is root-owned
   by the 9p mount on a fresh guest (tmpfiles fixes it after a reboot).
 - Plugins (`Plugins.qml`, `PluginApi.qml`, `bar/PluginPart.qml` / `PluginElement.qml`, `popups/PluginPanel.qml`): folders in
   ~/.config/irori/plugins/, off until switched on in Settings > Plugins (`Config.s.plugins`). Parts are keyed `<id>/<name>`
@@ -141,9 +150,9 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   A running secret agent (nm-applet without `--no-agent`) takes the password prompt away from irori. Bluetooth pairing
   questions come from `bluetoothctl` run as the default agent only during a pairing started here (`services/BtAgent.qml`);
   the VM has no adapter, so Bluetooth needs a real device.
-- Hyprland 0.57 (Lua config, seita-thinkpad) vs 0.55 (hyprlang, VM / Mac): 0.57 has no `hyprctl keyword` and `dispatch X` runs
-  `hl.dispatch(X)`. Dispatch through `services/Hypr.qml` (`Hyprland.usingLua` picks `hl.dsp.*` or the old syntax); scripts check
-  `hyprctl eval 'return 1'` (= `ok` only with Lua) and set options with `hl.config`, monitors with `hl.monitor`.
+- irori needs Hyprland 0.57+ with the Lua config (no hyprlang support): there is no `hyprctl keyword` and `dispatch X` runs
+  `hl.dispatch(X)`. Dispatch through `services/Hypr.qml` (`hl.dsp.*`); scripts set options with `hyprctl eval 'hl.config{...}'`,
+  monitors with `hl.monitor` (it merges into the output's earlier rule: spell out every field).
 - Low battery mode (`services/LowBattery.qml`, Settings > Battery, CC tile "Low Battery", `qs ipc call lowbattery toggle|on|off|status`):
   measures with something to restore (profile, dim, kbd, hypr, hz) save the replaced value in `saved` and
   ~/.cache/irori/lowbattery.json and put it back when the mode or the measure turns off; viz / motion / cal are read as
