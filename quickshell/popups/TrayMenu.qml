@@ -205,6 +205,7 @@ Item {
                         if (entryItem.entry.enabled) root.hoverRow(level.index, entryItem.entry);
                       }
                     }
+                    // allow-raw: menu row
                     MouseArea {
                       anchors.fill: parent
                       enabled: !entryItem.sep && entryItem.entry.enabled

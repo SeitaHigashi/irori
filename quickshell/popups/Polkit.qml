@@ -69,6 +69,7 @@ PanelWindow {
           color: Theme.onAccent
           border.width: 2
           border.color: win.flow?.failed ? Theme.danger : Theme.accent
+          // allow-raw: password line inside the dialog's own card
           TextInput {
             id: input
             x: 12

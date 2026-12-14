@@ -150,6 +150,7 @@ Column {
         }
 
         HoverHandler { id: hover }
+        // allow-raw: list row
         MouseArea {
           width: parent.width
           height: 36

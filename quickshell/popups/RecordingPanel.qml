@@ -42,6 +42,7 @@ Popup {
     radius: 10
     color: Theme.danger
     Label { anchors.centerIn: parent; text: "Stop and save"; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: Theme.onAccent }
+    // allow-raw: 40px full-width action; no shared widget this size
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.closeRequested(); Capture.stop(); } }
   }
 }

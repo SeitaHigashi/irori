@@ -26,6 +26,7 @@ Item {
   }
   // Clicking the body runs the default action (usually "focus the app"); on a toast it also
   // closes it, the only way out of a critical toast without actions.
+  // allow-raw: whole card runs the default action
   MouseArea {
     anchors.fill: parent
     cursorShape: root.defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -83,6 +84,7 @@ Item {
       color: closeHover.hovered ? Theme.subtle : "transparent"
       Icon { anchors.centerIn: parent; code: 0xF0156; font.pixelSize: Theme.iconSm; color: Theme.fgDim }
       HoverHandler { id: closeHover }
+      // allow-raw: 24px hover-only close; no shared widget this size
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.notif.dismiss() }
     }
   }
@@ -96,6 +98,7 @@ Item {
     radius: 7
     color: primary ? Theme.accent : Theme.subtle
     Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: Theme.textMd; font.weight: parent.primary ? Font.Medium : Font.Normal; color: parent.primary ? Theme.onAccent : Theme.fg }
+    // allow-raw: local Btn: 28px action button
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
 }

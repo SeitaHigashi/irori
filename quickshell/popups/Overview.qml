@@ -61,6 +61,7 @@ Popup {
               font.weight: Font.DemiBold
               color: Theme.ink(0.3)
             }
+            // allow-raw: workspace card
             MouseArea {
               anchors.fill: parent
               cursorShape: Qt.PointingHandCursor
@@ -100,6 +101,7 @@ Popup {
                   captureSource: win.modelData.wayland
                   live: false
                 }
+                // allow-raw: window thumbnail
                 MouseArea {
                   anchors.fill: parent
                   cursorShape: Qt.PointingHandCursor

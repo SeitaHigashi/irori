@@ -61,6 +61,7 @@ Loader {
       Icon { code: btn.code; font.pixelSize: btn.text ? Theme.iconSm : Theme.iconMd; color: btn.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
       Label { id: lbl; visible: !!btn.text; text: btn.text; font.pixelSize: Theme.textMd; font.weight: Font.Medium; color: btn.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
     }
+    // allow-raw: island button; bar items are not panel widgets
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: btn.clicked() }
   }
   // Icon + value: side by side, or the value under the icon in the column.
@@ -164,6 +165,7 @@ Loader {
         Label { text: "REC"; font.pixelSize: el.vertical ? Theme.textSm : Theme.textMd; font.weight: Font.DemiBold; color: rec.open ? Theme.onAccent : Theme.danger }
         Label { text: Capture.clock; font.family: Theme.mono; font.pixelSize: el.vertical ? Theme.textSm : Theme.textMd; font.weight: Font.Medium; color: rec.open ? Theme.onAccent : Theme.danger }
       }
+      // allow-raw: REC chip in the island row
       MouseArea { anchors.fill: parent; enabled: rec.chip; cursorShape: Qt.PointingHandCursor; onClicked: el.island.panelRequested("rec") }
     }
   }
@@ -205,6 +207,7 @@ Loader {
       // Ime polls fcitx5 only while an island shows it.
       Viewer { target: Ime; active: el.island.show && !el.reduced && Config.island("Input method") }
       Label { anchors.centerIn: parent; text: Ime.active ? "あ" : "A"; font.pixelSize: Theme.textSm; font.weight: Font.DemiBold }
+      // allow-raw: input method box in the island row
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ime.toggle() }
     }
   }

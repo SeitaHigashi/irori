@@ -34,8 +34,19 @@ designed behaviour and dev-VM tooling (`qs-dev.nix`, `hyprland.conf`) are exempt
 3. `qsdev log [n]` for errors, `qsdev shot [path]` then Read the PNG (default `~/share/out/qs-dev/`).
 4. `qsdev click x y` / `type text` / `key name` / `ipc ...` / `hypr ...` to exercise it.
 
-Lint: `nix run .#qmllint` from the repo root (`ci/qmllint.sh` builds the `qs` module's qmldirs in a temp dir);
-CI runs it on pushes / PRs touching `quickshell/` and fails only on syntax errors (warnings become annotations).
+Lint: `nix run .#qmllint` from the repo root (`ci/components.py`, then `ci/qmllint.sh`, which builds the `qs` module's
+qmldirs in a temp dir); CI runs it on pushes / PRs touching `quickshell/` and fails on qmllint syntax errors and on any
+components violation (qmllint warnings become annotations). `python3 ci/components.py` alone runs in a second.
+
+## Shared components and sizes (enforced by `ci/components.py`)
+
+- No raw `MouseArea` outside the shared widgets in `popups/` (list below): use `PillButton`, `TextButton`, `IconButton`,
+  `Switch`, `Toggle`, `Segmented`, … No raw `TextInput` / `TextField` / `TextEdit` outside `popups/Field.qml`: use `Field`.
+- No numbers in `font.pixelSize` / `pointSize` / `fontSize` / `iconSize` outside `Theme.qml`: use `Theme.text*` /
+  `Theme.icon*` (plugins: `api.theme.*`; only this rule applies to `examples/plugins/`, which can't import irori's widgets).
+- A site that really needs the raw element (island row items, list rows, sliders, drag handles, a look no shared widget
+  has yet) says why on the line above or at the end of the line: `// allow-raw: slider track, press and drag`.
+  A marker without a reason fails. Prefer adding or extending a shared widget (design first) over another marker.
 
 `qsdev up` boots (rebuilds if the guest changed — reboot the VM to apply), `qsdev down` powers off,
 `qsdev ssh <cmd>` runs a guest command. People connect with a VNC viewer to `<host tailnet name>:5900`.

@@ -104,6 +104,7 @@ Popup {
             color: !cell.hasEvents ? "transparent" : cell.isToday ? Theme.onAccent : Theme.accent
           }
         }
+        // allow-raw: day cell in the month grid
         MouseArea { anchors.fill: parent; enabled: cell.modelData > 0; cursorShape: Qt.PointingHandCursor; onClicked: root.sel = cell.day }
       }
     }

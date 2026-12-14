@@ -20,6 +20,7 @@ Popup {
     radius: 7
     color: on ? Theme.accent : Theme.subtle
     Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: Theme.textSm; color: parent.on ? Theme.onAccent : Theme.fg }
+    // allow-raw: local Chip; no shared chip yet
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
 

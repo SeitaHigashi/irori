@@ -141,6 +141,7 @@ Item {
             font.weight: parent.on ? Font.Medium : Font.Normal
             color: parent.on ? Theme.onAccent : Theme.fg
           }
+          // allow-raw: section list row
           MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.sec = parent.modelData }
         }
       }

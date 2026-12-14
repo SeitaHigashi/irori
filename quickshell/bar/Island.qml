@@ -146,8 +146,10 @@ Item {
 
   // Clicks on the island's own surface never fall through to what is behind it (the outside-click
   // layer, Settings' dim): empty space in an open panel does nothing. Below the row and the panels.
+  // allow-raw: swallows clicks on the island surface
   MouseArea { z: -2; anchors.fill: parent }
   // The row strip (above the panel's hairline, or the column when the panel opens beside it).
+  // allow-raw: row strip: empty space opens the island's panel
   MouseArea {
     z: -1
     enabled: island.rowClick
