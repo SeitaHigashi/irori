@@ -6,8 +6,8 @@ import Quickshell.Hyprland
 import qs
 
 // External monitors: Extend / Mirror / External only / Built-in only, and where an extended one sits
-// (left / right / above / below the built-in). Applied as runtime monitor rules (`hyprctl keyword
-// monitor`, or `hl.monitor` through `hyprctl eval` with Hyprland 0.57's Lua config) and remembered
+// (left / right / above / below the built-in). Applied as runtime monitor rules (`hl.monitor`
+// through `hyprctl eval`, Hyprland 0.57's Lua config) and remembered
 // per external monitor in Config.s.displays, so the next plug-in (or a `hyprctl reload`) gets the
 // same layout. Nothing runs while idle: Hyprland's monitor events and
 // the Control Center opening read `hyprctl monitors all -j` once.
@@ -155,20 +155,8 @@ Singleton {
     if (m === "external") rules.push({ output: i.name, disabled: true });
     run(rules);
   }
-  // Hyprland 0.57 with a Lua config has no `keyword`: there a rule is `hl.monitor{...}` through
-  // `hyprctl eval`. hl.monitor merges into the output's earlier rule, so every field is spelled out
-  // (mirror "" ends a mirror). Older Hyprland (hyprlang config) answers eval with an error.
-  readonly property bool lua: Hypr.lua || evalOk
-  property bool evalOk: false   // for a Quickshell without Hyprland.usingLua
-  Process {
-    running: true
-    command: ["hyprctl", "eval", "return 1"]
-    stdout: StdioCollector { onStreamFinished: root.evalOk = text.trim() === "ok" }
-  }
-  function keyword(r) {
-    return "keyword monitor " + (r.disabled ? `${r.output},disable`
-      : `${r.output},${r.mode},${r.position},${r.scale}` + (r.mirror ? `,mirror,${r.mirror}` : ""));
-  }
+  // A rule is `hl.monitor{...}` through `hyprctl eval`. hl.monitor merges into the output's earlier
+  // rule, so every field is spelled out (mirror "" ends a mirror, disabled = false re-enables).
   function luaRule(r) {
     const q = v => JSON.stringify(String(v));
     return r.disabled ? `hl.monitor({ output = ${q(r.output)}, disabled = true })`
@@ -177,8 +165,7 @@ Singleton {
   function run(rules) {
     applying = true;
     lastApply = Date.now();
-    writer.command = lua ? ["hyprctl", "eval", rules.map(luaRule).join("\n")]
-      : ["hyprctl", "--batch", rules.map(keyword).join(" ; ")];
+    writer.command = ["hyprctl", "eval", rules.map(luaRule).join("\n")];
     writer.running = true;
   }
   Process {
