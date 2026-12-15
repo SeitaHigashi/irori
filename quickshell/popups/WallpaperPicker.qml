@@ -18,6 +18,7 @@ Popup {
   readonly property color seed: Theme.accent
   readonly property bool genContainer: ThemeGen.auto && ThemeGen.previewPath === ThemeGen.wallpaper && !!ThemeGen.previewContainer
   readonly property color container: genContainer ? ThemeGen.previewContainer : Theme.accentContainer
+  readonly property bool names: Config.s.wallpaperNames
   readonly property string current: ThemeGen.wallpaper.split("/").pop().replace(/\.[^.]*$/, "") || "none"
 
   onOpenChanged: {
@@ -59,7 +60,7 @@ Popup {
       anchors.fill: parent
       anchors.rightMargin: -10   // the last column's spacing falls outside, so cells stay (w - 30) / 4 wide
       cellWidth: (strip.width + 10) / 4
-      cellHeight: 72 + 8 + 22 + 10
+      cellHeight: 72 + 8 + (root.names ? 22 : 0) + 10
       clip: true
       interactive: strip.scrolls
       boundsBehavior: Flickable.StopAtBounds
@@ -79,7 +80,7 @@ Popup {
         required property string fileBaseName
         readonly property bool selected: ThemeGen.wallpaper === filePath
         width: thumbs.cellWidth - 10
-        height: 72 + 8 + 22
+        height: 72 + 8 + (root.names ? 22 : 0)
         radius: 10
         color: Theme.card
         border.width: 2
@@ -95,6 +96,7 @@ Popup {
           asynchronous: true
         }
         Label {
+          visible: root.names
           x: 6
           y: 80
           width: parent.width - 12
@@ -240,6 +242,7 @@ Popup {
     }
     Label {
       anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+      visible: root.names
       text: root.current
       font.pixelSize: Theme.textSm
       color: Theme.ink(0.6)

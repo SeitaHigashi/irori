@@ -63,6 +63,7 @@ Item {
       seg("edgeLayout", "Edge islands", same(["Horizontal", "Vertical"]), "Vertical: one column each, also revealed from the side edges"),
       seg("centerWidth", "Center island width", same(["Fit", "1/3 screen"]), "Minimum width of the center island and its visualizer"),
       dir("wallpaperDir", "Wallpaper folder", "Images shown in the wallpaper panel"),
+      sw("wallpaperNames", "Wallpaper file names", "Show file names under the thumbnails in the wallpaper panel"),
       { t: "link", label: "Wallpaper and theme targets", hint: "GTK, Qt, terminal, Neovim, VS Code", value: "Open", panel: "picker" }
     ],
     "Islands": [],   // IslandOrder columns below the rows
