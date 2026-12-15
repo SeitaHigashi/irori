@@ -35,9 +35,11 @@ git config core.hooksPath .githooks
 
 ## Releases
 
-release-please (`.github/workflows/release.yml`) reads those prefixes on `main` and keeps a
-`chore(main): release X.Y.Z` PR open. Merging it bumps `quickshell/Version.qml`, `.release-please-manifest.json` and
-`CHANGELOG.md`, tags `vX.Y.Z` and publishes the GitHub Release. Never edit the version by hand.
+release-please (`.github/workflows/release.yml`) reads those prefixes on `main`, opens a
+`chore(main): release X.Y.Z` PR and merges it right away, so every merged `feat` / `fix` / `perf` / `!` PR is released on
+its own: the workflow bumps `quickshell/Version.qml`, `.release-please-manifest.json` and `CHANGELOG.md`, tags `vX.Y.Z`
+and publishes the GitHub Release. Before 1.0, `feat` and `!` bump the minor, `fix` / `perf` the patch; `docs`, `chore`,
+`ci`, `refactor`, … release nothing. Never edit the version by hand.
 
 A commit that landed without a prefix can be corrected after the fact: put a block like this in the body of its
 merged PR, with a blank line between entries, and run the release workflow again (Actions > release > Run workflow):

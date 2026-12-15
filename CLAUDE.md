@@ -44,9 +44,10 @@ Commit rule (CONTRIBUTING.md, checked by `.github/workflows/commits.yml` / `ci/c
 every PR title is `<type>[(<scope>)][!]: <summary>` with type `feat` `fix` `perf` `refactor` `docs` `chore` `ci` `build`
 `test` `style` `revert` (the summary may stay Japanese); a breaking change = `!` or a `BREAKING CHANGE:` footer.
 `git config core.hooksPath .githooks` checks it on commit. PRs are squash-merged with the PR title as the subject.
-`.github/workflows/release.yml` keeps a release PR open from them; merging it bumps `quickshell/Version.qml`
+`.github/workflows/release.yml` opens a release PR from them and merges it in the same run (GITHUB_TOKEN merge, so no
+other workflow fires; a second release-please step tags): every releasable merge bumps `quickshell/Version.qml`
 (Settings > About), `.release-please-manifest.json` (flake `lib.version`) and `CHANGELOG.md`, tags `vX.Y.Z` and publishes
-the GitHub Release. Before 1.0, `feat` and `!` bump the minor, `fix`/`perf` the patch. Never edit the version by hand.
+the GitHub Release. `docs`/`chore`/`ci`/`refactor`-only merges release nothing. Before 1.0, `feat` and `!` bump the minor, `fix`/`perf` the patch. Never edit the version by hand.
 A subject without a prefix is invisible to release-please: fix it with a `BEGIN_COMMIT_OVERRIDE` block in the merged
 PR's body (CONTRIBUTING.md).
 
