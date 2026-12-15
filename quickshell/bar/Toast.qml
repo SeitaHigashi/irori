@@ -8,6 +8,7 @@ import qs.popups
 Island {
   id: root
   property bool active: true   // false = this screen doesn't show toasts right now
+  property bool waiting: false  // covered by an open panel: hidden with the countdown paused until it closes
   readonly property var notif: Notifications.toast
   readonly property bool critical: notif?.urgency === 2   // NotificationUrgency.Critical
   readonly property int timeoutMs: Config.s.toast
@@ -24,7 +25,7 @@ Island {
   NumberAnimation on remaining {
     id: countdown
     running: false
-    paused: running && hover.hovered
+    paused: running && (hover.hovered || root.waiting)
     from: 1; to: 0
     duration: root.timeoutMs
     onFinished: Notifications.nextToast()
