@@ -3,8 +3,8 @@ import qs
 import qs.bar
 import qs.services
 
-// One notification: app letter, app / age, summary, body, first action + Dismiss.
-// Used by the notification panel (card look) and the toast (flat).
+// One notification: app letter, app / age, summary, body, first action + Dismiss; close (card only) and copy
+// at the top right. Used by the notification panel (card look) and the toast (flat).
 Item {
   id: root
   required property var notif
@@ -13,6 +13,8 @@ Item {
 
   readonly property var action: notif?.actions.find(a => a.identifier !== "default") ?? null
   readonly property var defaultAction: notif?.actions.find(a => a.identifier === "default") ?? null
+
+  property bool copied: false   // shows a check on the copy button for a moment
 
   width: parent?.width ?? 0
   implicitHeight: row.implicitHeight + (card ? 20 : 0)
@@ -50,7 +52,7 @@ Item {
       }
     }
     Column {
-      width: row.width - 40 - (root.card ? 34 : 0)
+      width: row.width - 40 - 34
       spacing: 2
       Item {
         width: parent.width
@@ -78,16 +80,21 @@ Item {
         Btn { text: "Dismiss"; onClicked: { const n = root.notif; n.dismiss(); root.done(n); } }
       }
     }
-    Rectangle {
-      visible: root.card
-      width: 24; height: 24; radius: 6
-      color: closeHover.hovered ? Theme.subtle : "transparent"
-      Icon { anchors.centerIn: parent; code: 0xF0156; font.pixelSize: Theme.iconSm; color: Theme.fgDim }
-      HoverHandler { id: closeHover }
-      // allow-raw: 24px hover-only close; no shared widget this size
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.notif.dismiss() }
+    Column {
+      spacing: 2
+      IconButton { visible: root.card; flat: true; size: 24; iconSize: Theme.iconSm; code: 0xF0156; onClicked: root.notif.dismiss() }   // close
+      IconButton {
+        flat: true
+        size: 24
+        iconSize: Theme.iconSm
+        code: root.copied ? 0xF012C : 0xF018F   // check / content-copy
+        iconColor: root.copied ? Theme.accent : Theme.fgDim
+        onClicked: { Notifications.copy(root.notif); root.copied = true; copiedTimer.restart(); }
+      }
     }
   }
+  Timer { id: copiedTimer; interval: 1500; onTriggered: root.copied = false }
+  onNotifChanged: { copied = false; copiedTimer.stop(); }
 
   component Btn: Rectangle {
     property string text
