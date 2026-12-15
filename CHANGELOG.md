@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/SeitaHigashi/irori/compare/v0.3.0...v0.3.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **bar:** close the 1px gap under the left island at fractional scale ([f2162be](https://github.com/SeitaHigashi/irori/commit/f2162beeb37e4f2170545acf64ce213e3ed4fdfe))
+* **bar:** fill the left edge with a shifted fillet instead of a strip ([b89bc98](https://github.com/SeitaHigashi/irori/commit/b89bc98332672002aa023212d020139cd5b5d2c4))
+
 ## [0.3.0](https://github.com/SeitaHigashi/irori/compare/v0.2.0...v0.3.0) (2026-12-15)
 
 
