@@ -14,7 +14,7 @@ Singleton {
   readonly property bool enabled: Config.s.visualizer
   property int viewers: 0   // Viewer count: center islands on screen
   readonly property bool active: enabled && !LowBattery.stopViz && Media.playing && (Config.s.vizSliver || viewers > 0)
-    && !(Config.s.fsSuppress && (Hyprland.focusedMonitor?.activeWorkspace?.hasFullscreen ?? false))
+    && !(Config.s.fsSuppress && (Hypr.shown(Hyprland.focusedMonitor)?.hasFullscreen ?? false))
   readonly property real amp: ({ Low: 3, Medium: 5, High: 8 })[Config.s.vizAmp] ?? 5   // px
   readonly property int fps: Config.s.vizFps
   property var vals: []   // 0..1, smoothed; [] = flat

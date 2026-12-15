@@ -147,7 +147,9 @@ PanelWindow {
   property bool remoteOpen: false
   onPopupChanged: { popupAt = panels[popup]?.island ?? ""; if (!popup) remoteOpen = false; }
   Connections { target: hover; function onHoveredChanged() { if (hover.hovered) bar.remoteOpen = false; } }
-  readonly property bool fullscreen: monitor?.activeWorkspace?.hasFullscreen ?? false
+  // The workspace on screen: an open special workspace (scratchpad) counts, not the one behind it.
+  readonly property HyprlandWorkspace workspace: Hypr.shown(monitor)
+  readonly property bool fullscreen: workspace?.hasFullscreen ?? false
   // "Quiet in fullscreen": no Peek, toast, OSD or visualizer over a fullscreen window.
   readonly property bool quiet: fullscreen && Config.s.fsSuppress
   // Keyboard-opened panels keep the bar up without hover.
@@ -166,7 +168,7 @@ PanelWindow {
   readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup) || remoteOpen || hinting || leading
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
-  readonly property bool empty: (monitor?.activeWorkspace?.toplevels?.values.length ?? 1) === 0
+  readonly property bool empty: (workspace?.toplevels?.values.length ?? 1) === 0
   // Islands stay up without hover: auto-hide off (except over fullscreen), or an empty desktop.
   readonly property bool pinned: (!Config.s.autoHide && !fullscreen) || (empty && Config.s.emptyShow)
   readonly property bool up: shown || pinned
