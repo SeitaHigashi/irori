@@ -24,6 +24,13 @@ Singleton {
     return s < 60 ? "now" : s < 3600 ? Math.floor(s / 60) + "m" : s < 86400 ? Math.floor(s / 3600) + "h" : Math.floor(s / 86400) + "d";
   }
   function markRead() { unread = 0; }
+  // Puts "App: Summary" + the body on the clipboard as plain text (for pasting into an AI chat etc.).
+  // wl-copy runs only on demand and stays only to serve the selection, like any copy.
+  function copy(n) {
+    const head = [n.appName, n.summary].filter(s => s).join(": ");
+    const text = [head, n.body].filter(s => s).join("\n");
+    if (text) Quickshell.execDetached(["wl-copy", "--", text]);
+  }
   function clearAll() { for (const n of list) n.dismiss(); }
   // Toast closed (timeout, dismiss or action): show the next queued one.
   function nextToast() {
