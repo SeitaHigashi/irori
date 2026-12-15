@@ -9,6 +9,8 @@ import qs.bar
 // (the other columns dim while one is dragged). REC and power are fixed rows, drawn with a lock;
 // the clock can move but not hide (the recording strip keeps it). "+ Separator" under a column adds a
 // hairline at its end (any number; × removes one). One Reset restores all three (and drops the separators).
+// Each column lists its island in the order the bar shows it: with edge islands "Vertical" the right island's
+// column is reversed (power at the top, REC at the bottom), like bar/UtilityBlock.qml.
 Item {
   id: root
   readonly property var groups: ["left", "center", "right"]
@@ -24,6 +26,8 @@ Item {
   readonly property int rowH: 34
   property var temp: null       // the three lists while a row is dragged
   property string dragName: ""
+  // Columns shown bottom-up: the right one while the edge islands are vertical (UtilityBlock reverses it).
+  function flipped(g) { return g === "right" && Config.s.edgeLayout === "Vertical"; }
   function list(g) { return temp ? temp[g] : Config.ordered(g); }
   readonly property var lists: ({ "left": list("left"), "center": list("center"), "right": list("right") })
   // Every element once (plugin elements and the user's separators included) plus the fixed rows.
@@ -96,7 +100,8 @@ Item {
       readonly property bool sep: Config.isSeparator(modelData)
       readonly property string group: locked ? "right" : root.groups.find(g => root.lists[g].includes(modelData)) ?? ""
       readonly property int col: root.groups.indexOf(group)
-      readonly property int slot: {
+      // Position in the island's order (REC first), then in the column (flipped: bottom-up).
+      readonly property int pos: {
         if (!group) return 0;   // not in any island (a plugin being switched off)
         const h = root.head[group] ?? [];
         if (h.includes(modelData)) return h.indexOf(modelData);
@@ -104,6 +109,7 @@ Item {
         if (t.includes(modelData)) return h.length + root.lists[group].length + t.indexOf(modelData);
         return h.length + root.lists[group].indexOf(modelData);
       }
+      readonly property int slot: group && root.flipped(group) ? root.size(group) - 1 - pos : pos
       readonly property bool on: locked || Config.island(modelData)
       readonly property bool dragging: grip.drag.active
       function homeX() { return col * (root.colW + root.gap); }
@@ -155,7 +161,9 @@ Item {
           const cur = { "left": Config.ordered("left"), "center": Config.ordered("center"), "right": Config.ordered("right") };
           for (const k of root.groups) cur[k] = cur[k].filter(n => n !== row.modelData);
           const h = (root.head[g] ?? []).length;
-          const at = Math.max(0, Math.min(cur[g].length, Math.round((row.y - root.head0) / root.rowH) - h));
+          const d = Math.round((row.y - root.head0) / root.rowH);   // the column slot under the row
+          const n = h + cur[g].length + 1 + (root.tail[g] ?? []).length;   // the column's rows with this one in it
+          const at = Math.max(0, Math.min(cur[g].length, (root.flipped(g) ? n - 1 - d : d) - h));
           cur[g].splice(at, 0, row.modelData);
           if (!root.temp || root.groups.some(k => cur[k].join() !== root.temp[k].join())) root.temp = cur;
         }
