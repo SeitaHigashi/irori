@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/SeitaHigashi/irori/compare/v0.3.1...v0.4.0) (2026-12-15)
+
+
+### Features
+
+* **wallpaper:** setting to hide wallpaper file names in the picker ([8321dfb](https://github.com/SeitaHigashi/irori/commit/8321dfb9a42253661004b6c7a4370acb515a1cd0))
+
 ## [0.3.1](https://github.com/SeitaHigashi/irori/compare/v0.3.0...v0.3.1) (2026-12-15)
 
 
