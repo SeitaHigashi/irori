@@ -52,7 +52,7 @@ Item {
       }
     }
     Column {
-      width: row.width - 40 - 34
+      width: row.width - 40 - side.width - 10
       spacing: 2
       Item {
         width: parent.width
@@ -80,7 +80,11 @@ Item {
         Btn { text: "Dismiss"; onClicked: { const n = root.notif; n.dismiss(); root.done(n); } }
       }
     }
-    Column {
+    // Close above copy; side by side on a card with no body or action, which is too short for the column.
+    Grid {
+      id: side
+      columns: root.card && !root.notif?.body && root.action === null ? 2 : 1
+      layoutDirection: Qt.RightToLeft   // close stays at the corner
       spacing: 2
       IconButton { visible: root.card; flat: true; size: 24; iconSize: Theme.iconSm; code: 0xF0156; onClicked: root.notif.dismiss() }   // close
       IconButton {
