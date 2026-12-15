@@ -143,17 +143,10 @@ Item {
         Fillet { visible: island.edge !== -1; x: 1 - width }                          // top, left of the island
         Fillet { visible: island.edge !== 1; x: island.width - 1; mirror: true }       // top, right of the island
         Fillet { visible: island.edge === -1; y: island.height - 1; mirror: true }     // below, along the left edge
-        // At a fractional scale (1.25) the fillet's clip box above starts half a pixel into the layer and
-        // its first column, the screen's left edge, came out empty: a 1px gap under the island. This strip
-        // reaches off-screen and fills that column down to about where the fillet's curve leaves it.
-        Rectangle {
-          visible: island.edge === -1
-          x: -island.fillet
-          y: island.height - 1
-          width: island.fillet + 1
-          height: island.fillet - 3   // the curve leaves that column about 3px above the box's bottom
-          color: island.solid
-        }
+        // At a fractional scale (1.25) the clip box above starts half a pixel into the layer and its first
+        // column, the screen's left edge, came out empty: a 1px gap under the island. A copy 1px to the left
+        // (its own lost column is off-screen) fills that column along the curve, and adds nothing at scale 1.
+        Fillet { visible: island.edge === -1; x: -1; y: island.height - 1; mirror: true }
         Fillet { visible: island.edge === 1; x: island.width - width; y: island.height - 1 }
     }
   }
