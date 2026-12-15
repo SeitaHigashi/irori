@@ -95,6 +95,7 @@ Singleton {
       property int clipSize: 200
       property string shotDir: "~/Pictures/Screenshots"
       property string wallpaperDir: "~/Pictures/wallpapers"
+      property bool wallpaperNames: true          // file names under the picker thumbnails and in its Preview row
       property string calDb: ""
       property string calDateProp: "Date"
       property string calTitleProp: "Name"
