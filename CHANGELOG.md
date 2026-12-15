@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0](https://github.com/SeitaHigashi/irori/compare/v0.2.0...v0.3.0) (2026-12-15)
+
+
+### Features
+
+* **bar:** hide an island while another island's open panel covers it ([dc96bc6](https://github.com/SeitaHigashi/irori/commit/dc96bc6956e852e4cb40f3894557605e2f507760))
+* **notifications:** copy button on notification cards and the toast ([b2caa6b](https://github.com/SeitaHigashi/irori/commit/b2caa6bec18363ad568458225d815edaf6aa0d42))
+
+
+### Bug Fixes
+
+* judge island visibility by the open special workspace ([8a3cb3b](https://github.com/SeitaHigashi/irori/commit/8a3cb3bdcd2867c7985b7306c837d2c8c7ddf18c))
+* **notifications:** keep a body-less card at its old height ([53a2a61](https://github.com/SeitaHigashi/irori/commit/53a2a61ba4d4b8f5b197ca6658cb3e8cb3201039))
+* **settings:** list the right island bottom-up in Settings &gt; Islands when edge islands are vertical ([a2a0443](https://github.com/SeitaHigashi/irori/commit/a2a0443fb0aff016e75f9819c1a7dd8408cfffad))
+* **vm:** show the clear area around the islands instead of black ([b75150a](https://github.com/SeitaHigashi/irori/commit/b75150a91bf3223e01a9a84cc48e520d5e224586))
+
 ## [0.2.0](https://github.com/SeitaHigashi/irori/compare/v0.1.0...v0.2.0) (2026-12-14)
 
 
