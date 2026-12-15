@@ -26,18 +26,23 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
-      - id: rp
-        uses: googleapis/release-please-action@v5
+      - uses: googleapis/release-please-action@v5
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
+      # The open release PR, whether this run created, updated or left it unchanged (release-please only
+      # reports the first two in its outputs). Merged release PRs keep the label until tagged, hence state=open.
       - id: merge
-        if: steps.rp.outputs.pr
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ fromJSON(steps.rp.outputs.pr).number }}
         run: |
+          PR=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=autorelease:%20pending" \
+            --jq '[.[] | select(.pull_request)][0].number // empty')
+          if [ -z "$PR" ]; then
+            echo "no open release PR"
+            exit 0
+          fi
           # GitHub computes mergeability in the background right after the push to the release branch.
           for i in 1 2 3 4 5 6; do
             if gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=squash; then
