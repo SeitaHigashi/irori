@@ -2,6 +2,8 @@
 
 A [Quickshell](https://quickshell.outfoxxed.me/) shell for Hyprland.
 
+> *Irori* (囲炉裏) is the sunken hearth of a traditional Japanese home, where people gather around the fire. In irori, islands gather around the edges of your screen, and at the center, the energy to bring new ideas to life rises like a flame.
+
 ![irori: islands drop from the top edge, peek on events, Control Center, launcher and wallpaper-driven accent](docs/media/hero.gif)
 
 Three "islands" hang from the top edge of the screen and stay out of the way. They drop down only when
