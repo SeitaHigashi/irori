@@ -293,8 +293,40 @@ PanelWindow {
     }
   }
 
+  // Overlap (design doc "島の重なり"): a panel that grows over another island sends that island up until the
+  // panel closes or narrows. Islands all hang from the top edge, so only the horizontal spans are compared,
+  // fillets included, at the widths the islands are heading for. Only an island with an open panel covers.
+  // Plain bindings: nothing polls.
+  readonly property bool wantL: shownL || pinned || !!peekBlocks.left || restAt === "left"
+  readonly property bool wantC: shownC || !!peekBlocks.center || (pinned && !osd.show) || (restAt === "center" && !osd.show)
+  readonly property bool wantR: shownR || !!peekBlocks.right || Capture.recording || (pinned && !toast.show) || (restAt === "right" && !toast.show)
+  // A covering island is read without the toast / OSD swap (they never hold a panel), so the bindings don't loop.
+  function covers(by, edge, w) {
+    const up = by === left ? wantL
+      : by === center ? shownC || !!peekBlocks.center || pinned || restAt === "center"
+      : shownR || !!peekBlocks.right || Capture.recording || pinned || restAt === "right";
+    if (!up || !by.openPanel) return false;
+    const a = span(by.edge, by.targetWidth), b = span(edge, w);
+    return a[0] < b[1] && b[0] < a[1];
+  }
+  // [from, to) of an island placed at the left edge (-1), centered (0) or at the right edge (1).
+  function span(edge, w) {
+    const f = left.fillet;
+    if (edge === -1) return [0, w + f];
+    if (edge === 1) return [width - w - f, width];
+    const x = Math.round((width - w) / 2);
+    return [x - f, x + w + f];
+  }
+  readonly property bool coveredL: covers(center, -1, left.targetWidth) || covers(right, -1, left.targetWidth)
+  readonly property bool coveredC: covers(left, 0, center.targetWidth) || covers(right, 0, center.targetWidth)
+  readonly property bool coveredR: covers(left, 1, right.targetWidth) || covers(center, 1, right.targetWidth)
+  // The toast and the OSD stand where the right / center island would: covered, the toast waits (countdown
+  // paused) and the OSD is skipped.
+  readonly property bool toastCovered: covers(left, 1, toast.targetWidth) || covers(center, 1, toast.targetWidth)
+  readonly property bool osdCovered: covers(left, 0, osd.targetWidth) || covers(right, 0, osd.targetWidth)
+
   // Hidden + playing: a 288×3 sliver of the center island keeps waving (WaveSliver, its own small window).
-  readonly property bool sliver: Visualizer.active && Config.s.vizSliver && !center.show && !osd.show && !quiet
+  readonly property bool sliver: Visualizer.active && Config.s.vizSliver && !center.show && !osd.show && !quiet && !coveredC
 
   readonly property int activeWs: monitor?.activeWorkspace?.id ?? 0
   property int lastWs: 0
@@ -338,7 +370,7 @@ PanelWindow {
       monitorName: bar.monitor?.name ?? ""
       monitor: bar.monitor
       prevWs: bar.prevWs
-      show: bar.shownL || bar.pinned || !!bar.peekBlocks.left || bar.restAt === "left"
+      show: bar.wantL && !bar.coveredL
       compact: !(bar.shownL || bar.pinned)
       popup: bar.popup
       onOverviewClicked: bar.toggle("overview")
@@ -375,7 +407,7 @@ PanelWindow {
       monitorName: bar.monitor?.name ?? ""
       minWidth: bar.centerMin
       // On an empty desktop the OSD takes its place while it shows.
-      show: bar.shownC || !!bar.peekBlocks.center || (bar.pinned && !osd.show) || (bar.restAt === "center" && !osd.show)
+      show: bar.wantC && !bar.coveredC
       compact: !(bar.shownC || bar.pinned)
       rowHidden: compact && bar.restRow && bar.restAt === "center"
       popup: bar.popup
@@ -423,7 +455,7 @@ PanelWindow {
       monitorName: bar.monitor?.name ?? ""
       // A recording keeps it up; with the bar hidden it shrinks to REC, the clock and power.
       // On an empty desktop a toast takes its place while it shows.
-      show: bar.shownR || !!bar.peekBlocks.right || Capture.recording || (bar.pinned && !toast.show) || (bar.restAt === "right" && !toast.show)
+      show: bar.wantR && !bar.coveredR
       recOnly: !(bar.shownR || bar.pinned) && !bar.peekBlocks.right && bar.restAt !== "right"
       popup: bar.popup
       onClicked: bar.toggle("control")
@@ -516,12 +548,13 @@ PanelWindow {
     Toast {
       id: toast
       x: parent.width - width
-      active: bar.focused && !bar.shownR && !bar.peekBlocks.right && !Capture.recording && !bar.quiet
+      active: bar.focused && !bar.shownR && !bar.peekBlocks.right && !Capture.recording && !bar.quiet && !bar.toastCovered
+      waiting: bar.toastCovered
     }
     Osd {
       id: osd
       x: Math.round((parent.width - width) / 2)
-      allowed: bar.focused && !bar.shownC && !bar.quiet
+      allowed: bar.focused && !bar.shownC && !bar.quiet && !bar.osdCovered
     }
 
     // Super leader: takes the next key; a cue under the center island runs down over the 2 s.

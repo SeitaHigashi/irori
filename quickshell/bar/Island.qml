@@ -58,7 +58,10 @@ Item {
   // `side` can update after openPanel goes null, so each branch reads openPanel through a guard.
   readonly property real panelW: openPanel ? openPanel.width : 0
   readonly property real panelH: openPanel ? openPanel.implicitHeight : 0
-  width: Math.ceil(side ? rowWidth + panelW + 1 : Math.max(rowWidth, panelW, minWidth))   // whole px: a fractional width left the fillet half over the outline
+  // The width the island is heading for (`width` animates towards it): Bar compares these to tell
+  // whether an open panel covers another island, so nothing flickers while a panel grows.
+  readonly property real targetWidth: Math.ceil(side ? rowWidth + panelW + 1 : Math.max(rowWidth, panelW, minWidth))   // whole px: a fractional width left the fillet half over the outline
+  width: targetWidth
   height: side ? Math.max(rowH, panelH) : rowH + (openPanel ? panelH + (rowH ? 1 : 0) : 0)
   Behavior on width { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
   Behavior on height { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
