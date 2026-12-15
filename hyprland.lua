@@ -10,6 +10,9 @@ hl.config({
     decoration = { blur = { enabled = true, size = 8, passes = 2 } },
     -- Lets `pkill hyprlock` + a new hyprlock recover a lock from ssh while testing the power menu.
     misc = { allow_session_lock_restore = true },
+    -- virtio-gpu's primary plane only takes XRGB8888, and by default 0.57 hides dmabuf formats KMS
+    -- can't scan out, so GL clients (qs) got no alpha and the bar's clear area showed black.
+    quirks = { skip_non_kms_dmabuf_formats = false },
 })
 hl.layer_rule({ match = { namespace = "qs-bar" }, blur = true, ignore_alpha = 0.1 })
 
