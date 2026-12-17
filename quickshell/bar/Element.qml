@@ -65,10 +65,15 @@ Loader {
     // allow-raw: island button; bar items are not panel widgets
     MouseArea {
       anchors.fill: parent
-      hoverEnabled: !!btn.panel
+      // Hover is tracked only for Hover open "All panels"; the write waits for the event loop, so a button that
+      // appears under the pointer as the bar reveals doesn't feed back into Bar.held while it is changing.
+      hoverEnabled: !!btn.panel && Config.s.hoverOpen === "All panels"
       cursorShape: Qt.PointingHandCursor
       onClicked: btn.clicked()
-      onContainsMouseChanged: if (btn.panel) el.island.hoverPanel = containsMouse ? btn.panel : (el.island.hoverPanel === btn.panel ? "" : el.island.hoverPanel)
+      onContainsMouseChanged: {
+        const over = containsMouse;
+        Qt.callLater(() => { el.island.hoverPanel = over ? btn.panel : (el.island.hoverPanel === btn.panel ? "" : el.island.hoverPanel); });
+      }
     }
   }
   // Icon + value: side by side, or the value under the icon in the column.
