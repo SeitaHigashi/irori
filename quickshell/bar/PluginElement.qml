@@ -22,8 +22,14 @@ Item {
   MouseArea {
     anchors.fill: parent
     enabled: !!part.part?.panel
+    hoverEnabled: !!part.api.panel && Config.hoverOn(part.api.panel)
     cursorShape: Qt.PointingHandCursor
     onClicked: part.api.togglePanel()
+    // Hover open (as Element's Btn): report the panel under the pointer after the event loop turns.
+    onContainsMouseChanged: {
+      const over = containsMouse, p = part.api.panel;
+      Qt.callLater(() => { el.island.hoverPanel = over ? p : (el.island.hoverPanel === p ? "" : el.island.hoverPanel); });
+    }
   }
   PluginPart {
     id: part

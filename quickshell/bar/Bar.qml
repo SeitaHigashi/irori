@@ -149,6 +149,7 @@ PanelWindow {
   }
   // A panel's own close request (Esc, a finished action) is ignored at pin 2: only its button closes it.
   function closeReq() { if (pin < 2) popup = ""; }
+  function toggleHover() { if (popup) Config.set("hoverPanels", Object.assign({}, Config.s.hoverPanels, { [popup]: !Config.hoverOn(popup) })); }
   onPinChanged: if (pin === 1 && !keyPopups.includes(popup) && !ccEditing) escKeys.forceActiveFocus()
   // A plugin switched off (or rescanned away) takes its open panel with it; a panel whose button
   // moved to another island (opened from IPC while Settings > Islands changed) closes.
@@ -215,18 +216,17 @@ PanelWindow {
     const p = hover.point.position;
     return hover.hovered && p.x >= i.x && p.x < i.x + i.width && p.y < i.y + i.height;
   }
-  // Hover open (Config.s.hoverOpen): resting 0.4 s opens a panel. "Control Center": the right island, when no
-  // panel is open. "All panels": also an element button opens its panel (switching from an unpinned one) and the
-  // left island's row opens the Overview. A hover-opened panel starts unpinned. After a panel opens the target
-  // has to change (the pointer leaves it) before hover opens anything again, so Esc / a click doesn't reopen it.
-  readonly property string hoverMode: Config.s.hoverOpen || "Control Center"
+  // Hover open, per panel (Config.hoverOn, toggled by the button left of the pin): resting 0.4 s on a panel's
+  // button opens it, unpinned; from an unpinned open panel it switches. The Overview and the Control Center open
+  // from their island's row (left / right). After a panel opens the target has to change (the pointer leaves it)
+  // before hover opens anything again, so Esc / a click doesn't reopen it.
   readonly property bool overRight: right.show && over(right)
   readonly property string hoverButton: left.hoverPanel || center.hoverPanel || right.hoverPanel
-  readonly property string hoverTarget: hoverMode === "Off" ? ""
-    : hoverMode === "All panels" && hoverButton && panels[hoverButton] && (!popup || (pin === 0 && popup !== hoverButton)) ? hoverButton
+  readonly property string hoverTarget: hoverButton && panels[hoverButton] && Config.hoverOn(hoverButton)
+      && (!popup || (pin === 0 && popup !== hoverButton)) ? hoverButton
     : popup ? ""
-    : overRight ? "control"
-    : hoverMode === "All panels" && left.show && over(left) ? "overview" : ""
+    : overRight && Config.hoverOn("control") ? "control"
+    : left.show && over(left) && Config.hoverOn("overview") ? "overview" : ""
   property bool hoverArmed: true
   onHoverTargetChanged: { hoverArmed = true; if (hoverTarget) openHover.restart(); else openHover.stop(); }
   Timer {
@@ -444,6 +444,8 @@ PanelWindow {
       popup: bar.popup
       pin: bar.popup && bar.popupAt === "left" ? bar.pin : -1
       onPinClicked: bar.cyclePin()
+      hoverOpen: !!bar.popup && Config.hoverOn(bar.popup)
+      onHoverClicked: bar.toggleHover()
       onOverviewClicked: bar.toggle("overview")
       onPanelRequested: name => bar.toggle(name)
       onWallpaperHovered: bar.popup = "picker"
@@ -485,6 +487,8 @@ PanelWindow {
       popup: bar.popup
       pin: bar.popup && bar.popupAt === "center" ? bar.pin : -1
       onPinClicked: bar.cyclePin()
+      hoverOpen: !!bar.popup && Config.hoverOn(bar.popup)
+      onHoverClicked: bar.toggleHover()
       // Only while on screen (until faded out): a hidden island would rebuild its path every frame.
       wave: Visualizer.active && !bar.quiet && center.opacity > 0 ? Visualizer.vals : []
       waveAmp: Visualizer.amp
@@ -534,6 +538,8 @@ PanelWindow {
       popup: bar.popup
       pin: bar.popup && bar.popupAt === "right" ? bar.pin : -1
       onPinClicked: bar.cyclePin()
+      hoverOpen: !!bar.popup && Config.hoverOn(bar.popup)
+      onHoverClicked: bar.toggleHover()
       onClicked: bar.toggle("control")
       onPanelRequested: name => bar.toggle(name)
       onWallpaperHovered: bar.popup = "picker"

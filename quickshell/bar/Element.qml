@@ -50,7 +50,7 @@ Loader {
     property bool on: false
     property int code
     property string text: ""
-    property string panel: ""   // the panel it opens: Hover open "All panels" opens it on hover (Island.hoverPanel)
+    property string panel: ""   // the panel it opens: with hover open on for it, resting on the button opens it (Island.hoverPanel)
     signal clicked()
     width: text ? lbl.implicitWidth + 30 : 26
     height: 26
@@ -65,9 +65,9 @@ Loader {
     // allow-raw: island button; bar items are not panel widgets
     MouseArea {
       anchors.fill: parent
-      // Hover is tracked only for Hover open "All panels"; the write waits for the event loop, so a button that
-      // appears under the pointer as the bar reveals doesn't feed back into Bar.held while it is changing.
-      hoverEnabled: !!btn.panel && Config.s.hoverOpen === "All panels"
+      // Hover is tracked only while hover open is on for its panel; the write waits for the event loop, so a
+      // button that appears under the pointer as the bar reveals doesn't feed back into Bar.held while it changes.
+      hoverEnabled: !!btn.panel && Config.hoverOn(btn.panel)
       cursorShape: Qt.PointingHandCursor
       onClicked: btn.clicked()
       onContainsMouseChanged: {
