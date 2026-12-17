@@ -10,10 +10,14 @@ import qs.bar
 // Empty: most used apps. Text: fuzzy app names and matching open windows (Enter focuses).
 // "@" lists every window, "> cmd" runs a shell command, "= expr" evaluates arithmetic (Enter copies the result).
 // With a Japanese IME on, the kana (also while still composing) are searched as romaji too (Romaji.qml).
+// irori's own Settings pages and rows (settingsIndex, from Settings.searchIndex) follow the apps under "Settings";
+// choosing one asks the bar to open Settings there (settingsRequested).
 // Keys follow vim insert mode (ListKeys.qml): Ctrl+N/P move, Ctrl+Y runs, Ctrl+E closes, Ctrl+W/U/H edit.
 Popup {
   id: root
   signal closeRequested()
+  signal settingsRequested(string sec, string label)   // sec "" = Settings where it was left; label "" = the page only
+  property var settingsIndex: []   // [{ sec, label, hint, page }] from Settings.searchIndex
   width: 480
   pad: 10
   spacing: 6
@@ -112,6 +116,25 @@ Popup {
     out.sort((a, b) => (s ? b.k - a.k : 0) || a.h - b.h);
     return mode === "win" ? out : out.slice(0, 3);
   }
+  // Settings pages and rows (3 at most, after the apps): name hits first, then hint / page / keyword hits.
+  // "Settings" itself answers to 設定 / せってい / preferences. Computed only while open, from two letters on.
+  readonly property var sets: {
+    if (!open || mode !== "app" || q.length < 2) return [];
+    const s = q.toLowerCase();
+    const toks = Romaji.tokens(s);
+    const self = { sec: "", label: "Settings", hint: "Opens at the page you were last on", page: true, words: "設定 せってい settei preferences config" };
+    const hit = [], more = [];
+    for (const e of [self].concat(settingsIndex)) {
+      const m = root.fuzzyAny(e.label, s, toks);
+      if (m) hit.push({ e: e, at: m.at, k: m.score });
+      else {
+        const about = (e.hint + " " + (e.words ?? "") + " " + (e.page ? "" : e.sec)).toLowerCase();
+        if (about.includes(s) || (toks && Romaji.contains(about, toks))) more.push({ e: e, at: [], k: 0 });
+      }
+    }
+    hit.sort((a, b) => (b.k - a.k) || (a.e.label.length - b.e.label.length));
+    return hit.concat(more).slice(0, 3);
+  }
   readonly property string calc: {
     if (mode !== "calc") return "";
     const e = q.slice(1).replace(/\^/g, "**");
@@ -124,8 +147,10 @@ Popup {
     if (mode === "calc") return calc ? [{ name: calc, desc: "Enter to copy", letter: "=" }] : [];
     const out = wins.map((w, i) => ({ head: i === 0 ? "Windows" : "", name: w.name, at: w.at, win: w.ipc.address,
       desc: "Window · " + w.w.title + " · WS " + (w.ipc.workspace?.name ?? "?") }));
-    return out.concat(apps.map((a, i) => ({ head: i === 0 ? (q ? (out.length ? "Apps" : "") : "Frequent") : "",
+    const list = out.concat(apps.map((a, i) => ({ head: i === 0 ? (q ? (out.length ? "Apps" : "") : "Frequent") : "",
       name: a.e.name, at: a.at, desc: a.e.genericName || a.e.comment || "", letter: a.e.name.charAt(0), entry: a.e })));
+    return list.concat(sets.map((x, i) => ({ head: i === 0 ? "Settings" : "", name: x.e.label, at: x.at, set: { sec: x.e.sec, label: x.e.page ? "" : x.e.label },
+      desc: x.e.sec === "" ? x.e.hint : x.e.page ? "Settings page" : "Settings › " + x.e.sec + (x.e.hint ? " · " + x.e.hint : "") })));
   }
 
   onRowsChanged: sel = 0
@@ -144,6 +169,7 @@ Popup {
     if (mode === "cmd") Quickshell.execDetached(["sh", "-c", r.name]);
     else if (mode === "calc") Quickshell.clipboardText = r.name;
     else if (r.win) Hypr.focusWindow(r.win);
+    else if (r.set) { settingsRequested(r.set.sec, r.set.label); return; }   // the bar swaps this panel for Settings
     else { AppUsage.record(r.entry.id); r.entry.execute(); }
     closeRequested();
   }
@@ -166,7 +192,7 @@ Popup {
       selectByMouse: true
       Text {
         visible: !input.displayText
-        text: "Search apps and windows"
+        text: "Search apps, windows and settings"
         font: input.font
         color: Theme.fgDim
       }
@@ -212,8 +238,8 @@ Popup {
           anchors.verticalCenter: parent.verticalCenter
           width: 30; height: 30; radius: 8
           color: rowItem.on ? Theme.onInk(0.2) : Theme.ink(0.07)
-          Label { visible: !rowItem.modelData.win; anchors.centerIn: parent; text: rowItem.modelData.letter ?? ""; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: rowItem.on ? Theme.onAccent : Theme.fg }
-          Icon { visible: !!rowItem.modelData.win; anchors.centerIn: parent; code: 0xF05AF; font.pixelSize: Theme.iconLg; color: rowItem.on ? Theme.onAccent : Theme.fg }
+          Label { visible: !rowItem.modelData.win && !rowItem.modelData.set; anchors.centerIn: parent; text: rowItem.modelData.letter ?? ""; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: rowItem.on ? Theme.onAccent : Theme.fg }
+          Icon { visible: !!rowItem.modelData.win || !!rowItem.modelData.set; anchors.centerIn: parent; code: rowItem.modelData.set ? 0xF0493 : 0xF05AF; font.pixelSize: Theme.iconLg; color: rowItem.on ? Theme.onAccent : Theme.fg }
         }
         Column {
           x: 52

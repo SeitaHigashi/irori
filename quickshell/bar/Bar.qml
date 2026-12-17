@@ -282,6 +282,13 @@ PanelWindow {
         if (isOpen) { bar.cancelDeferred(); bar.popup = ""; }
       } else bar.openFromRemote(name);
     }
+    // `qs ipc call settings page <name>`: open Settings on that page.
+    function onSettingsPageRequested(monitor, page) {
+      if (monitor !== bar.monitor?.name) return;
+      const name = Object.keys(settingsPanel.sections).find(k => k.toLowerCase() === page.toLowerCase());
+      if (name) settingsPanel.jump(name, "");
+      bar.openFromRemote("settings");
+    }
     function onLeaderRequested(monitor) {
       if (monitor !== bar.monitor?.name) return;
       if (bar.hinting) bar.hinting = false;
@@ -512,6 +519,9 @@ PanelWindow {
       x: bar.alignX(parent, width)
       open: bar.popup === "launcher"
       onCloseRequested: bar.popup = ""
+      settingsIndex: settingsPanel.searchIndex
+      // A Settings page or row picked in the search: Settings takes this panel's place.
+      onSettingsRequested: (sec, label) => { settingsPanel.jump(sec, label); bar.popup = "settings"; }
     }
     Calendar {
       parent: bar.holderOf("calendar")

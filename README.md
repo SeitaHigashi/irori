@@ -114,6 +114,7 @@ IPC (`qs ipc call <target> <function>`):
 |---|---|
 | `panel` | `toggle <name>`, `open <name>`, `close <name>` (`close ""` closes any open panel). Names: `launcher`, `clipboard`, `capture`, `settings`, `overview`, `control`, `calendar`, `media`, `notif`, `power`, `picker`, `rec`, or a plugin's `<id>/<panel>` |
 | `launcher`, `clipboard`, `capture`, `settings`, `overview` | `toggle` (short form of `panel toggle <name>` for keybinds) |
+| `settings` | also `open`, and `page <name>` (a page such as `General`, `Appearance`, `Battery`; case-insensitive) |
 | `hints`, `lowbattery` | `toggle`, `on`, `off` (`lowbattery status` prints `on` / `auto` / `off`) |
 | `leader` | `tap` (Super leader: islands, then a key starts the launcher, a second tap hint mode) |
 | `display` | `cycle`, `set <extend\|mirror\|external\|internal>`, `side <left\|right\|up\|down>`, `status` |

@@ -12,12 +12,13 @@ import qs
 //   panels  toggle / open / close    panel <name> (any panel), launcher / clipboard / capture / settings /
 //                                    overview (toggle; the shortcuts in hyprland.conf), plugins toggle <id>/<name>
 //   modes   toggle / on / off        hints, lowbattery (+ status)
-//   other   leader tap, display cycle / set / side / status, plugins rescan
+//   other   settings open / page <name> (Settings page), leader tap, display cycle / set / side / status, plugins rescan
 Singleton {
   id: root
   signal peekRequested(string monitor, string block)
   signal panelRequested(string monitor, string name, string mode)   // mode: "toggle" / "open" / "close" ("" closes any)
   signal hintsRequested(string monitor, string mode)                // keyboard hint mode: "toggle" / "on" / "off"
+  signal settingsPageRequested(string monitor, string page)         // Settings opened on a page
   signal leaderRequested(string monitor)                            // Super leader tap
 
   function focused() { return Hyprland.focusedMonitor?.name ?? ""; }
@@ -61,7 +62,12 @@ Singleton {
   IpcHandler { target: "launcher"; function toggle(): void { root.request("launcher"); } }
   IpcHandler { target: "clipboard"; function toggle(): void { root.request("clipboard"); } }
   IpcHandler { target: "capture"; function toggle(): void { root.request("capture"); } }
-  IpcHandler { target: "settings"; function toggle(): void { root.request("settings"); } }
+  IpcHandler {
+    target: "settings"
+    function toggle(): void { root.request("settings"); }
+    function open(): void { root.panel("settings", "open"); }
+    function page(name: string): void { root.settingsPageRequested(root.focused(), name); }
+  }
   IpcHandler { target: "overview"; function toggle(): void { root.request("overview"); } }
   // Keyboard hint mode (bar/Hints.qml) on the focused monitor: Super tap on the host, ALT+; in the VM.
   function hints(mode) { hintsRequested(focused(), mode); }
