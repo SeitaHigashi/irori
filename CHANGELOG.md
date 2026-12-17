@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.10.0](https://github.com/SeitaHigashi/irori/compare/v0.9.0...v0.10.0) (2026-12-17)
+
+
+### Features
+
+* **cast:** 受信機の一覧と接続を irori の Cast ページに持たせる ([6861e1e](https://github.com/SeitaHigashi/irori/commit/6861e1eef100157d796b6be0422a48476ad3206f))
+
+
+### Bug Fixes
+
+* **cast:** Cast ページを閉じたとき busctl monitor が残らないようにする ([6f852b4](https://github.com/SeitaHigashi/irori/commit/6f852b488501f26878f56f4a10f419afe92e835e))
+* **cast:** irori が再起動しても busctl monitor が残らないようにする ([dd780f5](https://github.com/SeitaHigashi/irori/commit/dd780f5fa50d1835e77a94d40f26b94901702213))
+* **cast:** irori が再起動しても GND デーモンが残らないようにする ([98fd3b8](https://github.com/SeitaHigashi/irori/commit/98fd3b8c5840372bed4e0b74ce917d5124e7e876))
+* **cast:** 古い GND デーモンをバス名の持ち主の PID で止める ([3b69479](https://github.com/SeitaHigashi/irori/commit/3b69479555114ace810b20ad580cf99275fbec28))
+
 ## [0.9.0](https://github.com/SeitaHigashi/irori/compare/v0.8.0...v0.9.0) (2026-12-17)
 
 
