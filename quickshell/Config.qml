@@ -105,6 +105,7 @@ Singleton {
       property var pluginSettings: ({})
       // AI tools: tool name ("<plugin>.<tool>", "irori.<tool>") -> "auto" | "ask" | "off"; missing = by its annotations
       property var aiTools: ({})
+      property bool aiMcp: false
     }
   }
 
