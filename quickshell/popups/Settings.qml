@@ -119,6 +119,7 @@ Item {
       dir("shotDir", "Screenshot folder")
     ],
     "Plugins": [],   // PluginList below the title
+    "AI tools": [],  // ToolList below the title
     "About": [
       { t: "text", label: "Version", value: "irori " + Version.version },
       { t: "text", label: "Quickshell", value: root.qsVersion },
@@ -361,6 +362,48 @@ Item {
           anchors { right: parent.right; verticalCenter: parent.verticalCenter }
           on: Plugins.isOn(prow.modelData.id)
           onToggled: Plugins.setOn(prow.modelData.id, !on)
+        }
+        Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
+      }
+    }
+
+    // AI tools: what irori and the enabled plugins let an AI call (services/AiTools.qml), and the policy of each.
+    Label {
+      visible: root.sec === "AI tools"
+      width: parent.width
+      wrapMode: Text.WordWrap
+      bottomPadding: 8
+      text: "Tools an AI (irori-agent, other plugins) can call. Auto runs at once, Ask shows a confirm card first, Off hides the tool. A plugin's tools appear while it is on."
+      font.pixelSize: Theme.textSm
+      color: Theme.fgDim
+    }
+    Repeater {
+      model: root.sec === "AI tools" ? AiTools.all : []
+      Item {
+        id: trow
+        required property var modelData
+        readonly property string pol: AiTools.policyOf(modelData)
+        width: parent.width
+        height: 58
+        Column {
+          anchors.verticalCenter: parent.verticalCenter
+          width: parent.width - 226
+          spacing: 2
+          Label { text: trow.modelData.key; font.family: Theme.mono; font.pixelSize: Theme.textMd; font.weight: Font.Medium }
+          Label {
+            width: parent.width
+            elide: Text.ElideRight
+            text: AiTools.origin(trow.modelData) + " · " + (trow.modelData.annotations?.readOnlyHint === true ? "reads" : "changes things") + " · " + trow.modelData.description
+            font.pixelSize: Theme.textSm
+            color: Theme.fgDim
+          }
+        }
+        Segmented {
+          anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+          width: 210
+          options: ["Auto", "Ask", "Off"]
+          value: trow.pol === "auto" ? "Auto" : trow.pol === "ask" ? "Ask" : "Off"
+          onPicked: name => AiTools.setPolicy(trow.modelData.key, name.toLowerCase())
         }
         Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
       }

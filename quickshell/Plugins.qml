@@ -8,6 +8,7 @@ import Quickshell.Io
 // User plugins: ~/.config/irori/plugins/<id>/plugin.json + QML. Read once at startup and on
 // rescan() (Settings > Plugins, `qs ipc call plugins rescan`); the folder is not watched.
 // A plugin is off until switched on (Config.s.plugins[id] = true); IRORI_NO_PLUGINS=1 loads none.
+// A plugin may also define AI tools (`tools` in plugin.json, validated here, run by services/AiTools.qml).
 // Parts are keyed "<id>/<name>" ("<id>/tile:<name>" for tiles): island elements join Config.defaults.left/center/right, tiles
 // join Config.defaults.tiles, panels join Bar's panel registry. Every part gets a PluginApi.
 // Power: nothing of a plugin is created while it is off; panels and tiles only while on screen.
@@ -66,7 +67,7 @@ Singleton {
 
   function validate(dir, m) {
     const id = dir.replace(/\/$/, "").split("/").pop();
-    const p = { id, name: m?.name || id, dir, error: "", items: [], state: "" };
+    const p = { id, name: m?.name || id, dir, error: "", items: [], tools: [], state: "" };
     const rel = s => typeof s === "string" && /^[\w.\/-]+\.qml$/.test(s) && !s.split("/").includes("..");
     if (!m || typeof m !== "object") { p.error = "plugin.json is not valid JSON"; return p; }
     if (m.id !== undefined && m.id !== id) { p.error = `id "${m.id}" does not match the folder name`; return p; }
@@ -92,7 +93,25 @@ Singleton {
         keys: it.keys === true, held: it.held === true
       });
     }
-    if (!p.items.length) p.error = "no items";
+    // AI tools (services/AiTools.qml): MCP-shaped definitions; `source` is a QML file with run(args, reply).
+    for (const t of Array.isArray(m.tools) ? m.tools : []) {
+      const bad = why => { p.error = `tool ${t?.name ?? "?"}: ${why}`; return p; };
+      if (typeof t?.name !== "string" || !/^[a-z][a-z0-9_]{0,39}$/.test(t.name) || t.name.includes("__")) return bad("name must be snake_case (a-z, 0-9, _), no __");
+      if (typeof t.description !== "string" || !t.description.trim()) return bad("description is required");
+      if (!rel(t.source)) return bad("source must be a .qml file in the plugin");
+      if (t.inputSchema !== undefined && (typeof t.inputSchema !== "object" || t.inputSchema === null || t.inputSchema.type !== "object")) return bad("inputSchema must be a JSON Schema object with type \"object\"");
+      if (t.annotations !== undefined && (typeof t.annotations !== "object" || t.annotations === null)) return bad("annotations must be an object");
+      if (t.keywords !== undefined && !(Array.isArray(t.keywords) && t.keywords.every(k => typeof k === "string"))) return bad("keywords must be a list of strings");
+      if (p.tools.some(o => o.name === t.name)) return bad("two tools with this name");
+      const ms = Number(t.timeoutMs ?? 10000);
+      p.tools.push({
+        key: id + "." + t.name, name: t.name, plugin: id, title: typeof t.title === "string" ? t.title : t.name,
+        description: t.description, inputSchema: t.inputSchema ?? { type: "object", properties: {} },
+        annotations: t.annotations ?? {}, keywords: t.keywords ?? [], always: t.always === true,
+        timeoutMs: ms >= 1000 && ms <= 120000 ? ms : 10000, url: "file://" + dir + t.source
+      });
+    }
+    if (!p.items.length && !p.tools.length) p.error = "no items";
     return p;
   }
 

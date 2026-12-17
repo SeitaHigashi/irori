@@ -178,6 +178,41 @@ while the Control Center is open. Island elements stay loaded, so tick only whil
 events (`--watch` style commands, D-Bus, `FileView.watchChanges`) to polling. Plugin list changes apply on
 Rescan; edits to a plugin's QML apply after the shell restarts.
 
+### AI tools
+
+irori and its plugins can define tools an AI may call (irori-agent today; any plugin or, later, an MCP client).
+irori only keeps the registry (`services/AiTools.qml`): it lists definitions and runs calls, it does not talk to
+a model and does not search. A consumer lists the tools, picks the ones to show its model (searching is its own
+job), and calls them. Tools are named `<plugin id>.<tool>` (irori's own: `irori.*`); an OpenAI-compatible client
+can swap `.` for `__`.
+
+A plugin adds `tools` to `plugin.json`, in the MCP tool shape. `source` is a QML file with `run(args, reply)` that
+calls `reply({ text, data })` or `reply({ error })` once; it is created for the call and dropped after:
+
+```json
+"tools": [{
+  "name": "start", "title": "Start the pomodoro timer", "source": "tools/Start.qml",
+  "description": "Start or resume the pomodoro timer in its current mode.",
+  "inputSchema": { "type": "object", "properties": { "minutes": { "type": "integer", "minimum": 1 } } },
+  "annotations": { "readOnlyHint": false, "destructiveHint": false },
+  "keywords": ["タイマー", "timer"], "always": false, "timeoutMs": 10000
+}]
+```
+
+`name` is snake_case; `description` is for the model (English); `inputSchema` is JSON Schema (`type: object`; irori
+checks `type`, `enum`, `minimum` / `maximum`, `required` before running); `keywords` and `always` are hints for
+the consumer's search (`always`: give it to the model without searching).
+
+Who may run a tool is a policy per tool in Settings > AI tools (`aiTools` in settings.json): `auto` runs at once,
+`ask` shows a confirm card first, `off` hides the tool. Without a setting, `readOnlyHint: true` tools are `auto`
+and every other one is `ask`. The card offers "Don't ask again" (sets `auto`) only for tools that say
+`destructiveHint: false`; a caller that has already asked the user passes `confirmed: true`.
+
+From a plugin part: `api.tools.list(opts)` (`opts.plugin` filters), `api.tools.get(name)`,
+`api.tools.call(name, args, opts, done)` (`done({ ok, text, data, error })`) and the `api.tools.changed` signal.
+`qs ipc call aitools list`, `qs ipc call aitools call <name> '<json args>'` and `qs ipc call aitools last` try
+tools from a shell.
+
 ### Installing plugins with Nix
 
 The flake has a home-manager module that links plugins into `~/.config/irori/plugins/<id>`. Nix only decides

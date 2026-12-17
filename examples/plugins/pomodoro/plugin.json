@@ -7,5 +7,19 @@
     { "kind": "island", "island": "right", "name": "Pomodoro", "source": "Widget.qml", "panel": "Timer" },
     { "kind": "tile", "name": "Pomodoro", "source": "Tile.qml" },
     { "kind": "panel", "island": "right", "name": "Timer", "source": "Panel.qml" }
+  ],
+  "tools": [
+    {
+      "name": "status", "title": "Pomodoro status", "source": "tools/Status.qml",
+      "description": "Whether the pomodoro timer is running, its mode (focus or break) and the time left.",
+      "keywords": ["タイマー", "集中", "ポモドーロ", "timer", "focus"],
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "start", "title": "Start the pomodoro timer", "source": "tools/Start.qml",
+      "description": "Start or resume the pomodoro timer in its current mode (focus or break).",
+      "keywords": ["タイマー", "集中", "開始", "timer", "focus"],
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true }
+    }
   ]
 }

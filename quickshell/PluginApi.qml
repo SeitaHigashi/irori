@@ -60,6 +60,22 @@ QtObject {
     readonly property int iconHero: Theme.iconHero
   }
 
+  // AI tools (services/AiTools.qml): the registry of tools irori and the enabled plugins define. irori only lists and
+  // runs them; searching and talking to a model is the consumer's job. list(opts) / get(name) give definitions
+  // (MCP shape; "off" tools left out), call(name, args, opts, done) runs one and calls done({ ok, text?, data?, error? }).
+  // opts.confirmed: the caller already asked the user; opts.caller: shown on the confirm card (default: the plugin).
+  readonly property QtObject tools: QtObject {
+    id: toolsApi
+    signal changed()
+    function list(opts) { return AiTools.list(opts); }
+    function get(name) { return AiTools.get(name); }
+    function call(name, args, opts, done) {
+      if (typeof opts === "function") { done = opts; opts = {}; }
+      AiTools.call(name, args, Object.assign({ caller: Plugins.plugin(api.pluginId)?.name ?? api.pluginId }, opts), done);
+    }
+    property Connections registry: Connections { target: AiTools; function onChanged() { toolsApi.changed(); } }
+  }
+
   // Panels by their plugin.json name (default: this element's `panel`), on this monitor.
   // Tiles and State have no monitor of their own: they use the focused one.
   function key(name) { return name ? pluginId + "/" + name : panel; }

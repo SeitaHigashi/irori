@@ -1,0 +1,125 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Hyprland
+import qs
+import qs.bar
+import qs.services
+
+// Confirm card for an AI tool call that needs a yes (services/AiTools.qml): hangs from the top center of the
+// focused monitor with the tool, who asked and the arguments. Enter = this time only, Esc = deny. Shown only
+// while a call waits; the keyboard is grabbed then, like the Polkit prompt.
+PanelWindow {
+  id: win
+  readonly property var ask: AiTools.asks[0] ?? null
+
+  screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+  visible: ask !== null
+  anchors { top: true; left: true; right: true }
+  implicitHeight: island.height + 32
+  exclusionMode: ExclusionMode.Ignore
+  color: "transparent"
+  mask: Region { item: island }
+  WlrLayershell.namespace: "qs-toolconfirm"
+  WlrLayershell.layer: WlrLayer.Overlay
+  WlrLayershell.keyboardFocus: ask ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+  onAskChanged: if (ask) keys.forceActiveFocus()
+  function answer(choice) { if (ask) AiTools.answer(ask.id, choice); }
+  readonly property string argsText: {
+    const t = ask && Object.keys(ask.args).length ? JSON.stringify(ask.args, null, 1) : "";
+    return t.length > 400 ? t.slice(0, 400) + " …" : t;
+  }
+
+  Item {
+    id: keys
+    Keys.onReturnPressed: win.answer("once")
+    Keys.onEnterPressed: win.answer("once")
+    Keys.onEscapePressed: win.answer("deny")
+  }
+
+  Island {
+    id: island
+    x: Math.round((parent.width - width) / 2)
+    show: win.ask !== null
+    rowHeight: col.implicitHeight + 36
+    leftPad: 18
+    rightPad: 18
+
+    Column {
+      id: col
+      y: 18
+      width: 384
+      spacing: 12
+
+      Row {
+        spacing: 12
+        Rectangle {
+          width: 36; height: 36; radius: 10
+          color: Theme.accent
+          Icon { anchors.centerIn: parent; code: 0xF06A9; font.pixelSize: Theme.iconLg; color: Theme.onAccent }
+        }
+        Column {
+          width: col.width - 48
+          spacing: 3
+          Label {
+            width: parent.width
+            wrapMode: Text.Wrap
+            text: (win.ask?.caller || "An AI client") + " wants to run"
+            font.pixelSize: Theme.textMd
+            color: Theme.fgDim
+          }
+          Label { text: win.ask?.def.title ?? ""; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
+        }
+      }
+
+      Label {
+        width: parent.width
+        wrapMode: Text.Wrap
+        maximumLineCount: 3
+        elide: Text.ElideRight
+        text: win.ask?.def.description ?? ""
+        font.pixelSize: Theme.textSm
+        color: Theme.fgDim
+      }
+      Rectangle {
+        visible: win.argsText !== ""
+        width: parent.width
+        height: argLabel.implicitHeight + 16
+        radius: 9
+        color: Theme.card
+        Label {
+          id: argLabel
+          x: 10; y: 8
+          width: parent.width - 20
+          wrapMode: Text.Wrap
+          maximumLineCount: 8
+          elide: Text.ElideRight
+          text: win.argsText
+          font.family: Theme.mono
+          font.pixelSize: Theme.textSm
+          color: Theme.fg
+        }
+      }
+      Label {
+        visible: AiTools.asks.length > 1
+        text: (AiTools.asks.length - 1) + " more waiting"
+        font.pixelSize: Theme.textSm
+        color: Theme.fgDim
+      }
+
+      Row {
+        anchors.right: parent.right
+        spacing: 8
+        PillButton { height: 36; radius: 9; pad: 24; fontSize: Theme.textLg; text: "Deny"; onClicked: win.answer("deny") }
+        PillButton {
+          visible: win.ask !== null && AiTools.canRemember(win.ask.def)
+          height: 36; radius: 9; pad: 24; fontSize: Theme.textLg
+          text: "Don't ask again"
+          onClicked: win.answer("always")
+        }
+        PillButton { height: 36; radius: 9; pad: 32; fontSize: Theme.textLg; primary: true; text: "Allow once"; onClicked: win.answer("once") }
+      }
+    }
+  }
+}
