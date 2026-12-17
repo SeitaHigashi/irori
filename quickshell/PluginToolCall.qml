@@ -2,7 +2,7 @@ import QtQuick
 
 // One running plugin tool call (services/AiTools.qml): builds the tool's `source` QML for the call, hands it
 // the plugin's api, calls run(args, reply) and goes away once it has answered, failed or timed out.
-// Nothing of a tool exists between calls.
+// Nothing of a tool exists between calls. AiTools connects to `finished`, then calls start().
 QtObject {
   id: call
   required property var def
@@ -14,7 +14,6 @@ QtObject {
   property var api: PluginApi { pluginId: call.def.plugin; partName: call.def.name }
   property Timer timeout: Timer {
     interval: call.def.timeoutMs
-    running: true
     onTriggered: call.reply({ error: "the tool did not answer within " + (call.def.timeoutMs / 1000) + " s" })
   }
 
@@ -26,7 +25,9 @@ QtObject {
     Qt.callLater(() => call.destroy());
   }
 
-  Component.onCompleted: {
+  // Called by AiTools after it has connected to `finished` (a tool may answer before run() returns).
+  function start() {
+    timeout.start();
     const c = Qt.createComponent(def.url);
     if (c.status !== Component.Ready) { reply({ error: "the tool failed to load: " + c.errorString().trim().split("\n")[0] }); return; }
     handler = c.createObject(call, { api: api });
