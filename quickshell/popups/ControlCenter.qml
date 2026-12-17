@@ -16,7 +16,8 @@ Popup {
 
   onOpenChanged: if (open) { Controls.refreshBrightness(); Display.refresh(); } else { editing = false; page = ""; }
 
-  // A page in place of the tiles ("" = the main view): "wifi" / "bt" / "display" / "sound" / "cast", opened by a tile's ›. Bar holds the
+  // A page in place of the tiles ("" = the main view): the name of a file in popups/ (a CcTile's `page`, e.g. "WifiPage"),
+  // opened by a tile's ›. It is loaded only while shown and gets `active` + `back()`. Bar holds the
   // panel and gives it the keyboard while one is open (password / PIN fields, Esc goes back).
   property string page: ""
   readonly property bool main: page === ""
@@ -32,45 +33,20 @@ Popup {
     Config.set("controls", {});
   }
 
-  // Tile state by name (Config.defaults.tiles).
+  // Tile state by name (Config.defaults.tiles): a built-in CcTile (popups/tiles/, services/CcTiles.qml) or a plugin tile.
   function info(name) {
-    switch (name) {
-    case "Wi‑Fi": return { code: Controls.wifiOn ? 0xF05A9 : 0xF05AA, on: Controls.wifiOn, page: "wifi",
-      sub: !Controls.wifiOn ? "Off" : Network.wifiBusy ? "Connecting…" : Network.isWifi ? Network.label : "Not connected",
-      toggle: () => Controls.setWifi(!Controls.wifiOn) };
-    case "Bluetooth": return { code: Controls.btOn ? 0xF00AF : 0xF00B2, on: Controls.btOn, page: Controls.bt ? "bt" : "",
-      sub: !Controls.bt ? "No adapter" : !Controls.btOn ? "Off" : Controls.btBusy ? "Connecting…" : Controls.btDevice || "On",
-      toggle: () => Controls.setBt(!Controls.btOn) };
-    case "Do Not Disturb": return { code: 0xF0F65, on: Notifications.dnd, sub: Notifications.dnd ? "On" : "Off",
-      toggle: () => Notifications.setDnd(!Notifications.dnd) };
-    case "Night Light": return { code: 0xF0599, on: Controls.night, sub: Controls.night ? Controls.nightK + "K" : "Off",
-      toggle: () => Controls.night = !Controls.night };
-    case "Airplane": return { code: 0xF001D, on: Controls.airplane, sub: Controls.airplane ? "On" : "Off",
-      toggle: () => Controls.setAirplane(!Controls.airplane) };
-    case "Microphone": return { code: Audio.micOn ? 0xF036C : 0xF036D, on: Audio.micOn,
-      sub: !Audio.source ? "No input" : Audio.micOn ? (Audio.source.description || "On") : "Muted", toggle: () => Audio.setMic(!Audio.micOn) };
-    case "Stay Awake": return { code: 0xF0176, on: Controls.inhibit,
-      sub: Controls.awake ? "On" : Controls.awakeMedia ? "Playing" : "Off", toggle: () => Controls.awake = !Controls.awake };
-    case "Low Battery": return { code: 0xF032A, on: LowBattery.active,
-      sub: LowBattery.auto ? "Auto · " + Battery.percent + "%" : LowBattery.active ? "On"
-        : Battery.present && Config.s.lbAuto > 0 ? "Auto at " + Config.s.lbAuto + "%" : "Off",
-      toggle: () => LowBattery.toggle() };
-    case "Cast": return { code: 0xF0118, on: Cast.active, page: "cast",
-      sub: !Cast.active ? "Off" : Cast.casting ? Cast.targetName : "Connecting…",
-      toggle: () => { if (Cast.active) Cast.stop(); else root.page = "cast"; } };
-    case "Display": return { code: Display.mode === "mirror" ? 0xF0191 : Display.mode === "internal" ? 0xF0322 : Display.hasExternal ? 0xF037A : 0xF0379,
-      on: Display.hasExternal, sub: Display.label, page: Display.hasExternal ? "display" : "",
-      toggle: () => { if (Display.hasExternal) Display.set(Display.mode === "mirror" ? "extend" : "mirror"); } };
-    }
-    // A plugin tile ("<id>/<name>"): its state object, alive only while the panel is open.
+    const b = CcTiles.get(name);
+    if (b) return { code: b.code, on: b.on, sub: b.sub, page: b.page, toggle: () => b.toggle() };
+  // A plugin tile ("<id>/<name>"): its state object, alive only while the panel is open.
     const t = pluginTile(name);
     if (t) return { code: t.code ?? 0xF0431, on: !!t.on, sub: t.sub ?? "", label: t.label, toggle: () => t.toggle?.() };
     return { code: 0xF0431, on: false, sub: "", toggle: () => {} };   // puzzle
   }
-  // Tiles that need an app that is not installed are left out (Cast: GNOME Network Displays' daemon), and so are
+  // Tiles that need an app that is not installed are left out (a CcTile's `usable`, e.g. Cast), and so are
   // plugin tiles that hide themselves (`shown: false`, e.g. a slot the plugin has nothing for).
   function usable(name) {
-    if (name === "Cast") return Cast.available;
+    const b = CcTiles.get(name);
+    if (b) return b.usable;
     if (name.indexOf("/tile:") < 0) return true;
     const t = pluginTile(name);
     return !!t && t.shown !== false;
@@ -278,7 +254,7 @@ Popup {
         sub: d.sub
         editing: root.editing
         more: !!d.page
-        onToggled: d.toggle()
+        onToggled: { const p = d.toggle(); if (typeof p === "string" && p) root.page = p; }
         onMoreClicked: root.page = d.page
         onHideClicked: Config.setControl(modelData, false)
 
@@ -375,7 +351,7 @@ Popup {
     more: true
     value: Audio.percent
     onMoved: v => Audio.setVolume(v)
-    onMoreClicked: root.page = "sound"
+    onMoreClicked: root.page = "SoundPage"
   }
   Slider {
     visible: root.main && !root.editing && Config.control("Brightness") && Controls.brightness >= 0
@@ -415,34 +391,18 @@ Popup {
     onPicked: n => PowerProfiles.profile = profiles[n]
   }
 
-  WifiPage {
-    visible: root.page === "wifi"
-    active: root.open && visible
+  Loader {
+    id: pageLoader
+    active: root.page !== ""
+    visible: active
     width: parent.width
-    onBack: root.page = ""
-  }
-  BluetoothPage {
-    visible: root.page === "bt"
-    active: root.open && visible
-    width: parent.width
-    onBack: root.page = ""
-  }
-  SoundPage {
-    visible: root.page === "sound"
-    active: root.open && visible
-    width: parent.width
-    onBack: root.page = ""
-  }
-  DisplayPage {
-    visible: root.page === "display"
-    active: root.open && visible
-    width: parent.width
-    onBack: root.page = ""
-  }
-  CastPage {
-    visible: root.page === "cast"
-    active: root.open && visible
-    width: parent.width
-    onBack: root.page = ""
+    source: active ? root.page + ".qml" : ""
+    // Set after creation, so a page sees `active` turn on (it takes the keyboard then).
+    onLoaded: item.active = Qt.binding(() => root.open && pageLoader.visible)
+    Connections {
+      target: pageLoader.item
+      ignoreUnknownSignals: true
+      function onBack() { root.page = ""; }
+    }
   }
 }

@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 // Every user setting, in ~/.config/irori/settings.json (no secrets). The Settings panel and the
 // services write through set(); hand edits apply live (watchChanges). Caches go to ~/.cache/irori/.
@@ -118,7 +119,7 @@ Singleton {
     "left": ["Workspaces", "Monitor name"],
     "center": ["Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
     "right": ["Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"],
-    "tiles": ["Wi‑Fi", "Bluetooth", "Do Not Disturb", "Night Light", "Airplane", "Microphone", "Stay Awake", "Low Battery", "Cast", "Display"]
+    "tiles": CcTiles.names   // popups/tiles/, one file per tile
   })
   readonly property var defaults: ({
     "left": builtins.left.concat(Plugins.keys("island", "left")),

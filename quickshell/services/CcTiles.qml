@@ -1,0 +1,31 @@
+pragma Singleton
+import QtQuick
+import Qt.labs.folderlistmodel
+import Quickshell
+
+// Built-in Control Center tiles: every file in popups/tiles/ (a CcTile), sorted by `order`.
+// Config.builtins.tiles takes its names from here, ControlCenter its state.
+Singleton {
+  id: root
+  property var tiles: []
+  readonly property var names: tiles.map(t => t.name)
+  function get(name) { return tiles.find(t => t.name === name) ?? null; }
+
+  readonly property FolderListModel files: FolderListModel {
+    folder: "file://" + Quickshell.shellDir + "/popups/tiles"
+    nameFilters: ["*.qml"]
+    showDirs: false
+    onStatusChanged: if (status === FolderListModel.Ready) root.load()
+  }
+  function load() {
+    for (const t of tiles) t.destroy();
+    const out = [];
+    for (let i = 0; i < files.count; i++) {
+      const c = Qt.createComponent(files.get(i, "fileUrl"));
+      const t = c.status === Component.Ready ? c.createObject(root) : null;
+      if (t) out.push(t);
+      else console.warn("CcTiles:", c.errorString());
+    }
+    tiles = out.sort((a, b) => a.order - b.order);
+  }
+}
