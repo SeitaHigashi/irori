@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/SeitaHigashi/irori/compare/v0.5.0...v0.6.0) (2026-12-17)
+
+
+### Features
+
+* **launcher:** かなごとに Mozc の打ち方を全部持ち、co/ko や la/xa も拾う ([7e11124](https://github.com/SeitaHigashi/irori/commit/7e111240dd895d09aa04c0ba1a5f840c6fc4e913))
+* **plugins:** プラグインのタイルが label で名前を変え、shown: false で隠れられるようにする ([9718a56](https://github.com/SeitaHigashi/irori/commit/9718a56c6a022203cafa1fcf34a3413eac65e261))
+
 ## [0.5.0](https://github.com/SeitaHigashi/irori/compare/v0.4.0...v0.5.0) (2026-12-17)
 
 
