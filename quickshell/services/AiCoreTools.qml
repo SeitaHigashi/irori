@@ -145,6 +145,22 @@ Singleton {
         reply({ text: a.action });
       }, ["再生", "停止", "次の曲", "前の曲", "music", "play", "pause"]),
 
+    tool("audio_outputs", "Audio devices",
+      "Sound output devices (speakers, headphones, Bluetooth, HDMI monitors) and input devices (microphones), with id, name and which one is the default.",
+      {}, [], ro, (a, reply) => {
+        const map = (l, cur) => l.map(n => ({ id: n.id, name: Audio.label(n), kind: Audio.kind(n), default: n === cur }));
+        reply({ data: { outputs: map(Audio.outputs, Audio.sink), inputs: map(Audio.inputs, Audio.source) } });
+      }, ["スピーカー", "ヘッドホン", "出力", "マイク", "音声", "speaker", "headphones", "audio output", "sound device"]),
+
+    tool("set_audio_output", "Switch the audio output",
+      "Make a sound output device the default (playing audio moves to it). `device` is an id from irori.audio_outputs or part of its name. Set `input: true` to switch the microphone instead.",
+      { device: { type: "string", maxLength: 120 }, input: { type: "boolean" } }, ["device"], rw, (a, reply) => {
+        const n = Audio.find(a.input ? Audio.inputs : Audio.outputs, a.device);
+        if (!n) { reply({ error: "no such device: " + a.device }); return; }
+        if (a.input) Audio.setInput(n); else Audio.setOutput(n);
+        reply({ text: "switched to " + Audio.label(n) });
+      }, ["スピーカー", "ヘッドホン", "切り替え", "出力", "speaker", "headphones", "audio output", "switch"]),
+
     tool("workspace_switch", "Switch workspace",
       "Switch the focused monitor to a workspace by its name or number.",
       { workspace: { type: "string", maxLength: 40 } }, ["workspace"], rw, (a, reply) => { Hypr.workspace(a.workspace); reply({ text: "workspace " + a.workspace }); },

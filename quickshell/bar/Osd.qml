@@ -9,7 +9,7 @@ import qs.services
 Island {
   id: root
   property bool allowed: true   // focused monitor, bar not shown, no fullscreen window
-  property string kind: ""      // "volume", "mic", "brightness", "display"
+  property string kind: ""      // "volume", "mic", "brightness", "display", "output"
   readonly property bool disp: kind === "display"
 
   rowHeight: disp && Display.hasExternal ? 78 : 40
@@ -28,12 +28,17 @@ Island {
     target: Display
     function onCycled() { root.fire("display"); }
   }
+  property real outputAt: 0
+  function switching() { return Date.now() - outputAt < 400; }
   Timer { id: hide; interval: 1500; onTriggered: root.kind = "" }
   Connections {
     target: Audio
-    function onPercentChanged() { if (Audio.ready) root.fire("volume"); }
-    function onMutedChanged() { if (Audio.ready) root.fire("volume"); }
+    // A new sink brings its own volume / mute: keep showing its name rather than switch to the bar.
+    function onPercentChanged() { if (Audio.ready && !root.switching()) root.fire("volume"); }
+    function onMutedChanged() { if (Audio.ready && !root.switching()) root.fire("volume"); }
     function onMicOnChanged() { root.fire("mic"); }
+    // Default output changed (picked, headphones plugged, Bluetooth connected): name the new device.
+    function onSinkChanged() { if (Audio.sink) { root.outputAt = Date.now(); root.fire("output"); } }
   }
   Connections {
     target: Controls
@@ -84,10 +89,20 @@ Island {
     code: root.kind === "brightness" ? 0xF00DF
         : root.kind === "mic" ? (Audio.micOn ? 0xF036C : 0xF036D)
         : root.disp ? 0xF0379
+        : root.kind === "output" ? Audio.icon(Audio.sink)
         : Audio.muted ? 0xF075F : 0xF057E
   }
+  Label {
+    visible: root.kind === "output"
+    width: 220
+    anchors.verticalCenter: parent.verticalCenter
+    elide: Text.ElideRight
+    text: Audio.label(Audio.sink)
+    font.pixelSize: Theme.textMd
+    font.weight: Font.DemiBold
+  }
   Rectangle {
-    visible: !root.disp
+    visible: !root.disp && root.kind !== "output"
     width: 220; height: 6; radius: 3
     anchors.verticalCenter: parent.verticalCenter
     color: Theme.ink(0.1)
