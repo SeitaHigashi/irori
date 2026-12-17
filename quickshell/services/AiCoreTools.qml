@@ -59,15 +59,15 @@ Singleton {
       } }), ["状態", "音量", "バッテリー", "明るさ", "通知", "status"]),
 
     tool("windows", "Open windows",
-      "All open windows with address, class, title, workspace and which one has focus.",
+      "All open windows with address, class, title, workspace, monitor and which one has focus (`focused: true`, the active window).",
       {}, [], ro, (a, reply) => root.sh(["hyprctl", "-j", "clients"], (code, text) => {
         if (code !== 0) { reply({ error: "hyprctl failed" }); return; }
         let list = [];
         try { list = JSON.parse(text); } catch (e) { reply({ error: "hyprctl returned no JSON" }); return; }
         reply({ data: { windows: list.filter(c => c.mapped !== false).map(c => ({
-          address: c.address, class: c.class, title: c.title, workspace: c.workspace?.name,
+          address: c.address, class: c.class, title: c.title, workspace: c.workspace?.name, monitor: c.monitor,
           floating: c.floating, fullscreen: c.fullscreen > 0, focused: c.focusHistoryID === 0 })) } });
-      }), ["ウィンドウ", "window", "アプリ", "windows"]),
+      }), ["ウィンドウ", "window", "アプリ", "windows", "フォーカス", "focused", "active window"]),
 
     tool("now_playing", "Now playing",
       "What the media player is playing: title, artist, album, status and player name.",
