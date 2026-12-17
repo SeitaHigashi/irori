@@ -148,6 +148,8 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   (or copy it in another way), then Rescan; `qs ipc call plugins toggle pomodoro/Timer`. QML edits need `qsdev reload`.
   Nix: `homeManagerModules.default` (`nix/hm-module.nix`, `programs.irori.plugins`) links `lib.mkPlugin` packages into that folder;
   it only installs them, on/off stays in settings.json (Seita, 2026-12-10). Check: `nix build .#plugin-pomodoro`.
+  `programs.irori.enable` (same module) links the QML and runs `irori.service` (on `hyprland-session.target`), with the QML,
+  plugins and Quickshell as `X-Restart-Triggers` so a switch restarts it only when they change.
 - Wi‑Fi / Bluetooth pages (`popups/WifiPage.qml`, `BluetoothPage.qml`; the tile's › sets `ControlCenter.page`, which Bar
   treats like CC edit mode: held + keyboard). NM scans / BlueZ discovers only while a page is open. Wi‑Fi in the VM:
   mac80211_hwsim + hostapd serve "irori-open" and "irori-wpa2" (password `irori1234`), dnsmasq gives addresses.

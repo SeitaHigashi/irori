@@ -27,8 +27,9 @@
       version = (builtins.fromJSON (builtins.readFile ./.release-please-manifest.json)).".";
     in {
       lib = { inherit mkPlugin version; };
-      # home-manager: programs.irori.plugins = [ ... ];  (Nix installs them; Settings > Plugins turns them on)
-      homeManagerModules.default = import ./nix/hm-module.nix;
+      # home-manager: programs.irori.enable (the shell as a user service, restarted on switch when it changes)
+      # and programs.irori.plugins = [ ... ] (Nix installs them; Settings > Plugins turns them on).
+      homeManagerModules.default = import ./nix/hm-module.nix { shell = ./quickshell; };
       packages.x86_64-linux.plugin-pomodoro = mkPlugin { inherit pkgs; id = "pomodoro"; src = ./examples/plugins/pomodoro; };
 
       nixosConfigurations.qs-dev = nixpkgs.lib.nixosSystem {
