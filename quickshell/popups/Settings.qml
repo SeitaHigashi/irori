@@ -188,260 +188,266 @@ Item {
       }
     }
 
-    Repeater {
-      model: root.sections[root.sec]
-      Item {
-        id: row
-        required property var modelData
-        readonly property var r: modelData
-        readonly property bool isHead: r.t === "head"
-        width: parent.width
-        height: isHead ? 30 : r.hint ? 50 : 38
-
-        // Jumped to from the launcher: the row blinks until Settings.flash clears.
-        Rectangle {
-          anchors.fill: parent
-          radius: 8
-          color: Theme.accent
-          opacity: !row.isHead && root.flash !== "" && row.r.label === root.flash ? 0.25 : 0
-          Behavior on opacity { NumberAnimation { duration: Theme.animMs } }
-        }
-
-        SectionLabel {
-          visible: row.isHead
-          anchors.bottom: parent.bottom
-          bottomPadding: 4
-          text: row.r.label
-        }
-        Column {
-          visible: !row.isHead
-          anchors.verticalCenter: parent.verticalCenter
-          width: parent.width - (row.r.t === "dir" ? 300 : 240)
-          spacing: 2
-          Label { text: row.r.label; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
-          Label { visible: !!row.r.hint; width: parent.width; elide: Text.ElideRight; text: row.r.hint ?? ""; font.pixelSize: Theme.textSm; color: Theme.fgDim }
-        }
-        Divider { visible: !row.isHead; anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
-
-        Switch {
-          visible: row.r.t === "sw"
-          anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-          on: !!root.val(row.r)
-          onToggled: root.put(row.r, !on)
-        }
-        Segmented {
-          visible: row.r.t === "seg"
-          anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-          // Long labels ("Per island") get wider segments so the text keeps its padding.
-          width: (row.r.opts?.length ?? 0) * ((row.r.opts ?? []).some(o => String(o[0]).length > 6) ? 88 : 64)
-          options: (row.r.opts ?? []).map(o => o[0])
-          value: (row.r.opts ?? []).find(o => o[1] === root.val(row.r))?.[0] ?? ""
-          onPicked: name => root.put(row.r, row.r.opts.find(o => o[0] === name)[1])
-        }
-        Label {
-          visible: row.r.t === "text"
-          anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-          text: row.r.k ? Config.s[row.r.k] : row.r.value ?? ""
-          font.family: Theme.mono
-          font.pixelSize: Theme.textMd
-          color: Theme.ink(0.7)
-        }
-        Field {
-          visible: row.r.t === "dir"
-          anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-          width: 280
-          height: 32
-          inset: 10
-          text: row.r.t === "dir" ? Config.s[row.r.k] : ""
-          function save() {
-            const v = text.trim().replace(/(.)\/+$/, "$1");
-            if (v && v !== Config.s[row.r.k]) Config.set(row.r.k, v);
-            text = Qt.binding(() => Config.s[row.r.k]);
-          }
-          onEditingFinished: save()
-          onEscapePressed: { text = Qt.binding(() => Config.s[row.r.k]); keys.forceActiveFocus(); }
-        }
-        PillButton {
-          visible: row.r.t === "link"
-          anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-          text: row.r.value ?? ""
-          onClicked: root.panelRequested(row.r.panel)
-        }
-      }
-    }
-
-    // Islands: one column per island, side by side like the bar; rows move between them.
-    IslandOrder {
-      visible: root.sec === "Islands"
+    // The rows scroll once they are taller than the panel (a long list such as AI tools); the title stays.
+    ScrollColumn {
       width: parent.width
-    }
-    Item {
-      visible: root.sec === "Islands"
-      width: parent.width
-      height: 56
-      Divider { y: 6 }
-      Column {
-        y: 16
-        spacing: 2
-        Label { text: "Control Center tiles"; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
-        Label { text: "Reorder and hide tiles in the Control Center itself"; font.pixelSize: Theme.textSm; color: Theme.fgDim }
-      }
-      PillButton { anchors.right: parent.right; y: 18; text: "Edit"; onClicked: root.panelRequested("control-edit") }
-    }
-
-    // Plugins: one row per plugin folder, with its parts and an on/off switch (or its error).
-    Item {
-      visible: root.sec === "Plugins"
-      width: parent.width
-      height: 40
-      Label {
-        width: parent.width - pluginBtns.width - 12
-        anchors.verticalCenter: parent.verticalCenter
-        wrapMode: Text.WordWrap
-        text: Plugins.off ? "IRORI_NO_PLUGINS=1 is set: no plugin is loaded."
-          : "Plugins run with your rights. Turn on only ones you trust. " + Plugins.dir.replace(Quickshell.env("HOME"), "~") + "/"
-        font.pixelSize: Theme.textSm
-        color: Theme.fgDim
-      }
-      Row {
-        id: pluginBtns
-        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-        spacing: 6
-        Repeater {
-          model: [["Open folder", () => Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && xdg-open "$1"', "sh", Plugins.dir])],
-                  ["Rescan", () => Plugins.rescan()]]
-          PillButton {
-            required property var modelData
-            text: modelData[0]
-            onClicked: modelData[1]()
-          }
-        }
-      }
-    }
-    Label {
-      visible: root.sec === "Plugins" && !Plugins.off && Plugins.found.length === 0
-      topPadding: 12
-      text: "No plugins yet. Put one in the folder above and press Rescan."
-      font.pixelSize: Theme.textMd
-      color: Theme.fgDim
-    }
-    Repeater {
-      model: root.sec === "Plugins" ? Plugins.found : []
-      Item {
-        id: prow
-        required property var modelData
-        readonly property string err: Plugins.errorOf(modelData.id)
-        readonly property string parts: {
-          const names = { left: "Left island", center: "Center island", right: "Right island" };
-          const out = [];
-          for (const it of modelData.items) {
-            const n = it.kind === "island" ? names[it.island] : it.kind === "tile" ? "Tile" : "Panel";
-            if (!out.includes(n)) out.push(n);
-          }
-          return out.join(" · ");
-        }
-        width: parent.width
-        height: 52
-        Icon { anchors.verticalCenter: parent.verticalCenter; code: 0xF0431; font.pixelSize: Theme.iconLg; color: Theme.fgDim }
-        Column {
-          x: 26
-          anchors.verticalCenter: parent.verticalCenter
-          width: parent.width - x - 60
-          spacing: 2
-          Label { text: prow.modelData.name; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
-          Label {
-            width: parent.width
-            elide: Text.ElideRight
-            text: prow.err || prow.parts
-            font.pixelSize: Theme.textSm
-            color: prow.err ? Theme.danger : Theme.fgDim
-          }
-        }
-        Switch {
-          visible: !prow.modelData.error && !Plugins.off
-          anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-          on: Plugins.isOn(prow.modelData.id)
-          onToggled: Plugins.setOn(prow.modelData.id, !on)
-        }
-        Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
-      }
-    }
-
-    // AI tools: what irori and the enabled plugins let an AI call (services/AiTools.qml), and the policy of each.
-    Label {
-      visible: root.sec === "AI tools"
-      width: parent.width
-      wrapMode: Text.WordWrap
-      bottomPadding: 8
-      text: "Tools an AI (irori-agent, other plugins) can call. Auto runs at once, Ask shows a confirm card first, Off hides the tool. A plugin's tools appear while it is on."
-      font.pixelSize: Theme.textSm
-      color: Theme.fgDim
-    }
-    // MCP server (services/AiMcp.qml): the same tools for an outside AI client, over a socket. Off by default.
-    Item {
-      visible: root.sec === "AI tools"
-      width: parent.width
-      height: visible ? 58 : 0
-      Column {
-        anchors.verticalCenter: parent.verticalCenter
-        width: parent.width - 70
-        spacing: 2
-        Label { text: "MCP server"; font.pixelSize: Theme.textMd; font.weight: Font.Medium }
-        Label {
+      spacing: 0
+      maxHeight: root.height - 22 - 40 - 20
+      Repeater {
+        model: root.sections[root.sec]
+        Item {
+          id: row
+          required property var modelData
+          readonly property var r: modelData
+          readonly property bool isHead: r.t === "head"
           width: parent.width
-          elide: Text.ElideRight
-          text: "Lets an MCP client use these tools: socat STDIO UNIX-CONNECT:$XDG_RUNTIME_DIR/irori/tools.sock"
+          height: isHead ? 30 : r.hint ? 50 : 38
+
+          // Jumped to from the launcher: the row blinks until Settings.flash clears.
+          Rectangle {
+            anchors.fill: parent
+            radius: 8
+            color: Theme.accent
+            opacity: !row.isHead && root.flash !== "" && row.r.label === root.flash ? 0.25 : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.animMs } }
+          }
+
+          SectionLabel {
+            visible: row.isHead
+            anchors.bottom: parent.bottom
+            bottomPadding: 4
+            text: row.r.label
+          }
+          Column {
+            visible: !row.isHead
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - (row.r.t === "dir" ? 300 : 240)
+            spacing: 2
+            Label { text: row.r.label; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
+            Label { visible: !!row.r.hint; width: parent.width; elide: Text.ElideRight; text: row.r.hint ?? ""; font.pixelSize: Theme.textSm; color: Theme.fgDim }
+          }
+          Divider { visible: !row.isHead; anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
+
+          Switch {
+            visible: row.r.t === "sw"
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            on: !!root.val(row.r)
+            onToggled: root.put(row.r, !on)
+          }
+          Segmented {
+            visible: row.r.t === "seg"
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            // Long labels ("Per island") get wider segments so the text keeps its padding.
+            width: (row.r.opts?.length ?? 0) * ((row.r.opts ?? []).some(o => String(o[0]).length > 6) ? 88 : 64)
+            options: (row.r.opts ?? []).map(o => o[0])
+            value: (row.r.opts ?? []).find(o => o[1] === root.val(row.r))?.[0] ?? ""
+            onPicked: name => root.put(row.r, row.r.opts.find(o => o[0] === name)[1])
+          }
+          Label {
+            visible: row.r.t === "text"
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            text: row.r.k ? Config.s[row.r.k] : row.r.value ?? ""
+            font.family: Theme.mono
+            font.pixelSize: Theme.textMd
+            color: Theme.ink(0.7)
+          }
+          Field {
+            visible: row.r.t === "dir"
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            width: 280
+            height: 32
+            inset: 10
+            text: row.r.t === "dir" ? Config.s[row.r.k] : ""
+            function save() {
+              const v = text.trim().replace(/(.)\/+$/, "$1");
+              if (v && v !== Config.s[row.r.k]) Config.set(row.r.k, v);
+              text = Qt.binding(() => Config.s[row.r.k]);
+            }
+            onEditingFinished: save()
+            onEscapePressed: { text = Qt.binding(() => Config.s[row.r.k]); keys.forceActiveFocus(); }
+          }
+          PillButton {
+            visible: row.r.t === "link"
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            text: row.r.value ?? ""
+            onClicked: root.panelRequested(row.r.panel)
+          }
+        }
+      }
+
+      // Islands: one column per island, side by side like the bar; rows move between them.
+      IslandOrder {
+        visible: root.sec === "Islands"
+        width: parent.width
+      }
+      Item {
+        visible: root.sec === "Islands"
+        width: parent.width
+        height: 56
+        Divider { y: 6 }
+        Column {
+          y: 16
+          spacing: 2
+          Label { text: "Control Center tiles"; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
+          Label { text: "Reorder and hide tiles in the Control Center itself"; font.pixelSize: Theme.textSm; color: Theme.fgDim }
+        }
+        PillButton { anchors.right: parent.right; y: 18; text: "Edit"; onClicked: root.panelRequested("control-edit") }
+      }
+
+      // Plugins: one row per plugin folder, with its parts and an on/off switch (or its error).
+      Item {
+        visible: root.sec === "Plugins"
+        width: parent.width
+        height: 40
+        Label {
+          width: parent.width - pluginBtns.width - 12
+          anchors.verticalCenter: parent.verticalCenter
+          wrapMode: Text.WordWrap
+          text: Plugins.off ? "IRORI_NO_PLUGINS=1 is set: no plugin is loaded."
+            : "Plugins run with your rights. Turn on only ones you trust. " + Plugins.dir.replace(Quickshell.env("HOME"), "~") + "/"
           font.pixelSize: Theme.textSm
           color: Theme.fgDim
         }
+        Row {
+          id: pluginBtns
+          anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+          spacing: 6
+          Repeater {
+            model: [["Open folder", () => Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && xdg-open "$1"', "sh", Plugins.dir])],
+                    ["Rescan", () => Plugins.rescan()]]
+            PillButton {
+              required property var modelData
+              text: modelData[0]
+              onClicked: modelData[1]()
+            }
+          }
+        }
       }
-      Switch {
-        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-        on: Config.s.aiMcp === true
-        onToggled: Config.set("aiMcp", !on)
+      Label {
+        visible: root.sec === "Plugins" && !Plugins.off && Plugins.found.length === 0
+        topPadding: 12
+        text: "No plugins yet. Put one in the folder above and press Rescan."
+        font.pixelSize: Theme.textMd
+        color: Theme.fgDim
       }
-      Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
-    }
-    Repeater {
-      model: root.sec === "AI tools" ? AiTools.all : []
-      Item {
-        id: trow
-        required property var modelData
-        readonly property string pol: AiTools.policyOf(modelData)
+      Repeater {
+        model: root.sec === "Plugins" ? Plugins.found : []
+        Item {
+          id: prow
+          required property var modelData
+          readonly property string err: Plugins.errorOf(modelData.id)
+          readonly property string parts: {
+            const names = { left: "Left island", center: "Center island", right: "Right island" };
+            const out = [];
+            for (const it of modelData.items) {
+              const n = it.kind === "island" ? names[it.island] : it.kind === "tile" ? "Tile" : "Panel";
+              if (!out.includes(n)) out.push(n);
+            }
+            return out.join(" · ");
+          }
+          width: parent.width
+          height: 52
+          Icon { anchors.verticalCenter: parent.verticalCenter; code: 0xF0431; font.pixelSize: Theme.iconLg; color: Theme.fgDim }
+          Column {
+            x: 26
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - x - 60
+            spacing: 2
+            Label { text: prow.modelData.name; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
+            Label {
+              width: parent.width
+              elide: Text.ElideRight
+              text: prow.err || prow.parts
+              font.pixelSize: Theme.textSm
+              color: prow.err ? Theme.danger : Theme.fgDim
+            }
+          }
+          Switch {
+            visible: !prow.modelData.error && !Plugins.off
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            on: Plugins.isOn(prow.modelData.id)
+            onToggled: Plugins.setOn(prow.modelData.id, !on)
+          }
+          Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
+        }
+      }
+
+      // AI tools: what irori and the enabled plugins let an AI call (services/AiTools.qml), and the policy of each.
+      Label {
+        visible: root.sec === "AI tools"
         width: parent.width
-        height: 58
+        wrapMode: Text.WordWrap
+        bottomPadding: 8
+        text: "Tools an AI (irori-agent, other plugins) can call. Auto runs at once, Ask shows a confirm card first, Off hides the tool. A plugin's tools appear while it is on."
+        font.pixelSize: Theme.textSm
+        color: Theme.fgDim
+      }
+      // MCP server (services/AiMcp.qml): the same tools for an outside AI client, over a socket. Off by default.
+      Item {
+        visible: root.sec === "AI tools"
+        width: parent.width
+        height: visible ? 58 : 0
         Column {
           anchors.verticalCenter: parent.verticalCenter
-          width: parent.width - 226
+          width: parent.width - 70
           spacing: 2
-          Label { text: trow.modelData.key; font.family: Theme.mono; font.pixelSize: Theme.textMd; font.weight: Font.Medium }
+          Label { text: "MCP server"; font.pixelSize: Theme.textMd; font.weight: Font.Medium }
           Label {
             width: parent.width
             elide: Text.ElideRight
-            text: AiTools.origin(trow.modelData) + " · " + (trow.modelData.annotations?.readOnlyHint === true ? "reads" : "changes things") + " · " + trow.modelData.description
+            text: "Lets an MCP client use these tools: socat STDIO UNIX-CONNECT:$XDG_RUNTIME_DIR/irori/tools.sock"
             font.pixelSize: Theme.textSm
             color: Theme.fgDim
           }
         }
-        Segmented {
+        Switch {
           anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-          width: 210
-          options: ["Auto", "Ask", "Off"]
-          value: trow.pol === "auto" ? "Auto" : trow.pol === "ask" ? "Ask" : "Off"
-          onPicked: name => AiTools.setPolicy(trow.modelData.key, name.toLowerCase())
+          on: Config.s.aiMcp === true
+          onToggled: Config.set("aiMcp", !on)
         }
         Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
       }
-    }
+      Repeater {
+        model: root.sec === "AI tools" ? AiTools.all : []
+        Item {
+          id: trow
+          required property var modelData
+          readonly property string pol: AiTools.policyOf(modelData)
+          width: parent.width
+          height: 58
+          Column {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - 226
+            spacing: 2
+            Label { text: trow.modelData.key; font.family: Theme.mono; font.pixelSize: Theme.textMd; font.weight: Font.Medium }
+            Label {
+              width: parent.width
+              elide: Text.ElideRight
+              text: AiTools.origin(trow.modelData) + " · " + (trow.modelData.annotations?.readOnlyHint === true ? "reads" : "changes things") + " · " + trow.modelData.description
+              font.pixelSize: Theme.textSm
+              color: Theme.fgDim
+            }
+          }
+          Segmented {
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            width: 210
+            options: ["Auto", "Ask", "Off"]
+            value: trow.pol === "auto" ? "Auto" : trow.pol === "ask" ? "Ask" : "Off"
+            onPicked: name => AiTools.setPolicy(trow.modelData.key, name.toLowerCase())
+          }
+          Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
+        }
+      }
 
-    // Notion calendar (formerly its own panel behind the calendar's gear), under the Integrations rows.
-    Item { visible: root.sec === "Integrations"; width: 1; height: 16 }
-    CalendarSettings {
-      width: parent.width
-      pad: 0
-      embedded: true
-      open: root.open && root.sec === "Integrations"
-      onBackRequested: root.closeRequested()   // Esc in a field
+      // Notion calendar (formerly its own panel behind the calendar's gear), under the Integrations rows.
+      Item { visible: root.sec === "Integrations"; width: 1; height: 16 }
+      CalendarSettings {
+        width: parent.width
+        pad: 0
+        embedded: true
+        open: root.open && root.sec === "Integrations"
+        onBackRequested: root.closeRequested()   // Esc in a field
+      }
     }
   }
 }
