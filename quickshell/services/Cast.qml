@@ -68,10 +68,11 @@ Singleton {
   }
 
   // Receivers: fetched once the daemon is up, then again on each PropertiesChanged of its manager.
-  // busctl is the Process itself (no shell around it), so stopping it leaves nothing behind.
+  // busctl is the Process itself (no shell around it), so stopping it leaves nothing behind; pdeathsig
+  // ends it with irori too (a restart while the page is open).
   Process {
     running: daemon.running
-    command: ["busctl", "--user", "monitor", "--json=short",
+    command: ["setpriv", "--pdeathsig", "TERM", "busctl", "--user", "monitor", "--json=short",
       "--match", "type='signal',path='/org/gnome/NetworkDisplays/Manager',member='PropertiesChanged'"]
     onStarted: fetch.request()
     stdout: SplitParser { onRead: _ => fetch.request() }
@@ -120,7 +121,7 @@ Singleton {
         i=$((i+1)); [ $i -gt 30 ] && exit 1
         pid=$(systemctl --user show -P MainPID "$1" 2>/dev/null); [ "$pid" = 0 ] && sleep 0.1
       done
-      echo active; exec waitpid "$pid"`, "sh", root.unit]
+      echo active; exec setpriv --pdeathsig TERM waitpid "$pid"`, "sh", root.unit]
     stdout: SplitParser { onRead: line => { if (line.trim() === "active") root.unitActive = true; } }
     onExited: {
       if (!root.unit) return;
