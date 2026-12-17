@@ -18,7 +18,10 @@ PanelWindow {
   property var screens: []    // [{ name, w, h }]
   property var windows: []    // [{ handle, cls, title }]
   property string tab: "画面"
-  property string sel: ""     // "screen:<name>" / "window:<handle>"
+  // One selection per tab; 共有 sends the one of the tab in view.
+  property string selScreen: ""   // "screen:<name>"
+  property string selWindow: ""   // "window:<handle>"
+  readonly property string sel: tab === "画面" ? selScreen : selWindow
   readonly property bool active: fifo !== ""
 
   screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
@@ -70,7 +73,8 @@ PanelWindow {
       win.screens = win.parseScreens(outputs);
       win.windows = win.parseWindows(windows);
       win.tab = "画面";
-      win.sel = win.screens.length === 1 ? "screen:" + win.screens[0].name : "";
+      win.selScreen = win.screens.length === 1 ? "screen:" + win.screens[0].name : "";
+      win.selWindow = "";
       win.fifo = fifo;
       return "ok";
     }
@@ -137,7 +141,7 @@ PanelWindow {
               anchors.fill: parent
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
-              onClicked: win.sel = card.key
+              onClicked: win.selScreen = card.key
               onDoubleClicked: win.answer(card.key)
             }
           }
@@ -159,12 +163,16 @@ PanelWindow {
             color: win.sel === key ? Theme.subtle : wma.containsMouse ? Theme.ink(0.03) : "transparent"
             border.width: win.sel === key ? 2 : 0
             border.color: Theme.accent
+            // The app's icon when the theme has it, else a neutral app glyph (never the missing-icon checkerboard).
+            readonly property string iconSrc: Quickshell.iconPath(DesktopEntries.heuristicLookup(modelData.cls)?.icon ?? "", true)
             IconImage {
+              visible: wrow.iconSrc !== ""
               x: 10
               anchors.verticalCenter: parent.verticalCenter
               implicitSize: 22
-              source: Quickshell.iconPath(DesktopEntries.heuristicLookup(wrow.modelData.cls)?.icon ?? "", "application-x-executable")
+              source: wrow.iconSrc
             }
+            Icon { visible: wrow.iconSrc === ""; x: 10; anchors.verticalCenter: parent.verticalCenter; code: 0xF05AF; font.pixelSize: Theme.iconLg; color: Theme.fgDim }   // window (the launcher's window glyph)
             Column {
               x: 42
               width: parent.width - 52
@@ -178,7 +186,7 @@ PanelWindow {
               anchors.fill: parent
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
-              onClicked: win.sel = wrow.key
+              onClicked: win.selWindow = wrow.key
               onDoubleClicked: win.answer(wrow.key)
             }
           }
