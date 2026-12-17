@@ -14,6 +14,8 @@ Singleton {
   property alias s: store
 
   function set(key, value) { root.s[key] = value; file.writeAdapter(); }
+  // Hover open per panel (design doc "ホバーで開く"): only the Control Center is on until toggled.
+  function hoverOn(name) { return root.s.hoverPanels?.[name] ?? (name === "control" && root.s.ccOpen !== "Click"); }
   // "~/x" -> "$HOME/x" for shell commands.
   function expand(p) { return p.replace(/^~(?=\/|$)/, Quickshell.env("HOME")); }
 
@@ -39,14 +41,12 @@ Singleton {
     watchChanges: true
     printErrors: false   // missing on first run; the first set() creates it
     onFileChanged: reload()
-    // Hover open replaced "Open Control Center": Click -> Off, Hover -> Control Center.
-    onLoaded: if (!store.hoverOpen) root.set("hoverOpen", store.ccOpen === "Click" ? "Off" : "Control Center")
     JsonAdapter {
       id: store
       // General
       property bool autoHide: true
-      property string ccOpen: "Hover"   // superseded by hoverOpen; read once to seed it
-      property string hoverOpen: ""     // "Off" / "Control Center" / "All panels": resting ~0.4 s opens a panel ("" = seed from ccOpen)
+      property string ccOpen: "Hover"   // old global switch; "Click" still turns the Control Center's hover default off
+      property var hoverPanels: ({})    // panel name -> true: resting ~0.4 s on its button opens it (toggled on the panel)
       property var panelPins: ({})      // panel name -> pin 0 (closes on leave) / 1 (outside click, Esc) / 2 (only its button)
       property string reveal: "All islands"   // or "Per island": the top edge in thirds, one island each
       property int trigger: 2          // px, 1 / 2 / 4

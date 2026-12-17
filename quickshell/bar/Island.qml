@@ -63,6 +63,8 @@ Item {
   // above the panel holds the PinButton at its right end, so it never lands on a panel's own header.
   property int pin: -1
   signal pinClicked()
+  property bool hoverOpen: false   // the open panel's hover open (Config.hoverOn), shown left of the pin
+  signal hoverClicked()
   readonly property int pinH: pin >= 0 && openPanel !== null && openPanel["resting"] !== true ? 24 : 0
   readonly property real panelH: openPanel ? openPanel.implicitHeight + pinH : 0
   // The width the island is heading for (`width` animates towards it): Bar compares these to tell
@@ -206,5 +208,12 @@ Item {
     x: holder.x + holder.width - width - 8
     y: holder.y - island.pinH + 4
     onClicked: island.pinClicked()
+  }
+  HoverButton {
+    visible: island.pinH > 0
+    on: island.hoverOpen
+    x: holder.x + holder.width - 2 * width - 12
+    y: holder.y - island.pinH + 4
+    onClicked: island.hoverClicked()
   }
 }
