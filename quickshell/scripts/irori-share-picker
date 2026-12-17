@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Screen-share picker for xdg-desktop-portal-hyprland (xdph.conf: screencopy { custom_picker_binary = <this> }).
+# xdph passes the screens and windows in XDPH_OUTPUT_SHARING_LIST / XDPH_WINDOW_SHARING_LIST and reads the
+# choice as "[SELECTION]/screen:<output>" or "[SELECTION]/window:<handle>" on stdout; nothing = cancelled.
+# irori shows the picker (IPC target "sharepicker") and writes the choice, or an empty line, to a FIFO.
+# Without irori the stock hyprland-share-picker opens instead.
+PATH="$PATH:/run/current-system/sw/bin:/etc/profiles/per-user/${USER:-$(id -un)}/bin:$HOME/.nix-profile/bin"
+
+fifo="${XDG_RUNTIME_DIR:-/tmp}/irori-share-$$"
+mkfifo -m 600 "$fifo" || exec hyprland-share-picker "$@"
+# A read-write open doesn't wait for a writer, so `read -t` bounds the whole wait.
+exec 3<>"$fifo"
+if ! qs ipc call sharepicker pick "$fifo" "$XDPH_OUTPUT_SHARING_LIST" "$XDPH_WINDOW_SHARING_LIST" >/dev/null 2>&1; then
+  exec 3>&-; rm -f "$fifo"; exec hyprland-share-picker "$@"
+fi
+IFS= read -r -t 600 -u 3 sel
+exec 3>&-; rm -f "$fifo"
+[ -n "$sel" ] && printf '[SELECTION]/%s\n' "$sel"
+exit 0
