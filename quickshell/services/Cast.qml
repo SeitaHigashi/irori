@@ -67,20 +67,30 @@ Singleton {
     onRunningChanged: if (!running) root.displays = []
   }
 
-  // Receivers: one JSON line now, then one on each PropertiesChanged of the manager.
+  // Receivers: fetched once the daemon is up, then again on each PropertiesChanged of its manager.
+  // busctl is the Process itself (no shell around it), so stopping it leaves nothing behind.
   Process {
     running: daemon.running
+    command: ["busctl", "--user", "monitor", "--json=short",
+      "--match", "type='signal',path='/org/gnome/NetworkDisplays/Manager',member='PropertiesChanged'"]
+    onStarted: fetch.request()
+    stdout: SplitParser { onRead: _ => fetch.request() }
+  }
+  Process {
+    id: fetch
+    property bool again: false   // a change arrived while fetching: fetch once more after this one
+    function request() { if (running) again = true; else running = true; }
+    onExited: if (again) { again = false; running = true; }
+    // Waits (at most 5 s) for the daemon to own its name on the first call; later calls return at once.
     command: ["sh", "-c", `
-      svc=org.gnome.NetworkDisplays.Daemon; obj=/org/gnome/NetworkDisplays/Manager
-      i=0; until busctl --user status $svc >/dev/null 2>&1; do i=$((i+1)); [ $i -gt 50 ] && exit 1; sleep 0.1; done
-      get() { busctl --user -j get-property $svc $obj org.gnome.NetworkDisplays.Manager Displays 2>/dev/null | tr -d '\\n'; echo; }
-      get
-      busctl --user monitor --json=short --match "type='signal',path='$obj',member='PropertiesChanged'" 2>/dev/null |
-        while read -r _; do get; done`]
-    stdout: SplitParser {
-      onRead: line => {
+      i=0; until out=$(busctl --user -j get-property org.gnome.NetworkDisplays.Daemon /org/gnome/NetworkDisplays/Manager \
+        org.gnome.NetworkDisplays.Manager Displays 2>/dev/null); do i=$((i+1)); [ $i -gt 50 ] && exit 1; sleep 0.1; done
+      echo "$out" | tr -d '\n'`]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        if (!daemon.running) return;
         try {
-          const v = JSON.parse(line).data ?? [];
+          const v = JSON.parse(text).data ?? [];
           root.displays = v.map(d => ({ uuid: d.uuid.data, name: d["display-name"].data, priority: d.priority.data,
             kind: root.kindOf(d.protocol.data) })).sort((a, b) => b.priority - a.priority);
         } catch (e) {}
@@ -99,25 +109,23 @@ Singleton {
     }
   }
 
-  // The stream unit's process: "active" once it runs, "inactive" when it exits (waitpid waits on a pidfd).
+  // The stream unit's process: "active" once it runs; the Process ends when it exits (`exec waitpid`
+  // waits on a pidfd, and nothing is left behind if irori stops watching first).
   Process {
+    id: unitWatch
     running: root.unit !== ""
     command: ["sh", "-c", `
       i=0; pid=0
       while [ "$pid" = 0 ] || [ -z "$pid" ]; do
-        i=$((i+1)); [ $i -gt 30 ] && { echo inactive; exit; }
+        i=$((i+1)); [ $i -gt 30 ] && exit 1
         pid=$(systemctl --user show -P MainPID "$1" 2>/dev/null); [ "$pid" = 0 ] && sleep 0.1
       done
-      echo active; waitpid "$pid" 2>/dev/null; echo inactive`, "sh", root.unit]
-    stdout: SplitParser {
-      onRead: line => {
-        const s = line.trim();
-        if (s === "active" || s === "activating") root.unitActive = true;
-        else if (s === "inactive" || s === "failed") {
-          if (!root.sawVideo) root.failed = root.target;
-          root.clear();
-        }
-      }
+      echo active; exec waitpid "$pid"`, "sh", root.unit]
+    stdout: SplitParser { onRead: line => { if (line.trim() === "active") root.unitActive = true; } }
+    onExited: {
+      if (!root.unit) return;
+      if (!root.sawVideo) root.failed = root.target;
+      root.clear();
     }
   }
 }
