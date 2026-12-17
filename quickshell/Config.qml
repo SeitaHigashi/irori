@@ -43,6 +43,7 @@ Singleton {
       id: store
       // General
       property bool autoHide: true
+      property string ccOpen: "Hover"   // or "Click": hovering the right island ~0.4 s opens the Control Center
       property string reveal: "All islands"   // or "Per island": the top edge in thirds, one island each
       property int trigger: 2          // px, 1 / 2 / 4
       property int hideDelay: 400      // ms

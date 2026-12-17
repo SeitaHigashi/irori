@@ -83,6 +83,8 @@ Popup {
     signal toggled()
     signal hideClicked()
     signal moreClicked()
+    property bool iconClickable: false   // the icon is a button (Speakers: mute)
+    signal iconClicked()
     readonly property bool lit: on && !editing
     height: 48
     radius: 10
@@ -141,6 +143,8 @@ Popup {
     property bool more: false   // a › at the right end opens a page
     signal moved(int value)
     signal moreClicked()
+    property bool iconClickable: false   // the icon is a button (Speakers: mute)
+    signal iconClicked()
     width: parent.width
     spacing: 6
     Item {
@@ -167,7 +171,8 @@ Popup {
         code: 0xF0142   // chevron-right
         onClicked: slider.moreClicked()
       }
-      Icon { anchors.verticalCenter: parent.verticalCenter; code: slider.code; font.pixelSize: Theme.iconMd }
+      Icon { visible: !slider.iconClickable; anchors.verticalCenter: parent.verticalCenter; code: slider.code; font.pixelSize: Theme.iconMd }
+      IconButton { visible: slider.iconClickable; x: -4; anchors.verticalCenter: parent.verticalCenter; size: 22; flat: true; iconColor: Theme.fg; code: slider.code; onClicked: slider.iconClicked() }
       Rectangle {
         id: track
         x: 24
@@ -346,7 +351,9 @@ Popup {
   Slider {
     visible: root.main && !root.editing && Config.control("Speakers")
     label: "Speakers"
-    code: Audio.icon(Audio.sink)
+    code: Audio.muted ? 0xF075F : Audio.icon(Audio.sink)
+    iconClickable: true
+    onIconClicked: Audio.toggleMute()
     sub: Audio.label(Audio.sink)
     more: true
     value: Audio.percent

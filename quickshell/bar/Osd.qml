@@ -119,7 +119,7 @@ Island {
     width: 40
     anchors.verticalCenter: parent.verticalCenter
     horizontalAlignment: Text.AlignRight
-    text: root.kind === "mic" ? (Audio.micOn ? "On" : "Muted") : root.value + "%"
+    text: root.kind === "mic" ? (Audio.micOn ? "On" : "Muted") : root.kind === "volume" && Audio.muted ? "Muted" : root.value + "%"
     font.family: Theme.mono
     font.pixelSize: Theme.textMd
   }

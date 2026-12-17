@@ -118,7 +118,7 @@ IPC (`qs ipc call <target> <function>`):
 | `hints`, `lowbattery` | `toggle`, `on`, `off` (`lowbattery status` prints `on` / `auto` / `off`) |
 | `leader` | `tap` (Super leader: islands, then a key starts the launcher, a second tap hint mode) |
 | `display` | `cycle`, `set <extend\|mirror\|external\|internal>`, `side <left\|right\|up\|down>`, `status` |
-| `audio` | `outputs`, `inputs` (`*` marks the default), `output <id or part of the name>`, `input <id or part of the name>` |
+| `audio` | `outputs`, `inputs` (`*` marks the default), `output <id or part of the name>`, `input <id or part of the name>`, `mute <toggle\|on\|off\|status>`, `mic <toggle\|on\|off\|status>` (bind `XF86AudioMute` / `XF86AudioMicMute` to `audio mute toggle` / `audio mic toggle`) |
 | `plugins` | `toggle <id>/<panel>`, `rescan` |
 
 ## Settings

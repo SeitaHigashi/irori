@@ -10,6 +10,8 @@ Singleton {
   readonly property bool ready: sink?.ready ?? false
   readonly property int percent: Math.round((sink?.audio?.volume ?? 0) * 100)
   readonly property bool muted: sink?.audio?.muted ?? false
+  function setMuted(m) { if (sink?.audio) sink.audio.muted = m; }
+  function toggleMute() { setMuted(!muted); }
   function setVolume(pct) { if (sink?.audio) sink.audio.volume = Math.max(0, Math.min(100, pct)) / 100; }
 
   readonly property PwNode source: Pipewire.defaultAudioSource
@@ -42,6 +44,12 @@ Singleton {
     return list.find(n => String(n.id) === s) ?? list.find(n => label(n).toLowerCase().includes(s) || (n.name ?? "").toLowerCase().includes(s)) ?? null;
   }
 
+  function mode(a, cur, set) {
+    const v = a === "toggle" ? !cur : a === "on" ? true : a === "off" ? false : cur;
+    if (v !== cur) set(v);
+    return v;
+  }
+
   // Node properties (volume) are only populated for tracked objects.
   PwObjectTracker { objects: [root.sink, root.source] }
 
@@ -50,6 +58,9 @@ Singleton {
     function outputs(): string { return root.outputs.map(n => (n === root.sink ? "* " : "  ") + n.id + "\t" + root.label(n)).join("\n"); }
     function inputs(): string { return root.inputs.map(n => (n === root.source ? "* " : "  ") + n.id + "\t" + root.label(n)).join("\n"); }
     function output(q: string): string { const n = root.find(root.outputs, q); if (!n) return "no such output"; root.setOutput(n); return root.label(n); }
+    // mute / mic take toggle | on | off | status ("on" = muted for mute, = live for mic).
+    function mute(a: string): string { return root.mode(a, root.muted, v => root.setMuted(v)) ? "muted" : "unmuted"; }
+    function mic(a: string): string { return root.mode(a, root.micOn, v => root.setMic(v)) ? "on" : "muted"; }
     function input(q: string): string { const n = root.find(root.inputs, q); if (!n) return "no such input"; root.setInput(n); return root.label(n); }
   }
 }

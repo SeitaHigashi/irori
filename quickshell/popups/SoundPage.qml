@@ -27,7 +27,7 @@ Column {
     id: vb
     width: parent.width
     height: 14
-    Icon { anchors.verticalCenter: parent.verticalCenter; code: Audio.muted ? 0xF075F : 0xF057E; font.pixelSize: Theme.iconMd }
+    IconButton { x: -4; anchors.verticalCenter: parent.verticalCenter; size: 22; flat: true; iconColor: Theme.fg; code: Audio.muted ? 0xF075F : 0xF057E; onClicked: Audio.toggleMute() }
     Rectangle {
       id: track
       x: 24
@@ -90,6 +90,19 @@ Column {
 
   SectionLabel { text: "OUTPUT" }
   DeviceList { nodes: Audio.outputs; current: Audio.sink; empty: "No output"; onPicked: n => Audio.setOutput(n) }
-  SectionLabel { text: "INPUT" }
+  Item {
+    width: parent.width
+    height: 22
+    SectionLabel { anchors.verticalCenter: parent.verticalCenter; text: "INPUT" }
+    IconButton {
+      anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+      visible: !!Audio.source
+      size: 22
+      flat: true
+      iconColor: Audio.micOn ? Theme.fg : Theme.fgDim
+      code: Audio.micOn ? 0xF036C : 0xF036D
+      onClicked: Audio.setMic(!Audio.micOn)
+    }
+  }
   DeviceList { nodes: Audio.inputs; current: Audio.source; empty: "No input"; onPicked: n => Audio.setInput(n) }
 }

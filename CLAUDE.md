@@ -100,6 +100,8 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   Networking, Bluetooth, hyprsunset night light, brightnessctl) and `Audio` (null sink + null mic in the guest).
   Speakers' › opens `popups/SoundPage.qml` (output / input devices, `Pipewire.preferredDefaultAudioSink`; IPC `audio`, AI tools
   `irori.audio_outputs` / `set_audio_output`). A second test sink (guest has no pactl): `pw-cli create-node adapter "{ factory.name=support.null-audio-sink node.name=t2 node.description=HDMI-Test media.class=Audio/Sink object.linger=true }"`.
+  Mute: click the right-island volume or the speaker icon (CC / Sound page); IPC `audio mute|mic toggle|on|off|status`.
+  `Config.s.ccOpen` "Hover" (default): resting 0.4 s on the right island opens the CC (`Bar.ccHover`, re-armed after the pointer leaves).
   DND lives in `Notifications`; the VM has no Bluetooth adapter or backlight, so those show
   "No adapter" / no brightness slider.
 - Notifications: Quickshell is the daemon (`services/Notifications.qml`; never run mako/dunst). Toast hangs
