@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/SeitaHigashi/irori/compare/v0.4.0...v0.5.0) (2026-12-17)
+
+
+### Features
+
+* **launcher:** IME オンのかな入力もローマ字に戻して検索する ([fd2ba29](https://github.com/SeitaHigashi/irori/commit/fd2ba299462a6ca9f5e60e8df701ce3837bb3710))
+* **nix:** programs.irori.enable で irori をユーザーサービスとして起動する ([ea35bb1](https://github.com/SeitaHigashi/irori/commit/ea35bb10f4a02fbd44672b7e936b366071ee5fc8))
+
 ## [0.4.0](https://github.com/SeitaHigashi/irori/compare/v0.3.1...v0.4.0) (2026-12-15)
 
 
