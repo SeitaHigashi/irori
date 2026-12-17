@@ -9,6 +9,7 @@ import qs.bar
 // App launcher in the center island (Super, or the search button).
 // Empty: most used apps. Text: fuzzy app names and matching open windows (Enter focuses).
 // "@" lists every window, "> cmd" runs a shell command, "= expr" evaluates arithmetic (Enter copies the result).
+// With a Japanese IME on, the kana (also while still composing) are searched as romaji too (Romaji.qml).
 // Keys follow vim insert mode (ListKeys.qml): Ctrl+N/P move, Ctrl+Y runs, Ctrl+E closes, Ctrl+W/U/H edit.
 Popup {
   id: root
@@ -19,7 +20,8 @@ Popup {
 
   property int sel: 0
   property string prefill: ""   // Super leader: the key typed after the tap starts the search
-  readonly property string q: input.text.trim()
+  // displayText includes the IME's preedit, so results follow the typing before the kana are confirmed.
+  readonly property string q: input.displayText.trim()
   readonly property string mode: q.startsWith(">") ? "cmd" : q.startsWith("=") ? "calc" : q.startsWith("@") ? "win" : "app"
 
   // Fuzzy subsequence match: { score, at: [indices] } or null. Word starts and runs score higher.
@@ -51,6 +53,15 @@ Popup {
     }
     return best;
   }
+  // fuzzy() against the query and its romaji readings (ss = [s, ...Romaji.variants(s)]): the best one wins.
+  function fuzzyAny(text, ss) {
+    let best = null;
+    for (const s of ss) {
+      const m = root.fuzzy(text, s);
+      if (m && (!best || m.score > best.score)) best = m;
+    }
+    return best;
+  }
   // Name as StyledText with the matched letters bold (accent, or underlined on the selected row).
   function marked(text, at, on) {
     const esc = c => c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c;
@@ -66,15 +77,19 @@ Popup {
     if (!open || mode !== "app") return [];
     const all = [...DesktopEntries.applications.values].filter(a => !a.noDisplay);
     const s = q.toLowerCase();
+    const ss = [s].concat(Romaji.variants(s));
     if (!s) {
       const used = all.map(a => ({ e: a, u: AppUsage.score(a.id) }));
       return used.sort((a, b) => (b.u - a.u) || a.e.name.localeCompare(b.e.name)).slice(0, 8).map(x => ({ e: x.e, at: [] }));
     }
     const hit = [], more = [];
     for (const a of all) {
-      const m = root.fuzzy(a.name, s);
+      const m = root.fuzzyAny(a.name, ss);
       if (m) hit.push({ e: a, at: m.at, k: m.score + 2 * Math.log2(1 + AppUsage.score(a.id)) });
-      else if ((a.genericName + " " + a.comment + " " + a.keywords.join(" ")).toLowerCase().includes(s)) more.push({ e: a, at: [], k: AppUsage.score(a.id) });
+      else {
+        const about = (a.genericName + " " + a.comment + " " + a.keywords.join(" ")).toLowerCase();
+        if (ss.some(x => about.includes(x))) more.push({ e: a, at: [], k: AppUsage.score(a.id) });
+      }
     }
     // Ties go to the shorter name ("fot": Foot before Foot Client).
     return hit.sort((a, b) => (b.k - a.k) || (a.e.name.length - b.e.name.length)).concat(more.sort((a, b) => b.k - a.k)).slice(0, 8);
@@ -83,13 +98,14 @@ Popup {
   readonly property var wins: {
     if (!open || (mode !== "app" && mode !== "win") || (mode === "app" && !q)) return [];
     const s = (mode === "win" ? q.slice(1) : q).trim().toLowerCase();
+    const ss = [s].concat(Romaji.variants(s));
     const out = [];
     for (const w of Hyprland.toplevels.values) {
       const ipc = w.lastIpcObject;
       const cls = ipc?.class ?? "";
       if (!ipc?.address) continue;
       const name = DesktopEntries.heuristicLookup(cls)?.name || cls || "Window";
-      const mt = root.fuzzy(w.title, s), mn = root.fuzzy(name, s);
+      const mt = root.fuzzyAny(w.title, ss), mn = root.fuzzyAny(name, ss);
       if (s && !mt && !mn) continue;
       out.push({ w: w, ipc: ipc, name: name, at: mn && (!mt || mn.score >= mt.score) ? mn.at : [],
         k: Math.max(mt?.score ?? -1e9, mn?.score ?? -1e9), h: ipc.focusHistoryID ?? 99 });
@@ -150,7 +166,7 @@ Popup {
       color: Theme.fg
       selectByMouse: true
       Text {
-        visible: !input.text
+        visible: !input.displayText
         text: "Search apps and windows"
         font: input.font
         color: Theme.fgDim
