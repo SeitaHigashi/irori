@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 import qs
+import qs.popups
 
 // Island hanging from the top screen edge: square top, rounded bottom, concave fillets where
 // it meets an edge. edge: 0 = free (center), -1 / 1 = flush with the left / right screen edge.
@@ -25,6 +26,7 @@ Item {
   property bool recOnly: false      // right island hidden while recording: REC, clock and power only
   property bool vertical: false     // Edge islands "Vertical" (left / right): elements in their column form
   property bool wallpaperHover: false
+  property string hoverPanel: ""    // the panel of the element button under the pointer (Hover open "All panels")
   property var ownParts: ({})       // elements only this island builds (Workspaces, Now playing): name -> Component
   signal panelRequested(string name)   // an element's button: toggle that panel
   signal wallpaperHovered()
@@ -57,7 +59,12 @@ Item {
 
   // `side` can update after openPanel goes null, so each branch reads openPanel through a guard.
   readonly property real panelW: openPanel ? openPanel.width : 0
-  readonly property real panelH: openPanel ? openPanel.implicitHeight : 0
+  // Pin of the open panel (Bar.pin, -1 = none shown: a plugin's resting panel, or no panel): a 24px strip
+  // above the panel holds the PinButton at its right end, so it never lands on a panel's own header.
+  property int pin: -1
+  signal pinClicked()
+  readonly property int pinH: pin >= 0 && openPanel !== null && openPanel["resting"] !== true ? 24 : 0
+  readonly property real panelH: openPanel ? openPanel.implicitHeight + pinH : 0
   // The width the island is heading for (`width` animates towards it): Bar compares these to tell
   // whether an open panel covers another island, so nothing flickers while a panel grows.
   readonly property real targetWidth: Math.ceil(side ? rowWidth + panelW + 1 : Math.max(rowWidth, panelW, minWidth))   // whole px: a fractional width left the fillet half over the outline
@@ -188,9 +195,16 @@ Item {
   Item {
     id: holder
     x: island.side && island.edge === -1 ? island.rowWidth + 1 : 0
-    y: island.side ? 0 : island.rowH ? island.rowH + 1 : 0
+    y: (island.side ? 0 : island.rowH ? island.rowH + 1 : 0) + island.pinH
     width: island.side ? island.width - island.rowWidth - 1 : island.width
     height: island.height - y
     clip: true
+  }
+  PinButton {
+    visible: island.pinH > 0
+    level: Math.max(0, island.pin)
+    x: holder.x + holder.width - width - 8
+    y: holder.y - island.pinH + 4
+    onClicked: island.pinClicked()
   }
 }

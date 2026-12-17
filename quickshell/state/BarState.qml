@@ -9,7 +9,7 @@ import qs
 // state and listens here; requests without a monitor go to the focused one.
 //
 // IPC (`qs ipc call <target> <function>`), one target per thing, verbs by kind:
-//   panels  toggle / open / close    panel <name> (any panel), launcher / clipboard / capture / settings /
+//   panels  toggle / open / close    panel <name> (any panel; panel pin <name> 0|1|2|cycle), launcher / clipboard / capture / settings /
 //                                    overview (toggle; the shortcuts in hyprland.conf), plugins toggle <id>/<name>
 //   modes   toggle / on / off        hints, lowbattery (+ status)
 //   other   settings open / page <name> (Settings page), leader tap, display cycle / set / side / status, plugins rescan
@@ -19,6 +19,7 @@ Singleton {
   signal panelRequested(string monitor, string name, string mode)   // mode: "toggle" / "open" / "close" ("" closes any)
   signal hintsRequested(string monitor, string mode)                // keyboard hint mode: "toggle" / "on" / "off"
   signal settingsPageRequested(string monitor, string page)         // Settings opened on a page
+  signal pinRequested(string monitor, string name, string level)    // panel pin: "0" / "1" / "2" / "cycle"
   signal leaderRequested(string monitor)                            // Super leader tap
 
   function focused() { return Hyprland.focusedMonitor?.name ?? ""; }
@@ -57,6 +58,7 @@ Singleton {
     function toggle(name: string): void { root.panel(name, "toggle"); }
     function open(name: string): void { root.panel(name, "open"); }
     function close(name: string): void { root.panel(name, "close"); }
+    function pin(name: string, level: string): void { root.pinRequested(root.focused(), name, level); }
   }
   // Shortcuts kept for keybinds (Super, Super+V, Print in hyprland.conf and the dotfiles).
   IpcHandler { target: "launcher"; function toggle(): void { root.request("launcher"); } }

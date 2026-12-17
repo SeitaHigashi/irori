@@ -39,7 +39,7 @@ PanelWindow {
   // compositor has drawn a few frames at the new size (the squeeze lasts 2–4 frames after the resize).
   property string deferred: ""
   function openFromRemote(name) {
-    if (height >= screen.height) { popup = name; remoteOpen = !!name && !hover.hovered; return; }
+    if (height >= screen.height) { popup = name; remoteOpen = !!name && !hover.hovered; keyPin(); return; }
     deferred = name;
     tall = true;
     shrinkTimer.stop();
@@ -55,7 +55,7 @@ PanelWindow {
     const n = deferred;
     cancelDeferred();
     if (!n) return;
-    if (force) { popup = n; remoteOpen = !hover.hovered; } else openFromRemote(n);
+    if (force) { popup = n; remoteOpen = !hover.hovered; keyPin(); } else openFromRemote(n);
   }
   onHeightChanged: if (deferred && height >= screen.height) settleTimer.restart()
   Timer { id: settleTimer; interval: 80; onTriggered: bar.flushDeferred(false) }
@@ -65,8 +65,11 @@ PanelWindow {
   WlrLayershell.namespace: "qs-bar"
   WlrLayershell.layer: WlrLayer.Overlay
   // Grab keys only while a keyboard-driven panel is open; OnDemand misses the click that opened it.
-  readonly property bool wantsKeys: keyPopups.includes(popup) || ccEditing || hinting || leading
-  WlrLayershell.keyboardFocus: wantsKeys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  // Pin 1 takes the keyboard too (Esc closes any panel); pin 2 lets other windows keep it: the panel gets
+  // keys only after it is clicked (OnDemand).
+  readonly property bool wantsKeys: keyPopups.includes(popup) || pin === 1 || ccEditing || hinting || leading
+  WlrLayershell.keyboardFocus: !wantsKeys ? WlrKeyboardFocus.None
+    : pin === 2 && !ccEditing && !hinting && !leading ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
 
   property bool shown: false
   // Keyboard hint mode (bar/Hints.qml): labels on every clickable item; keeps all three islands up.
@@ -129,6 +132,24 @@ PanelWindow {
   readonly property var rightPopups: panelNames(p => p.island === "right")
   readonly property var keyPopups: panelNames(p => !!p.keys)
   readonly property var heldPopups: panelNames(p => !!p.held)
+  // Pin (design doc "パネルのピン"): 0 closes when the pointer leaves, 1 on an outside click / Esc / its button,
+  // 2 only by its button (keybind / IPC toggle included). Remembered per panel in Config.s.panelPins; a panel
+  // never pinned starts at 1 if it is `held`, else 0. `pinNow` overrides it until the panel closes: a panel
+  // opened by hover starts at 0, one opened from a keybind / IPC at least at 1.
+  property int pinNow: -1
+  function pinOf(name) { return Config.s.panelPins?.[name] ?? (panels[name]?.held ? 1 : 0); }
+  readonly property int pin: !popup ? 0 : pinNow >= 0 ? pinNow : pinOf(popup)
+  readonly property bool stay: pin >= 1
+  function keyPin() { if (popup) pinNow = Math.max(1, pinOf(popup)); }
+  function cyclePin() {
+    if (!popup) return;
+    const p = (pin + 1) % 3;
+    pinNow = -1;
+    Config.set("panelPins", Object.assign({}, Config.s.panelPins, { [popup]: p }));
+  }
+  // A panel's own close request (Esc, a finished action) is ignored at pin 2: only its button closes it.
+  function closeReq() { if (pin < 2) popup = ""; }
+  onPinChanged: if (pin === 1 && !keyPopups.includes(popup) && !ccEditing) escKeys.forceActiveFocus()
   // A plugin switched off (or rescanned away) takes its open panel with it; a panel whose button
   // moved to another island (opened from IPC while Settings > Islands changed) closes.
   property string popupAt: ""
@@ -145,7 +166,7 @@ PanelWindow {
   // A panel opened from IPC or a plugin while the pointer is elsewhere keeps its island up until
   // the pointer has been over the bar once; from then on it hides like a clicked-open panel.
   property bool remoteOpen: false
-  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; if (!popup) remoteOpen = false; else ccArmed = false; }
+  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; pinNow = -1; if (!popup) remoteOpen = false; else hoverArmed = false; }
   Connections { target: hover; function onHoveredChanged() { if (hover.hovered) bar.remoteOpen = false; } }
   // The workspace on screen: an open special workspace (scratchpad) counts, not the one behind it.
   readonly property HyprlandWorkspace workspace: Hypr.shown(monitor)
@@ -164,8 +185,8 @@ PanelWindow {
   readonly property bool ccEditing: (popup === "control" && controlCenter.editing) || ccPage
   // Outside clicks close these panels and don't reach the app; other panels let them through and
   // close on their own once the pointer has left.
-  readonly property bool catchOutside: heldPopups.includes(popup) || ccEditing
-  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || heldPopups.includes(popup) || remoteOpen || hinting || leading
+  readonly property bool catchOutside: pin === 1 || ccEditing
+  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || stay || remoteOpen || hinting || leading
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
   readonly property bool empty: (workspace?.toplevels?.values.length ?? 1) === 0
@@ -194,15 +215,30 @@ PanelWindow {
     const p = hover.point.position;
     return hover.hovered && p.x >= i.x && p.x < i.x + i.width && p.y < i.y + i.height;
   }
-  // Control Center on hover (Config ccOpen "Hover"): resting on the right island for 0.4 s opens it when no panel is
-  // open. After it closes the pointer has to leave the island first, so Esc / a click doesn't reopen it at once.
+  // Hover open (Config.s.hoverOpen): resting 0.4 s opens a panel. "Control Center": the right island, when no
+  // panel is open. "All panels": also an element button opens its panel (switching from an unpinned one) and the
+  // left island's row opens the Overview. A hover-opened panel starts unpinned. After a panel opens the target
+  // has to change (the pointer leaves it) before hover opens anything again, so Esc / a click doesn't reopen it.
+  readonly property string hoverMode: Config.s.hoverOpen || "Control Center"
   readonly property bool overRight: right.show && over(right)
-  property bool ccArmed: true
-  onOverRightChanged: if (overRight) ccHover.restart(); else { ccHover.stop(); ccArmed = true; }
+  readonly property string hoverButton: left.hoverPanel || center.hoverPanel || right.hoverPanel
+  readonly property string hoverTarget: hoverMode === "Off" ? ""
+    : hoverMode === "All panels" && hoverButton && panels[hoverButton] && (!popup || (pin === 0 && popup !== hoverButton)) ? hoverButton
+    : popup ? ""
+    : overRight ? "control"
+    : hoverMode === "All panels" && left.show && over(left) ? "overview" : ""
+  property bool hoverArmed: true
+  onHoverTargetChanged: { hoverArmed = true; if (hoverTarget) openHover.restart(); else openHover.stop(); }
   Timer {
-    id: ccHover
+    id: openHover
     interval: 400
-    onTriggered: if (Config.s.ccOpen === "Hover" && bar.overRight && bar.ccArmed && !bar.popup) { bar.popup = "control"; bar.ccArmed = false; }
+    onTriggered: {
+      const n = bar.hoverTarget;
+      if (!n || !bar.hoverArmed) return;
+      bar.popup = n;
+      bar.pinNow = 0;
+      bar.hoverArmed = false;
+    }
   }
   component Reveal: Item {
     property bool held
@@ -223,7 +259,7 @@ PanelWindow {
       // A held panel (e.g. Overview) opened from a side-revealed island stays: it closes on an outside click.
       onTriggered: {
         parent.shown = false;
-        if (parent.popups.includes(bar.popup) && (bar.perIsland || !bar.heldPopups.includes(bar.popup))) bar.popup = "";
+        if (parent.popups.includes(bar.popup) && !bar.stay) bar.popup = "";
       }
     }
   }
@@ -232,13 +268,13 @@ PanelWindow {
     popups: bar.leftPopups
     held: bar.hinting || bar.leading || (bar.perIsland && (bar.zone === "left" || bar.over(left) || bar.leftPopups.includes(bar.popup)))
       || (bar.sideReveal && (bar.sideL || (revL.shown && bar.over(left))))
-      || ((bar.perIsland || bar.sideReveal) && bar.heldPopups.includes(bar.popup) && bar.leftPopups.includes(bar.popup))
+      || ((bar.perIsland || bar.sideReveal) && bar.stay && bar.leftPopups.includes(bar.popup))
   }
   Reveal {
     id: revC
     popups: bar.centerPopups
     held: bar.hinting || bar.leading || bar.perIsland && (bar.zone === "center" || bar.over(center)
-      || (bar.centerPopups.includes(bar.popup) && (bar.heldPopups.includes(bar.popup) || bar.remoteOpen || (bar.popup === "picker" && picker.hovered))))
+      || (bar.centerPopups.includes(bar.popup) && (bar.stay || bar.remoteOpen || (bar.popup === "picker" && picker.hovered))))
   }
   Reveal {
     id: revR
@@ -246,7 +282,7 @@ PanelWindow {
     held: bar.hinting || bar.leading || (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
       || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
       || bar.ccEditing || (bar.perIsland && bar.rightPopups.includes(bar.popup) && (bar.remoteOpen || (bar.popup === "picker" && picker.hovered)))
-      || ((bar.perIsland || bar.sideReveal) && bar.heldPopups.includes(bar.popup) && bar.rightPopups.includes(bar.popup))
+      || ((bar.perIsland || bar.sideReveal) && bar.stay && bar.rightPopups.includes(bar.popup))
   }
   readonly property bool shownL: perIsland ? revL.shown : shown || revL.shown
   readonly property bool shownC: perIsland ? revC.shown : shown
@@ -272,7 +308,7 @@ PanelWindow {
   // Picker closes once the cursor has left both it and its opener button.
   readonly property bool pickerHeld: popup === "picker" && (picker.hovered || left.wallpaperHover || center.wallpaperHover || right.wallpaperHover)
   onPickerHeldChanged: if (pickerHeld) pickerTimer.stop(); else if (popup === "picker") pickerTimer.restart();
-  Timer { id: pickerTimer; interval: Theme.hideMs; onTriggered: if (bar.popup === "picker") bar.popup = "" }
+  Timer { id: pickerTimer; interval: Theme.hideMs; onTriggered: if (bar.popup === "picker" && !bar.stay) bar.popup = "" }
   Timer { id: peekTimer; interval: Theme.peekMs; onTriggered: bar.peekBlocks = ({}) }
 
   // Peek is suppressed over fullscreen windows; hover still works (Overlay layer).
@@ -291,6 +327,15 @@ PanelWindow {
       if (mode === "close" || (mode === "toggle" && isOpen)) {
         if (isOpen) { bar.cancelDeferred(); bar.popup = ""; }
       } else bar.openFromRemote(name);
+    }
+    // `panel pin <name> 0|1|2|cycle`: a closed panel keeps the level for its next opening.
+    function onPinRequested(monitor, name, level) {
+      if (monitor !== bar.monitor?.name || !bar.panels[name]) return;
+      const cur = bar.popup === name ? bar.pin : bar.pinOf(name);
+      const p = level === "cycle" ? (cur + 1) % 3 : Number(level);
+      if (![0, 1, 2].includes(p)) return;
+      if (bar.popup === name) bar.pinNow = -1;
+      Config.set("panelPins", Object.assign({}, Config.s.panelPins, { [name]: p }));
     }
     // `qs ipc call settings page <name>`: open Settings on that page.
     function onSettingsPageRequested(monitor, page) {
@@ -371,6 +416,11 @@ PanelWindow {
   Item {
     anchors.fill: parent
     HoverHandler { id: hover }
+    // Esc for a pin-1 panel that has no keys of its own (Calendar, Control Center, …).
+    Item {
+      id: escKeys
+      Keys.onEscapePressed: bar.closeReq()
+    }
 
     // Behind the islands while a panel that stays open is up: a click outside closes it (and ends
     // Control Center edit mode). Dimmed only for Settings. Islands keep their own clicks (Island.qml).
@@ -392,6 +442,8 @@ PanelWindow {
       show: bar.wantL && !bar.coveredL
       compact: !(bar.shownL || bar.pinned)
       popup: bar.popup
+      pin: bar.popup && bar.popupAt === "left" ? bar.pin : -1
+      onPinClicked: bar.cyclePin()
       onOverviewClicked: bar.toggle("overview")
       onPanelRequested: name => bar.toggle(name)
       onWallpaperHovered: bar.popup = "picker"
@@ -403,7 +455,7 @@ PanelWindow {
           screenW: bar.width
           screenH: bar.screen.height
           open: bar.popup === "overview"
-          onCloseRequested: bar.popup = ""
+          onCloseRequested: bar.closeReq()
         },
         Repeater {
           model: Plugins.keys("panel").filter(k => bar.panels[k]?.island === "left")
@@ -414,7 +466,7 @@ PanelWindow {
             x: 0
             open: bar.popup === modelData || (!bar.popup && bar.rest === modelData)
             resting: !bar.popup && bar.rest === modelData
-            onCloseRequested: bar.popup = ""
+            onCloseRequested: bar.closeReq()
           }
         }
       ]
@@ -431,6 +483,8 @@ PanelWindow {
       compact: !(bar.shownC || bar.pinned)
       rowHidden: compact && bar.restRow && bar.restAt === "center"
       popup: bar.popup
+      pin: bar.popup && bar.popupAt === "center" ? bar.pin : -1
+      onPinClicked: bar.cyclePin()
       // Only while on screen (until faded out): a hidden island would rebuild its path every frame.
       wave: Visualizer.active && !bar.quiet && center.opacity > 0 ? Visualizer.vals : []
       waveAmp: Visualizer.amp
@@ -447,7 +501,7 @@ PanelWindow {
           id: settingsPanel
           x: Math.round((parent.width - width) / 2)
           open: bar.popup === "settings"
-          onCloseRequested: bar.popup = ""
+          onCloseRequested: bar.closeReq()
           // "control-edit": the Control Center, straight into edit mode.
           onPanelRequested: name => {
             bar.popup = name === "control-edit" ? "control" : name;
@@ -463,7 +517,7 @@ PanelWindow {
             x: Math.round((parent.width - width) / 2)
             open: bar.popup === modelData || (!bar.popup && bar.rest === modelData)
             resting: !bar.popup && bar.rest === modelData
-            onCloseRequested: bar.popup = ""
+            onCloseRequested: bar.closeReq()
           }
         }
       ]
@@ -478,6 +532,8 @@ PanelWindow {
       show: bar.wantR && !bar.coveredR
       recOnly: !(bar.shownR || bar.pinned) && !bar.peekBlocks.right && bar.restAt !== "right"
       popup: bar.popup
+      pin: bar.popup && bar.popupAt === "right" ? bar.pin : -1
+      onPinClicked: bar.cyclePin()
       onClicked: bar.toggle("control")
       onPanelRequested: name => bar.toggle(name)
       onWallpaperHovered: bar.popup = "picker"
@@ -489,17 +545,17 @@ PanelWindow {
           x: parent.width - width
           open: bar.popup === "control"
           onSettingsRequested: bar.popup = "settings"
-          onCloseRequested: bar.popup = ""
+          onCloseRequested: bar.closeReq()
         },
         PowerMenu {
           x: parent.width - width
           open: bar.popup === "power"
-          onCloseRequested: bar.popup = ""
+          onCloseRequested: bar.closeReq()
         },
         RecordingPanel {
           x: parent.width - width
           open: bar.popup === "rec" && Capture.recording
-          onCloseRequested: bar.popup = ""
+          onCloseRequested: bar.closeReq()
         },
         Repeater {
           model: Plugins.keys("panel").filter(k => bar.panels[k]?.island === "right")
@@ -510,7 +566,7 @@ PanelWindow {
             x: parent.width - width
             open: bar.popup === modelData || (!bar.popup && bar.rest === modelData)
             resting: !bar.popup && bar.rest === modelData
-            onCloseRequested: bar.popup = ""
+            onCloseRequested: bar.closeReq()
           }
         }
       ]
@@ -529,7 +585,7 @@ PanelWindow {
       parent: bar.holderOf("launcher")
       x: bar.alignX(parent, width)
       open: bar.popup === "launcher"
-      onCloseRequested: bar.popup = ""
+      onCloseRequested: bar.closeReq()
       settingsIndex: settingsPanel.searchIndex
       // A Settings page or row picked in the search: Settings takes this panel's place.
       onSettingsRequested: (sec, label) => { settingsPanel.jump(sec, label); bar.popup = "settings"; }
@@ -545,13 +601,13 @@ PanelWindow {
       parent: bar.holderOf("clipboard")
       x: bar.alignX(parent, width)
       open: bar.popup === "clipboard"
-      onCloseRequested: bar.popup = ""
+      onCloseRequested: bar.closeReq()
     }
     CapturePanel {
       parent: bar.holderOf("capture")
       x: bar.alignX(parent, width)
       open: bar.popup === "capture"
-      onCloseRequested: bar.popup = ""
+      onCloseRequested: bar.closeReq()
     }
     NotificationCenter {
       parent: bar.holderOf("notif")
@@ -563,7 +619,7 @@ PanelWindow {
       x: bar.alignX(parent, width)
       item: bar.trayItem
       open: bar.popup === "traymenu"
-      onCloseRequested: bar.popup = ""
+      onCloseRequested: bar.closeReq()
     }
 
     // Toasts and the OSD take the place of the right / center island unless the bar is shown,
