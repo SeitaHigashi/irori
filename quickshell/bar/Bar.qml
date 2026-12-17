@@ -416,7 +416,8 @@ PanelWindow {
       monitorName: bar.monitor?.name ?? ""
       minWidth: bar.centerMin
       // On an empty desktop the OSD takes its place while it shows.
-      show: bar.wantC && !bar.coveredC
+      // The tool confirm card (popups/ToolConfirm.qml) hangs from the same spot on the focused monitor.
+      show: bar.wantC && !bar.coveredC && !(bar.focused && AiTools.asks.length > 0)
       compact: !(bar.shownC || bar.pinned)
       rowHidden: compact && bar.restRow && bar.restAt === "center"
       popup: bar.popup
