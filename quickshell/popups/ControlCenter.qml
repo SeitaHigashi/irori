@@ -16,7 +16,7 @@ Popup {
 
   onOpenChanged: if (open) { Controls.refreshBrightness(); Display.refresh(); } else { editing = false; page = ""; }
 
-  // A page in place of the tiles ("" = the main view): "wifi" / "bt" / "display", opened by a tile's ›. Bar holds the
+  // A page in place of the tiles ("" = the main view): "wifi" / "bt" / "display" / "sound", opened by a tile's ›. Bar holds the
   // panel and gives it the keyboard while one is open (password / PIN fields, Esc goes back).
   property string page: ""
   readonly property bool main: page === ""
@@ -160,18 +160,36 @@ Popup {
     property string label
     property int code
     property int value
+    property string sub: ""     // next to the label (Speakers: the output device)
+    property bool more: false   // a › at the right end opens a page
     signal moved(int value)
+    signal moreClicked()
     width: parent.width
     spacing: 6
     Item {
       width: parent.width
       height: 14
-      Label { text: slider.label; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
-      Label { anchors.right: parent.right; text: slider.value + "%"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
+      Label {
+        width: parent.width - 50 - (slider.more ? 22 : 0)
+        elide: Text.ElideRight
+        text: slider.label + (slider.sub ? " · " + slider.sub : "")
+        font.pixelSize: Theme.textSm
+        color: Theme.ink(0.6)
+      }
+      Label { anchors { right: parent.right; rightMargin: slider.more ? 22 : 0 } text: slider.value + "%"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
     }
     Item {
-      width: parent.width
+      width: parent.width - (slider.more ? 22 : 0)
       height: 14
+      IconButton {
+        visible: slider.more
+        x: parent.width + 4
+        anchors.verticalCenter: parent.verticalCenter
+        size: 20
+        flat: true
+        code: 0xF0142   // chevron-right
+        onClicked: slider.moreClicked()
+      }
       Icon { anchors.verticalCenter: parent.verticalCenter; code: slider.code; font.pixelSize: Theme.iconMd }
       Rectangle {
         id: track
@@ -351,9 +369,12 @@ Popup {
   Slider {
     visible: root.main && !root.editing && Config.control("Speakers")
     label: "Speakers"
-    code: 0xF057E
+    code: Audio.icon(Audio.sink)
+    sub: Audio.label(Audio.sink)
+    more: true
     value: Audio.percent
     onMoved: v => Audio.setVolume(v)
+    onMoreClicked: root.page = "sound"
   }
   Slider {
     visible: root.main && !root.editing && Config.control("Brightness") && Controls.brightness >= 0
@@ -401,6 +422,12 @@ Popup {
   }
   BluetoothPage {
     visible: root.page === "bt"
+    active: root.open && visible
+    width: parent.width
+    onBack: root.page = ""
+  }
+  SoundPage {
+    visible: root.page === "sound"
     active: root.open && visible
     width: parent.width
     onBack: root.page = ""
