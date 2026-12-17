@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.12.0](https://github.com/SeitaHigashi/irori/compare/v0.11.0...v0.12.0) (2026-12-17)
+
+
+### Features
+
+* **audio:** ワンクリックでミュート、右の島ホバーで Control Center を開く ([dc303f3](https://github.com/SeitaHigashi/irori/commit/dc303f390959ccbf5958e364bdf7851be7d31ca6))
+* **bar:** ホバーで開く設定をパネルごとのボタンにする ([7abe7bc](https://github.com/SeitaHigashi/irori/commit/7abe7bca7c6f9139f81623eccaf72dc574857c1e))
+* **bar:** 展開パネルに二段階のピンとホバーで開く設定を追加 ([28658d5](https://github.com/SeitaHigashi/irori/commit/28658d5613c240ffb53a5e9d3db82e84af536b18))
+
+
+### Bug Fixes
+
+* **bar:** ホバー開き用のボタン追跡を All panels のときだけにして held の binding loop を避ける ([edc2e48](https://github.com/SeitaHigashi/irori/commit/edc2e482a8f35c9d693b639241594349db71460f))
+
 ## [0.11.0](https://github.com/SeitaHigashi/irori/compare/v0.10.0...v0.11.0) (2026-12-17)
 
 
