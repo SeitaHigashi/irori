@@ -59,11 +59,17 @@ Singleton {
     onExited: code => root.available = code === 0
   }
 
-  // The daemon itself; stopping the process ends it (a running stream unit is not its child).
+  // The daemon itself; stopping the process ends it (a running stream unit is not its child), and pdeathsig
+  // ends it with irori. One left by an older irori would hold the bus name, so it is stopped first.
   Process {
     id: daemon
     running: root.available && root.wanted
-    command: ["gnome-network-displays-daemon"]
+    command: ["sh", "-c", `
+      if pkill -f '[g]nome-network-displays-daemon'; then
+        i=0; while busctl --user status org.gnome.NetworkDisplays.Daemon >/dev/null 2>&1; do
+          i=$((i+1)); [ $i -gt 20 ] && break; sleep 0.1; done
+      fi
+      exec setpriv --pdeathsig TERM gnome-network-displays-daemon`]
     onRunningChanged: if (!running) root.displays = []
   }
 
