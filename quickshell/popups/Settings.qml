@@ -23,6 +23,24 @@ Item {
   Behavior on opacity { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
 
   property string sec: "General"
+  // Launcher search: every page and row to jump to (head and text rows left out).
+  readonly property var searchIndex: {
+    const out = [];
+    for (const sec of Object.keys(sections)) {
+      out.push({ sec: sec, label: sec, hint: "", page: true });
+      for (const r of sections[sec]) if (r.t !== "head" && r.t !== "text") out.push({ sec: sec, label: r.label, hint: r.hint ?? "", page: false });
+    }
+    return out;
+  }
+  // Show page `sec` (a name in `sections`; others are ignored); a row `label` on it blinks for a moment.
+  property string flash: ""
+  function jump(name, label) {
+    if (!(name in sections)) return;
+    sec = name;
+    flash = label ?? "";
+    if (flash) flashTimer.restart();
+  }
+  Timer { id: flashTimer; interval: 1200; onTriggered: root.flash = "" }
   onOpenChanged: if (open) keys.forceActiveFocus()
   Item { id: keys; focus: true; Keys.onEscapePressed: root.closeRequested() }
 
@@ -178,6 +196,15 @@ Item {
         readonly property bool isHead: r.t === "head"
         width: parent.width
         height: isHead ? 30 : r.hint ? 50 : 38
+
+        // Jumped to from the launcher: the row blinks until Settings.flash clears.
+        Rectangle {
+          anchors.fill: parent
+          radius: 8
+          color: Theme.accent
+          opacity: !row.isHead && root.flash !== "" && row.r.label === root.flash ? 0.25 : 0
+          Behavior on opacity { NumberAnimation { duration: Theme.animMs } }
+        }
 
         SectionLabel {
           visible: row.isHead
