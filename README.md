@@ -86,6 +86,22 @@ hl.bind("Print", qs("capture toggle"))
 hl.bind("XF86Display", qs("display cycle"))
 ```
 
+With Nix and home-manager, `programs.irori.enable` does the first part for you: it links the QML at
+`~/.config/quickshell` and runs the shell as the user service `irori.service` (drop `hl.exec_cmd("qs")` then).
+The service starts with Hyprland (`hyprland-session.target`, from home-manager's Hyprland module) and a
+`home-manager switch` / `nixos-rebuild switch` restarts it only when irori, its plugins or Quickshell changed.
+
+```nix
+{
+  inputs.irori.url = "github:SeitaHigashi/irori";
+  # in your home-manager configuration:
+  imports = [ inputs.irori.homeManagerModules.default ];
+  programs.irori.enable = true;
+  # The service sees only the systemd user environment: pass it the whole session (input method, Qt theme, ...).
+  wayland.windowManager.hyprland.systemd.variables = [ "--all" ];
+}
+```
+
 Blur behind the islands is set on the layer namespace `qs-bar`:
 
 ```lua
@@ -164,7 +180,8 @@ Rescan; edits to a plugin's QML apply after the shell restarts.
 
 The flake has a home-manager module that links plugins into `~/.config/irori/plugins/<id>`. Nix only decides
 which plugins are installed: they still start off, and you switch them on in Settings > Plugins (saved in
-settings.json). After `home-manager switch`, press Rescan there or restart the shell.
+settings.json). After `home-manager switch`, press Rescan there or restart the shell (with `programs.irori.enable`
+the switch restarts it).
 
 ```nix
 {
@@ -198,7 +215,7 @@ quickshell/          the shell
 qs-dev.nix           dev VM (guest NixOS config)
 hyprland.lua         Hyprland config for the dev VM (Lua, 0.57; mod = ALT)
 flake.nix            nixosConfigurations.qs-dev, homeManagerModules.default, lib.mkPlugin
-nix/hm-module.nix    programs.irori.plugins
+nix/hm-module.nix    programs.irori (enable: user service; plugins)
 examples/plugins/    sample plugins
 ```
 
