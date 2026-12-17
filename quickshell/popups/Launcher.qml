@@ -53,14 +53,13 @@ Popup {
     }
     return best;
   }
-  // fuzzy() against the query and its romaji readings (ss = [s, ...Romaji.variants(s)]): the best one wins.
-  function fuzzyAny(text, ss) {
-    let best = null;
-    for (const s of ss) {
-      const m = root.fuzzy(text, s);
-      if (m && (!best || m.score > best.score)) best = m;
-    }
-    return best;
+  // fuzzy() against the query and, with kana in it (toks = Romaji.tokens(s)), against the romaji spelling
+  // that fits this text: the better one wins.
+  function fuzzyAny(text, s, toks) {
+    const m = root.fuzzy(text, s);
+    const r = toks ? Romaji.pick(text, toks) : "";
+    const n = r ? root.fuzzy(text, r) : null;
+    return n && (!m || n.score > m.score) ? n : m;
   }
   // Name as StyledText with the matched letters bold (accent, or underlined on the selected row).
   function marked(text, at, on) {
@@ -77,18 +76,18 @@ Popup {
     if (!open || mode !== "app") return [];
     const all = [...DesktopEntries.applications.values].filter(a => !a.noDisplay);
     const s = q.toLowerCase();
-    const ss = [s].concat(Romaji.variants(s));
+    const toks = Romaji.tokens(s);
     if (!s) {
       const used = all.map(a => ({ e: a, u: AppUsage.score(a.id) }));
       return used.sort((a, b) => (b.u - a.u) || a.e.name.localeCompare(b.e.name)).slice(0, 8).map(x => ({ e: x.e, at: [] }));
     }
     const hit = [], more = [];
     for (const a of all) {
-      const m = root.fuzzyAny(a.name, ss);
+      const m = root.fuzzyAny(a.name, s, toks);
       if (m) hit.push({ e: a, at: m.at, k: m.score + 2 * Math.log2(1 + AppUsage.score(a.id)) });
       else {
         const about = (a.genericName + " " + a.comment + " " + a.keywords.join(" ")).toLowerCase();
-        if (ss.some(x => about.includes(x))) more.push({ e: a, at: [], k: AppUsage.score(a.id) });
+        if (about.includes(s) || (toks && Romaji.contains(about, toks))) more.push({ e: a, at: [], k: AppUsage.score(a.id) });
       }
     }
     // Ties go to the shorter name ("fot": Foot before Foot Client).
@@ -98,14 +97,14 @@ Popup {
   readonly property var wins: {
     if (!open || (mode !== "app" && mode !== "win") || (mode === "app" && !q)) return [];
     const s = (mode === "win" ? q.slice(1) : q).trim().toLowerCase();
-    const ss = [s].concat(Romaji.variants(s));
+    const toks = Romaji.tokens(s);
     const out = [];
     for (const w of Hyprland.toplevels.values) {
       const ipc = w.lastIpcObject;
       const cls = ipc?.class ?? "";
       if (!ipc?.address) continue;
       const name = DesktopEntries.heuristicLookup(cls)?.name || cls || "Window";
-      const mt = root.fuzzyAny(w.title, ss), mn = root.fuzzyAny(name, ss);
+      const mt = root.fuzzyAny(w.title, s, toks), mn = root.fuzzyAny(name, s, toks);
       if (s && !mt && !mn) continue;
       out.push({ w: w, ipc: ipc, name: name, at: mn && (!mt || mn.score >= mt.score) ? mn.at : [],
         k: Math.max(mt?.score ?? -1e9, mn?.score ?? -1e9), h: ipc.focusHistoryID ?? 99 });
