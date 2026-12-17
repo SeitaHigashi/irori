@@ -2,31 +2,122 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 
-// Screen casting (Miracast / Chromecast) is GNOME Network Displays' job: irori only opens it from the
-// Control Center's Cast tile and shows whether it is casting. Both inputs are events (Hyprland's
-// window list, Pipewire's streams), so nothing runs or polls while not casting.
+// Screen casting (Miracast / Chromecast). GNOME Network Displays' window-less daemon finds the receivers and
+// starts a stream; the list, connect and stop are irori's own (Control Center > Cast page).
+//  - The daemon runs only while the Cast page is open (`wanted`). Its receiver list comes from D-Bus
+//    PropertiesChanged signals, never a poll.
+//  - StartStream spawns a systemd user unit (gnome-network-displays-stream-<uuid>.service) that does the
+//    capture (portal share picker) and the sending on its own, so a cast keeps going after the page closes.
+//    Its process is awaited (waitpid), not polled; Privacy.video tells connecting from casting.
 Singleton {
   id: root
 
-  readonly property string appId: "org.gnome.NetworkDisplays"
-  // Checked once at start: without the app the tile is not shown.
+  // Checked once at start: without the daemon the tile is not shown.
   property bool available: false
-  readonly property var window: Hyprland.toplevels.values.find(w => w.wayland?.appId === root.appId) ?? null
-  readonly property bool running: window !== null
-  // GND's window is open and a screen share stream runs (the red privacy dot shows the same stream).
-  readonly property bool casting: running && Privacy.video
+  // The Cast page is open: run the daemon and listen for receivers.
+  property bool wanted: false
 
-  // Not running: start it. Running: bring its window forward (stop / switch receivers there).
-  function open() {
-    if (window?.wayland) window.wayland.activate();
-    else if (!running) Quickshell.execDetached(["gnome-network-displays"]);
+  // [{ uuid, name, kind }] sorted by GND's priority.
+  property var displays: []
+  property string unit: ""         // the stream unit we started ("" = none)
+  property string target: ""       // its receiver's uuid
+  property string targetName: ""
+  property bool unitActive: false
+  property string failed: ""       // uuid of the receiver whose last connect failed
+  property bool sawVideo: false
+
+  readonly property bool active: unit !== ""
+  readonly property bool casting: active && unitActive && Privacy.video
+  readonly property bool connecting: active && !casting
+
+  // GND's NdSinkProtocol: 3 WFD_P2P and 4 WFD_MICE are Miracast, 5 CC is Chromecast.
+  function kindOf(p) { return p === 5 ? "Chromecast" : p === 3 || p === 4 ? "Miracast" : ""; }
+
+  function connect(d) {
+    if (active) stop();
+    failed = "";
+    target = d.uuid;
+    targetName = d.name;
+    sawVideo = false;
+    starter.command = ["busctl", "--user", "call", "org.gnome.NetworkDisplays.Daemon", "/org/gnome/NetworkDisplays/Manager",
+      "org.gnome.NetworkDisplays.Manager", "StartStream", "s", d.uuid];
+    starter.running = true;
   }
+  function stop() {
+    if (!unit) return;
+    Quickshell.execDetached(["systemctl", "--user", "stop", unit]);
+    clear();
+  }
+  function clear() { unit = ""; target = ""; targetName = ""; unitActive = false; }
+
+  onCastingChanged: if (casting) sawVideo = true
 
   Process {
     running: true
-    command: ["sh", "-c", "command -v gnome-network-displays"]
+    command: ["sh", "-c", "command -v gnome-network-displays-daemon"]
     onExited: code => root.available = code === 0
+  }
+
+  // The daemon itself; stopping the process ends it (a running stream unit is not its child).
+  Process {
+    id: daemon
+    running: root.available && root.wanted
+    command: ["gnome-network-displays-daemon"]
+    onRunningChanged: if (!running) root.displays = []
+  }
+
+  // Receivers: one JSON line now, then one on each PropertiesChanged of the manager.
+  Process {
+    running: daemon.running
+    command: ["sh", "-c", `
+      svc=org.gnome.NetworkDisplays.Daemon; obj=/org/gnome/NetworkDisplays/Manager
+      i=0; until busctl --user status $svc >/dev/null 2>&1; do i=$((i+1)); [ $i -gt 50 ] && exit 1; sleep 0.1; done
+      get() { busctl --user -j get-property $svc $obj org.gnome.NetworkDisplays.Manager Displays 2>/dev/null | tr -d '\\n'; echo; }
+      get
+      busctl --user monitor --json=short --match "type='signal',path='$obj',member='PropertiesChanged'" 2>/dev/null |
+        while read -r _; do get; done`]
+    stdout: SplitParser {
+      onRead: line => {
+        try {
+          const v = JSON.parse(line).data ?? [];
+          root.displays = v.map(d => ({ uuid: d.uuid.data, name: d["display-name"].data, priority: d.priority.data,
+            kind: root.kindOf(d.protocol.data) })).sort((a, b) => b.priority - a.priority);
+        } catch (e) {}
+      }
+    }
+  }
+
+  Process {
+    id: starter
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const m = text.match(/"([^"]+)"/);
+        if (m) root.unit = m[1];
+        else { root.failed = root.target; root.clear(); }
+      }
+    }
+  }
+
+  // The stream unit's process: "active" once it runs, "inactive" when it exits (waitpid waits on a pidfd).
+  Process {
+    running: root.unit !== ""
+    command: ["sh", "-c", `
+      i=0; pid=0
+      while [ "$pid" = 0 ] || [ -z "$pid" ]; do
+        i=$((i+1)); [ $i -gt 30 ] && { echo inactive; exit; }
+        pid=$(systemctl --user show -P MainPID "$1" 2>/dev/null); [ "$pid" = 0 ] && sleep 0.1
+      done
+      echo active; waitpid "$pid" 2>/dev/null; echo inactive`, "sh", root.unit]
+    stdout: SplitParser {
+      onRead: line => {
+        const s = line.trim();
+        if (s === "active" || s === "activating") root.unitActive = true;
+        else if (s === "inactive" || s === "failed") {
+          if (!root.sawVideo) root.failed = root.target;
+          root.clear();
+        }
+      }
+    }
   }
 }
