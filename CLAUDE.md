@@ -152,6 +152,11 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   it only installs them, on/off stays in settings.json (Seita, 2026-12-10). Check: `nix build .#plugin-pomodoro`.
   `programs.irori.enable` (same module) links the QML and runs `irori.service` (on `hyprland-session.target`), with the QML,
   plugins and Quickshell as `X-Restart-Triggers` so a switch restarts it only when they change.
+- AI tools (`services/AiTools.qml` registry, `services/AiCoreTools.qml` irori's own `irori.*`, `PluginToolCall.qml`, `popups/ToolConfirm.qml`,
+  Settings > AI tools, `api.tools`, plugin.json `tools`; README "AI tools"): irori only lists definitions (MCP shape) and runs calls; the
+  consumer (irori-agent) searches and talks to the model. Policy per tool in `Config.s.aiTools` (auto/ask/off; default by readOnlyHint).
+  A tool's QML exists only during its call (AiTools connects `finished`, then `start()`: a sync `reply` would be lost otherwise).
+  Test: `qs ipc call aitools list|call <name> '<json>'|last` (through `qsdev ipc` the JSON quotes need `\\\"`); the card grabs the keyboard.
 - Wi‑Fi / Bluetooth pages (`popups/WifiPage.qml`, `BluetoothPage.qml`; the tile's › sets `ControlCenter.page`, which Bar
   treats like CC edit mode: held + keyboard). NM scans / BlueZ discovers only while a page is open. Wi‑Fi in the VM:
   mac80211_hwsim + hostapd serve "irori-open" and "irori-wpa2" (password `irori1234`), dnsmasq gives addresses.
