@@ -16,7 +16,7 @@ Popup {
 
   onOpenChanged: if (open) { Controls.refreshBrightness(); Display.refresh(); } else { editing = false; page = ""; }
 
-  // A page in place of the tiles ("" = the main view): "wifi" / "bt" / "display" / "sound", opened by a tile's ›. Bar holds the
+  // A page in place of the tiles ("" = the main view): "wifi" / "bt" / "display" / "sound" / "cast", opened by a tile's ›. Bar holds the
   // panel and gives it the keyboard while one is open (password / PIN fields, Esc goes back).
   property string page: ""
   readonly property bool main: page === ""
@@ -55,8 +55,9 @@ Popup {
       sub: LowBattery.auto ? "Auto · " + Battery.percent + "%" : LowBattery.active ? "On"
         : Battery.present && Config.s.lbAuto > 0 ? "Auto at " + Config.s.lbAuto + "%" : "Off",
       toggle: () => LowBattery.toggle() };
-    case "Cast": return { code: 0xF0118, on: Cast.casting, sub: Cast.casting ? "Casting" : "Off",
-      toggle: () => { const was = Cast.running; Cast.open(); if (!was) root.closeRequested(); } };
+    case "Cast": return { code: 0xF0118, on: Cast.active, page: "cast",
+      sub: !Cast.active ? "Off" : Cast.casting ? Cast.targetName : "Connecting…",
+      toggle: () => { if (Cast.active) Cast.stop(); else root.page = "cast"; } };
     case "Display": return { code: Display.mode === "mirror" ? 0xF0191 : Display.mode === "internal" ? 0xF0322 : Display.hasExternal ? 0xF037A : 0xF0379,
       on: Display.hasExternal, sub: Display.label, page: Display.hasExternal ? "display" : "",
       toggle: () => { if (Display.hasExternal) Display.set(Display.mode === "mirror" ? "extend" : "mirror"); } };
@@ -66,7 +67,7 @@ Popup {
     if (t) return { code: t.code ?? 0xF0431, on: !!t.on, sub: t.sub ?? "", label: t.label, toggle: () => t.toggle?.() };
     return { code: 0xF0431, on: false, sub: "", toggle: () => {} };   // puzzle
   }
-  // Tiles that need an app that is not installed are left out (Cast: GNOME Network Displays), and so are
+  // Tiles that need an app that is not installed are left out (Cast: GNOME Network Displays' daemon), and so are
   // plugin tiles that hide themselves (`shown: false`, e.g. a slot the plugin has nothing for).
   function usable(name) {
     if (name === "Cast") return Cast.available;
@@ -434,6 +435,12 @@ Popup {
   }
   DisplayPage {
     visible: root.page === "display"
+    active: root.open && visible
+    width: parent.width
+    onBack: root.page = ""
+  }
+  CastPage {
+    visible: root.page === "cast"
     active: root.open && visible
     width: parent.width
     onBack: root.page = ""
