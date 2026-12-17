@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.7.0](https://github.com/SeitaHigashi/irori/compare/v0.6.0...v0.7.0) (2026-12-17)
+
+
+### Features
+
+* **launcher:** irori の設定のページと項目をランチャーの検索結果に出し、選ぶと設定をそのページで開く ([e6a9a11](https://github.com/SeitaHigashi/irori/commit/e6a9a119675750d1f2d221b2d5b7b202e7f6c60f))
+* **plugins:** AI ツールを MCP サーバーとしてソケットに出せるようにする ([03b5f48](https://github.com/SeitaHigashi/irori/commit/03b5f483e82900785bb132bacc4e09c41626e5af))
+* **plugins:** AI 向けツールのレジストリを足し、プラグインと本体が定義したツールを一覧・呼び出しできるようにする ([424eebd](https://github.com/SeitaHigashi/irori/commit/424eebd23b7571dd58e4496c323e00d07328eca8))
+
+
+### Bug Fixes
+
+* **plugins:** ツール確認カードが中央の島と重なる問題を直す ([f089d08](https://github.com/SeitaHigashi/irori/commit/f089d0827b8cbb1bd28a884ca07f8139b559e53e))
+* **plugins:** プラグインのツールが同期で答えても結果を取りこぼさないようにする ([217027b](https://github.com/SeitaHigashi/irori/commit/217027be8dd374fe01a66d5b8d1ed5980aaecc98))
+
 ## [0.6.0](https://github.com/SeitaHigashi/irori/compare/v0.5.0...v0.6.0) (2026-12-17)
 
 
