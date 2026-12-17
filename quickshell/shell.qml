@@ -3,10 +3,12 @@ import Quickshell
 import qs
 import qs.bar
 import qs.popups
+import qs.services
 
 ShellRoot {
   Polkit {}   // one agent, shown on the focused monitor
   ToolConfirm {}   // AI tool calls that need a yes, shown on the focused monitor
+  AiMcp {}   // the AI tools over MCP on a socket (off until Settings > AI tools)
 
   Variants {
     model: Quickshell.screens

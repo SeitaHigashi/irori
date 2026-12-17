@@ -350,6 +350,31 @@ Item {
       font.pixelSize: Theme.textSm
       color: Theme.fgDim
     }
+    // MCP server (services/AiMcp.qml): the same tools for an outside AI client, over a socket. Off by default.
+    Item {
+      visible: root.sec === "AI tools"
+      width: parent.width
+      height: visible ? 58 : 0
+      Column {
+        anchors.verticalCenter: parent.verticalCenter
+        width: parent.width - 70
+        spacing: 2
+        Label { text: "MCP server"; font.pixelSize: Theme.textMd; font.weight: Font.Medium }
+        Label {
+          width: parent.width
+          elide: Text.ElideRight
+          text: "Lets an MCP client use these tools: socat STDIO UNIX-CONNECT:$XDG_RUNTIME_DIR/irori/tools.sock"
+          font.pixelSize: Theme.textSm
+          color: Theme.fgDim
+        }
+      }
+      Switch {
+        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+        on: Config.s.aiMcp === true
+        onToggled: Config.set("aiMcp", !on)
+      }
+      Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
+    }
     Repeater {
       model: root.sec === "AI tools" ? AiTools.all : []
       Item {
