@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.0](https://github.com/SeitaHigashi/irori/compare/v0.8.0...v0.9.0) (2026-12-17)
+
+
+### Features
+
+* **audio:** 出力先・入力先を Control Center の Sound ページで切り替える ([ba32d99](https://github.com/SeitaHigashi/irori/commit/ba32d99ebb831eddd9d6bded12a4021b0dce0450))
+
+
+### Bug Fixes
+
+* **settings:** 設定の行が長いときスクロールできるようにする ([5c4c69b](https://github.com/SeitaHigashi/irori/commit/5c4c69b31f0f5f529aa71dad3791403408a04fa4))
+
 ## [0.8.0](https://github.com/SeitaHigashi/irori/compare/v0.7.0...v0.8.0) (2026-12-17)
 
 
