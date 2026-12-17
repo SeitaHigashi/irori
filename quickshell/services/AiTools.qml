@@ -115,6 +115,7 @@ Singleton {
     }
     const c = toolCall.createObject(root, { def, args });
     c.finished.connect(finish);
+    c.start();
   }
 
   // ---- confirm card ----
