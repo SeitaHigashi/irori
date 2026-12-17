@@ -212,6 +212,13 @@ From a plugin part: `api.tools.list(opts)` (`opts.plugin` filters), `api.tools.g
 `qs ipc call aitools list`, `qs ipc call aitools call <name> '<json args>'` and `qs ipc call aitools last` try
 tools from a shell.
 
+**MCP server.** With Settings > AI tools > "MCP server" on (`aiMcp`, off by default), `services/AiMcp.qml` listens on
+`$XDG_RUNTIME_DIR/irori/tools.sock` (the folder is `0700`) and speaks MCP: `initialize`, `ping`, `tools/list`
+and `tools/call`, one JSON-RPC message per line, with the tools' own names (`irori.volume_set`). MCP clients start a
+stdio program, so point them at a bridge, e.g. `socat STDIO UNIX-CONNECT:$XDG_RUNTIME_DIR/irori/tools.sock`. The same
+policy applies as for any caller: `ask` tools show the confirm card with the client's name (a client's `confirmed` is
+ignored), `off` tools are not listed. Nothing listens while the switch is off.
+
 ### Installing plugins with Nix
 
 The flake has a home-manager module that links plugins into `~/.config/irori/plugins/<id>`. Nix only decides

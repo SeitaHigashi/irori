@@ -157,6 +157,7 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   consumer (irori-agent) searches and talks to the model. Policy per tool in `Config.s.aiTools` (auto/ask/off; default by readOnlyHint).
   A tool's QML exists only during its call (AiTools connects `finished`, then `start()`: a sync `reply` would be lost otherwise).
   Test: `qs ipc call aitools list|call <name> '<json>'|last` (through `qsdev ipc` the JSON quotes need `\\\"`); the card grabs the keyboard.
+  MCP: `services/AiMcp.qml` (`Config.s.aiMcp`, Settings > AI tools) serves the same registry on `$XDG_RUNTIME_DIR/irori/tools.sock`; test through a `socat STDIO UNIX-CONNECT:` pipe (guest has no socat: use a /nix/store path from the host). A stale `tools.sock` stays after switching off (refused connections).
 - Wi‑Fi / Bluetooth pages (`popups/WifiPage.qml`, `BluetoothPage.qml`; the tile's › sets `ControlCenter.page`, which Bar
   treats like CC edit mode: held + keyboard). NM scans / BlueZ discovers only while a page is open. Wi‑Fi in the VM:
   mac80211_hwsim + hostapd serve "irori-open" and "irori-wpa2" (password `irori1234`), dnsmasq gives addresses.
