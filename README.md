@@ -149,7 +149,8 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
 - `island` items show in the island and in Settings > Islands, where they can be reordered and hidden. With
   `panel`, a click toggles that panel. An element can set `shown: false` to hide itself.
 - `tile` items give `code` (a Material Design Icons code point in the Nerd Font), `on`, `sub` and `toggle()`;
-  irori draws the tile.
+  irori draws the tile. Optional: `label` replaces the plugin.json name on the tile, and `shown: false` leaves
+  the tile out of the Control Center (also out of its Hidden list), e.g. a slot the plugin has nothing to put in.
 - `panel` items open under their island, 260–560px wide (a held panel up to 60% of the screen; an item with
   `flush: true` gets no padding). `keys: true` gives them the keyboard (Esc closes),
   `held: true` keeps them open without hover. Open one with `qs ipc call plugins toggle pomodoro/Timer`.

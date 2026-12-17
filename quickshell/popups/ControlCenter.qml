@@ -63,11 +63,19 @@ Popup {
     }
     // A plugin tile ("<id>/<name>"): its state object, alive only while the panel is open.
     const t = pluginTile(name);
-    if (t) return { code: t.code ?? 0xF0431, on: !!t.on, sub: t.sub ?? "", toggle: () => t.toggle?.() };
+    if (t) return { code: t.code ?? 0xF0431, on: !!t.on, sub: t.sub ?? "", label: t.label, toggle: () => t.toggle?.() };
     return { code: 0xF0431, on: false, sub: "", toggle: () => {} };   // puzzle
   }
-  // Tiles that need an app that is not installed are left out (Cast: GNOME Network Displays).
-  function usable(name) { return name !== "Cast" || Cast.available; }
+  // Tiles that need an app that is not installed are left out (Cast: GNOME Network Displays), and so are
+  // plugin tiles that hide themselves (`shown: false`, e.g. a slot the plugin has nothing for).
+  function usable(name) {
+    if (name === "Cast") return Cast.available;
+    if (name.indexOf("/tile:") < 0) return true;
+    const t = pluginTile(name);
+    return !!t && t.shown !== false;
+  }
+  // A plugin tile may name itself (`label`); otherwise its plugin.json name.
+  function tileLabel(name) { return pluginTile(name)?.label || Plugins.label(name); }
   function pluginTile(name) {
     for (const c of tileHost.children) if (c.key === name) return c.item;
     return null;
@@ -245,7 +253,7 @@ Popup {
         width: tiles.slotW(slot)
         Behavior on x { enabled: !tile.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
         Behavior on y { enabled: !tile.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
-        label: Plugins.label(modelData)
+        label: d.label || Plugins.label(modelData)
         code: d.code
         on: d.on
         sub: d.sub
@@ -310,7 +318,7 @@ Popup {
             anchors.centerIn: parent
             spacing: 6
             Icon { code: 0xF0415; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }   // plus
-            Label { text: Plugins.label(chip.modelData); font.pixelSize: Theme.textMd; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
+            Label { text: root.tileLabel(chip.modelData); font.pixelSize: Theme.textMd; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
           }
           // allow-raw: dashed add-tile chip (edit mode)
           MouseArea {
