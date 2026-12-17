@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.11.0](https://github.com/SeitaHigashi/irori/compare/v0.10.0...v0.11.0) (2026-12-17)
+
+
+### Features
+
+* **share:** 画面共有のピッカーを irori で出す ([c528526](https://github.com/SeitaHigashi/irori/commit/c5285260dec2a7856c683676ac1c889077b143d7))
+
+
+### Bug Fixes
+
+* **cast:** 接続直後に「接続できませんでした」になる問題を直す ([adaf6a9](https://github.com/SeitaHigashi/irori/commit/adaf6a9ca09ffd731d2b8e049b9fe0291a1d8af9))
+* **share:** 選択をタブごとにし、アイコンがないときは汎用の記号を出す ([40755f5](https://github.com/SeitaHigashi/irori/commit/40755f5c543e8329ebd107630daf1f7e0219f410))
+
 ## [0.10.0](https://github.com/SeitaHigashi/irori/compare/v0.9.0...v0.10.0) (2026-12-17)
 
 
