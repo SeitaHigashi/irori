@@ -103,6 +103,8 @@ Singleton {
       // Plugins: id -> on (missing = off), and each plugin's own settings (id -> { key: value })
       property var plugins: ({})
       property var pluginSettings: ({})
+      // AI tools: tool name ("<plugin>.<tool>", "irori.<tool>") -> "auto" | "ask" | "off"; missing = by its annotations
+      property var aiTools: ({})
     }
   }
 

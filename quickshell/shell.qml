@@ -6,6 +6,7 @@ import qs.popups
 
 ShellRoot {
   Polkit {}   // one agent, shown on the focused monitor
+  ToolConfirm {}   // AI tool calls that need a yes, shown on the focused monitor
 
   Variants {
     model: Quickshell.screens
