@@ -50,6 +50,7 @@ Loader {
     property bool on: false
     property int code
     property string text: ""
+    property string panel: ""   // the panel it opens: Hover open "All panels" opens it on hover (Island.hoverPanel)
     signal clicked()
     width: text ? lbl.implicitWidth + 30 : 26
     height: 26
@@ -62,7 +63,13 @@ Loader {
       Label { id: lbl; visible: !!btn.text; text: btn.text; font.pixelSize: Theme.textMd; font.weight: Font.Medium; color: btn.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
     }
     // allow-raw: island button; bar items are not panel widgets
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: btn.clicked() }
+    MouseArea {
+      anchors.fill: parent
+      hoverEnabled: !!btn.panel
+      cursorShape: Qt.PointingHandCursor
+      onClicked: btn.clicked()
+      onContainsMouseChanged: if (btn.panel) el.island.hoverPanel = containsMouse ? btn.panel : (el.island.hoverPanel === btn.panel ? "" : el.island.hoverPanel)
+    }
   }
   // Icon + value: side by side, or the value under the icon in the column.
   component Pair: Grid {
@@ -149,9 +156,9 @@ Loader {
       HoverHandler { onHoveredChanged: { el.island.wallpaperHover = hovered; if (hovered) el.island.wallpaperHovered(); } }
     }
   }
-  Component { id: partLauncher; Btn { property bool shown: !el.reduced && Config.island("Launcher button"); code: 0xF0349; on: el.island.popup === "launcher"; onClicked: el.island.panelRequested("launcher") } }
-  Component { id: partClipboard; Btn { property bool shown: !el.reduced && Config.island("Clipboard button"); code: 0xF014C; on: el.island.popup === "clipboard"; onClicked: el.island.panelRequested("clipboard") } }
-  Component { id: partCapture; Btn { property bool shown: !el.reduced && Config.island("Capture button"); code: 0xF0100; on: el.island.popup === "capture"; onClicked: el.island.panelRequested("capture") } }
+  Component { id: partLauncher; Btn { property bool shown: !el.reduced && Config.island("Launcher button"); code: 0xF0349; panel: "launcher"; on: el.island.popup === "launcher"; onClicked: el.island.panelRequested("launcher") } }
+  Component { id: partClipboard; Btn { property bool shown: !el.reduced && Config.island("Clipboard button"); code: 0xF014C; panel: "clipboard"; on: el.island.popup === "clipboard"; onClicked: el.island.panelRequested("clipboard") } }
+  Component { id: partCapture; Btn { property bool shown: !el.reduced && Config.island("Capture button"); code: 0xF0100; panel: "capture"; on: el.island.popup === "capture"; onClicked: el.island.panelRequested("capture") } }
 
   // Date: "Sat 12/13" in the button, or a calendar button with "12/13" under it in the column.
   Component {
@@ -164,6 +171,7 @@ Loader {
         anchors.horizontalCenter: parent.horizontalCenter
         code: 0xF00F0
         text: el.vertical ? "" : Qt.locale("en_US").toString(dclock.date, "ddd M/d")
+        panel: "calendar"
         on: el.island.popup === "calendar"
         onClicked: el.island.panelRequested("calendar")
       }
@@ -345,6 +353,7 @@ Loader {
     Btn {
       property bool shown: !el.reduced && Config.island("Notifications")
       code: 0xF009A
+      panel: "notif"
       on: el.island.popup === "notif"
       onClicked: el.island.panelRequested("notif")
       Rectangle {
@@ -360,6 +369,6 @@ Loader {
 
   Component {
     id: partPower
-    Btn { property bool shown: true; code: 0xF0425; on: el.island.popup === "power"; onClicked: el.island.panelRequested("power") }
+    Btn { property bool shown: true; code: 0xF0425; panel: "power"; on: el.island.popup === "power"; onClicked: el.island.panelRequested("power") }
   }
 }

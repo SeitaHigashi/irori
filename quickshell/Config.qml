@@ -39,11 +39,15 @@ Singleton {
     watchChanges: true
     printErrors: false   // missing on first run; the first set() creates it
     onFileChanged: reload()
+    // Hover open replaced "Open Control Center": Click -> Off, Hover -> Control Center.
+    onLoaded: if (!store.hoverOpen) root.set("hoverOpen", store.ccOpen === "Click" ? "Off" : "Control Center")
     JsonAdapter {
       id: store
       // General
       property bool autoHide: true
-      property string ccOpen: "Hover"   // or "Click": hovering the right island ~0.4 s opens the Control Center
+      property string ccOpen: "Hover"   // superseded by hoverOpen; read once to seed it
+      property string hoverOpen: ""     // "Off" / "Control Center" / "All panels": resting ~0.4 s opens a panel ("" = seed from ccOpen)
+      property var panelPins: ({})      // panel name -> pin 0 (closes on leave) / 1 (outside click, Esc) / 2 (only its button)
       property string reveal: "All islands"   // or "Per island": the top edge in thirds, one island each
       property int trigger: 2          // px, 1 / 2 / 4
       property int hideDelay: 400      // ms

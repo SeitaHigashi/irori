@@ -53,7 +53,7 @@ PR's body (CONTRIBUTING.md).
 
 ## Shared components and sizes (enforced by `ci/components.py`)
 
-- No raw `MouseArea` outside the shared widgets in `popups/` (list below): use `PillButton`, `TextButton`, `IconButton`,
+- No raw `MouseArea` outside the shared widgets in `popups/` (list below): use `PillButton`, `TextButton`, `IconButton`, `PinButton`,
   `Switch`, `Toggle`, `Segmented`, … No raw `TextInput` / `TextField` / `TextEdit` outside `popups/Field.qml`: use `Field`.
 - No numbers in `font.pixelSize` / `pointSize` / `fontSize` / `iconSize` outside `Theme.qml`: use `Theme.text*` /
   `Theme.icon*` (plugins: `api.theme.*`; only this rule applies to `examples/plugins/`, which can't import irori's widgets).
@@ -70,7 +70,7 @@ The bar follows the design doc https://claude.ai/artifact/Rq3sPihacsUWLrFUq2jdNE
 https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config.qml` (settings), `state/BarState.qml` (Peek bus),
 `services/` (singletons), `bar/` (windows + islands), `popups/` (panels an island shows below its row).
 
-- Shared panel widgets live in `popups/`: `PillButton` (labelled), `TextButton` (small row action), `IconButton`,
+- Shared panel widgets live in `popups/`: `PillButton` (labelled), `TextButton` (small row action), `IconButton`, `PinButton` (panel pin),
   `Field` (text field), `Switch`, `Toggle`, `Segmented`, `SectionLabel` (small caps heading), `Divider`,
   `ScrollColumn`, `Notes`, `PageHeader`, `Spinner`. Use them instead of a new Rectangle + MouseArea.
 - IPC: `state/BarState.qml` holds the panel / hint / leader targets (`panel toggle|open|close <name>`; the per-panel
@@ -101,7 +101,11 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   Speakers' › opens `popups/SoundPage.qml` (output / input devices, `Pipewire.preferredDefaultAudioSink`; IPC `audio`, AI tools
   `irori.audio_outputs` / `set_audio_output`). A second test sink (guest has no pactl): `pw-cli create-node adapter "{ factory.name=support.null-audio-sink node.name=t2 node.description=HDMI-Test media.class=Audio/Sink object.linger=true }"`.
   Mute: click the right-island volume or the speaker icon (CC / Sound page); IPC `audio mute|mic toggle|on|off|status`.
-  `Config.s.ccOpen` "Hover" (default): resting 0.4 s on the right island opens the CC (`Bar.ccHover`, re-armed after the pointer leaves).
+  `Config.s.hoverOpen` (Off / "Control Center" default / "All panels"; seeded once from the old `ccOpen`): resting 0.4 s opens a panel
+  (`Bar.hoverTarget` / `openHover`, re-armed when the target changes).
+- Panel pin (design doc "パネルのピン"): `Bar.pin` 0 closes on leave, 1 on outside click / Esc, 2 only by its button; remembered in
+  `Config.s.panelPins` (default 1 for `held` panels). `popups/PinButton.qml` sits in a 24px strip above the open panel (`Island.pinH`).
+  Panels close themselves with `closeRequested` -> `bar.closeReq()` (ignored at pin 2); IPC `panel pin <name> 0|1|2|cycle`.
   DND lives in `Notifications`; the VM has no Bluetooth adapter or backlight, so those show
   "No adapter" / no brightness slider.
 - Notifications: Quickshell is the daemon (`services/Notifications.qml`; never run mako/dunst). Toast hangs
