@@ -110,12 +110,24 @@
   networking.firewall.checkReversePath = false;
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;   # Control Center power profiles
-  hardware.bluetooth.enable = true;
+  hardware.bluetooth.enable = true;   # no adapter in the VM; the tile shows "No adapter"
   # ThemeSync writes qt5ct/qt6ct color schemes; Qt apps read them through the qtct platform theme.
   qt = { enable = true; platformTheme = "qt5ct"; };
   security.polkit.enable = true;   # Quickshell is the agent (popups/Polkit.qml)
-  # IME indicator in the right island reads fcitx5-remote.
-  i18n.inputMethod = { enable = true; type = "fcitx5"; fcitx5.addons = [ pkgs.fcitx5-mozc ]; };   # no adapter in the VM; the tile shows "No adapter"
+  # IME indicator in the right island reads fcitx5-remote. Mozc is in the group (Ctrl+Space / fcitx5-remote -o
+  # turns it on) so the launcher's kana search can be tested; ignoreUserConfig keeps an old ~/.config/fcitx5/profile
+  # (keyboard-us only) from hiding it.
+  i18n.inputMethod = {
+    enable = true; type = "fcitx5";
+    fcitx5.addons = [ pkgs.fcitx5-mozc ];
+    fcitx5.ignoreUserConfig = true;
+    fcitx5.settings.inputMethod = {
+      "Groups/0" = { Name = "Default"; "Default Layout" = "us"; DefaultIM = "keyboard-us"; };
+      "Groups/0/Items/0" = { Name = "keyboard-us"; Layout = ""; };
+      "Groups/0/Items/1" = { Name = "mozc"; Layout = ""; };
+      GroupOrder."0" = "Default";
+    };
+  };
   environment.etc."hypr/hyprland.lua".source = ./hyprland.lua;
 
   # uid 1000 = host seita, so the 9p-shared quickshell dir is writable from both sides.
