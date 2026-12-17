@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.0](https://github.com/SeitaHigashi/irori/compare/v0.7.0...v0.8.0) (2026-12-17)
+
+
+### Features
+
+* **plugins:** irori.calendar_events と irori.notifications を足す ([5169d41](https://github.com/SeitaHigashi/irori/commit/5169d41fc6bbf3497637a2c223930f5cc3dcd358))
+* **plugins:** irori.windows に monitor を足し、アクティブな窓も同じツールで答える ([eb8e046](https://github.com/SeitaHigashi/irori/commit/eb8e0466e8c8723b7726b3335d86dbdeb63736f1))
+
 ## [0.7.0](https://github.com/SeitaHigashi/irori/compare/v0.6.0...v0.7.0) (2026-12-17)
 
 
