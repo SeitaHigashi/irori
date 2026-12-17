@@ -35,6 +35,8 @@ hl.bind(key(mod, "SHIFT", "E"), hl.dsp.exit())
 -- Launcher: Super alone (release) as designed; ALT+Space for VNC, where Windows eats Super.
 hl.bind(key("SUPER", "SUPER_L"), qs("launcher toggle"), { release = true })
 hl.bind(key(mod, "Space"), qs("launcher toggle"))
+hl.bind(key("XF86AudioMute"), qs("audio mute toggle"))
+hl.bind(key("XF86AudioMicMute"), qs("audio mic toggle"))
 -- Clipboard history (Super+V; ALT+V over VNC) and screenshot / record (Print).
 hl.bind(key("SUPER", "V"), qs("clipboard toggle"))
 hl.bind(key(mod, "V"), qs("clipboard toggle"))

@@ -267,12 +267,19 @@ Loader {
 
   Component {
     id: partVolume
-    Pair {
+    Item {
       property bool shown: !el.reduced && Config.island("Volume")
-      // Speaker with 0 / 1 / 2 waves by level. Muted: a cross, the number kept but dimmed (width stays).
-      code: Audio.muted ? 0xF075F : Audio.percent < 34 ? 0xF057F : Audio.percent < 67 ? 0xF0580 : 0xF057E
-      text: Audio.ready ? Audio.percent + "%" : "—"
-      textColor: Audio.muted ? Theme.fgDim : Theme.fg
+      implicitWidth: vol.implicitWidth
+      implicitHeight: vol.implicitHeight
+      Pair {
+        id: vol
+        // Speaker with 0 / 1 / 2 waves by level. Muted: a cross, the number kept but dimmed (width stays).
+        code: Audio.muted ? 0xF075F : Audio.percent < 34 ? 0xF057F : Audio.percent < 67 ? 0xF0580 : 0xF057E
+        text: Audio.ready ? Audio.percent + "%" : "—"
+        textColor: Audio.muted ? Theme.fgDim : Theme.fg
+      }
+      // allow-raw: volume in the island row, click mutes
+      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Audio.toggleMute() }
     }
   }
 

@@ -145,7 +145,7 @@ PanelWindow {
   // A panel opened from IPC or a plugin while the pointer is elsewhere keeps its island up until
   // the pointer has been over the bar once; from then on it hides like a clicked-open panel.
   property bool remoteOpen: false
-  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; if (!popup) remoteOpen = false; }
+  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; if (!popup) remoteOpen = false; else ccArmed = false; }
   Connections { target: hover; function onHoveredChanged() { if (hover.hovered) bar.remoteOpen = false; } }
   // The workspace on screen: an open special workspace (scratchpad) counts, not the one behind it.
   readonly property HyprlandWorkspace workspace: Hypr.shown(monitor)
@@ -193,6 +193,16 @@ PanelWindow {
   function over(i) {
     const p = hover.point.position;
     return hover.hovered && p.x >= i.x && p.x < i.x + i.width && p.y < i.y + i.height;
+  }
+  // Control Center on hover (Config ccOpen "Hover"): resting on the right island for 0.4 s opens it when no panel is
+  // open. After it closes the pointer has to leave the island first, so Esc / a click doesn't reopen it at once.
+  readonly property bool overRight: right.show && over(right)
+  property bool ccArmed: true
+  onOverRightChanged: if (overRight) ccHover.restart(); else { ccHover.stop(); ccArmed = true; }
+  Timer {
+    id: ccHover
+    interval: 400
+    onTriggered: if (Config.s.ccOpen === "Hover" && bar.overRight && bar.ccArmed && !bar.popup) { bar.popup = "control"; bar.ccArmed = false; }
   }
   component Reveal: Item {
     property bool held
