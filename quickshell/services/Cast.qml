@@ -112,7 +112,9 @@ Singleton {
     stdout: StdioCollector {
       onStreamFinished: {
         const m = text.match(/"([^"]+)"/);
-        if (m) root.unit = m[1];
+        // The watcher's command is set before `unit` starts it: a bound command is not updated yet when a
+        // binding on `running` starts the Process, so it would run with the previous (empty) unit name.
+        if (m) { unitWatch.unitName = m[1]; root.unit = m[1]; }
         else { root.failed = root.target; root.clear(); }
       }
     }
@@ -122,6 +124,7 @@ Singleton {
   // waits on a pidfd, and nothing is left behind if irori stops watching first).
   Process {
     id: unitWatch
+    property string unitName: ""
     running: root.unit !== ""
     command: ["sh", "-c", `
       i=0; pid=0
@@ -129,7 +132,7 @@ Singleton {
         i=$((i+1)); [ $i -gt 30 ] && exit 1
         pid=$(systemctl --user show -P MainPID "$1" 2>/dev/null); [ "$pid" = 0 ] && sleep 0.1
       done
-      echo active; exec setpriv --pdeathsig TERM waitpid "$pid"`, "sh", root.unit]
+      echo active; exec setpriv --pdeathsig TERM waitpid "$pid"`, "sh", unitWatch.unitName]
     stdout: SplitParser { onRead: line => { if (line.trim() === "active") root.unitActive = true; } }
     onExited: {
       if (!root.unit) return;
