@@ -130,7 +130,8 @@ Singleton {
     "left": builtins.left.concat(Plugins.keys("island", "left")),
     "center": builtins.center.concat(Plugins.keys("island", "center")),
     "right": builtins.right.concat(Plugins.keys("island", "right")),
-    "tiles": builtins.tiles.concat(Plugins.keys("tile"), Plugins.keys("slider"))
+    // Sliders start after every tile, as they sat below the tiles before they could be moved.
+    "tiles": builtins.tiles.concat(Plugins.keys("tile"), CcTiles.sliderNames, Plugins.keys("slider"))
   })
   // Elements that stay in their own island (reorder only); everything else in left / center / right
   // can move to another island (Settings > Islands). REC and power are not listed: they are fixed.
