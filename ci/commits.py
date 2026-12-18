@@ -3,8 +3,8 @@
 
     <type>[(<scope>)][!]: <summary>
 
-type is one of TYPES; scope is lowercase letters, digits, '-', '_', '/', '.'; the summary may be in any
-language (Japanese is fine). Merge commits and git's own "Revert \"...\"" subjects are let through.
+type is one of TYPES; scope is lowercase letters, digits, '-', '_', '/', '.'; the summary is in English
+(it becomes the changelog and release notes), so Japanese kana / kanji are refused. Merge commits and git's own "Revert \"...\"" subjects are let through.
 
 Usage:
     ci/commits.py --title "feat(display): ..."      check one PR title
@@ -19,11 +19,12 @@ import sys
 
 TYPES = ("feat", "fix", "perf", "refactor", "docs", "chore", "ci", "build", "test", "style", "revert")
 PATTERN = re.compile(r"^(?P<type>[a-z]+)(\((?P<scope>[a-z0-9_./-]+)\))?(?P<bang>!)?: (?P<summary>\S.*)$")
+JAPANESE = re.compile(r"[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]")
 LET_THROUGH = re.compile(r"^(Merge |Revert \"|fixup! |squash! |amend! )")
 
 HELP = (
     "expected '<type>[(<scope>)][!]: <summary>', type one of " + ", ".join(TYPES) + "\n"
-    "  e.g. 'feat(islands): 区切り線を追加', 'fix: ...', 'feat!: ...' for a breaking change"
+    "  e.g. 'feat(islands): add separators', 'fix: ...', 'feat!: ...' for a breaking change"
 )
 
 
@@ -36,6 +37,8 @@ def check(subject):
         return "no Conventional Commits prefix"
     if m.group("type") not in TYPES:
         return f"unknown type '{m.group('type')}'"
+    if JAPANESE.search(subject):
+        return "summary must be in English (it becomes the release notes)"
     return None
 
 
