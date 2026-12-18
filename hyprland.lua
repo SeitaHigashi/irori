@@ -33,12 +33,15 @@ hl.bind(key(mod, "Return"), hl.dsp.exec_cmd("foot"))
 hl.bind(key(mod, "Q"), hl.dsp.window.close())
 hl.bind(key(mod, "SHIFT", "E"), hl.dsp.exit())
 -- Launcher: Super alone (release) as designed; ALT+Space for VNC, where Windows eats Super.
-hl.bind(key("SUPER", "SUPER_L"), qs("launcher toggle"), { release = true })
+-- Holding Super shows the keybind list instead (its release then only closes it); ALT+/ toggles it over VNC.
+hl.bind(key("SUPER", "SUPER_L"), qs("keyhelp show"), { long_press = true })
+hl.bind(key("SUPER", "SUPER_L"), qs("keyhelp release launcher"), { release = true })
+hl.bind(key(mod, "slash"), qs("keyhelp toggle"))
 hl.bind(key(mod, "Space"), qs("launcher toggle"))
 hl.bind(key("XF86AudioMute"), qs("audio mute toggle"))
 hl.bind(key("XF86AudioMicMute"), qs("audio mic toggle"))
 -- Clipboard history (Super+V; ALT+V over VNC) and screenshot / record (Print).
-hl.bind(key("SUPER", "V"), qs("clipboard toggle"))
+hl.bind(key("SUPER", "V"), qs("clipboard toggle"), { description = "irori: Clipboard history" })
 hl.bind(key(mod, "V"), qs("clipboard toggle"))
 hl.bind("Print", qs("capture toggle"))
 -- Display key: Extend / Mirror / External only / Built-in only (ALT+P over VNC).

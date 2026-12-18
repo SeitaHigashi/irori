@@ -117,9 +117,20 @@ IPC (`qs ipc call <target> <function>`):
 | `settings` | also `open`, and `page <name>` (a page such as `General`, `Appearance`, `Battery`; case-insensitive) |
 | `hints`, `lowbattery` | `toggle`, `on`, `off` (`lowbattery status` prints `on` / `auto` / `off`) |
 | `leader` | `tap` (Super leader: islands, then a key starts the launcher, a second tap hint mode) |
+| `keyhelp` | `show`, `hide`, `toggle`, `release <leader\|launcher\|"">` (keybind list while Super is held; see below) |
 | `display` | `cycle`, `set <extend\|mirror\|external\|internal>`, `side <left\|right\|up\|down>`, `status` |
 | `audio` | `outputs`, `inputs` (`*` marks the default), `output <id or part of the name>`, `input <id or part of the name>`, `mute <toggle\|on\|off\|status>`, `mic <toggle\|on\|off\|status>` (bind `XF86AudioMute` / `XF86AudioMicMute` to `audio mute toggle` / `audio mic toggle`) |
 | `plugins` | `toggle <id>/<panel>`, `rescan` |
+
+Keybind list: holding Super shows the Super binds of the current submap from `hyprctl binds -j`, grouped by the
+`description` bind flag written as `"Category: text"` (`Apps`, `Windows`, `Focus & move`, `Workspaces`, `irori`,
+`Hardware keys`; `"-"` hides a bind). Hyprland times the long press (it waits `input.repeat_delay`):
+
+```lua
+hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("qs ipc call keyhelp show"), { long_press = true })
+hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("qs ipc call keyhelp release launcher"), { release = true })
+hl.bind("SUPER + E", hl.dsp.exec_cmd("nemo"), { description = "Apps: Files" })
+```
 
 ## Settings
 
