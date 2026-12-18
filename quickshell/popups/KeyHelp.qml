@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs
 import qs.bar
+import qs.state
 
 // Keybind list while Super is held (design doc "Super 長押しでキーバインド一覧"). Hyprland decides the
 // long press (`long_press = true` -> `keyhelp open`) and calls `keyhelp release <tap>` on Super release:
