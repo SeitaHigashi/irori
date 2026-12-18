@@ -131,7 +131,7 @@ The Notion calendar token is kept in `~/.config/qs/notion-token` or libsecret, n
 ## Plugins
 
 A plugin is a folder in `~/.config/irori/plugins/<id>/` with a `plugin.json` and QML files. It can add island
-elements, Control Center tiles and panels that open under an island. New plugins are off: switch them on in
+elements, Control Center tiles and sliders, and panels that open under an island. New plugins are off: switch them on in
 Settings > Plugins. Plugins run with your rights, so install only ones you trust. `IRORI_NO_PLUGINS=1` starts
 the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodoro) for a complete one.
 
@@ -153,6 +153,9 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
 - `tile` items give `code` (a Material Design Icons code point in the Nerd Font), `on`, `sub` and `toggle()`;
   irori draws the tile. Optional: `label` replaces the plugin.json name on the tile, and `shown: false` leaves
   the tile out of the Control Center (also out of its Hidden list), e.g. a slot the plugin has nothing to put in.
+- `slider` items (`{ "kind": "slider", "name": "Aircon", "source": "Slider.qml" }`) give `code`, `value` (0–100),
+  `moved(v)` and optionally `sub`, `label`, `iconClicked()` (makes the icon a button) and `shown: false`; irori draws a
+  full-width slider row that reorders and hides among the tiles in Control Center edit mode.
 - `panel` items open under their island, 260–560px wide (a held panel up to 60% of the screen; an item with
   `flush: true` gets no padding). `keys: true` gives them the keyboard (Esc closes),
   `held: true` keeps them open without hover. Open one with `qs ipc call plugins toggle pomodoro/Timer`.
