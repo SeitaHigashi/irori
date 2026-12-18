@@ -115,7 +115,18 @@
   qt = { enable = true; platformTheme = "qt5ct"; };
   security.polkit.enable = true;   # Quickshell is the agent (popups/Polkit.qml)
   # IME indicator in the right island reads fcitx5-remote.
-  i18n.inputMethod = { enable = true; type = "fcitx5"; fcitx5.addons = [ pkgs.fcitx5-mozc ]; };   # no adapter in the VM; the tile shows "No adapter"
+  # Mozc is in the input method group, so `fcitx5-remote -o` switches to Japanese (launcher IME search tests).
+  i18n.inputMethod = {
+    enable = true; type = "fcitx5";
+    fcitx5.addons = [ pkgs.fcitx5-mozc ];
+    fcitx5.ignoreUserConfig = true;
+    fcitx5.settings.inputMethod = {
+      "Groups/0" = { Name = "Default"; "Default Layout" = "us"; DefaultIM = "mozc"; };
+      "Groups/0/Items/0".Name = "keyboard-us";
+      "Groups/0/Items/1".Name = "mozc";
+      GroupOrder."0" = "Default";
+    };
+  };   # no adapter in the VM; the tile shows "No adapter"
   environment.etc."hypr/hyprland.lua".source = ./hyprland.lua;
 
   # uid 1000 = host seita, so the 9p-shared quickshell dir is writable from both sides.
