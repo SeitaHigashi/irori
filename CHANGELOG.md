@@ -5,93 +5,93 @@
 
 ### Features
 
-* **audio:** ワンクリックでミュート、右の島ホバーで Control Center を開く ([dc303f3](https://github.com/SeitaHigashi/irori/commit/dc303f390959ccbf5958e364bdf7851be7d31ca6))
-* **bar:** ホバーで開く設定をパネルごとのボタンにする ([7abe7bc](https://github.com/SeitaHigashi/irori/commit/7abe7bca7c6f9139f81623eccaf72dc574857c1e))
-* **bar:** 展開パネルに二段階のピンとホバーで開く設定を追加 ([28658d5](https://github.com/SeitaHigashi/irori/commit/28658d5613c240ffb53a5e9d3db82e84af536b18))
+* **audio:** mute in one click, open the Control Center by hovering the right island ([dc303f3](https://github.com/SeitaHigashi/irori/commit/dc303f390959ccbf5958e364bdf7851be7d31ca6))
+* **bar:** make open-on-hover a per-panel button ([7abe7bc](https://github.com/SeitaHigashi/irori/commit/7abe7bca7c6f9139f81623eccaf72dc574857c1e))
+* **bar:** add a two-step pin and an open-on-hover setting to expanded panels ([28658d5](https://github.com/SeitaHigashi/irori/commit/28658d5613c240ffb53a5e9d3db82e84af536b18))
 
 
 ### Bug Fixes
 
-* **bar:** ホバー開き用のボタン追跡を All panels のときだけにして held の binding loop を避ける ([edc2e48](https://github.com/SeitaHigashi/irori/commit/edc2e482a8f35c9d693b639241594349db71460f))
+* **bar:** track open-on-hover buttons only with All panels, avoiding a binding loop on held ([edc2e48](https://github.com/SeitaHigashi/irori/commit/edc2e482a8f35c9d693b639241594349db71460f))
 
 ## [0.11.0](https://github.com/SeitaHigashi/irori/compare/v0.10.0...v0.11.0) (2026-12-17)
 
 
 ### Features
 
-* **share:** 画面共有のピッカーを irori で出す ([c528526](https://github.com/SeitaHigashi/irori/commit/c5285260dec2a7856c683676ac1c889077b143d7))
+* **share:** show the screen-share picker in irori ([c528526](https://github.com/SeitaHigashi/irori/commit/c5285260dec2a7856c683676ac1c889077b143d7))
 
 
 ### Bug Fixes
 
-* **cast:** 接続直後に「接続できませんでした」になる問題を直す ([adaf6a9](https://github.com/SeitaHigashi/irori/commit/adaf6a9ca09ffd731d2b8e049b9fe0291a1d8af9))
-* **share:** 選択をタブごとにし、アイコンがないときは汎用の記号を出す ([40755f5](https://github.com/SeitaHigashi/irori/commit/40755f5c543e8329ebd107630daf1f7e0219f410))
+* **cast:** stop showing "Couldn't connect" right after connecting ([adaf6a9](https://github.com/SeitaHigashi/irori/commit/adaf6a9ca09ffd731d2b8e049b9fe0291a1d8af9))
+* **share:** keep the selection per tab, show a generic symbol when there is no icon ([40755f5](https://github.com/SeitaHigashi/irori/commit/40755f5c543e8329ebd107630daf1f7e0219f410))
 
 ## [0.10.0](https://github.com/SeitaHigashi/irori/compare/v0.9.0...v0.10.0) (2026-12-17)
 
 
 ### Features
 
-* **cast:** 受信機の一覧と接続を irori の Cast ページに持たせる ([6861e1e](https://github.com/SeitaHigashi/irori/commit/6861e1eef100157d796b6be0422a48476ad3206f))
+* **cast:** list and connect receivers in irori's Cast page ([6861e1e](https://github.com/SeitaHigashi/irori/commit/6861e1eef100157d796b6be0422a48476ad3206f))
 
 
 ### Bug Fixes
 
-* **cast:** Cast ページを閉じたとき busctl monitor が残らないようにする ([6f852b4](https://github.com/SeitaHigashi/irori/commit/6f852b488501f26878f56f4a10f419afe92e835e))
-* **cast:** irori が再起動しても busctl monitor が残らないようにする ([dd780f5](https://github.com/SeitaHigashi/irori/commit/dd780f5fa50d1835e77a94d40f26b94901702213))
-* **cast:** irori が再起動しても GND デーモンが残らないようにする ([98fd3b8](https://github.com/SeitaHigashi/irori/commit/98fd3b8c5840372bed4e0b74ce917d5124e7e876))
-* **cast:** 古い GND デーモンをバス名の持ち主の PID で止める ([3b69479](https://github.com/SeitaHigashi/irori/commit/3b69479555114ace810b20ad580cf99275fbec28))
+* **cast:** don't leave busctl monitor running after closing the Cast page ([6f852b4](https://github.com/SeitaHigashi/irori/commit/6f852b488501f26878f56f4a10f419afe92e835e))
+* **cast:** don't leave busctl monitor running across irori restarts ([dd780f5](https://github.com/SeitaHigashi/irori/commit/dd780f5fa50d1835e77a94d40f26b94901702213))
+* **cast:** don't leave the GND daemon running across irori restarts ([98fd3b8](https://github.com/SeitaHigashi/irori/commit/98fd3b8c5840372bed4e0b74ce917d5124e7e876))
+* **cast:** stop a stale GND daemon by the PID owning its bus name ([3b69479](https://github.com/SeitaHigashi/irori/commit/3b69479555114ace810b20ad580cf99275fbec28))
 
 ## [0.9.0](https://github.com/SeitaHigashi/irori/compare/v0.8.0...v0.9.0) (2026-12-17)
 
 
 ### Features
 
-* **audio:** 出力先・入力先を Control Center の Sound ページで切り替える ([ba32d99](https://github.com/SeitaHigashi/irori/commit/ba32d99ebb831eddd9d6bded12a4021b0dce0450))
+* **audio:** switch output and input devices in the Control Center's Sound page ([ba32d99](https://github.com/SeitaHigashi/irori/commit/ba32d99ebb831eddd9d6bded12a4021b0dce0450))
 
 
 ### Bug Fixes
 
-* **settings:** 設定の行が長いときスクロールできるようにする ([5c4c69b](https://github.com/SeitaHigashi/irori/commit/5c4c69b31f0f5f529aa71dad3791403408a04fa4))
+* **settings:** scroll long setting rows ([5c4c69b](https://github.com/SeitaHigashi/irori/commit/5c4c69b31f0f5f529aa71dad3791403408a04fa4))
 
 ## [0.8.0](https://github.com/SeitaHigashi/irori/compare/v0.7.0...v0.8.0) (2026-12-17)
 
 
 ### Features
 
-* **plugins:** irori.calendar_events と irori.notifications を足す ([5169d41](https://github.com/SeitaHigashi/irori/commit/5169d41fc6bbf3497637a2c223930f5cc3dcd358))
-* **plugins:** irori.windows に monitor を足し、アクティブな窓も同じツールで答える ([eb8e046](https://github.com/SeitaHigashi/irori/commit/eb8e0466e8c8723b7726b3335d86dbdeb63736f1))
+* **plugins:** add irori.calendar_events and irori.notifications ([5169d41](https://github.com/SeitaHigashi/irori/commit/5169d41fc6bbf3497637a2c223930f5cc3dcd358))
+* **plugins:** add monitor to irori.windows and report the active window from the same tool ([eb8e046](https://github.com/SeitaHigashi/irori/commit/eb8e0466e8c8723b7726b3335d86dbdeb63736f1))
 
 ## [0.7.0](https://github.com/SeitaHigashi/irori/compare/v0.6.0...v0.7.0) (2026-12-17)
 
 
 ### Features
 
-* **launcher:** irori の設定のページと項目をランチャーの検索結果に出し、選ぶと設定をそのページで開く ([e6a9a11](https://github.com/SeitaHigashi/irori/commit/e6a9a119675750d1f2d221b2d5b7b202e7f6c60f))
-* **plugins:** AI ツールを MCP サーバーとしてソケットに出せるようにする ([03b5f48](https://github.com/SeitaHigashi/irori/commit/03b5f483e82900785bb132bacc4e09c41626e5af))
-* **plugins:** AI 向けツールのレジストリを足し、プラグインと本体が定義したツールを一覧・呼び出しできるようにする ([424eebd](https://github.com/SeitaHigashi/irori/commit/424eebd23b7571dd58e4496c323e00d07328eca8))
+* **launcher:** list irori settings pages and rows in launcher results; picking one opens Settings there ([e6a9a11](https://github.com/SeitaHigashi/irori/commit/e6a9a119675750d1f2d221b2d5b7b202e7f6c60f))
+* **plugins:** expose AI tools as an MCP server on a socket ([03b5f48](https://github.com/SeitaHigashi/irori/commit/03b5f483e82900785bb132bacc4e09c41626e5af))
+* **plugins:** add an AI tool registry to list and call tools defined by plugins and the shell ([424eebd](https://github.com/SeitaHigashi/irori/commit/424eebd23b7571dd58e4496c323e00d07328eca8))
 
 
 ### Bug Fixes
 
-* **plugins:** ツール確認カードが中央の島と重なる問題を直す ([f089d08](https://github.com/SeitaHigashi/irori/commit/f089d0827b8cbb1bd28a884ca07f8139b559e53e))
-* **plugins:** プラグインのツールが同期で答えても結果を取りこぼさないようにする ([217027b](https://github.com/SeitaHigashi/irori/commit/217027be8dd374fe01a66d5b8d1ed5980aaecc98))
+* **plugins:** stop the tool confirmation card overlapping the center island ([f089d08](https://github.com/SeitaHigashi/irori/commit/f089d0827b8cbb1bd28a884ca07f8139b559e53e))
+* **plugins:** don't drop results from plugin tools that answer synchronously ([217027b](https://github.com/SeitaHigashi/irori/commit/217027be8dd374fe01a66d5b8d1ed5980aaecc98))
 
 ## [0.6.0](https://github.com/SeitaHigashi/irori/compare/v0.5.0...v0.6.0) (2026-12-17)
 
 
 ### Features
 
-* **launcher:** かなごとに Mozc の打ち方を全部持ち、co/ko や la/xa も拾う ([7e11124](https://github.com/SeitaHigashi/irori/commit/7e111240dd895d09aa04c0ba1a5f840c6fc4e913))
-* **plugins:** プラグインのタイルが label で名前を変え、shown: false で隠れられるようにする ([9718a56](https://github.com/SeitaHigashi/irori/commit/9718a56c6a022203cafa1fcf34a3413eac65e261))
+* **launcher:** know every Mozc spelling per kana, matching co/ko and la/xa too ([7e11124](https://github.com/SeitaHigashi/irori/commit/7e111240dd895d09aa04c0ba1a5f840c6fc4e913))
+* **plugins:** let plugin tiles rename themselves with label and hide with shown: false ([9718a56](https://github.com/SeitaHigashi/irori/commit/9718a56c6a022203cafa1fcf34a3413eac65e261))
 
 ## [0.5.0](https://github.com/SeitaHigashi/irori/compare/v0.4.0...v0.5.0) (2026-12-17)
 
 
 ### Features
 
-* **launcher:** IME オンのかな入力もローマ字に戻して検索する ([fd2ba29](https://github.com/SeitaHigashi/irori/commit/fd2ba299462a6ca9f5e60e8df701ce3837bb3710))
-* **nix:** programs.irori.enable で irori をユーザーサービスとして起動する ([ea35bb1](https://github.com/SeitaHigashi/irori/commit/ea35bb10f4a02fbd44672b7e936b366071ee5fc8))
+* **launcher:** search kana typed with the IME on by converting it back to romaji ([fd2ba29](https://github.com/SeitaHigashi/irori/commit/fd2ba299462a6ca9f5e60e8df701ce3837bb3710))
+* **nix:** start irori as a user service with programs.irori.enable ([ea35bb1](https://github.com/SeitaHigashi/irori/commit/ea35bb10f4a02fbd44672b7e936b366071ee5fc8))
 
 ## [0.4.0](https://github.com/SeitaHigashi/irori/compare/v0.3.1...v0.4.0) (2026-12-15)
 
@@ -129,9 +129,9 @@
 
 ### ⚠ BREAKING CHANGES
 
-* Hyprland 0.57（Lua 設定）専用にし、開発 VM も 0.57 に ([#43](https://github.com/SeitaHigashi/irori/issues/43))
+* require Hyprland 0.57 (Lua config); the dev VM runs 0.57 ([#43](https://github.com/SeitaHigashi/irori/issues/43))
 
 ### Features
 
-* Hyprland 0.57（Lua 設定）専用にし、開発 VM も 0.57 に ([#43](https://github.com/SeitaHigashi/irori/issues/43)) ([113f253](https://github.com/SeitaHigashi/irori/commit/113f253955ea99d890a1310c5820c050269eaf0e))
-* **islands:** 区切り線を Now playing の作り付けからユーザーが追加する要素に ([#44](https://github.com/SeitaHigashi/irori/issues/44)) ([113f253](https://github.com/SeitaHigashi/irori/commit/113f253955ea99d890a1310c5820c050269eaf0e))
+* require Hyprland 0.57 (Lua config); the dev VM runs 0.57 ([#43](https://github.com/SeitaHigashi/irori/issues/43)) ([113f253](https://github.com/SeitaHigashi/irori/commit/113f253955ea99d890a1310c5820c050269eaf0e))
+* **islands:** separators are user-added elements instead of Now playing's built-in hairlines ([#44](https://github.com/SeitaHigashi/irori/issues/44)) ([113f253](https://github.com/SeitaHigashi/irori/commit/113f253955ea99d890a1310c5820c050269eaf0e))

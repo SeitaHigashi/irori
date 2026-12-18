@@ -19,10 +19,11 @@ Every commit subject and every PR title starts with a [Conventional Commits](htt
 - `scope` is optional, lowercase, and names the part touched: `islands`, `display`, `settings`, `plugins`, `ci`, …
 - A breaking change (settings key renamed, a new hard requirement such as a Hyprland version, a plugin API change)
   gets `!` after the type/scope, or a `BREAKING CHANGE: <what>` footer.
-- The summary may be in any language (Japanese is fine). Keep the subject on one line.
+- The summary is in English: it becomes `CHANGELOG.md` and the GitHub Release notes. Keep the subject on one line.
+  (PR descriptions and review discussion can stay in Japanese.)
 - Merge commits and git's `Revert "..."` subjects are accepted as they are.
 
-Examples: `feat(islands): 区切り線をユーザーが追加する要素に`, `fix(capture): give slurp /dev/null as stdin`,
+Examples: `feat(islands): separators are user-added elements`, `fix(capture): give slurp /dev/null as stdin`,
 `feat!: require Hyprland 0.57 (Lua config)`.
 
 PRs are squash-merged with the PR title as the commit subject, so the title matters most; on a rebase merge every

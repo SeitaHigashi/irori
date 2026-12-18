@@ -42,7 +42,7 @@ components violation (qmllint warnings become annotations). `python3 ci/componen
 
 Commit rule (CONTRIBUTING.md, checked by `.github/workflows/commits.yml` / `ci/commits.py`): every commit subject AND
 every PR title is `<type>[(<scope>)][!]: <summary>` with type `feat` `fix` `perf` `refactor` `docs` `chore` `ci` `build`
-`test` `style` `revert` (the summary may stay Japanese); a breaking change = `!` or a `BREAKING CHANGE:` footer.
+`test` `style` `revert` (the summary in English: it becomes the changelog / release notes; the PR body may be Japanese); a breaking change = `!` or a `BREAKING CHANGE:` footer.
 `git config core.hooksPath .githooks` checks it on commit. PRs are squash-merged with the PR title as the subject.
 `.github/workflows/release.yml` opens a release PR from them and merges it in the same run (GITHUB_TOKEN merge, so no
 other workflow fires; a second release-please step tags): every releasable merge bumps `quickshell/Version.qml`
