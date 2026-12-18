@@ -3,12 +3,13 @@ import QtQuick
 import Qt.labs.folderlistmodel
 import Quickshell
 
-// Built-in Control Center tiles: every file in popups/tiles/ (a CcTile), sorted by `order`.
+// Built-in Control Center tiles and sliders: every file in popups/tiles/ (a CcTile), sorted by `order`.
 // Config.builtins.tiles takes its names from here, ControlCenter its state.
 Singleton {
   id: root
   property var tiles: []
-  readonly property var names: tiles.map(t => t.name)
+  readonly property var names: tiles.filter(t => !t.slider).map(t => t.name)
+  readonly property var sliderNames: tiles.filter(t => t.slider).map(t => t.name)   // Speakers, Brightness
   function get(name) { return tiles.find(t => t.name === name) ?? null; }
 
   readonly property FolderListModel files: FolderListModel {
