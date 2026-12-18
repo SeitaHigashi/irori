@@ -34,8 +34,32 @@ hl.bind(key(mod, "Q"), hl.dsp.window.close())
 hl.bind(key(mod, "SHIFT", "E"), hl.dsp.exit())
 -- Launcher: Super alone (release) as designed; ALT+Space for VNC, where Windows eats Super.
 -- Holding Super shows the keybind list instead (its release then only closes it); ALT+/ toggles it over VNC.
-hl.bind(key("SUPER", "SUPER_L"), qs("keyhelp open"), { long_press = true })
-hl.bind(key("SUPER", "SUPER_L"), qs("keyhelp release launcher"), { release = true })
+-- Another key or a Super + mouse button while Super is down: no list (an open one closes), no tap on release.
+local super_down, super_used, super_list = false, false, false
+local function run(call) hl.dispatch(qs(call)) end
+local function super_use()
+    if super_down and not super_used then
+        super_used = true
+        if super_list then run("keyhelp close") end
+    end
+end
+hl.on("input.keyboard.key", function(keycode, _, state)
+    if keycode == 133 or keycode == 134 then -- XKB Super_L / Super_R
+        if state == 1 then super_down, super_used, super_list = true, false, false
+        elseif state == 0 then super_down = false end
+    elseif state == 1 then
+        super_use()
+    end
+end)
+hl.bind(key("SUPER", "SUPER_L"), function()
+    if not super_used then super_list = true; run("keyhelp open") end
+end, { long_press = true })
+hl.bind(key("SUPER", "SUPER_L"), function()
+    run("keyhelp release " .. (super_used and '""' or "launcher"))
+end, { release = true })
+for _, b in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
+    hl.bind(key("SUPER", b), super_use, { non_consuming = true, description = "-" })
+end
 hl.bind(key(mod, "slash"), qs("keyhelp toggle"))
 hl.bind(key(mod, "Space"), qs("launcher toggle"))
 hl.bind(key("XF86AudioMute"), qs("audio mute toggle"))
