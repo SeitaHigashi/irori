@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.13.0](https://github.com/SeitaHigashi/irori/compare/v0.12.0...v0.13.0) (2026-12-18)
+
+
+### Features
+
+* **cc:** reorder, hide and plug in Control Center sliders like tiles ([ac1aed3](https://github.com/SeitaHigashi/irori/commit/ac1aed3002c2ce913c3496fac8abec665c06f868))
+* **keyhelp:** show the keybind list while Super is held ([1160390](https://github.com/SeitaHigashi/irori/commit/11603907d9e257689ad70904b36e814a32bf2365))
+
+
+### Bug Fixes
+
+* **cc:** default iconClickable for unknown items ([ef5ab6c](https://github.com/SeitaHigashi/irori/commit/ef5ab6c2dbae4f3da2b5b1bbe1b22623c8db7107))
+* **cc:** start built-in sliders after plugin tiles ([151f5d0](https://github.com/SeitaHigashi/irori/commit/151f5d0996428f5c2df0588ec74f5c22f6bfcc79))
+* **keyhelp:** import BarState for the tap action ([6c2eb39](https://github.com/SeitaHigashi/irori/commit/6c2eb399628991ac9126b29a99210fc5b8dd4037))
+* **keyhelp:** name the IPC functions open/close (qs ipc reserves show) ([3e2a736](https://github.com/SeitaHigashi/irori/commit/3e2a736edebd25dbf5bb67c90c5da4643adfdc10))
+* **keyhelp:** readable fallback for Lua dispatchers ([8d2f04e](https://github.com/SeitaHigashi/irori/commit/8d2f04e5fc11d38172bfe5c3a8b81b1cd047498b))
+
 ## [0.12.0](https://github.com/SeitaHigashi/irori/compare/v0.11.0...v0.12.0) (2026-12-17)
 
 
