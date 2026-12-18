@@ -313,7 +313,7 @@ Popup {
           sub: cell.d.sub
           value: cell.d.value
           more: !!cell.d.page
-          iconClickable: cell.d.iconClickable
+          iconClickable: !!cell.d.iconClickable
           editing: root.editing
           onMoved: v => cell.d.moved(v)
           onIconClicked: cell.d.iconClicked()
