@@ -184,6 +184,6 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   cached as `wallLuma`; L* < 50 = dark). Use Theme tokens, never fixed white/black: `Theme.ink(a)` for overlays, `card` for
   fields/cards, `onAccent` / `onInk(a)` on accent fills (plugins: `api.theme.*`). "App color scheme" = gsettings color-scheme +
   adw-gtk3(-dark); gsettings needs gsettings-desktop-schemas on XDG_DATA_DIRS. The VM's sample wallpapers are all light (L* 67–72).
-- Keybind list (`popups/KeyHelp.qml`, IPC `keyhelp open|hide|toggle|release <tap>`): Hyprland's `long_press` bind on SUPER_L shows it,
+- Keybind list (`popups/KeyHelp.qml`, IPC `keyhelp open|close|toggle|release <tap>`): Hyprland's `long_press` bind on SUPER_L shows it,
   the release bind closes it or runs the tap action (leader / launcher). Reads `hyprctl binds -j` once per show (Super binds, current
   submap, `description` = "Category: text"). VM: ALT+/ toggles; only Super binds appear, so the guest has few rows.
