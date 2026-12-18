@@ -10,7 +10,7 @@ ShellRoot {
   SharePicker {}   // xdph's screen-share picker (scripts/irori-share-picker), on the focused monitor
   ToolConfirm {}   // AI tool calls that need a yes, shown on the focused monitor
   AiMcp {}   // the AI tools over MCP on a socket (off until Settings > AI tools)
-  KeyHelp {}   // keybind list while Super is held (Hyprland long_press -> keyhelp show)
+  KeyHelp {}   // keybind list while Super is held (Hyprland long_press -> keyhelp open)
 
   Variants {
     model: Quickshell.screens
