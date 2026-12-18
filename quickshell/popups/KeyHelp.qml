@@ -7,7 +7,7 @@ import qs
 import qs.bar
 
 // Keybind list while Super is held (design doc "Super 長押しでキーバインド一覧"). Hyprland decides the
-// long press (`long_press = true` -> `keyhelp show`) and calls `keyhelp release <tap>` on Super release:
+// long press (`long_press = true` -> `keyhelp open`) and calls `keyhelp release <tap>` on Super release:
 // shown -> close only, else run the tap action (leader / launcher). irori keeps no timer of its own.
 // The list is `hyprctl binds -j`, read once per show: binds with Super in the current submap, grouped by
 // the "Category: text" description (Hyprland's `description` bind flag); without one the category is
@@ -41,8 +41,8 @@ PanelWindow {
 
   IpcHandler {
     target: "keyhelp"
-    function show(): void { win.show(); }
-    function hide(): void { win.hide(); }
+    function open(): void { win.show(); }
+    function close(): void { win.hide(); }
     function toggle(): void { if (win.shown) win.hide(); else win.show(); }
     function release(tap: string): void { win.release(tap); }
   }
