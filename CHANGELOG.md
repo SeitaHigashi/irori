@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.13.1](https://github.com/SeitaHigashi/irori/compare/v0.13.0...v0.13.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **bar:** open hover-opened panels at their remembered pin level ([f7ec201](https://github.com/SeitaHigashi/irori/commit/f7ec20182f56bb9d834cb617b0a3c8171c8b09a0))
+* **hyprland:** close the key list on Super key-up and after a bound chord ([55bcfbf](https://github.com/SeitaHigashi/irori/commit/55bcfbf266718246799ecfe0eb9f7f6d45d6991a))
+* **vm:** cancel the Super tap and key list when Super is used with another key ([c7237f7](https://github.com/SeitaHigashi/irori/commit/c7237f7119e6c77e51a1ff3e63494d9f5d6f6af8))
+
 ## [0.13.0](https://github.com/SeitaHigashi/irori/compare/v0.12.0...v0.13.0) (2026-12-18)
 
 
