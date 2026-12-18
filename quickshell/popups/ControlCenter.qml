@@ -22,32 +22,38 @@ Popup {
   property string page: ""
   readonly property bool main: page === ""
 
-  // Edit mode (the pencil): tiles are dragged to reorder and hidden with their minus badge, the
+  // Edit mode (the pencil): tiles and sliders are dragged to reorder and hidden with their minus badge, the
   // rows below get switches. Bar keeps the right island up and takes Esc while it is on.
   property bool editing: false
   onEditingChanged: if (editing) keys.forceActiveFocus()
   Item { id: keys; width: 0; height: 0; Keys.onEscapePressed: root.editing = false }
-  readonly property var rowNames: ["Speakers", "Brightness", "Audio visualizer", "Battery", "Power profile"]
+  readonly property var rowNames: ["Audio visualizer", "Battery", "Power profile"]
   function reset() {
     Config.resetOrder("tiles");
     Config.set("controls", {});
   }
 
-  // Tile state by name (Config.defaults.tiles): a built-in CcTile (popups/tiles/, services/CcTiles.qml) or a plugin tile.
+  // Tile / slider state by name (Config.defaults.tiles): a built-in CcTile (popups/tiles/, services/CcTiles.qml)
+  // or a plugin tile or slider.
   function info(name) {
     const b = CcTiles.get(name);
-    if (b) return { code: b.code, on: b.on, sub: b.sub, page: b.page, toggle: () => b.toggle() };
-  // A plugin tile ("<id>/<name>"): its state object, alive only while the panel is open.
+    if (b) return { code: b.code, on: b.on, sub: b.sub, page: b.page, toggle: () => b.toggle(),
+                    slider: b.slider, value: b.value, iconClickable: b.iconClickable, moved: v => b.moved(v), iconClicked: () => b.iconClicked() };
+    // A plugin part ("<id>/tile:<name>", "<id>/slider:<name>"): its state object, alive only while the panel is open.
+    const slider = isSlider(name);
     const t = pluginTile(name);
-    if (t) return { code: t.code ?? 0xF0431, on: !!t.on, sub: t.sub ?? "", label: t.label, toggle: () => t.toggle?.() };
-    return { code: 0xF0431, on: false, sub: "", toggle: () => {} };   // puzzle
+    if (t) return { code: t.code ?? 0xF0431, on: !!t.on, sub: t.sub ?? "", label: t.label, toggle: () => t.toggle?.(),
+                    slider: slider, value: Math.round(t.value ?? 0), iconClickable: typeof t.iconClicked === "function",
+                    moved: v => t.moved?.(v), iconClicked: () => t.iconClicked?.() };
+    return { code: 0xF0431, on: false, sub: "", toggle: () => {}, slider: slider, value: 0, moved: () => {}, iconClicked: () => {} };   // puzzle
   }
+  function isSlider(name) { return CcTiles.get(name)?.slider ?? name.indexOf("/slider:") >= 0; }
   // Tiles that need an app that is not installed are left out (a CcTile's `usable`, e.g. Cast), and so are
   // plugin tiles that hide themselves (`shown: false`, e.g. a slot the plugin has nothing for).
   function usable(name) {
     const b = CcTiles.get(name);
     if (b) return b.usable;
-    if (name.indexOf("/tile:") < 0) return true;
+    if (name.indexOf("/tile:") < 0 && name.indexOf("/slider:") < 0) return true;
     const t = pluginTile(name);
     return !!t && t.shown !== false;
   }
@@ -62,7 +68,7 @@ Popup {
     width: 0; height: 0
     visible: false
     Repeater {
-      model: root.open ? Plugins.keys("tile") : []
+      model: root.open ? Plugins.keys("tile").concat(Plugins.keys("slider")) : []
       PluginPart {
         required property string modelData
         key: modelData
@@ -81,7 +87,6 @@ Popup {
     property bool more: false     // a › at the right end opens the tile's page
     readonly property bool chevron: more && !editing
     signal toggled()
-    signal hideClicked()
     signal moreClicked()
     property bool iconClickable: false   // the icon is a button (Speakers: mute)
     signal iconClicked()
@@ -119,19 +124,6 @@ Popup {
       // allow-raw: tile chevron
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.moreClicked() }
     }
-    // Minus badge: hides the tile (edit mode only).
-    Rectangle {
-      visible: tile.editing
-      x: parent.width - width + 6
-      y: -6
-      z: 3
-      width: 20; height: 20; radius: 10
-      color: Theme.card
-      border.color: Theme.ink(0.14)
-      Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: Theme.iconSm }   // minus
-      // allow-raw: tile minus badge (edit mode)
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.hideClicked() }
-    }
   }
 
   component Slider: Column {
@@ -145,6 +137,7 @@ Popup {
     signal moreClicked()
     property bool iconClickable: false   // the icon is a button (Speakers: mute)
     signal iconClicked()
+    property bool editing: false         // edit mode: a grip instead of the icon, no › and no dragging the value
     width: parent.width
     spacing: 6
     Item {
@@ -163,7 +156,7 @@ Popup {
       width: parent.width - (slider.more ? 22 : 0)
       height: 14
       IconButton {
-        visible: slider.more
+        visible: slider.more && !slider.editing
         x: parent.width + 4
         anchors.verticalCenter: parent.verticalCenter
         size: 20
@@ -171,8 +164,9 @@ Popup {
         code: 0xF0142   // chevron-right
         onClicked: slider.moreClicked()
       }
-      Icon { visible: !slider.iconClickable; anchors.verticalCenter: parent.verticalCenter; code: slider.code; font.pixelSize: Theme.iconMd }
-      IconButton { visible: slider.iconClickable; x: -4; anchors.verticalCenter: parent.verticalCenter; size: 22; flat: true; iconColor: Theme.fg; code: slider.code; onClicked: slider.iconClicked() }
+      Icon { visible: slider.editing; anchors.verticalCenter: parent.verticalCenter; code: 0xF01DD; font.pixelSize: Theme.iconMd; color: Theme.fgDim }   // drag-vertical
+      Icon { visible: !slider.iconClickable && !slider.editing; anchors.verticalCenter: parent.verticalCenter; code: slider.code; font.pixelSize: Theme.iconMd }
+      IconButton { visible: slider.iconClickable && !slider.editing; x: -4; anchors.verticalCenter: parent.verticalCenter; size: 22; flat: true; iconColor: Theme.fg; code: slider.code; onClicked: slider.iconClicked() }
       Rectangle {
         id: track
         x: 24
@@ -188,6 +182,7 @@ Popup {
         x: track.x
         width: track.width
         height: parent.height
+        enabled: !slider.editing
         cursorShape: Qt.PointingHandCursor
         function set(mx) { slider.moved(Math.round(Math.max(0, Math.min(1, mx / width)) * 100)); }
         onPressed: mouse => set(mouse.x)
@@ -212,89 +207,155 @@ Popup {
     }
   }
 
-  // Tiles in the user's order, two per row; an odd last one spans both columns. Placed by hand
-  // (not a Grid) so a dragged tile can float while the others slide into their new slots.
+  // Tiles and sliders in the user's order. Tiles go two per row; a slider takes a whole row, and a tile left
+  // alone on its row (before a slider, or the last one) spans both columns. Placed by hand (not a Grid) so a
+  // dragged item can float while the others slide into their new slots.
   Item {
     id: tiles
     visible: root.main
     readonly property int gap: 8
     readonly property int tileH: 48
+    readonly property int sliderH: 34
+    readonly property int sliderGap: 12   // around a slider row, as between the panel's other rows
     readonly property real colW: (width - gap) / 2
-    property var temp: null   // shown tiles' order while one is dragged
+    property var temp: null   // shown items' order while one is dragged
     readonly property var shown: temp ?? Config.ordered("tiles").filter(n => Config.control(n) && root.usable(n))
+    readonly property var rects: layout(shown)
     width: parent.width
-    height: Math.ceil(shown.length / 2) * (tileH + gap) - gap
+    height: rects.length ? Math.max(...rects.map(r => r.y + r.h)) : 0
 
-    function slotX(i) { return i % 2 * (colW + gap); }
-    function slotY(i) { return Math.floor(i / 2) * (tileH + gap); }
-    function slotW(i) { return i === shown.length - 1 && i % 2 === 0 ? width : colW; }
-    // Drop: the shown tiles take their new places among the slots of all tiles (hidden ones stay put).
+    // One rect { x, y, w, h } per name of `list`.
+    function layout(list) {
+      const rows = [];
+      for (const n of list) {
+        const last = rows[rows.length - 1];
+        if (!root.isSlider(n) && last && !last.slider && last.names.length === 1) last.names.push(n);
+        else rows.push({ slider: root.isSlider(n), names: [n] });
+      }
+      const out = [];
+      let y = 0;
+      rows.forEach((r, i) => {
+        if (i > 0) y += r.slider || rows[i - 1].slider ? sliderGap : gap;
+        const h = r.slider ? sliderH : tileH;
+        r.names.forEach((n, k) => out.push({ x: k * (colW + gap), y: y, w: r.names.length === 1 ? width : colW, h: h }));
+        y += h;
+      });
+      return out;
+    }
+    // Drop: the shown items take their new places among the slots of all items (hidden ones stay put).
     function commit() {
       if (!temp) return;
       const all = Config.ordered("tiles");
       const queue = temp.slice();
-      const next = all.map(n => Config.control(n) ? queue.shift() : n);
+      const next = all.map(n => Config.control(n) && root.usable(n) ? queue.shift() : n);
       if (next.join() !== all.join()) Config.setOrder("tiles", next);
       temp = null;
+    }
+    // While dragging: the place whose slot lies nearest the dragged item's centre.
+    function dragTo(name, cx, cy) {
+      const rest = shown.filter(n => n !== name);
+      let best = shown, bestD = Infinity;
+      for (let k = 0; k <= rest.length; k++) {
+        const o = rest.slice();
+        o.splice(k, 0, name);
+        const r = layout(o)[k];
+        const d = Math.hypot(r.x + r.w / 2 - cx, r.y + r.h / 2 - cy);
+        if (d < bestD) { bestD = d; best = o; }
+      }
+      if (best.join() !== shown.join()) temp = best;
     }
 
     Repeater {
       model: Config.defaults.tiles
-      Tile {
-        id: tile
+      Item {
+        id: cell
         required property string modelData
         readonly property int slot: tiles.shown.indexOf(modelData)
+        readonly property var r: tiles.rects[slot] ?? { x: 0, y: 0, w: 0, h: 0 }
         readonly property bool dragging: dragArea.drag.active
         readonly property var d: root.info(modelData)
+        readonly property string label: d.label || Plugins.label(modelData)
         visible: slot >= 0
-        x: tiles.slotX(slot)
-        y: tiles.slotY(slot)
+        x: r.x
+        y: r.y
         z: dragging ? 2 : 0
-        width: tiles.slotW(slot)
-        Behavior on x { enabled: !tile.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
-        Behavior on y { enabled: !tile.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
-        label: d.label || Plugins.label(modelData)
-        code: d.code
-        on: d.on
-        sub: d.sub
-        editing: root.editing
-        more: !!d.page
-        onToggled: { const p = d.toggle(); if (typeof p === "string" && p) root.page = p; }
-        onMoreClicked: root.page = d.page
-        onHideClicked: Config.setControl(modelData, false)
+        width: r.w
+        height: r.h
+        Behavior on x { enabled: !cell.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
+        Behavior on y { enabled: !cell.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
 
-        // allow-raw: tile drag in edit mode
+        Tile {
+          visible: !cell.d.slider
+          width: parent.width
+          label: cell.label
+          code: cell.d.code
+          on: cell.d.on
+          sub: cell.d.sub
+          editing: root.editing
+          more: !!cell.d.page
+          onToggled: { const p = cell.d.toggle(); if (typeof p === "string" && p) root.page = p; }
+          onMoreClicked: root.page = cell.d.page
+        }
+        // Edit mode: a frame like a tile's, so the slider reads as something to drag.
+        Rectangle {
+          visible: cell.d.slider && root.editing
+          anchors { fill: parent; margins: -6 }
+          radius: 10
+          color: Theme.subtle
+          border.width: 1
+          border.color: Theme.ink(0.18)
+        }
+        Slider {
+          visible: cell.d.slider
+          width: parent.width
+          label: cell.label
+          code: cell.d.code
+          sub: cell.d.sub
+          value: cell.d.value
+          more: !!cell.d.page
+          iconClickable: cell.d.iconClickable
+          editing: root.editing
+          onMoved: v => cell.d.moved(v)
+          onIconClicked: cell.d.iconClicked()
+          onMoreClicked: root.page = cell.d.page
+        }
+
+        // allow-raw: tile / slider drag in edit mode
         MouseArea {
           id: dragArea
           anchors.fill: parent
           enabled: root.editing
-          cursorShape: tile.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-          drag.target: tile
+          cursorShape: cell.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+          drag.target: cell
           drag.minimumX: 0
-          drag.maximumX: tiles.width - tile.width
+          drag.maximumX: tiles.width - cell.width
           drag.minimumY: 0
-          drag.maximumY: tiles.height - tile.height
-          onPositionChanged: {
-            if (!drag.active) return;
-            const list = tiles.shown;
-            const col = tile.x + tile.width / 2 > tiles.width / 2 ? 1 : 0;
-            const row = Math.round(tile.y / (tiles.tileH + tiles.gap));
-            const at = Math.max(0, Math.min(list.length - 1, row * 2 + col));
-            const o = list.filter(n => n !== tile.modelData);
-            o.splice(at, 0, tile.modelData);
-            if (o.join() !== list.join()) tiles.temp = o;
-          }
+          drag.maximumY: tiles.height - cell.height
+          onPositionChanged: if (drag.active) tiles.dragTo(cell.modelData, cell.x + cell.width / 2, cell.y + cell.height / 2)
           onReleased: {
             tiles.commit();
-            tile.x = Qt.binding(() => tiles.slotX(tile.slot));
-            tile.y = Qt.binding(() => tiles.slotY(tile.slot));
+            cell.x = Qt.binding(() => cell.r.x);
+            cell.y = Qt.binding(() => cell.r.y);
           }
+        }
+        // Minus badge: hides the item (edit mode only).
+        Rectangle {
+          visible: root.editing
+          x: parent.width - width + (cell.d.slider ? 12 : 6)
+          y: cell.d.slider ? -12 : -6
+          z: 3
+          width: 20; height: 20; radius: 10
+          color: Theme.card
+          border.color: Theme.ink(0.14)
+          Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: Theme.iconSm }   // minus
+          // allow-raw: tile minus badge (edit mode)
+          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Config.setControl(cell.modelData, false) }
         }
       }
     }
   }
 
-  // Edit mode: hidden tiles, each a chip that brings it back at the end.
+  // Edit mode: hidden tiles and sliders, each a chip that brings it back at the end.
   Column {
     id: hiddenCol
     readonly property var hidden: Config.ordered("tiles").filter(n => !Config.control(n) && root.usable(n))
@@ -336,7 +397,7 @@ Popup {
 
   // Edit mode: the rows under the tiles, each with a switch (their order is fixed).
   Repeater {
-    model: root.editing ? root.rowNames.filter(n => n !== "Brightness" || Controls.brightness >= 0 || !Config.control(n)) : []
+    model: root.editing ? root.rowNames : []
     Item {
       id: er
       required property string modelData
@@ -346,26 +407,6 @@ Popup {
       Label { anchors.verticalCenter: parent.verticalCenter; text: er.modelData; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; color: er.on ? Theme.fg : Theme.fgDim }
       Switch { anchors { right: parent.right; verticalCenter: parent.verticalCenter } on: er.on; onToggled: Config.setControl(er.modelData, !on) }
     }
-  }
-
-  Slider {
-    visible: root.main && !root.editing && Config.control("Speakers")
-    label: "Speakers"
-    code: Audio.muted ? 0xF075F : Audio.icon(Audio.sink)
-    iconClickable: true
-    onIconClicked: Audio.toggleMute()
-    sub: Audio.label(Audio.sink)
-    more: true
-    value: Audio.percent
-    onMoved: v => Audio.setVolume(v)
-    onMoreClicked: root.page = "SoundPage"
-  }
-  Slider {
-    visible: root.main && !root.editing && Config.control("Brightness") && Controls.brightness >= 0
-    label: "Brightness"
-    code: 0xF00DF
-    value: Controls.brightness
-    onMoved: v => Controls.setBrightness(v)
   }
 
   Item {

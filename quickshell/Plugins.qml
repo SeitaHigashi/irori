@@ -9,8 +9,8 @@ import Quickshell.Io
 // rescan() (Settings > Plugins, `qs ipc call plugins rescan`); the folder is not watched.
 // A plugin is off until switched on (Config.s.plugins[id] = true); IRORI_NO_PLUGINS=1 loads none.
 // A plugin may also define AI tools (`tools` in plugin.json, validated here, run by services/AiTools.qml).
-// Parts are keyed "<id>/<name>" ("<id>/tile:<name>" for tiles): island elements join Config.defaults.left/center/right, tiles
-// join Config.defaults.tiles, panels join Bar's panel registry. Every part gets a PluginApi.
+// Parts are keyed "<id>/<name>" ("<id>/tile:<name>" for tiles, "<id>/slider:<name>" for sliders): island elements join
+// Config.defaults.left/center/right, tiles and sliders join Config.defaults.tiles, panels join Bar's panel registry. Every part gets a PluginApi.
 // Power: nothing of a plugin is created while it is off; panels and tiles only while on screen.
 Singleton {
   id: root
@@ -33,7 +33,7 @@ Singleton {
     return out;
   }
   function part(key) { return parts[key] ?? null; }
-  // Keys of one kind ("island" / "tile" / "panel"), in plugin then file order; `island` filters.
+  // Keys of one kind ("island" / "tile" / "slider" / "panel"), in plugin then file order; `island` filters.
   function keys(kind, island) {
     return Object.values(parts).filter(it => it.kind === kind && (island === undefined || it.island === island)).map(it => it.key);
   }
@@ -78,17 +78,19 @@ Singleton {
     }
     for (const it of Array.isArray(m.items) ? m.items : []) {
       const where = ["left", "center", "right"].includes(it.island);
-      if (!["island", "tile", "panel"].includes(it.kind)) { p.error = `unknown kind "${it.kind}"`; return p; }
+      const cc = it.kind === "tile" || it.kind === "slider";   // Control Center parts: no island
+      if (!["island", "tile", "slider", "panel"].includes(it.kind)) { p.error = `unknown kind "${it.kind}"`; return p; }
       if (typeof it.name !== "string" || !/^[\w .-]+$/.test(it.name)) { p.error = `bad name "${it.name}"`; return p; }
-      if (it.kind !== "tile" && !where) { p.error = `${it.name}: island must be left, center or right`; return p; }
+      if (!cc && !where) { p.error = `${it.name}: island must be left, center or right`; return p; }
       if (!rel(it.source)) { p.error = `${it.name}: source must be a .qml file in the plugin`; return p; }
-      if (p.items.some(o => (o.kind === "tile") === (it.kind === "tile") && o.name === it.name)) {
+      if (p.items.some(o => o.kind === it.kind && o.name === it.name)) {
         p.error = `${it.name}: two items with this name`; return p;
       }
       p.items.push({
-        // Tiles get their own key space ("<id>/tile:<name>"), so a tile may share its element's name.
-        kind: it.kind, name: it.name, key: id + "/" + (it.kind === "tile" ? "tile:" : "") + it.name, plugin: id,
-        island: it.kind === "tile" ? "right" : it.island, url: "file://" + dir + it.source,
+        // Tiles and sliders get their own key spaces ("<id>/tile:<name>", "<id>/slider:<name>"), so they may share
+        // an element's name.
+        kind: it.kind, name: it.name, key: id + "/" + (cc ? it.kind + ":" : "") + it.name, plugin: id,
+        island: cc ? "right" : it.island, url: "file://" + dir + it.source,
         panel: typeof it.panel === "string" ? id + "/" + it.panel : "",
         keys: it.keys === true, held: it.held === true
       });
