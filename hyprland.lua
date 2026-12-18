@@ -34,7 +34,7 @@ hl.bind(key(mod, "Q"), hl.dsp.window.close())
 hl.bind(key(mod, "SHIFT", "E"), hl.dsp.exit())
 -- Launcher: Super alone (release) as designed; ALT+Space for VNC, where Windows eats Super.
 -- Holding Super shows the keybind list instead (its release then only closes it); ALT+/ toggles it over VNC.
-hl.bind(key("SUPER", "SUPER_L"), qs("keyhelp show"), { long_press = true })
+hl.bind(key("SUPER", "SUPER_L"), qs("keyhelp open"), { long_press = true })
 hl.bind(key("SUPER", "SUPER_L"), qs("keyhelp release launcher"), { release = true })
 hl.bind(key(mod, "slash"), qs("keyhelp toggle"))
 hl.bind(key(mod, "Space"), qs("launcher toggle"))
