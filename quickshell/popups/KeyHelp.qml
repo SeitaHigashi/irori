@@ -86,15 +86,23 @@ PanelWindow {
     if (mask & 1) out.push("Shift");
     return out;
   }
+  // Hyprland's Lua binds report the dispatcher as "HL.Dispatcher(<name>)" and no readable argument.
+  function dispName(b) { return String(b.dispatcher ?? "").replace(/^HL\.Dispatcher\((.*)\)$/, "$1"); }
   function guess(b) {
-    const d = (b.dispatcher ?? "") + " " + (b.arg ?? "");
+    const d = dispName(b) + " " + (b.arg ?? "");
     if (/qs ipc/.test(d)) return "irori";
     if (/^XF86/.test(b.key)) return "Hardware keys";
     if (/workspace|special/.test(d)) return "Workspaces";
     if (/focus|move/.test(d)) return "Focus & move";
-    if (/window|kill|fullscreen|float|pin|exit/.test(d)) return "Windows";
+    if (/window|close|kill|fullscreen|float|pin|exit|cycle|drag|resize/.test(d)) return "Windows";
     if (/exec/.test(d)) return "Apps";
     return "Other";
+  }
+  function fallback(b) {
+    const n = dispName(b).replace(/_/g, " ");
+    const a = String(b.arg ?? "");
+    const t = (n === "exec cmd" ? "Run" : n) + (a && !/^\d+$/.test(a) ? " " + a : "");
+    return t.charAt(0).toUpperCase() + t.slice(1);
   }
   function build(binds, sub) {
     const byText = {};
@@ -107,7 +115,7 @@ PanelWindow {
       let cat, txt;
       const i = desc.indexOf(":");
       if (i > 0) { cat = desc.slice(0, i).trim(); txt = desc.slice(i + 1).trim(); }
-      else { cat = guess(b); txt = desc || ((b.dispatcher ?? "") + " " + (b.arg ?? "")).trim(); }
+      else { cat = guess(b); txt = desc || fallback(b); }
       const id = cat + "\u0000" + txt;
       if (!byText[id]) { byText[id] = { cat, text: txt, mods: mods(b.modmask), keys: [] }; list.push(byText[id]); }
       byText[id].keys.push({ mods: mods(b.modmask).join("+"), key: keyName(b.key) });
