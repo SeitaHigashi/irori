@@ -135,7 +135,7 @@ PanelWindow {
   // Pin (design doc "パネルのピン"): 0 closes when the pointer leaves, 1 on an outside click / Esc / its button,
   // 2 only by its button (keybind / IPC toggle included). Remembered per panel in Config.s.panelPins; a panel
   // never pinned starts at 1 if it is `held`, else 0. `pinNow` overrides it until the panel closes: a panel
-  // opened by hover starts at 0, one opened from a keybind / IPC at least at 1.
+  // opened from a keybind / IPC starts at least at 1. Hover opens it at its remembered level.
   property int pinNow: -1
   function pinOf(name) { return Config.s.panelPins?.[name] ?? (panels[name]?.held ? 1 : 0); }
   readonly property int pin: !popup ? 0 : pinNow >= 0 ? pinNow : pinOf(popup)
@@ -236,7 +236,6 @@ PanelWindow {
       const n = bar.hoverTarget;
       if (!n || !bar.hoverArmed) return;
       bar.popup = n;
-      bar.pinNow = 0;
       bar.hoverArmed = false;
     }
   }
