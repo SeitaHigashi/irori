@@ -16,7 +16,8 @@ Item {
   signal panelRequested(string name)   // "picker" (Appearance link row), "control-edit" (Islands)
 
   width: 820
-  implicitHeight: 780 - Theme.islandHeight - 1
+  property real fitHeight: 100000   // Island: the usable height below the row (shrinks on short screens)
+  implicitHeight: Math.min(780 - Theme.islandHeight - 1, fitHeight)
   height: implicitHeight
   visible: open
   opacity: open ? 1 : 0

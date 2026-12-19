@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
+import QtQuick.Window
 import qs
 import qs.popups
 
@@ -66,7 +67,16 @@ Item {
   property bool hoverOpen: false   // the open panel's hover open (Config.hoverOn), shown left of the pin
   signal hoverClicked()
   readonly property int pinH: pin >= 0 && openPanel !== null && openPanel["resting"] !== true ? 24 : 0
-  readonly property real panelH: openPanel ? openPanel.implicitHeight + pinH : 0
+  // Panel taller than the screen (design doc "画面に収まらないパネル"): the body stops at the usable height
+  // (monitor height - the body's top - 16px) and scrolls; the row and the pin strip stay. A panel with a
+  // `fitHeight` property (Settings) is given that height and shrinks itself instead of scrolling as a whole.
+  readonly property real bodyTop: (side ? 0 : rowH ? rowH + 1 : 0) + pinH
+  readonly property real bodyMax: Screen.height > 0 ? Math.max(120, Screen.height - bodyTop - 16) : 100000
+  readonly property real panelH: openPanel ? Math.min(openPanel.implicitHeight, bodyMax) + pinH : 0
+  Binding {
+    target: island.openPanel; property: "fitHeight"; value: island.bodyMax
+    when: island.openPanel !== null && island.openPanel["fitHeight"] !== undefined
+  }
   // The width the island is heading for (`width` animates towards it): Bar compares these to tell
   // whether an open panel covers another island, so nothing flickers while a panel grows.
   readonly property real targetWidth: Math.ceil(side ? rowWidth + panelW + 1 : Math.max(rowWidth, panelW, minWidth))   // whole px: a fractional width left the fillet half over the outline
@@ -194,26 +204,90 @@ Item {
     height: island.side ? island.height : 1
     color: Theme.outline
   }
-  Item {
-    id: holder
+  Flickable {
+    id: scroller
     x: island.side && island.edge === -1 ? island.rowWidth + 1 : 0
-    y: (island.side ? 0 : island.rowH ? island.rowH + 1 : 0) + island.pinH
+    y: island.bodyTop
     width: island.side ? island.width - island.rowWidth - 1 : island.width
     height: island.height - y
     clip: true
+    contentWidth: width
+    contentHeight: holder.height
+    boundsBehavior: Flickable.StopAtBounds
+    readonly property bool over: island.openPanel !== null && island.openPanel.implicitHeight > island.bodyMax + 0.5
+    interactive: over
+    readonly property bool atTop: contentY <= 0.5
+    readonly property bool atEnd: contentY >= contentHeight - height - 0.5
+    Connections {
+      target: island
+      function onOpenPanelChanged() { scroller.contentY = 0; }
+    }
+    Item {
+      id: holder
+      readonly property int edge: island.edge   // Bar.alignX
+      width: scroller.width
+      height: island.openPanel ? Math.max(island.openPanel.implicitHeight, scroller.height) : scroller.height
+    }
+    // Keyboard focus moved inside the panel to an item out of view: scroll it in.
+    Connections {
+      target: scroller.Window.window
+      enabled: scroller.over
+      function onActiveFocusItemChanged() {
+        const it = scroller.Window.activeFocusItem;
+        if (!it) return;
+        for (let p = it; p; p = p.parent) if (p === holder) {
+          const r = it.mapToItem(holder, 0, 0);
+          if (r.y < scroller.contentY) scroller.contentY = Math.max(0, r.y - 8);
+          else if (r.y + it.height > scroller.contentY + scroller.height)
+            scroller.contentY = Math.min(scroller.contentHeight - scroller.height, r.y + it.height - scroller.height + 8);
+          return;
+        }
+      }
+    }
+  }
+  // Overflow cues: 16px fades on the side with more content, a 3px bar while scrolling or hovered (gone after 1s).
+  Rectangle {
+    visible: scroller.over && !scroller.atTop
+    x: scroller.x; y: scroller.y; width: scroller.width; height: 16
+    gradient: Gradient {
+      GradientStop { position: 0; color: island.solid }
+      GradientStop { position: 1; color: Qt.rgba(island.solid.r, island.solid.g, island.solid.b, 0) }
+    }
+  }
+  Rectangle {
+    visible: scroller.over && !scroller.atEnd
+    x: scroller.x; y: scroller.y + scroller.height - 16; width: scroller.width; height: 16
+    gradient: Gradient {
+      GradientStop { position: 0; color: Qt.rgba(island.solid.r, island.solid.g, island.solid.b, 0) }
+      GradientStop { position: 1; color: island.solid }
+    }
+  }
+  HoverHandler { id: scrollHover; enabled: scroller.over }
+  Timer { id: barHide; interval: 1000 }
+  Rectangle {
+    readonly property bool active: scroller.moving || scrollHover.hovered
+    onActiveChanged: if (!active) barHide.restart()
+    visible: scroller.over
+    opacity: active || barHide.running ? 1 : 0
+    Behavior on opacity { NumberAnimation { duration: Theme.animMs } }
+    width: 3; radius: 1.5
+    color: Theme.ink(0.35)
+    x: scroller.x + scroller.width - 5
+    height: Math.max(24, scroller.height * scroller.height / Math.max(1, scroller.contentHeight))
+    y: scroller.y + (scroller.height - height) * (scroller.contentY / Math.max(1, scroller.contentHeight - scroller.height))
   }
   PinButton {
     visible: island.pinH > 0
     level: Math.max(0, island.pin)
-    x: holder.x + holder.width - width - 8
-    y: holder.y - island.pinH + 4
+    x: scroller.x + scroller.width - width - 8
+    y: scroller.y - island.pinH + 4
     onClicked: island.pinClicked()
   }
   HoverButton {
     visible: island.pinH > 0
     on: island.hoverOpen
-    x: holder.x + holder.width - 2 * width - 12
-    y: holder.y - island.pinH + 4
+    x: scroller.x + scroller.width - 2 * width - 12
+    y: scroller.y - island.pinH + 4
     onClicked: island.hoverClicked()
   }
 }
