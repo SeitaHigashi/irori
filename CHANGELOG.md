@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/SeitaHigashi/irori/compare/v0.13.1...v0.14.0) (2026-12-19)
+
+
+### Features
+
+* **nix:** add a NixOS module with irori's system dependencies and a Secret Service ([00c4382](https://github.com/SeitaHigashi/irori/commit/00c4382b7ffbe40f7a6a585a421fc1212f1c48d5))
+
 ## [0.13.1](https://github.com/SeitaHigashi/irori/compare/v0.13.0...v0.13.1) (2026-12-18)
 
 
