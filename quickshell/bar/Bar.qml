@@ -123,7 +123,7 @@ PanelWindow {
   // centered under the center island, flush with the screen edge under an edge island.
   function holderOf(name) { return islandItem(panels[name]?.island ?? "center").panelHolder; }
   function alignX(holder, w) {
-    const e = holder?.parent?.edge ?? 0;
+    const e = holder?.edge ?? 0;
     return e === -1 ? 0 : e === 1 ? holder.width - w : Math.round((holder.width - w) / 2);
   }
   function panelNames(test) { return Object.keys(panels).filter(n => test(panels[n])); }
