@@ -1,0 +1,31 @@
+name: nixos-module
+
+# nix/nixos-module.nix against the flake's pinned nixpkgs (on changes) and nixos-unstable (weekly), so a nixpkgs
+# rename or removal that breaks it shows up here rather than on a user's switch.
+on:
+  push:
+    branches: [main]
+    paths: ["nix/**", "ci/nixos-module.nix", "flake.nix", "flake.lock", ".github/workflows/nixos-module.yml"]
+  pull_request:
+    paths: ["nix/**", "ci/nixos-module.nix", "flake.nix", "flake.lock", ".github/workflows/nixos-module.yml"]
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        nixpkgs: [pinned, nixos-unstable]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: evaluate
+        run: |
+          if [ "${{ matrix.nixpkgs }}" = pinned ]; then
+            nix eval --impure --json --expr 'import ./ci/nixos-module.nix { }'
+          else
+            nix eval --impure --json --expr 'import ./ci/nixos-module.nix { nixpkgs = builtins.getFlake "github:NixOS/nixpkgs/nixos-unstable"; }'
+          fi

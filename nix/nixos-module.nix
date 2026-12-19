@@ -14,9 +14,10 @@ let
 
   # Secret Services this module can see the system already provides. gnome-keyring itself is not read here:
   # "auto" may be the one turning it on (reading it would recurse), and turning it on twice is harmless.
-  plasma = config.services.desktopManager.plasma6.enable;
-  others = lib.optional plasma "KWallet (Plasma)"
-    ++ lib.optional config.services.passSecretService.enable "pass-secret-service";
+  # Read through `on`: an option nixpkgs renames or drops counts as off instead of failing the evaluation.
+  on = path: lib.attrByPath path false config == true;
+  others = lib.optional (on [ "services" "desktopManager" "plasma6" "enable" ]) "KWallet (Plasma)"
+    ++ lib.optional (on [ "services" "passSecretService" "enable" ]) "pass-secret-service";
 
   provider =
     if kcfg.provider == "auto" then (if others == [ ] then "gnome-keyring" else "existing")
@@ -61,9 +62,9 @@ in
       pamServices = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ "login" ]
-          ++ lib.optional config.services.greetd.enable "greetd"
-          ++ lib.optional config.services.displayManager.sddm.enable "sddm"
-          ++ lib.optional config.services.displayManager.ly.enable "ly";
+          ++ lib.optional (on [ "services" "greetd" "enable" ]) "greetd"
+          ++ lib.optional (on [ "services" "displayManager" "sddm" "enable" ]) "sddm"
+          ++ lib.optional (on [ "services" "displayManager" "ly" "enable" ]) "ly";
         defaultText = lib.literalExpression ''[ "login" ] plus "greetd" / "sddm" / "ly" when that greeter is enabled'';
         description = ''
           PAM services that unlock the keyring with the login password (gnome-keyring and kwallet only).
@@ -114,7 +115,7 @@ in
 
       warnings =
         let
-          running = lib.optional config.services.gnome.gnome-keyring.enable "gnome-keyring"
+          running = lib.optional (on [ "services" "gnome" "gnome-keyring" "enable" ]) "gnome-keyring"
             ++ others ++ lib.optional (kcfg.provider == "keepassxc") "KeePassXC";
         in
         lib.optional (lib.length running > 1)
