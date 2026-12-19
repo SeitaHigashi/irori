@@ -235,6 +235,28 @@ stdio program, so point them at a bridge, e.g. `socat STDIO UNIX-CONNECT:$XDG_RU
 policy applies as for any caller: `ask` tools show the confirm card with the client's name (a client's `confirmed` is
 ignored), `off` tools are not listed. Nothing listens while the switch is off.
 
+### System dependencies with Nix (NixOS)
+
+`nixosModules.default` installs what the shell needs from the system: the tools above, fonts, UPower, dconf and
+the GTK portal (Color mode), hyprlock, a cliphist user service and a Secret Service for the tokens irori and its
+plugins keep with `secret-tool` (Notion calendar, Nature Remo, AI agent).
+
+```nix
+{
+  imports = [ inputs.irori.nixosModules.default ];
+  services.irori.enable = true;
+  # "auto" (default): keep a Secret Service the system already has (gnome-keyring, KWallet with Plasma 6,
+  # pass-secret-service); otherwise turn on gnome-keyring, unlocked at login through PAM (login + greetd /
+  # sddm / ly when enabled; services.irori.keyring.pamServices). Also "gnome-keyring", "kwallet",
+  # "keepassxc" (turn on its Secret Service integration) or "none" (bring your own).
+  services.irori.keyring.provider = "auto";
+  # services.irori.clipboardHistory = false;  # if your compositor config already runs wl-paste --watch cliphist store
+}
+```
+
+"auto" can't see a KeePassXC set up in home-manager: pick "keepassxc" or "none" then, or two daemons race for
+`org.freedesktop.secrets` (the module warns when it sees more than one).
+
 ### Installing plugins with Nix
 
 The flake has a home-manager module that links plugins into `~/.config/irori/plugins/<id>`. Nix only decides

@@ -30,6 +30,9 @@
       # home-manager: programs.irori.enable (the shell as a user service, restarted on switch when it changes)
       # and programs.irori.plugins = [ ... ] (Nix installs them; Settings > Plugins turns them on).
       homeManagerModules.default = import ./nix/hm-module.nix { shell = ./quickshell; };
+      # NixOS: services.irori.enable installs what the shell needs from the system (tools, UPower, dconf,
+      # hyprlock, cliphist) and a Secret Service (services.irori.keyring.provider, "auto" by default).
+      nixosModules.default = ./nix/nixos-module.nix;
       packages.x86_64-linux.plugin-pomodoro = mkPlugin { inherit pkgs; id = "pomodoro"; src = ./examples/plugins/pomodoro; };
 
       nixosConfigurations.qs-dev = nixpkgs.lib.nixosSystem {
