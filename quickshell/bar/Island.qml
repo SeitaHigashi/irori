@@ -221,7 +221,7 @@ Item {
     layer.effect: MultiEffect {
       maskEnabled: true
       maskSource: fadeMask
-      maskThresholdMin: 0
+      maskThresholdMin: 0.5   // with spread 1 the ramp is smoothstep(0, 1, mask alpha); 0 left it a hard cut
       maskSpreadAtMin: 1
     }
     interactive: over
