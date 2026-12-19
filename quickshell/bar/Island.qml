@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 import QtQuick.Window
 import qs
@@ -216,6 +217,13 @@ Item {
     contentHeight: holder.height
     boundsBehavior: Flickable.StopAtBounds
     readonly property bool over: island.openPanel !== null && island.openPanel.implicitHeight > island.bodyMax + 0.5
+    layer.enabled: over
+    layer.effect: MultiEffect {
+      maskEnabled: true
+      maskSource: fadeMask
+      maskThresholdMin: 0
+      maskSpreadAtMin: 1
+    }
     interactive: over
     readonly property bool atTop: contentY <= 0.5
     readonly property bool atEnd: contentY >= contentHeight - height - 0.5
@@ -246,21 +254,22 @@ Item {
       }
     }
   }
-  // Overflow cues: 16px fades on the side with more content, a 3px bar while scrolling or hovered (gone after 1s).
-  Rectangle {
-    visible: scroller.over && !scroller.atTop
-    x: scroller.x + 1; y: scroller.y; width: scroller.width - 2; height: 16
-    gradient: Gradient {
-      GradientStop { position: 0; color: island.solid }
-      GradientStop { position: 1; color: Qt.rgba(island.solid.r, island.solid.g, island.solid.b, 0) }
-    }
-  }
-  Rectangle {
-    visible: scroller.over && !scroller.atEnd
-    x: scroller.x + 1; y: scroller.y + scroller.height - 16; width: scroller.width - 2; height: 16
-    gradient: Gradient {
-      GradientStop { position: 0; color: Qt.rgba(island.solid.r, island.solid.g, island.solid.b, 0) }
-      GradientStop { position: 1; color: island.solid }
+  // Overflow cues: the content itself fades out over 16px on the side with more of it (an alpha mask on the
+  // scroll area, layered only while it overflows), and a 3px bar while scrolling or hovered (gone after 1s).
+  Item {
+    id: fadeMask
+    visible: false
+    layer.enabled: scroller.over
+    width: scroller.width; height: scroller.height
+    readonly property real t: 16 / Math.max(32, height)
+    Rectangle {
+      anchors.fill: parent
+      gradient: Gradient {
+        GradientStop { position: 0; color: Qt.rgba(0, 0, 0, scroller.atTop ? 1 : 0) }
+        GradientStop { position: fadeMask.t; color: "black" }
+        GradientStop { position: 1 - fadeMask.t; color: "black" }
+        GradientStop { position: 1; color: Qt.rgba(0, 0, 0, scroller.atEnd ? 1 : 0) }
+      }
     }
   }
   HoverHandler { id: scrollHover; enabled: scroller.over }
