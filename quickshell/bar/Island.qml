@@ -209,7 +209,8 @@ Item {
     x: island.side && island.edge === -1 ? island.rowWidth + 1 : 0
     y: island.bodyTop
     width: island.side ? island.width - island.rowWidth - 1 : island.width
-    height: island.height - y
+    // Overflowing: stop above the rounded bottom so the fade and the content never cover the corners / outline.
+    height: island.height - y - (over ? Theme.islandRadius + 4 : 0)
     clip: true
     contentWidth: width
     contentHeight: holder.height
@@ -248,7 +249,7 @@ Item {
   // Overflow cues: 16px fades on the side with more content, a 3px bar while scrolling or hovered (gone after 1s).
   Rectangle {
     visible: scroller.over && !scroller.atTop
-    x: scroller.x; y: scroller.y; width: scroller.width; height: 16
+    x: scroller.x + 1; y: scroller.y; width: scroller.width - 2; height: 16
     gradient: Gradient {
       GradientStop { position: 0; color: island.solid }
       GradientStop { position: 1; color: Qt.rgba(island.solid.r, island.solid.g, island.solid.b, 0) }
@@ -256,7 +257,7 @@ Item {
   }
   Rectangle {
     visible: scroller.over && !scroller.atEnd
-    x: scroller.x; y: scroller.y + scroller.height - 16; width: scroller.width; height: 16
+    x: scroller.x + 1; y: scroller.y + scroller.height - 16; width: scroller.width - 2; height: 16
     gradient: Gradient {
       GradientStop { position: 0; color: Qt.rgba(island.solid.r, island.solid.g, island.solid.b, 0) }
       GradientStop { position: 1; color: island.solid }
