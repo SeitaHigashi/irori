@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/SeitaHigashi/irori/compare/v0.14.0...v0.15.0) (2026-12-19)
+
+
+### Features
+
+* **bar:** scroll panels taller than the screen ([903ab40](https://github.com/SeitaHigashi/irori/commit/903ab40af57b111dcca345a705c8ce29209a23e6))
+
 ## [0.14.0](https://github.com/SeitaHigashi/irori/compare/v0.13.1...v0.14.0) (2026-12-19)
 
 
