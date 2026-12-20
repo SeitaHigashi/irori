@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.16.1](https://github.com/SeitaHigashi/irori/compare/v0.16.0...v0.16.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **bar:** close an unpinned left-island panel on pointer leave in Per island reveal ([9892fb4](https://github.com/SeitaHigashi/irori/commit/9892fb4e63f4673920250a703f9850acf1da83ff))
+* **bar:** drive hover open from the panel registry, picker included ([5d8e81f](https://github.com/SeitaHigashi/irori/commit/5d8e81f190aa40215318a1b6c646ab238f46ab3b))
+* **bar:** drop a stray parenthesis in the center reveal ([940b12a](https://github.com/SeitaHigashi/irori/commit/940b12aa15bde0209c9fe7a2b489731b1e19f8b2))
+* **bar:** keep a panel back from busy until the pointer visits its island ([69175a7](https://github.com/SeitaHigashi/irori/commit/69175a7d843e448a3f129de9d49acdd3706179e8))
+* **bar:** let any panel hold itself open with busy instead of Control Center special cases ([0ad1f4d](https://github.com/SeitaHigashi/irori/commit/0ad1f4d6e1a0f4c3ab6f2bc3b432fe990693a216))
+
 ## [0.16.0](https://github.com/SeitaHigashi/irori/compare/v0.15.0...v0.16.0) (2026-12-20)
 
 
