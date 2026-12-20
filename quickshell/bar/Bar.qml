@@ -265,7 +265,8 @@ PanelWindow {
   Reveal {
     id: revL
     popups: bar.leftPopups
-    held: bar.hinting || bar.leading || (bar.perIsland && (bar.zone === "left" || bar.over(left) || bar.leftPopups.includes(bar.popup)))
+    held: bar.hinting || bar.leading || (bar.perIsland && (bar.zone === "left" || bar.over(left)
+      || (bar.leftPopups.includes(bar.popup) && (bar.stay || bar.remoteOpen))))
       || (bar.sideReveal && (bar.sideL || (revL.shown && bar.over(left))))
       || ((bar.perIsland || bar.sideReveal) && bar.stay && bar.leftPopups.includes(bar.popup))
   }
