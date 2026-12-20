@@ -16,6 +16,7 @@ Popup {
   signal closeRequested()
   readonly property var part: Plugins.part(key)
 
+  readonly property bool busy: host.item?.api?.busy ?? false
   readonly property bool flush: host.item?.item?.flush === true
   pad: flush ? 0 : 14
   width: Math.round(Math.max(flush ? 0 : 260, Math.min(resting ? Math.max(560, Screen.width * 0.6) : 560,

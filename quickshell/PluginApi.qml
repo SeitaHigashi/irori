@@ -93,6 +93,8 @@ QtObject {
     holding = on === false ? "" : mon() + "\n" + key(name);
     if (holding) BarState.hold(mon(), key(name), true, !!opts?.row);
   }
+  // A panel part sets busy while mid-task (a form being filled): the panel stays at least at pin 1 meanwhile.
+  property bool busy: false
   property string holding: ""   // "<monitor>\n<key>" held by this part; released when the part goes
   // Shows this part's island for the Peek duration; call it when the state changes, not on a timer.
   function peek() { if (island) BarState.peek(island, monitor || undefined); }
