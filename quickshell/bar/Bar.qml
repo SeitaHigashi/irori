@@ -285,7 +285,7 @@ PanelWindow {
     id: revC
     popups: bar.centerPopups
     held: bar.hinting || bar.leading || bar.perIsland && (bar.zone === "center" || bar.over(center)
-      || (bar.centerPopups.includes(bar.popup) && (bar.stay || bar.remoteOpen))))
+      || (bar.centerPopups.includes(bar.popup) && (bar.stay || bar.remoteOpen)))
   }
   Reveal {
     id: revR
