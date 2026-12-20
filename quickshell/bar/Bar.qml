@@ -144,7 +144,7 @@ PanelWindow {
     for (const p of holderOf(popup)?.children ?? []) if (p.open && p.busy) return true;
     return false;
   }
-  readonly property int pin: !popup ? 0 : Math.max(busy ? 1 : 0, pinNow >= 0 ? pinNow : pinOf(popup))
+  readonly property int pin: !popup ? 0 : Math.max(busy || busyHold ? 1 : 0, pinNow >= 0 ? pinNow : pinOf(popup))
   readonly property bool stay: pin >= 1
   function keyPin() { if (popup) pinNow = Math.max(1, pinOf(popup)); }
   function cyclePin() {
@@ -173,7 +173,7 @@ PanelWindow {
   // A panel opened from IPC or a plugin while the pointer is elsewhere keeps its island up until
   // the pointer has been over the bar once; from then on it hides like a clicked-open panel.
   property bool remoteOpen: false
-  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; pinNow = -1; if (!popup) remoteOpen = false; else hoverArmed = false; }
+  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; pinNow = -1; busyHold = false; if (!popup) remoteOpen = false; else hoverArmed = false; }
   Connections { target: hover; function onHoveredChanged() { if (hover.hovered) bar.remoteOpen = false; } }
   // The workspace on screen: an open special workspace (scratchpad) counts, not the one behind it.
   readonly property HyprlandWorkspace workspace: Hypr.shown(monitor)
@@ -302,9 +302,12 @@ PanelWindow {
     interval: Theme.hideMs
     onTriggered: { bar.shown = false; bar.popup = ""; }
   }
-  // A panel that stops being busy (back from a page, edit mode done) stays until the pointer has been over it
-  // and left again, like a remote-opened one: the shorter main view can leave the pointer outside.
-  onBusyChanged: if (!busy && popup && !hover.hovered) remoteOpen = true
+  // A panel that stops being busy (back from a page, edit mode done) keeps pin 1 until the pointer has been over
+  // its island: the shorter main view can leave the pointer outside.
+  property bool busyHold: false
+  readonly property bool overOpen: !!popupAt && over(islandItem(popupAt))
+  onBusyChanged: busyHold = !busy && !!popup && !overOpen
+  onOverOpenChanged: if (overOpen) busyHold = false
   // Picker closes once the cursor has left both it and its opener button.
   readonly property bool pickerHeld: popup === "picker" && (picker.hovered || left.wallpaperHover || center.wallpaperHover || right.wallpaperHover)
   onPickerHeldChanged: if (pickerHeld) pickerTimer.stop(); else if (popup === "picker") pickerTimer.restart();
