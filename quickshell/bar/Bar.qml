@@ -67,9 +67,9 @@ PanelWindow {
   // Grab keys only while a keyboard-driven panel is open; OnDemand misses the click that opened it.
   // Pin 1 takes the keyboard too (Esc closes any panel); pin 2 lets other windows keep it: the panel gets
   // keys only after it is clicked (OnDemand).
-  readonly property bool wantsKeys: keyPopups.includes(popup) || pin === 1 || ccEditing || hinting || leading
+  readonly property bool wantsKeys: keyPopups.includes(popup) || pin === 1 || hinting || leading
   WlrLayershell.keyboardFocus: !wantsKeys ? WlrKeyboardFocus.None
-    : pin === 2 && !ccEditing && !hinting && !leading ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
+    : pin === 2 && !hinting && !leading ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
 
   property bool shown: false
   // Keyboard hint mode (bar/Hints.qml): labels on every clickable item; keeps all three islands up.
@@ -138,7 +138,13 @@ PanelWindow {
   // opened from a keybind / IPC starts at least at 1. Hover opens it at its remembered level.
   property int pinNow: -1
   function pinOf(name) { return Config.s.panelPins?.[name] ?? (panels[name]?.held ? 1 : 0); }
-  readonly property int pin: !popup ? 0 : pinNow >= 0 ? pinNow : pinOf(popup)
+  // A panel that is mid-task (its `busy`: CC edit mode / a sub-page, a plugin's api.busy) is at least pin 1 meanwhile.
+  readonly property bool busy: {
+    if (!popup) return false;
+    for (const p of holderOf(popup)?.children ?? []) if (p.open && p.busy) return true;
+    return false;
+  }
+  readonly property int pin: !popup ? 0 : Math.max(busy ? 1 : 0, pinNow >= 0 ? pinNow : pinOf(popup))
   readonly property bool stay: pin >= 1
   function keyPin() { if (popup) pinNow = Math.max(1, pinOf(popup)); }
   function cyclePin() {
@@ -150,7 +156,7 @@ PanelWindow {
   // A panel's own close request (Esc, a finished action) is ignored at pin 2: only its button closes it.
   function closeReq() { if (pin < 2) popup = ""; }
   function toggleHover() { if (popup) Config.set("hoverPanels", Object.assign({}, Config.s.hoverPanels, { [popup]: !Config.hoverOn(popup) })); }
-  onPinChanged: if (pin === 1 && !keyPopups.includes(popup) && !ccEditing) escKeys.forceActiveFocus()
+  onPinChanged: if (pin === 1 && !keyPopups.includes(popup) && !busy) escKeys.forceActiveFocus()
   // A plugin switched off (or rescanned away) takes its open panel with it; a panel whose button
   // moved to another island (opened from IPC while Settings > Islands changed) closes.
   property string popupAt: ""
@@ -182,11 +188,9 @@ PanelWindow {
   // Control Center edit mode, or its Wi‑Fi / Bluetooth page, keeps its island up, so a drag or typing a
   // password can't fold the panel away: the hide timer waits for it to end (not `held`, which would loop
   // through `shown`); revR covers Per island and the side-edge reveal.
-  readonly property bool ccPage: popup === "control" && controlCenter.page !== ""
-  readonly property bool ccEditing: (popup === "control" && controlCenter.editing) || ccPage
   // Outside clicks close these panels and don't reach the app; other panels let them through and
   // close on their own once the pointer has left.
-  readonly property bool catchOutside: pin === 1 || ccEditing
+  readonly property bool catchOutside: pin === 1
   readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || stay || remoteOpen || hinting || leading
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
@@ -281,7 +285,7 @@ PanelWindow {
     popups: bar.rightPopups
     held: bar.hinting || bar.leading || (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
       || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
-      || bar.ccEditing || (bar.perIsland && bar.rightPopups.includes(bar.popup) && (bar.remoteOpen || (bar.popup === "picker" && picker.hovered)))
+      || (bar.perIsland && bar.rightPopups.includes(bar.popup) && (bar.remoteOpen || (bar.popup === "picker" && picker.hovered)))
       || ((bar.perIsland || bar.sideReveal) && bar.stay && bar.rightPopups.includes(bar.popup))
   }
   readonly property bool shownL: perIsland ? revL.shown : shown || revL.shown
@@ -296,15 +300,11 @@ PanelWindow {
   Timer {
     id: hideTimer
     interval: Theme.hideMs
-    onTriggered: { if (!bar.ccEditing) { bar.shown = false; bar.popup = ""; } }
+    onTriggered: { bar.shown = false; bar.popup = ""; }
   }
-  // Back from a page (Esc / ←) keeps the panel even if the shorter main view left the pointer outside:
-  // it closes once the pointer has been over it and left again.
-  property bool ccPageWas: false
-  onCcEditingChanged: {
-    if (!ccEditing && !ccPageWas && !held && !perIsland && shown) hideTimer.restart();
-    ccPageWas = ccPage;
-  }
+  // A panel that stops being busy (back from a page, edit mode done) stays until the pointer has been over it
+  // and left again, like a remote-opened one: the shorter main view can leave the pointer outside.
+  onBusyChanged: if (!busy && popup && !hover.hovered) remoteOpen = true
   // Picker closes once the cursor has left both it and its opener button.
   readonly property bool pickerHeld: popup === "picker" && (picker.hovered || left.wallpaperHover || center.wallpaperHover || right.wallpaperHover)
   onPickerHeldChanged: if (pickerHeld) pickerTimer.stop(); else if (popup === "picker") pickerTimer.restart();

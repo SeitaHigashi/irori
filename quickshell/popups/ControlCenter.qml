@@ -25,6 +25,7 @@ Popup {
   // Edit mode (the pencil): tiles and sliders are dragged to reorder and hidden with their minus badge, the
   // rows below get switches. Bar keeps the right island up and takes Esc while it is on.
   property bool editing: false
+  readonly property bool busy: editing || page !== ""   // Bar keeps the panel at least at pin 1 meanwhile
   onEditingChanged: if (editing) keys.forceActiveFocus()
   Item { id: keys; width: 0; height: 0; Keys.onEscapePressed: root.editing = false }
   readonly property var rowNames: ["Audio visualizer", "Battery", "Power profile"]

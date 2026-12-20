@@ -182,6 +182,7 @@ Every part declares `required property var api`:
 | `settings`, `set(key, value)` | The plugin's own settings (`pluginSettings.<id>` in settings.json). |
 | `state` | The plugin's `state` object, if any. |
 | `togglePanel(name)`, `openPanel(name)`, `closePanel()` | The plugin's panels (name defaults to the element's `panel`). |
+| `busy` | Set on a panel part while it is mid-task (a form being filled): the panel stays at least at pin 1 (no close on pointer leave). |
 | `panelOpen` | The element's panel is open. |
 | `peek()` | Shows the part's island for the Peek duration. Call it when something changes, not on a timer. |
 | `hold(name, on, opts)` | Keeps panel `name` open under its island (in its short form, without hover) while no other panel is open, until `hold(name, false)`. `opts.row: true` puts the panel in place of the island's row while the island is in its short form. Not over fullscreen windows; for things that follow playback, like lyrics. |
