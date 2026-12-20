@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.16.0](https://github.com/SeitaHigashi/irori/compare/v0.15.0...v0.16.0) (2026-12-20)
+
+
+### Features
+
+* **media:** open the player from the note icon, artist and progress bar ([7f61d81](https://github.com/SeitaHigashi/irori/commit/7f61d81e8b01799bd930e5339ea6f03ca616a4de))
+
+
+### Bug Fixes
+
+* **bar:** fade the scrolled content itself at the panel edges ([fe795c4](https://github.com/SeitaHigashi/irori/commit/fe795c46c67c5c033a9d78cfaa1d4428c1bb8a80))
+* **bar:** keep rounded panel corners when a panel scrolls ([e481fc2](https://github.com/SeitaHigashi/irori/commit/e481fc26084090e3b37cc25ea90eb67647aed994))
+* **bar:** make the panel edge mask a smooth ramp ([ba31ed1](https://github.com/SeitaHigashi/irori/commit/ba31ed1ff1d24d6f5b3aa3408ca853189ae9b1af))
+
 ## [0.15.0](https://github.com/SeitaHigashi/irori/compare/v0.14.0...v0.15.0) (2026-12-19)
 
 
