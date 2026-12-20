@@ -82,20 +82,21 @@ PanelWindow {
   property var peekBlocks: ({})
   // The open panel ("" = none): a name in `panels`.
   property string popup: ""
-  // Panel registry: name -> the island that shows it, whether it takes the keyboard (keys: wantsKeys)
+  // Panel registry: name -> the island that shows it, whether it takes the keyboard (keys: wantsKeys),
+  // whether its island's row (empty space) opens it on hover (row) and whether Hover open is on by default (hover)
   // and whether it keeps the bar up without hover (held). Enabled plugins' panels ("<id>/<name>",
   // PluginPanel in each island) follow the built-in ones. A panel opened by a button that can move
   // between islands (Settings > Islands) is shown by the island that button is placed in (`openers`).
   readonly property var builtinPanels: ({
-    "overview": { island: "left", keys: true, held: true },
-    "picker": { island: "center" },
+    "overview": { island: "left", keys: true, held: true, row: true },
+    "picker": { island: "center", hover: true },
     "launcher": { island: "center", keys: true, held: true },
     "calendar": { island: "center" },
     "clipboard": { island: "center", keys: true, held: true },
     "media": { island: "center" },
     "capture": { island: "center", held: true },
     "settings": { island: "center", keys: true, held: true },
-    "control": { island: "right" },
+    "control": { island: "right", row: true, hover: true },
     "power": { island: "right", keys: true },
     "traymenu": { island: "right", keys: true },
     "notif": { island: "right" },
@@ -155,7 +156,9 @@ PanelWindow {
   }
   // A panel's own close request (Esc, a finished action) is ignored at pin 2: only its button closes it.
   function closeReq() { if (pin < 2) popup = ""; }
-  function toggleHover() { if (popup) Config.set("hoverPanels", Object.assign({}, Config.s.hoverPanels, { [popup]: !Config.hoverOn(popup) })); }
+  function toggleHover() { if (popup) Config.set("hoverPanels", Object.assign({}, Config.s.hoverPanels, { [popup]: !hoverOn(popup) })); }
+  // Hover open per panel: the panel's own toggle, else its registry default.
+  function hoverOn(name) { return Config.s.hoverPanels?.[name] ?? !!panels[name]?.hover; }
   onPinChanged: if (pin === 1 && !keyPopups.includes(popup) && !busy) escKeys.forceActiveFocus()
   // A plugin switched off (or rescanned away) takes its open panel with it; a panel whose button
   // moved to another island (opened from IPC while Settings > Islands changed) closes.
@@ -220,17 +223,21 @@ PanelWindow {
     const p = hover.point.position;
     return hover.hovered && p.x >= i.x && p.x < i.x + i.width && p.y < i.y + i.height;
   }
-  // Hover open, per panel (Config.hoverOn, toggled by the button left of the pin): resting 0.4 s on a panel's
-  // button opens it, unpinned; from an unpinned open panel it switches. The Overview and the Control Center open
-  // from their island's row (left / right). After a panel opens the target has to change (the pointer leaves it)
+  // Hover open, per panel (hoverOn, toggled by the button left of the pin): resting 0.4 s on a panel's
+  // button opens it, unpinned; from an unpinned open panel it switches. A `row` panel (Overview, Control Center)
+  // opens from its island's row. After a panel opens the target has to change (the pointer leaves it)
   // before hover opens anything again, so Esc / a click doesn't reopen it.
-  readonly property bool overRight: right.show && over(right)
+  // The row panel (registry `row`) of the island under the pointer.
+  readonly property string rowHover: {
+    for (const i of [left, center, right]) if (i.show && over(i))
+      return panelNames(p => p.row && p.island === (i === left ? "left" : i === right ? "right" : "center"))[0] ?? "";
+    return "";
+  }
   readonly property string hoverButton: left.hoverPanel || center.hoverPanel || right.hoverPanel
-  readonly property string hoverTarget: hoverButton && panels[hoverButton] && Config.hoverOn(hoverButton)
+  readonly property string hoverTarget: hoverButton && panels[hoverButton] && hoverOn(hoverButton)
       && (!popup || (pin === 0 && popup !== hoverButton)) ? hoverButton
     : popup ? ""
-    : overRight && Config.hoverOn("control") ? "control"
-    : left.show && over(left) && Config.hoverOn("overview") ? "overview" : ""
+    : rowHover && hoverOn(rowHover) ? rowHover : ""
   property bool hoverArmed: true
   onHoverTargetChanged: { hoverArmed = true; if (hoverTarget) openHover.restart(); else openHover.stop(); }
   Timer {
@@ -278,14 +285,14 @@ PanelWindow {
     id: revC
     popups: bar.centerPopups
     held: bar.hinting || bar.leading || bar.perIsland && (bar.zone === "center" || bar.over(center)
-      || (bar.centerPopups.includes(bar.popup) && (bar.stay || bar.remoteOpen || (bar.popup === "picker" && picker.hovered))))
+      || (bar.centerPopups.includes(bar.popup) && (bar.stay || bar.remoteOpen))))
   }
   Reveal {
     id: revR
     popups: bar.rightPopups
     held: bar.hinting || bar.leading || (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
       || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
-      || (bar.perIsland && bar.rightPopups.includes(bar.popup) && (bar.remoteOpen || (bar.popup === "picker" && picker.hovered)))
+      || (bar.perIsland && bar.rightPopups.includes(bar.popup) && bar.remoteOpen)
       || ((bar.perIsland || bar.sideReveal) && bar.stay && bar.rightPopups.includes(bar.popup))
   }
   readonly property bool shownL: perIsland ? revL.shown : shown || revL.shown
@@ -308,10 +315,6 @@ PanelWindow {
   readonly property bool overOpen: !!popupAt && over(islandItem(popupAt))
   onBusyChanged: busyHold = !busy && !!popup && !overOpen
   onOverOpenChanged: if (overOpen) busyHold = false
-  // Picker closes once the cursor has left both it and its opener button.
-  readonly property bool pickerHeld: popup === "picker" && (picker.hovered || left.wallpaperHover || center.wallpaperHover || right.wallpaperHover)
-  onPickerHeldChanged: if (pickerHeld) pickerTimer.stop(); else if (popup === "picker") pickerTimer.restart();
-  Timer { id: pickerTimer; interval: Theme.hideMs; onTriggered: if (bar.popup === "picker" && !bar.stay) bar.popup = "" }
   Timer { id: peekTimer; interval: Theme.peekMs; onTriggered: bar.peekBlocks = ({}) }
 
   // Peek is suppressed over fullscreen windows; hover still works (Overlay layer).
@@ -447,11 +450,10 @@ PanelWindow {
       popup: bar.popup
       pin: bar.popup && bar.popupAt === "left" ? bar.pin : -1
       onPinClicked: bar.cyclePin()
-      hoverOpen: !!bar.popup && Config.hoverOn(bar.popup)
+      hoverOpen: !!bar.popup && bar.hoverOn(bar.popup)
       onHoverClicked: bar.toggleHover()
       onOverviewClicked: bar.toggle("overview")
       onPanelRequested: name => bar.toggle(name)
-      onWallpaperHovered: bar.popup = "picker"
       onTrayMenuRequested: item => bar.trayMenu(item)
 
       panels: [
@@ -490,13 +492,12 @@ PanelWindow {
       popup: bar.popup
       pin: bar.popup && bar.popupAt === "center" ? bar.pin : -1
       onPinClicked: bar.cyclePin()
-      hoverOpen: !!bar.popup && Config.hoverOn(bar.popup)
+      hoverOpen: !!bar.popup && bar.hoverOn(bar.popup)
       onHoverClicked: bar.toggleHover()
       // Only while on screen (until faded out): a hidden island would rebuild its path every frame.
       wave: Visualizer.active && !bar.quiet && center.opacity > 0 ? Visualizer.vals : []
       waveAmp: Visualizer.amp
       onPanelRequested: name => bar.toggle(name)
-      onWallpaperHovered: bar.popup = "picker"
       onTrayMenuRequested: item => bar.trayMenu(item)
 
       panels: [
@@ -541,11 +542,10 @@ PanelWindow {
       popup: bar.popup
       pin: bar.popup && bar.popupAt === "right" ? bar.pin : -1
       onPinClicked: bar.cyclePin()
-      hoverOpen: !!bar.popup && Config.hoverOn(bar.popup)
+      hoverOpen: !!bar.popup && bar.hoverOn(bar.popup)
       onHoverClicked: bar.toggleHover()
       onClicked: bar.toggle("control")
       onPanelRequested: name => bar.toggle(name)
-      onWallpaperHovered: bar.popup = "picker"
       onTrayMenuRequested: item => bar.trayMenu(item)
 
       panels: [

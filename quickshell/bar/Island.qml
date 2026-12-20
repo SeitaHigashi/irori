@@ -27,11 +27,9 @@ Item {
   property bool compact: false      // Peek's short form: buttons and indicators hide
   property bool recOnly: false      // right island hidden while recording: REC, clock and power only
   property bool vertical: false     // Edge islands "Vertical" (left / right): elements in their column form
-  property bool wallpaperHover: false
   property string hoverPanel: ""    // the panel of the element button under the pointer (Hover open "All panels")
   property var ownParts: ({})       // elements only this island builds (Workspaces, Now playing): name -> Component
   signal panelRequested(string name)   // an element's button: toggle that panel
-  signal wallpaperHovered()
   signal trayMenuRequested(var item)
   // Click on the row's empty space (not on a button): edge islands toggle their main panel
   // (left: Overview, right: Control Center). The center island leaves it off.
@@ -65,7 +63,7 @@ Item {
   // above the panel holds the PinButton at its right end, so it never lands on a panel's own header.
   property int pin: -1
   signal pinClicked()
-  property bool hoverOpen: false   // the open panel's hover open (Config.hoverOn), shown left of the pin
+  property bool hoverOpen: false   // the open panel's hover open (Bar.hoverOn), shown left of the pin
   signal hoverClicked()
   readonly property int pinH: pin >= 0 && openPanel !== null && openPanel["resting"] !== true ? 24 : 0
   // Panel taller than the screen (design doc "画面に収まらないパネル"): the body stops at the usable height

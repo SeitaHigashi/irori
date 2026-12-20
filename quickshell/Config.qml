@@ -14,8 +14,6 @@ Singleton {
   property alias s: store
 
   function set(key, value) { root.s[key] = value; file.writeAdapter(); }
-  // Hover open per panel (design doc "ホバーで開く"): only the Control Center is on until toggled.
-  function hoverOn(name) { return root.s.hoverPanels?.[name] ?? (name === "control" && root.s.ccOpen !== "Click"); }
   // "~/x" -> "$HOME/x" for shell commands.
   function expand(p) { return p.replace(/^~(?=\/|$)/, Quickshell.env("HOME")); }
 
@@ -45,7 +43,7 @@ Singleton {
       id: store
       // General
       property bool autoHide: true
-      property string ccOpen: "Hover"   // old global switch; "Click" still turns the Control Center's hover default off
+      property string ccOpen: "Hover"   // old global switch, unused (hoverPanels replaced it)
       property var hoverPanels: ({})    // panel name -> true: resting ~0.4 s on its button opens it (toggled on the panel)
       property var panelPins: ({})      // panel name -> pin 0 (closes on leave) / 1 (outside click, Esc) / 2 (only its button)
       property string reveal: "All islands"   // or "Per island": the top edge in thirds, one island each

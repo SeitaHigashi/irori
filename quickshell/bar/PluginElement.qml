@@ -22,7 +22,7 @@ Item {
   MouseArea {
     anchors.fill: parent
     enabled: !!part.part?.panel
-    hoverEnabled: !!part.api.panel && Config.hoverOn(part.api.panel)
+    hoverEnabled: !!part.api.panel
     cursorShape: Qt.PointingHandCursor
     onClicked: part.api.togglePanel()
     // Hover open (as Element's Btn): report the panel under the pointer after the event loop turns.
