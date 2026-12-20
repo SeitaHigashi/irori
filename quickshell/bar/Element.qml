@@ -65,9 +65,9 @@ Loader {
     // allow-raw: island button; bar items are not panel widgets
     MouseArea {
       anchors.fill: parent
-      // Hover is tracked only while hover open is on for its panel; the write waits for the event loop, so a
+      // Hover is tracked on buttons that open a panel (Bar.hoverOn decides); the write waits for the event loop, so a
       // button that appears under the pointer as the bar reveals doesn't feed back into Bar.held while it changes.
-      hoverEnabled: !!btn.panel && Config.hoverOn(btn.panel)
+      hoverEnabled: !!btn.panel
       cursorShape: Qt.PointingHandCursor
       onClicked: btn.clicked()
       onContainsMouseChanged: {
@@ -150,15 +150,14 @@ Loader {
     }
   }
 
-  // Wallpaper opens on hover (and click); the picker closes once the pointer has left it and this button.
   Component {
     id: partWallpaper
     Btn {
       property bool shown: !el.reduced && Config.island("Wallpaper button")
       code: 0xF02E9
+      panel: "picker"
       on: el.island.popup === "picker"
-      onClicked: el.island.wallpaperHovered()
-      HoverHandler { onHoveredChanged: { el.island.wallpaperHover = hovered; if (hovered) el.island.wallpaperHovered(); } }
+      onClicked: el.island.panelRequested("picker")
     }
   }
   Component { id: partLauncher; Btn { property bool shown: !el.reduced && Config.island("Launcher button"); code: 0xF0349; panel: "launcher"; on: el.island.popup === "launcher"; onClicked: el.island.panelRequested("launcher") } }

@@ -102,7 +102,7 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   Speakers' › opens `popups/SoundPage.qml` (output / input devices, `Pipewire.preferredDefaultAudioSink`; IPC `audio`, AI tools
   `irori.audio_outputs` / `set_audio_output`). A second test sink (guest has no pactl): `pw-cli create-node adapter "{ factory.name=support.null-audio-sink node.name=t2 node.description=HDMI-Test media.class=Audio/Sink object.linger=true }"`.
   Mute: click the right-island volume or the speaker icon (CC / Sound page); IPC `audio mute|mic toggle|on|off|status`.
-  Hover open is per panel (`Config.hoverOn(name)`, `Config.s.hoverPanels`; only `control` on by default, off if the old `ccOpen` is "Click"),
+  Hover open is per panel (`Bar.hoverOn(name)`, `Config.s.hoverPanels`, else the registry's `hover` default: control and picker; `row` panels, Overview / CC, open from their island's row),
   toggled by `popups/HoverButton.qml` left of the pin: resting 0.4 s on the panel's button (Overview / CC: their island row) opens it
   (`Bar.hoverTarget` / `openHover`, re-armed when the target changes).
 - Panel pin (design doc "パネルのピン"): `Bar.pin` 0 closes on leave, 1 on outside click / Esc, 2 only by its button; remembered in
