@@ -37,7 +37,11 @@ Island {
     Row {
       property bool shown: root.media
       spacing: 10
-      Icon { code: 0xF075A; font.pixelSize: Theme.iconMd; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+      Icon {
+        code: 0xF075A; font.pixelSize: Theme.iconMd; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter
+        // allow-raw: island row item opens the player
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("media") }
+      }
       Label {
         visible: root.compact
         anchors.verticalCenter: parent.verticalCenter
@@ -54,7 +58,7 @@ Island {
         text: Media.title
         font.weight: Font.Medium
         color: root.popup === "media" ? Theme.accent : Theme.fg
-        // allow-raw: track title in the island row opens the player
+        // allow-raw: island row item opens the player
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("media") }
       }
       Label {
@@ -64,6 +68,8 @@ Island {
         elide: Text.ElideRight
         text: Media.artist
         color: Theme.fgDim
+        // allow-raw: island row item opens the player
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("media") }
       }
       Rectangle {
         visible: !root.compact
@@ -71,6 +77,8 @@ Island {
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.ink(0.1)
         Rectangle { width: parent.width * Media.progress; height: 3; radius: 2; color: Theme.accent }
+        // allow-raw: progress bar in the island row opens the player (taller hit area than the 3px bar)
+        MouseArea { anchors.fill: parent; anchors.topMargin: -11; anchors.bottomMargin: -11; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("media") }
       }
       Rectangle {
         visible: !root.compact
