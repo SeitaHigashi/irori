@@ -51,7 +51,7 @@ Singleton {
         # Hyprland 0.57 (Lua config) has no keyword: set it with hl.config through eval.
         hypr) c="rgb(\${ACCENT#\\#})"
               hyprctl eval "hl.config({ general = { col = { active_border = \\"$c\\" } } })" >/dev/null ;;
-        gtk) add gtk3 gtk.css "$C/gtk-3.0/gtk.css"; add gtk4 gtk.css "$C/gtk-4.0/gtk.css" ;;
+        gtk) add gtk3 gtk.css "$C/gtk-3.0/matugen.css"; add gtk4 gtk.css "$C/gtk-4.0/matugen.css" ;;
         qt) add qt5 qtct.conf "$C/qt5ct/colors/matugen.conf"; add qt6 qtct.conf "$C/qt6ct/colors/matugen.conf" ;;
         term) add kitty kitty.conf "$C/kitty/matugen.conf"; add wezterm wezterm.toml "$C/wezterm/colors/matugen.toml" ;;
         nvim) add nvim nvim.lua "$C/nvim/colors/matugen.lua" ;;
@@ -63,6 +63,17 @@ Singleton {
       [ -n "$fail" ] && echo "failed:$fail" >&2
       grep -q templates "$cfg" || { [ -z "$fail" ]; exit; }
       matugen image "$WP" -c "$cfg" -m "$MODE" --source-color-index 0 -q --continue-on-error || exit 1
+      # gtk.css is the user's: only add an import on top (their rules then win). cat > keeps a symlink.
+      # A gtk.css irori generated before this is replaced.
+      case " $ON " in *" gtk "*)
+        line='@import url("matugen.css");'
+        for f in "$C/gtk-3.0/gtk.css" "$C/gtk-4.0/gtk.css"; do
+          if [ ! -e "$f" ] || head -n1 "$f" | grep -qF '(Quickshell ThemeSync)'; then echo "$line" > "$f" || fail="$fail gtk.css"
+          elif ! grep -qF "$line" "$f"; then
+            { echo "$line"; cat "$f"; } > "$f.irori" && cat "$f.irori" > "$f" && rm "$f.irori" || fail="$fail gtk.css"
+          fi
+        done ;;
+      esac
       case " $ON " in *" nvim "*) sed -i "s/^vim.o.background = \"[a-z]*\"/vim.o.background = \"$MODE\"/" "$C/nvim/colors/matugen.lua" ;; esac
       case " $ON " in *" vscode "*) sed -i "s/\"type\": \"[a-z]*\"/\"type\": \"$MODE\"/" "$HOME/.vscode/extensions/matugen-theme/themes/matugen-color-theme.json" ;; esac
       case " $ON " in *" term "*) pkill -USR1 -x kitty ;; esac

@@ -18,9 +18,13 @@ Singleton {
   property var prompt: null
   property bool cancelled: false // the last pairing was cancelled here, not failed
 
+  // Trusted devices skip "Authorize service", so ours never asks and we can refuse the others.
+  property bool wasTrusted: false
   function pair(d) {
     if (device) return;
     device = d;
+    wasTrusted = d.trusted;
+    d.trusted = true;
     cancelled = false;
     prompt = null;
     buf = "";
@@ -45,6 +49,7 @@ Singleton {
     fallback.stop();
     proc.running = false;
     prompt = null;
+    if (device && !device.paired) device.trusted = wasTrusted;
     device = null;
   }
 
@@ -80,7 +85,8 @@ Singleton {
       else if (m[3]) prompt = { kind: "pin", code: "" };
       else if (m[4]) prompt = { kind: "type", code: m[4] };
       else if (m[5]) prompt = { kind: "show", code: m[5] };
-      else if (m[6]) proc.write("yes\n");   // we started this pairing
+      // Never ours (BlueZ accepts our outgoing Just Works itself): another device asking.
+      else if (m[6]) proc.write("no\n");
       else if (m[7]) prompt = null;
     }
     // Keep only what may still be the start of a question.

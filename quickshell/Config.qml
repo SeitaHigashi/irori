@@ -13,7 +13,22 @@ Singleton {
   readonly property string cacheDir: Quickshell.env("HOME") + "/.cache/irori"
   property alias s: store
 
-  function set(key, value) { root.s[key] = value; file.writeAdapter(); }
+  // Never write over a file we couldn't parse (a hand edit with a typo): changes stay in memory until
+  // it is fixed, and reloading it then replaces them.
+  property bool broken: false
+  function set(key, value) { check(file.text()); root.s[key] = value; if (!broken) file.writeAdapter(); }
+  Component.onCompleted: check(file.text())
+  function check(text) {
+    let ok = !text.trim();   // empty: nothing to lose
+    try { const v = JSON.parse(text); ok = !!v && typeof v === "object" && !Array.isArray(v); } catch (e) {}
+    broken = !ok;
+  }
+  // Delayed: a save in progress isn't reported, and at startup the notification server isn't up yet.
+  Timer {
+    interval: 2000; running: root.broken
+    onTriggered: Quickshell.execDetached(["notify-send", "-a", "irori", "Settings are not being saved",
+      "Fix the JSON syntax in " + root.path])
+  }
   // "~/x" -> "$HOME/x" for shell commands.
   function expand(p) { return p.replace(/^~(?=\/|$)/, Quickshell.env("HOME")); }
 
@@ -39,6 +54,7 @@ Singleton {
     watchChanges: true
     printErrors: false   // missing on first run; the first set() creates it
     onFileChanged: reload()
+    onLoaded: root.check(text())
     JsonAdapter {
       id: store
       // General
