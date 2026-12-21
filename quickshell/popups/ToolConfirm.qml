@@ -7,7 +7,7 @@ import qs.bar
 import qs.services
 
 // Confirm card for an AI tool call that needs a yes (services/AiTools.qml): hangs from the top center of the
-// focused monitor with the tool, who asked and the arguments. Enter = this time only, Esc = deny. Shown only
+// focused monitor with the tool, who asked and the arguments. Enter = this time only (after 1 s without a key), Esc = deny. Shown only
 // while a call waits; the keyboard is grabbed then, like the Polkit prompt.
 PanelWindow {
   id: win
@@ -24,7 +24,10 @@ PanelWindow {
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: ask ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-  onAskChanged: if (ask) keys.forceActiveFocus()
+  onAskChanged: if (ask) { keys.forceActiveFocus(); quiet.restart(); }
+  // The card takes the keyboard without warning: Enter allows only after 1 s with no key, counted from the card too.
+  Timer { id: quiet; interval: 1000 }
+  function enter() { if (quiet.running) quiet.restart(); else answer("once"); }
   function answer(choice) { if (ask) AiTools.answer(ask.id, choice); }
   readonly property string argsText: {
     const t = ask && Object.keys(ask.args).length ? JSON.stringify(ask.args, null, 1) : "";
@@ -33,8 +36,9 @@ PanelWindow {
 
   Item {
     id: keys
-    Keys.onReturnPressed: win.answer("once")
-    Keys.onEnterPressed: win.answer("once")
+    Keys.onReturnPressed: win.enter()
+    Keys.onEnterPressed: win.enter()
+    Keys.onPressed: quiet.restart()
     Keys.onEscapePressed: win.answer("deny")
   }
 
@@ -118,7 +122,7 @@ PanelWindow {
           text: "Don't ask again"
           onClicked: win.answer("always")
         }
-        PillButton { height: 36; radius: 9; pad: 32; fontSize: Theme.textLg; primary: true; text: "Allow once"; onClicked: win.answer("once") }
+        PillButton { height: 36; radius: 9; pad: 32; fontSize: Theme.textLg; primary: true; text: "Allow once"; opacity: quiet.running ? 0.45 : 1; onClicked: win.answer("once") }
       }
     }
   }
