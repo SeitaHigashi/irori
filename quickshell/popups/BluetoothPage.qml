@@ -156,7 +156,7 @@ Column {
       function onPairingChanged() {
         if (row.d.pairing || !root.pairing[row.d.address]) return;
         root.pairEnded(row.d);
-        if (row.d.paired) { row.d.trusted = true; row.d.connect(); }
+        if (row.d.paired) row.d.connect();
         else if (!BtAgent.cancelled) root.note(row.d.address, "Couldn't pair");
       }
       function onStateChanged() {
