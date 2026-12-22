@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Widgets
 import qs
 import qs.services
 import qs.bar
@@ -107,10 +108,11 @@ Popup {
       const ipc = w.lastIpcObject;
       const cls = ipc?.class ?? "";
       if (!ipc?.address) continue;
-      const name = DesktopEntries.heuristicLookup(cls)?.name || cls || "Window";
+      const entry = DesktopEntries.heuristicLookup(cls);
+      const name = entry?.name || cls || "Window";
       const mt = root.fuzzyAny(w.title, s, toks), mn = root.fuzzyAny(name, s, toks);
       if (s && !mt && !mn) continue;
-      out.push({ w: w, ipc: ipc, name: name, at: mn && (!mt || mn.score >= mt.score) ? mn.at : [],
+      out.push({ w: w, ipc: ipc, name: name, icon: entry?.icon ?? "", at: mn && (!mt || mn.score >= mt.score) ? mn.at : [],
         k: Math.max(mt?.score ?? -1e9, mn?.score ?? -1e9), h: ipc.focusHistoryID ?? 99 });
     }
     out.sort((a, b) => (s ? b.k - a.k : 0) || a.h - b.h);
@@ -145,10 +147,10 @@ Popup {
   readonly property var rows: {
     if (mode === "cmd") return q.length > 1 ? [{ name: q.slice(1).trim(), desc: "Run in shell", letter: ">" }] : [];
     if (mode === "calc") return calc ? [{ name: calc, desc: "Enter to copy", letter: "=" }] : [];
-    const out = wins.map((w, i) => ({ head: i === 0 ? "Windows" : "", name: w.name, at: w.at, win: w.ipc.address,
+    const out = wins.map((w, i) => ({ head: i === 0 ? "Windows" : "", name: w.name, at: w.at, win: w.ipc.address, icon: w.icon,
       desc: "Window · " + w.w.title + " · WS " + (w.ipc.workspace?.name ?? "?") }));
     const list = out.concat(apps.map((a, i) => ({ head: i === 0 ? (q ? (out.length ? "Apps" : "") : "Frequent") : "",
-      name: a.e.name, at: a.at, desc: a.e.genericName || a.e.comment || "", letter: a.e.name.charAt(0), entry: a.e })));
+      name: a.e.name, at: a.at, desc: a.e.genericName || a.e.comment || "", letter: a.e.name.charAt(0), icon: a.e.icon, entry: a.e })));
     return list.concat(sets.map((x, i) => ({ head: i === 0 ? "Settings" : "", name: x.e.label, at: x.at, set: { sec: x.e.sec, label: x.e.page ? "" : x.e.label },
       desc: x.e.sec === "" ? x.e.hint : x.e.page ? "Settings page" : "Settings › " + x.e.sec + (x.e.hint ? " · " + x.e.hint : "") })));
   }
@@ -233,7 +235,18 @@ Popup {
         height: 48
         radius: 9
         color: rowItem.on ? Theme.accent : "transparent"
+        // The app's own icon ("Launcher icons": App) when the icon theme has it, else the tile below.
+        IconImage {
+          id: appIcon
+          readonly property string src: Config.s.launcherIcons === "App" && rowItem.modelData.icon ? Quickshell.iconPath(rowItem.modelData.icon, true) : ""
+          visible: src !== ""
+          x: 10
+          anchors.verticalCenter: parent.verticalCenter
+          implicitSize: 30
+          source: src
+        }
         Rectangle {
+          visible: !appIcon.visible
           x: 10
           anchors.verticalCenter: parent.verticalCenter
           width: 30; height: 30; radius: 8
