@@ -115,6 +115,7 @@ Singleton {
       property int clipSize: 200
       property string shotDir: "~/Pictures/Screenshots"
       property string wallpaperDir: "~/Pictures/wallpapers"
+      property string launcherIcons: "App"        // launcher rows: the app's own icon, or "Letter": the first letter of its name
       property bool wallpaperNames: true          // file names under the picker thumbnails and in its Preview row
       property string calDb: ""
       property string calDateProp: "Date"
