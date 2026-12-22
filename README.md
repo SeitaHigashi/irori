@@ -4,7 +4,9 @@ A [Quickshell](https://quickshell.outfoxxed.me/) shell for Hyprland.
 
 > *Irori* (囲炉裏) is the sunken hearth of a traditional Japanese home, where people gather around the fire. In irori, islands gather around the edges of your screen, and at the center, the energy to bring new ideas to life rises like a flame.
 
-![irori: islands drop from the top edge, peek on events, Control Center, launcher and wallpaper-driven accent](docs/media/hero.gif)
+![irori: islands drop from the top edge, peek on events, Control Center, launcher and wallpaper-driven accent](docs/media/hero.webp)
+
+▶ **Introduction video** (2.5 min, with sound): [English](https://github.com/SeitaHigashi/irori/releases/download/introduction-video/irori-introduction-en.mp4) · [日本語](https://github.com/SeitaHigashi/irori/releases/download/introduction-video/irori-introduction.mp4)
 
 ▶ **Introduction video** (2.5 min, with sound): [English](https://github.com/SeitaHigashi/irori/releases/download/introduction-video/irori-introduction-en.mp4) · [日本語](https://github.com/SeitaHigashi/irori/releases/download/introduction-video/irori-introduction.mp4)
 
@@ -37,10 +39,10 @@ They are drawn in translucent white, with an accent color taken from the wallpap
 ## Screenshots
 
 <table>
-<tr><td width="50%"><img src="docs/media/reveal.gif" alt="Hover the top edge and the islands drop down"><br><sub>Hover the top edge and the islands drop down</sub></td><td width="50%"><img src="docs/media/peek.gif" alt="Events peek in: workspace switches, tracks, volume, toasts"><br><sub>Events peek in: workspace switches, tracks, volume, toasts</sub></td></tr>
-<tr><td width="50%"><img src="docs/media/cc.gif" alt="Control Center: tiles and sliders"><br><sub>Control Center: tiles and sliders</sub></td><td width="50%"><img src="docs/media/launcher.gif" alt="Launcher: apps, shell commands, arithmetic"><br><sub>Launcher: apps, <code>&gt;</code> shell commands, <code>=</code> arithmetic</sub></td></tr>
-<tr><td width="50%"><img src="docs/media/theme.gif" alt="Change the wallpaper and the accent follows"><br><sub>Change the wallpaper and the accent follows</sub></td><td width="50%"><img src="docs/media/viz.gif" alt="Audio visualizer on the center island (zoomed)"><br><sub>Audio visualizer on the center island (zoomed)</sub></td></tr>
-<tr><td width="50%"><img src="docs/media/cc-edit.gif" alt="Control Center edit mode: drag tiles, hide tiles and rows"><br><sub>Control Center edit mode: drag tiles, hide tiles and rows</sub></td><td width="50%"><img src="docs/media/plugins.gif" alt="Plugins: switch one on, then its element, tile and panel appear"><br><sub>Plugins: switch one on, then its element, tile and panel appear</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/reveal.webp" alt="Hover the top edge and the islands drop down"><br><sub>Hover the top edge and the islands drop down</sub></td><td width="50%"><img src="docs/media/peek.webp" alt="Events peek in: workspace switches, tracks, volume, toasts"><br><sub>Events peek in: workspace switches, tracks, volume, toasts</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/cc.webp" alt="Control Center: tiles and sliders"><br><sub>Control Center: tiles and sliders</sub></td><td width="50%"><img src="docs/media/launcher.webp" alt="Launcher: apps, shell commands, arithmetic"><br><sub>Launcher: apps, <code>&gt;</code> shell commands, <code>=</code> arithmetic</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/theme.webp" alt="Change the wallpaper and the accent follows"><br><sub>Change the wallpaper and the accent follows</sub></td><td width="50%"><img src="docs/media/viz.webp" alt="Audio visualizer on the center island (zoomed)"><br><sub>Audio visualizer on the center island (zoomed)</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/cc-edit-drag.webp" alt="Control Center edit mode: drag tiles, hide tiles and rows"><br><sub>Control Center edit mode: drag tiles, hide tiles and rows</sub></td><td width="50%"><img src="docs/media/plugins.webp" alt="Plugins: switch one on, then its element, tile and panel appear"><br><sub>Plugins: switch one on, then its element, tile and panel appear</sub></td></tr>
 </table>
 
 <details>
