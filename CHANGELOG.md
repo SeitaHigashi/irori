@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.16.2](https://github.com/SeitaHigashi/irori/compare/v0.16.1...v0.16.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* allow an AI tool call with Enter only after a second without typing ([457415c](https://github.com/SeitaHigashi/irori/commit/457415c5940a56893f10f438a3d609f89e7ec584))
+* don't reopen a hover panel right after its button closes it ([e64fa30](https://github.com/SeitaHigashi/irori/commit/e64fa3097acb5c15705a975fbf70e5c9cdd7f6e6))
+* keep a broken settings.json and the user's gtk.css, refuse other devices while pairing ([3785bfe](https://github.com/SeitaHigashi/irori/commit/3785bfe832f09d84a847bc38aa0d8a942b4456f0))
+
 ## [0.16.1](https://github.com/SeitaHigashi/irori/compare/v0.16.0...v0.16.1) (2026-12-20)
 
 
