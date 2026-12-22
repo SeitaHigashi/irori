@@ -6,7 +6,18 @@ A [Quickshell](https://quickshell.outfoxxed.me/) shell for Hyprland.
 
 ![irori: islands drop from the top edge, peek on events, Control Center, launcher and wallpaper-driven accent](docs/media/hero.webp)
 
-▶ **Introduction video** (2.5 min, with sound): [English](https://github.com/SeitaHigashi/irori/releases/download/introduction-video/irori-introduction-en.mp4) · [日本語](https://github.com/SeitaHigashi/irori/releases/download/introduction-video/irori-introduction.mp4)
+**Introduction video** (2.5 min, with sound)
+
+https://github.com/user-attachments/assets/0ddb405d-265b-42e6-8ed9-2d59687fb909
+
+<details>
+<summary>日本語版</summary>
+
+https://github.com/user-attachments/assets/df039f4d-5a8f-48b6-9d28-b57fd9d3e2a7
+
+</details>
+
+Full quality (1080p60, about 100 MB each): [English](https://github.com/SeitaHigashi/irori/releases/download/introduction-video/irori-introduction-en.mp4) · [日本語](https://github.com/SeitaHigashi/irori/releases/download/introduction-video/irori-introduction.mp4)
 
 Three "islands" hang from the top edge of the screen and stay out of the way. They drop down only when
 you hover the top edge or when something happens: a workspace switch, a track change, a notification.
