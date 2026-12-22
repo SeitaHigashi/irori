@@ -1,0 +1,21 @@
+#!/bin/sh
+# Best icon file for each name in $1 (one per line), as "name<TAB>path". Off the UI thread on purpose:
+# Quickshell.iconPath() searches every theme folder there, which froze the first launcher open for seconds.
+# hicolor (the app's own icon) first, then any other theme; SVG, else the largest PNG up to 256px.
+set -f; IFS=:
+for d in "${XDG_DATA_HOME:-$HOME/.local/share}" ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+  set +f
+  [ -d "$d/icons" ] && find -L "$d/icons" -type f \( -name '*.svg' -o -name '*.png' \) 2>/dev/null
+  [ -d "$d/pixmaps" ] && find -L "$d/pixmaps" -maxdepth 1 -type f \( -name '*.svg' -o -name '*.png' \) 2>/dev/null
+done | NAMES=$1 awk '
+  BEGIN { n = split(ENVIRON["NAMES"], a, "\n"); for (i = 1; i <= n; i++) want[a[i]] = 1 }
+  {
+    name = $0; sub(/.*\//, "", name); sub(/\.[a-z]+$/, "", name)
+    if (!(name in want)) next
+    size = 48
+    if (/\.svg$/) size = 256
+    else if (match($0, /\/[0-9]+x[0-9]+/)) { size = substr($0, RSTART + 1, RLENGTH - 1) + 0; if (size > 256) size = 255 }
+    score = size + (/\/hicolor\// ? 1000 : 0)
+    if (score > best[name]) { best[name] = score; path[name] = $0 }
+  }
+  END { for (k in path) print k "\t" path[k] }'
