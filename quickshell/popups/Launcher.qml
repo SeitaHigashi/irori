@@ -23,6 +23,7 @@ Popup {
   pad: 10
   spacing: 6
 
+  readonly property var appIcons: Config.s.launcherIcons === "App" ? AppIcons : null   // starts the lookup with the shell, not on first open
   property int sel: 0
   property string prefill: ""   // Super leader: the key typed after the tap starts the search
   // displayText includes the IME's preedit, so results follow the typing before the kana are confirmed.
@@ -235,15 +236,14 @@ Popup {
         height: 48
         radius: 9
         color: rowItem.on ? Theme.accent : "transparent"
-        // The app's own icon ("Launcher icons": App) when the icon theme has it, else the tile below.
+        // The app's own icon ("Launcher icons": App) when there is one, else the tile below.
         IconImage {
           id: appIcon
-          readonly property string src: Config.s.launcherIcons === "App" && rowItem.modelData.icon ? Quickshell.iconPath(rowItem.modelData.icon, true) : ""
-          visible: src !== ""
+          visible: status === Image.Ready
           x: 10
           anchors.verticalCenter: parent.verticalCenter
           implicitSize: 30
-          source: src
+          source: root.appIcons && rowItem.modelData.icon ? root.appIcons.url(rowItem.modelData.icon) : ""
         }
         Rectangle {
           visible: !appIcon.visible
