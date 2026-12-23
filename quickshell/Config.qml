@@ -52,6 +52,7 @@ Singleton {
     path: root.path
     blockLoading: true
     watchChanges: true
+    blockWrites: true    // an async save, once done, sets the settings back to what it wrote: a set() made meanwhile was lost
     printErrors: false   // missing on first run; the first set() creates it
     onFileChanged: reload()
     onLoaded: root.check(text())
