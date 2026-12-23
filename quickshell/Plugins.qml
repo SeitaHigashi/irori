@@ -33,7 +33,7 @@ Singleton {
     return out;
   }
   function part(key) { return parts[key] ?? null; }
-  // Keys of one kind ("island" / "tile" / "slider" / "panel"), in plugin then file order; `island` filters.
+  // Keys of one kind ("island" / "tile" / "slider" / "panel" / "sheet"), in plugin then file order; `island` filters.
   function keys(kind, island) {
     return Object.values(parts).filter(it => it.kind === kind && (island === undefined || it.island === island)).map(it => it.key);
   }
@@ -79,19 +79,22 @@ Singleton {
     for (const it of Array.isArray(m.items) ? m.items : []) {
       const where = ["left", "center", "right"].includes(it.island);
       const cc = it.kind === "tile" || it.kind === "slider";   // Control Center parts: no island
-      if (!["island", "tile", "slider", "panel"].includes(it.kind)) { p.error = `unknown kind "${it.kind}"`; return p; }
+      if (!["island", "tile", "slider", "panel", "sheet"].includes(it.kind)) { p.error = `unknown kind "${it.kind}"`; return p; }
       if (typeof it.name !== "string" || !/^[\w .-]+$/.test(it.name)) { p.error = `bad name "${it.name}"`; return p; }
-      if (!cc && !where) { p.error = `${it.name}: island must be left, center or right`; return p; }
+      const sheet = it.kind === "sheet";   // bottom island (bar/Sheet.qml)
+      if (!cc && !sheet && !where) { p.error = `${it.name}: island must be left, center or right`; return p; }
       if (!rel(it.source)) { p.error = `${it.name}: source must be a .qml file in the plugin`; return p; }
       if (p.items.some(o => o.kind === it.kind && o.name === it.name)) {
         p.error = `${it.name}: two items with this name`; return p;
       }
       p.items.push({
-        // Tiles and sliders get their own key spaces ("<id>/tile:<name>", "<id>/slider:<name>"), so they may share
+        // Tiles, sliders and sheets get their own key spaces ("<id>/tile:<name>", …), so they may share
         // an element's name.
-        kind: it.kind, name: it.name, key: id + "/" + (cc ? it.kind + ":" : "") + it.name, plugin: id,
-        island: cc ? "right" : it.island, url: "file://" + dir + it.source,
+        kind: it.kind, name: it.name, key: id + "/" + (cc || sheet ? it.kind + ":" : "") + it.name, plugin: id,
+        island: cc ? "right" : sheet ? "bottom" : it.island, url: "file://" + dir + it.source,
         panel: typeof it.panel === "string" ? id + "/" + it.panel : "",
+        sheet: typeof it.sheet === "string" ? id + "/sheet:" + it.sheet : "",   // panel: the sheet its expand button opens
+        size: it.size === "full" ? "full" : "half",                            // sheet: its first size
         keys: it.keys === true, held: it.held === true
       });
     }

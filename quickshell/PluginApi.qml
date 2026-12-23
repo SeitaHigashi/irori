@@ -13,10 +13,12 @@ QtObject {
   property bool active: false
   property bool compact: false    // the island shows its short form (Peek)
   property bool vertical: false   // Edge islands "Vertical": the element sits in a 40px column
-  property string island: ""      // "left" / "center" / "right" ("" for State)
+  property string island: ""      // "left" / "center" / "right", "bottom" for a sheet ("" for State)
   property string monitor: ""
   property bool panelOpen: false  // element: its own panel is open
   property string panel: ""       // element: the panel it opens (plugin.json "panel")
+
+  property string sheetSize: ""   // sheet: "half" / "full"
 
   // Low battery mode: plugins stop optional work and motion while these are true.
   readonly property bool lowBattery: LowBattery.active
@@ -53,6 +55,8 @@ QtObject {
     readonly property int textLg: Theme.textLg
     readonly property int textXl: Theme.textXl
     readonly property int textDisplay: Theme.textDisplay
+    readonly property int textHuge: Theme.textHuge
+    readonly property int textStage: Theme.textStage
     readonly property int iconSm: Theme.iconSm
     readonly property int iconMd: Theme.iconMd
     readonly property int iconLg: Theme.iconLg
@@ -83,6 +87,12 @@ QtObject {
   function togglePanel(name) { BarState.panel(key(name), "toggle", mon()); }
   function openPanel(name) { BarState.panel(key(name), "open", mon()); }
   function closePanel() { BarState.panel("", "close", mon()); }
+  // The bottom island: a `sheet` part by its plugin.json name. size: "half" / "full" (default: the size it last had).
+  // It takes the place of an open panel. closeSheet closes this plugin's sheet on any monitor; hideSheet(true)
+  // takes it off the screen with its contents kept (for a screenshot), until hideSheet(false).
+  function openSheet(name, size) { BarState.openSheet(pluginId + "/sheet:" + name, size ?? "", mon()); }
+  function closeSheet() { for (const m in BarState.sheets) if (BarState.sheets[m].key.startsWith(pluginId + "/")) BarState.closeSheet(m); }
+  function hideSheet(on) { BarState.sheetHidden = on; }
   // Keeps panel `name` open under its island while no other panel is, with the island in its short form,
   // until hold(name, false) (or the plugin goes off). Not over a fullscreen window. For things that
   // follow playback (lyrics); call it on state changes, never on a timer.

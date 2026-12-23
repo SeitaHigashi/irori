@@ -182,7 +182,11 @@ PanelWindow {
   Connections { target: hover; function onHoveredChanged() { if (hover.hovered) bar.remoteOpen = false; } }
   // The workspace on screen: an open special workspace (scratchpad) counts, not the one behind it.
   readonly property HyprlandWorkspace workspace: Hypr.shown(monitor)
-  readonly property bool fullscreen: workspace?.hasFullscreen ?? false
+  // A full-size bottom island (bar/Sheet.qml) counts as a fullscreen window.
+  readonly property bool sheetFull: BarState.sheetFull(monitor?.name)
+  readonly property bool fullscreen: sheetFull || (workspace?.hasFullscreen ?? false)
+  // The bottom island the open panel can move to ("" = none).
+  readonly property string sheetOf: Plugins.part(popup)?.sheet ?? ""
   // "Quiet in fullscreen": no Peek, toast, OSD or visualizer over a fullscreen window.
   readonly property bool quiet: fullscreen && Config.s.fsSuppress
   // Keyboard-opened panels keep the bar up without hover.
@@ -201,7 +205,7 @@ PanelWindow {
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
   readonly property bool empty: (workspace?.toplevels?.values.length ?? 1) === 0
   // Islands stay up without hover: auto-hide off (except over fullscreen), or an empty desktop.
-  readonly property bool pinned: (!Config.s.autoHide && !fullscreen) || (empty && Config.s.emptyShow)
+  readonly property bool pinned: (!Config.s.autoHide && !fullscreen) || (empty && Config.s.emptyShow && !sheetFull)
   readonly property bool up: shown || pinned
   // A plugin's held panel (api.hold): open under its island while no other panel is, the island in its
   // short form without hover. Never over a fullscreen window; a plugin switched off drops it.
@@ -458,6 +462,8 @@ PanelWindow {
       onPinClicked: bar.cyclePin()
       hoverOpen: !!bar.popup && bar.hoverOn(bar.popup)
       onHoverClicked: bar.toggleHover()
+      canExpand: !!bar.sheetOf
+      onExpandClicked: BarState.openSheet(bar.sheetOf, "", bar.monitor?.name)
       onOverviewClicked: bar.toggle("overview")
       onPanelRequested: name => bar.toggle(name)
       onTrayMenuRequested: item => bar.trayMenu(item)
@@ -500,6 +506,8 @@ PanelWindow {
       onPinClicked: bar.cyclePin()
       hoverOpen: !!bar.popup && bar.hoverOn(bar.popup)
       onHoverClicked: bar.toggleHover()
+      canExpand: !!bar.sheetOf
+      onExpandClicked: BarState.openSheet(bar.sheetOf, "", bar.monitor?.name)
       // Only while on screen (until faded out): a hidden island would rebuild its path every frame.
       wave: Visualizer.active && !bar.quiet && center.opacity > 0 ? Visualizer.vals : []
       waveAmp: Visualizer.amp
@@ -550,6 +558,8 @@ PanelWindow {
       onPinClicked: bar.cyclePin()
       hoverOpen: !!bar.popup && bar.hoverOn(bar.popup)
       onHoverClicked: bar.toggleHover()
+      canExpand: !!bar.sheetOf
+      onExpandClicked: BarState.openSheet(bar.sheetOf, "", bar.monitor?.name)
       onClicked: bar.toggle("control")
       onPanelRequested: name => bar.toggle(name)
       onTrayMenuRequested: item => bar.trayMenu(item)
