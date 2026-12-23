@@ -50,7 +50,11 @@ Scope {
       property bool grab: true
       Connections { target: root; function onKeyChanged() { if (root.key) { outside.start = null; win.grab = true; } } }
       // A top panel or prompt with the keyboard (launcher, Polkit) borrows it: back here when it closes, else nobody would have it.
-      readonly property bool lent: BarState.keyTakers.length > 0
+      // Back a moment later: the other window letting go clears the focus, and may reach Hyprland after our asking.
+      readonly property bool taken: BarState.keyTakers.length > 0
+      property bool lent: taken
+      onTakenChanged: if (taken) { giveBack.stop(); lent = true; } else giveBack.restart()
+      Timer { id: giveBack; interval: 150; onTriggered: win.lent = false }
       onLentChanged: if (lent && sheet.Window.active) { outside.start = null; grab = true; }
       WlrLayershell.keyboardFocus: !root.want ? WlrKeyboardFocus.None : grab && !lent ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
       mask: Region { item: !root.want ? null : win.grab && !win.lent ? outside : sheet }
