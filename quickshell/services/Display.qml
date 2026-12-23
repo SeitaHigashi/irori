@@ -160,7 +160,6 @@ Singleton {
   function apply(m) {
     const i = internal;
     const src = m === "mirror" ? savedSource() : i;
-    const mirrorRule = o => ({ output: o.name, mode: "preferred", position: "auto", scale: 1, mirror: src.name });
     const own = internalRule();   // always, so its size and scale are kept before it goes off or mirrors
     const rules = [];
     // Keep how each shown external looks and sits before it is turned off or mirrored, so Extend
@@ -168,18 +167,20 @@ Singleton {
     for (const e of externals)
       if (!e.disabled && !mirrorName(e)) remember(e, Object.assign({ res: res(e), scale: e.scale }, saved(e)?.side ? {} : { side: sideOf(e) }));
     // The built-in comes on first (and goes off last), so there is always a screen.
-    if (m !== "external" && src === i) rules.push(own);
-    // A display can't copy one that is itself a mirror: an external source stops mirroring first.
-    if (src !== i) { rules.push(extRule(src, saved(src)?.side ?? "right"), mirrorRule(i)); internalMirrors = true; }
+    if (m !== "external") rules.push(own);
     for (const e of externals) {
-      if (e === src) continue;
       const side = saved(e)?.side ?? (e.disabled ? "right" : sideOf(e));
       if (m === "internal") rules.push({ output: e.name, disabled: true });
-      else if (m === "mirror") rules.push(mirrorRule(e));
       else rules.push(extRule(e, side));
     }
     if (m === "external") rules.push({ output: i.name, disabled: true });
-    run(rules);
+    if (m !== "mirror") { run(rules); return; }
+    internalMirrors = src !== i;
+    const mirrors = monitors.filter(o => o !== src).map(o => ({ output: o.name, mode: "preferred", position: "auto", scale: 1, mirror: src.name }));
+    // Hyprland 0.57 only mirrors well between displays that are already on and unmirrored: the source
+    // can't be a mirror, and one mirrored straight from off never gets its wl_output (no islands) back.
+    if (monitors.some(o => o.disabled || mirrorName(o))) run(rules, mirrors);
+    else run(mirrors);
   }
   // A rule is `hl.monitor{...}` through `hyprctl eval`. hl.monitor merges into the output's earlier
   // rule, so every field is spelled out (mirror "" ends a mirror, disabled = false re-enables).
@@ -188,7 +189,11 @@ Singleton {
     return r.disabled ? `hl.monitor({ output = ${q(r.output)}, disabled = true })`
       : `hl.monitor({ output = ${q(r.output)}, disabled = false, mode = ${q(r.mode)}, position = ${q(r.position)}, scale = ${q(r.scale)}, mirror = ${q(r.mirror ?? "")} })`;
   }
-  function run(rules) {
+  property var nextRules: []   // applied once `rules` have taken effect
+  function run(rules, next) {
+    step.stop();
+    nextRules = next ?? [];
+    settle.stop();
     applying = true;
     lastApply = Date.now();
     writer.command = ["hyprctl", "eval", rules.map(luaRule).join("\n")];
@@ -198,8 +203,9 @@ Singleton {
     id: writer
     stdout: StdioCollector { onStreamFinished: if (/error|unknown|invalid/i.test(text)) console.warn("Display: hyprctl: " + text.trim()) }
     // A runtime monitor rule takes effect on the next frame: damage the screen so it comes now.
-    onExited: { Controls.damage(); settle.restart(); }
+    onExited: { Controls.damage(); (root.nextRules.length ? step : settle).restart(); }
   }
+  Timer { id: step; interval: 500; onTriggered: root.run(root.nextRules) }
   // Let the outputs settle (their events arrive), then read the result.
   Timer { id: settle; interval: 600; onTriggered: { root.applying = false; root.refresh(); } }
 
