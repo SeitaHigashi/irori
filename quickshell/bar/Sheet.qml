@@ -36,7 +36,6 @@ Scope {
     PanelWindow {
       id: win
       screen: root.screen
-      visible: !BarState.sheetHidden
       // The whole screen from the start and only the island moves: Hyprland draws the first frames of a
       // resized window squeezed (see Bar.qml). Clicks outside the island go through.
       anchors { top: true; bottom: true; left: true; right: true }
@@ -45,15 +44,35 @@ Scope {
       WlrLayershell.namespace: "qs-bar"   // same blur rule as the islands
       // Below the islands (Overlay), so they still come down over it; above a fullscreen window, which hides Top.
       WlrLayershell.layer: root.workspace?.hasFullscreen ? WlrLayer.Overlay : WlrLayer.Top
-      // OnDemand: gets the keys as it opens, then whichever of it and the apps was clicked last.
-      WlrLayershell.keyboardFocus: root.want ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-      mask: Region { item: root.want ? sheet : null }
+      // Exclusive as it opens: with OnDemand Hyprland gives the keys back to the app under the pointer. Once the
+      // pointer moves outside the island: OnDemand, clicks out there go through, and a click on the island takes
+      // the keys back.
+      property bool grab: true
+      Connections { target: root; function onKeyChanged() { if (root.key) { outside.start = null; win.grab = true; } } }
+      WlrLayershell.keyboardFocus: !root.want ? WlrKeyboardFocus.None : grab ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+      mask: Region { item: !root.want ? null : win.grab ? outside : sheet }
 
       readonly property real screenW: screen?.width ?? 0
       readonly property real screenH: screen?.height ?? 0
 
+      // allow-raw: sees the pointer leave the island, only while the island has the keys to itself
+      MouseArea {
+        id: outside
+        property var start: null
+        anchors.fill: parent
+        enabled: win.grab
+        hoverEnabled: true
+        onPressed: win.grab = false
+        onPositionChanged: m => {
+          start = start ?? Qt.point(m.x, m.y);   // the first event only says where the pointer rests
+          const out = m.y < win.screenH - sheet.targetH || Math.abs(m.x - win.screenW / 2) > sheet.targetW / 2;
+          if (out && Math.hypot(m.x - start.x, m.y - start.y) > 8) win.grab = false;
+        }
+      }
+
       Item {
         id: sheet
+        opacity: BarState.sheetHidden ? 0 : 1   // not unmapped: Hyprland's fade-out would still be in the screenshot
         property bool up: false
         Component.onCompleted: up = true
         property string size: "half"
