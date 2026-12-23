@@ -6,7 +6,7 @@ import Quickshell.Hyprland
 import qs
 
 // External monitors: Extend / Mirror / External only / Built-in only, and where an extended one sits
-// (left / right / above / below the built-in). Applied as runtime monitor rules (`hl.monitor`
+// (left / right / above / below the built-in) or which display a mirror copies. Applied as runtime monitor rules (`hl.monitor`
 // through `hyprctl eval`, Hyprland 0.57's Lua config) and remembered
 // per external monitor in Config.s.displays, so the next plug-in (or a `hyprctl reload`) gets the
 // same layout. Nothing runs while idle: Hyprland's monitor events and
@@ -30,20 +30,23 @@ Singleton {
     if (!hasExternal || !internal) return "single";
     if (internal.disabled) return "external";
     if (externals.every(m => m.disabled)) return "internal";
-    if (externals.some(m => m.mirrorOf && m.mirrorOf !== "none")) return "mirror";
+    if (monitors.some(m => mirrorName(m))) return "mirror";
     return "extend";
   }
   // Where an (enabled) external sits next to the built-in, from the layout Hyprland reports.
   function sideOf(m) {
     const i = internal;
-    if (!i || !m || m.disabled || i.disabled || mirrorName(m)) return saved(m)?.side ?? "right";
+    if (!i || !m || m.disabled || i.disabled || mirrorName(m) || mirrorName(i)) return saved(m)?.side ?? "right";
     const w = v => v.width / (v.scale || 1), h = v => v.height / (v.scale || 1);
     if (m.x >= i.x + w(i) - 1) return "right";
     if (m.x + w(m) <= i.x + 1) return "left";
     if (m.y + h(m) <= i.y + 1) return "up";
     return "down";
   }
+  // Mirror: the display the others copy now.
+  readonly property var source: monitors.find(o => monitors.some(m => mirrorName(m) === o.name)) ?? internal
   readonly property string label: mode === "single" ? "1 display"
+    : mode === "mirror" && source !== internal ? "Mirror · " + source.name
     : mode === "extend" ? "Extend · " + sideNames[sideOf(externals.find(m => !m.disabled))]
     : modeNames[mode]
 
@@ -54,6 +57,8 @@ Singleton {
   // the previous value, which put the last switch's scale back on every switch.
   property var mem: ({})
   function saved(m) { return m ? mem[key(m)] ?? Config.s.displays[key(m)] ?? null : null; }
+  // The remembered mirror source; the built-in when none was picked or it is not connected.
+  function savedSource() { const k = saved(externals[0])?.source; return externals.find(m => key(m) === k) ?? internal; }
   function remember(m, entry) {
     const e = Object.assign({}, saved(m) ?? {}, entry);
     mem = Object.assign({}, mem, { [key(m)]: e });
@@ -95,11 +100,18 @@ Singleton {
     if (applying) return;
     if (Date.now() - lastApply < 3000) { recheck.restart(); return; }   // an unplug may hide in the burst
     const i = internal;
+    if (i && mirrorName(i)) internalMirrors = true;
     if (i && i.disabled && !externals.some(m => !m.disabled)) { run([internalRule()]); return; }
-    if (!hasExternal) { reloaded = false; return; }
+    if (!hasExternal) {
+      // The external it copied is gone: its own size and scale again.
+      if (i && internalMirrors) run([internalRule()]);
+      reloaded = false;
+      return;
+    }
     const want = saved(externals[0])?.mode ?? "extend";
     const sidesOff = want === "extend" && externals.some(m => (saved(m)?.side ?? "right") !== sideOf(m));
-    if ((want !== mode || sidesOff) && (reloaded || externals.some(m => saved(m)))) apply(want);
+    const sourceOff = want === "mirror" && savedSource() !== source;
+    if ((want !== mode || sidesOff || sourceOff) && (reloaded || externals.some(m => saved(m)))) apply(want);
     reloaded = false;
   }
 
@@ -108,16 +120,18 @@ Singleton {
   function res(m) { return m && m.width > 0 ? `${m.width}x${m.height}@${m.refreshRate.toFixed(3)}` : "preferred"; }
   // The built-in's resolution and scale, kept while it is on so it comes back the same after External only.
   property var internalMem: null
+  property bool internalMirrors: false   // it shows an external's picture: its size and scale now are not its own
   // A rule is { output, mode, position, scale, mirror } or { output, disabled: true }.
   function internalRule() {
     const i = internal;
     let k = internalMem ?? Config.s.displayInternal;
-    // On: use what it has now (and keep it); off (after External only): what was kept.
-    if (!i.disabled) {
+    // On: use what it has now (and keep it); off (after External only) or mirroring: what was kept.
+    if (!i.disabled && !mirrorName(i) && !internalMirrors) {
       k = { res: res(i), scale: i.scale };
       internalMem = k;
       if (JSON.stringify(Config.s.displayInternal) !== JSON.stringify(k)) Config.set("displayInternal", k);
     }
+    internalMirrors = false;
     return { output: i.name, mode: k.res ?? "preferred", position: "0x0", scale: k.scale ?? "auto" };
   }
   function extRule(m, side) {
@@ -137,19 +151,31 @@ Singleton {
     for (const e of externals) if (e !== m) remember(e, { mode: "extend" });
     apply("extend");
   }
+  // Mirror `src` (one of `monitors`) on every other display.
+  function setSource(src) {
+    if (!hasExternal || !src) return;
+    for (const e of externals) remember(e, { mode: "mirror", source: src === internal ? "" : key(src) });
+    apply("mirror");
+  }
   function apply(m) {
     const i = internal;
+    const src = m === "mirror" ? savedSource() : i;
+    const mirrorRule = o => ({ output: o.name, mode: "preferred", position: "auto", scale: 1, mirror: src.name });
+    const own = internalRule();   // always, so its size and scale are kept before it goes off or mirrors
     const rules = [];
     // Keep how each shown external looks and sits before it is turned off or mirrored, so Extend
     // brings it back the same (not Hyprland's auto scale, not "below" from the mirror's 0,0).
     for (const e of externals)
       if (!e.disabled && !mirrorName(e)) remember(e, Object.assign({ res: res(e), scale: e.scale }, saved(e)?.side ? {} : { side: sideOf(e) }));
     // The built-in comes on first (and goes off last), so there is always a screen.
-    if (m !== "external") rules.push(internalRule());
+    if (m !== "external" && src === i) rules.push(own);
+    // A display can't copy one that is itself a mirror: an external source stops mirroring first.
+    if (src !== i) { rules.push(extRule(src, saved(src)?.side ?? "right"), mirrorRule(i)); internalMirrors = true; }
     for (const e of externals) {
+      if (e === src) continue;
       const side = saved(e)?.side ?? (e.disabled ? "right" : sideOf(e));
       if (m === "internal") rules.push({ output: e.name, disabled: true });
-      else if (m === "mirror") rules.push({ output: e.name, mode: "preferred", position: "auto", scale: 1, mirror: i.name });
+      else if (m === "mirror") rules.push(mirrorRule(e));
       else rules.push(extRule(e, side));
     }
     if (m === "external") rules.push({ output: i.name, disabled: true });
@@ -199,6 +225,7 @@ Singleton {
     function cycle(): void { root.cycle(); }
     function set(mode: string): void { root.set(mode); }
     function side(side: string): void { const e = root.externals.find(m => !m.disabled) ?? root.externals[0]; if (e && root.sideNames[side]) root.setSide(e, side); }
-    function status(): string { return root.mode === "extend" ? "extend " + root.sideOf(root.externals.find(m => !m.disabled)) : root.mode; }
+    function source(name: string): void { root.setSource(root.monitors.find(m => m.name === name)); }
+    function status(): string { return root.mode === "extend" ? "extend " + root.sideOf(root.externals.find(m => !m.disabled)) : root.mode === "mirror" ? "mirror " + root.source.name : root.mode; }
   }
 }

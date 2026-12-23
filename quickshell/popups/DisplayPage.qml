@@ -5,7 +5,7 @@ import qs.bar
 import qs.services
 
 // Control Center page behind the Display tile's ›: the mode for the external monitors, where each
-// extended one sits next to the built-in, and the connected displays. Changes go through Display.
+// extended one sits next to the built-in or which display a mirror copies, and the connected displays. Changes go through Display.
 Column {
   id: root
   property bool active: false
@@ -110,6 +110,15 @@ Column {
         }
       }
     }
+  }
+
+  // Mirror: the display whose picture the others show.
+  SectionLabel { visible: Display.mode === "mirror"; text: "MIRROR FROM" }
+  Segmented {
+    visible: Display.mode === "mirror"
+    options: Display.monitors.map(m => m.name)
+    value: Display.source?.name ?? ""
+    onPicked: name => { if (name !== value) Display.setSource(Display.monitors.find(m => m.name === name)); }
   }
 
   SectionLabel { text: "DISPLAYS" }
