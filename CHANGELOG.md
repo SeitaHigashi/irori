@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.17.0](https://github.com/SeitaHigashi/irori/compare/v0.16.2...v0.17.0) (2026-12-23)
+
+
+### Features
+
+* **capture:** take a region screenshot straight from a keybind ([454c2fe](https://github.com/SeitaHigashi/irori/commit/454c2fe901a341701fb9b8a6d1c0e0b6f5cba841))
+* **display:** pick which display Mirror copies ([f8540b6](https://github.com/SeitaHigashi/irori/commit/f8540b6e1fa57162de82e6a36125b25af934d491))
+* **launcher:** show each app's own icon, with a setting for letters ([8b4bc46](https://github.com/SeitaHigashi/irori/commit/8b4bc46bad70095991f2965c9c4d5a7bd13f53cd))
+
+
+### Bug Fixes
+
+* **bar:** follow a monitor that Quickshell tracks again after a mirror ([c20051e](https://github.com/SeitaHigashi/irori/commit/c20051e26839cba2043a1390cb79c0407a8a066f))
+* **display:** turn displays on before mirroring them ([ff9363d](https://github.com/SeitaHigashi/irori/commit/ff9363da3f92853b33ff281f40a2dece4c13a8ce))
+
+
+### Performance
+
+* **launcher:** look up app icon files off the UI thread ([85df51c](https://github.com/SeitaHigashi/irori/commit/85df51c250e4e45fe4605967688ef498730deaee))
+
 ## [0.16.2](https://github.com/SeitaHigashi/irori/compare/v0.16.1...v0.16.2) (2026-12-22)
 
 
