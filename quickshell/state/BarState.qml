@@ -42,6 +42,9 @@ Singleton {
   // Bottom island (bar/Sheet.qml): monitor -> { key, size } of the plugin sheet open there.
   property var sheets: ({})
   property bool sheetHidden: false   // off the screen for a moment, contents kept (api.hideSheet)
+  // Who has the keyboard to itself now (a bar with the launcher open, a prompt); the bottom island gives way.
+  property var keyTakers: []
+  function takeKeys(who, on) { keyTakers = keyTakers.filter(w => w !== who).concat(on ? [who] : []); }
   function sheetFull(monitor) { return sheets[monitor ?? ""]?.size === "full"; }
   function openSheet(key, size, monitor) {
     const p = Plugins.part(key), m = monitor || focused();

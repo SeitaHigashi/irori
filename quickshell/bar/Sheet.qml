@@ -49,8 +49,11 @@ Scope {
       // the keys back.
       property bool grab: true
       Connections { target: root; function onKeyChanged() { if (root.key) { outside.start = null; win.grab = true; } } }
-      WlrLayershell.keyboardFocus: !root.want ? WlrKeyboardFocus.None : grab ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
-      mask: Region { item: !root.want ? null : win.grab ? outside : sheet }
+      // A top panel or prompt with the keyboard (launcher, Polkit) borrows it: back here when it closes, else nobody would have it.
+      readonly property bool lent: BarState.keyTakers.length > 0
+      onLentChanged: if (lent && sheet.Window.active) { outside.start = null; grab = true; }
+      WlrLayershell.keyboardFocus: !root.want ? WlrKeyboardFocus.None : grab && !lent ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+      mask: Region { item: !root.want ? null : win.grab && !win.lent ? outside : sheet }
 
       readonly property real screenW: screen?.width ?? 0
       readonly property real screenH: screen?.height ?? 0
@@ -60,9 +63,9 @@ Scope {
         id: outside
         property var start: null
         anchors.fill: parent
-        enabled: win.grab
+        enabled: win.grab && !win.lent
         hoverEnabled: true
-        onPressed: win.grab = false
+        onReleased: win.grab = false   // not on press: Hyprland moves the focus only with no button held
         onPositionChanged: m => {
           start = start ?? Qt.point(m.x, m.y);   // the first event only says where the pointer rests
           const out = m.y < win.screenH - sheet.targetH || Math.abs(m.x - win.screenW / 2) > sheet.targetW / 2;

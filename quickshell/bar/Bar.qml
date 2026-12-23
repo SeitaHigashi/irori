@@ -72,6 +72,9 @@ PanelWindow {
   readonly property bool wantsKeys: keyPopups.includes(popup) || pin === 1 || hinting || leading
   WlrLayershell.keyboardFocus: !wantsKeys ? WlrKeyboardFocus.None
     : pin === 2 && !hinting && !leading ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
+  readonly property bool grabsKeys: WlrLayershell.keyboardFocus === WlrKeyboardFocus.Exclusive
+  onGrabsKeysChanged: BarState.takeKeys(bar, grabsKeys)
+  Component.onDestruction: BarState.takeKeys(bar, false)
 
   property bool shown: false
   // Keyboard hint mode (bar/Hints.qml): labels on every clickable item; keeps all three islands up.
