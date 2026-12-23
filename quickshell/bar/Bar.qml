@@ -17,7 +17,9 @@ PanelWindow {
   property real triggerX: 0
   property bool sideL: false   // left / right edge strips (Edge islands: Vertical)
   property bool sideR: false
-  readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
+  // Not Hyprland.monitorFor(): it isn't re-evaluated, and a monitor that ends a mirror can be dropped
+  // and tracked again after its screen (and this bar) appeared, which left the bar without islands.
+  readonly property HyprlandMonitor monitor: Hyprland.monitors.values.find(m => m.name === screen?.name) ?? null
 
   anchors { top: true; left: true; right: true }
   // Everything outside `mask` is click-through. While the islands are revealed the window is the whole
@@ -408,7 +410,7 @@ PanelWindow {
   onActiveWsChanged: {
     prevWs = lastWs;
     lastWs = activeWs;
-    if (prevWs > 0) BarState.peek("left", monitor.name);
+    if (prevWs > 0 && monitor) BarState.peek("left", monitor.name);
   }
 
   // Stay Awake (Controls.inhibit): idle-inhibit on this surface; hypridle etc. honour it.
