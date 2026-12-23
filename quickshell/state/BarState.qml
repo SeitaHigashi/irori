@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import qs
+import qs.services
 
 // Event bus for Peek, panels and modes opened from IPC, keybinds or plugins. Each Bar keeps its own
 // state and listens here; requests without a monitor go to the focused one.
@@ -12,7 +13,7 @@ import qs
 //   panels  toggle / open / close    panel <name> (any panel; panel pin <name> 0|1|2|cycle), launcher / clipboard / capture / settings /
 //                                    overview (toggle; the shortcuts in hyprland.conf), plugins toggle <id>/<name>
 //   modes   toggle / on / off        hints, lowbattery (+ status)
-//   other   settings open / page <name> (Settings page), leader tap, display cycle / set / side / status, plugins rescan
+//   other   capture screenshot <region|window|screen>, settings open / page <name> (Settings page), leader tap, display cycle / set / side / status, plugins rescan
 Singleton {
   id: root
   signal peekRequested(string monitor, string block)
@@ -63,7 +64,17 @@ Singleton {
   // Shortcuts kept for keybinds (Super, Super+V, Print in hyprland.conf and the dotfiles).
   IpcHandler { target: "launcher"; function toggle(): void { root.request("launcher"); } }
   IpcHandler { target: "clipboard"; function toggle(): void { root.request("clipboard"); } }
-  IpcHandler { target: "capture"; function toggle(): void { root.request("capture"); } }
+  IpcHandler {
+    target: "capture"
+    function toggle(): void { root.request("capture"); }
+    // Shoots at once, without the panel (Super+Shift+S = region).
+    function screenshot(area: string): string {
+      const a = { region: "Region", window: "Window", screen: "Screen" }[area.toLowerCase()];
+      if (!a) return "unknown area: " + area + " (region, window or screen)";
+      Capture.screenshot(a, 0);
+      return "";
+    }
+  }
   IpcHandler {
     target: "settings"
     function toggle(): void { root.request("settings"); }

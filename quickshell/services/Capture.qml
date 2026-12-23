@@ -38,15 +38,18 @@ Singleton {
     if [ -n "$g" ]; then set -- -g "$g"; res=\${g#* }; else set -- -o "$out"; fi
   `
 
-  // The panel closes first (sleep) so it isn't in the shot.
-  function screenshot(area) {
+  // delay (s): lets the capture panel close first so it isn't in the shot.
+  function screenshot(area, delay = 0.3) {
+    if (shot.running) return;   // a region is still being picked
     // $1 = the folder; read before geomSh reuses the positional args.
-    Quickshell.execDetached(["sh", "-c", "sleep 0.3; dir=$1; AREA=" + area + "\n" + geomSh + `
+    shot.command = ["sh", "-c", "sleep " + delay + "; dir=$1; AREA=" + area + "\n" + geomSh + `
       mkdir -p "$dir"
       f="$dir/$(date +%F_%H-%M-%S).png"
       grim "$@" "$f" && wl-copy -t image/png < "$f" && notify-send -a Screenshot "Screenshot saved" "$f"
-    `, "sh", Config.expand(Config.s.shotDir)]);
+    `, "sh", Config.expand(Config.s.shotDir)];
+    shot.running = true;
   }
+  Process { id: shot }
 
   function record(area) {
     if (recording) return;
