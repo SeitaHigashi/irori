@@ -72,6 +72,8 @@ hl.bind(key("XF86AudioMicMute"), qs("audio mic toggle"))
 hl.bind(key("SUPER", "V"), qs("clipboard toggle"), { description = "irori: Clipboard history" })
 hl.bind(key(mod, "V"), qs("clipboard toggle"))
 hl.bind("Print", qs("capture toggle"))
+hl.bind(key("SUPER", "SHIFT", "S"), qs("capture screenshot region"), { description = "irori: Region screenshot" })
+hl.bind(key(mod, "SHIFT", "S"), qs("capture screenshot region"))
 -- Display key: Extend / Mirror / External only / Built-in only (ALT+P over VNC).
 hl.bind("XF86Display", qs("display cycle"))
 hl.bind(key(mod, "P"), qs("display cycle"))
