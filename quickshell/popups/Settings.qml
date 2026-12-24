@@ -69,7 +69,11 @@ Item {
     const d = (String(r.step).split(".")[1] ?? "").length;
     put(r, Number(Math.max(r.min, Math.min(r.max, Number(val(r)) + dir * r.step)).toFixed(d)));
   }
-  function segWidth(r) { return (r.opts?.length ?? 0) * ((r.opts ?? []).some(o => String(o[0]).length > 6) ? 88 : 64); }
+  // Segments are equal, so the longest label sets them (7px a character plus padding).
+  function segWidth(r) {
+    const n = Math.max(0, ...(r.opts ?? []).map(o => String(o[0]).length));
+    return (r.opts?.length ?? 0) * (n > 6 ? Math.max(88, n * 7 + 16) : 64);
+  }
   // Room a plugin row's control takes, so its label and hint stop short of it.
   function controlWidth(r) { return r.t === "seg" ? segWidth(r) : ({ sw: 44, num: 130, str: 240, secret: 300 })[r.t] ?? 0; }
   Timer { id: flashTimer; interval: 1200; onTriggered: root.flash = "" }
