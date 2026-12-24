@@ -21,6 +21,7 @@ Singleton {
   signal panelRequested(string monitor, string name, string mode)   // mode: "toggle" / "open" / "close" ("" closes any) / "panel" (open, never the bottom island)
   signal hintsRequested(string monitor, string mode)                // keyboard hint mode: "toggle" / "on" / "off"
   signal settingsPageRequested(string monitor, string page)         // Settings opened on a page
+  signal pluginSettingsRequested(string monitor, string plugin)     // Settings opened on a plugin's page
   signal pinRequested(string monitor, string name, string level)    // panel pin: "0" / "1" / "2" / "cycle"
   signal leaderRequested(string monitor)                            // Super leader tap
 
@@ -85,6 +86,7 @@ Singleton {
   // any open panel for "".
   function panel(name, mode, monitor) { panelRequested(monitor || focused(), name, mode); }
   function request(name) { panel(name, "toggle"); }
+  function openPluginSettings(id, monitor) { pluginSettingsRequested(monitor || focused(), id); }
 
   IpcHandler {
     target: "panel"

@@ -193,6 +193,15 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   opens it; with "Always open here" on (the button in the bottom island), the panel opens there every time, not on hover. It stays until × or Esc; at full size, also until the workspace changes. Needs irori 0.18 or later
   (older versions reject the plugin).
 - `state` (optional) is one object shared by all of the plugin's parts on every monitor.
+- `settings` (optional) lists rows irori draws on the plugin's page in Settings > Plugins (opened by clicking the
+  plugin's row there, `api.openSettings()`, or a launcher result). Each row has `type`, `label` and an optional `hint`;
+  `switch`, `choice`, `number` and `text` also need `key` and `default`, and are saved in `pluginSettings.<id>`.
+  `choice`: `options` (`"a"` or `["label", value]`) or `optionsFrom` (a property of the State; hidden with fewer than
+  two entries). `number`: `min`, `max`, `step`, `unit` (`"$"` goes before the value). `secret` (one per plugin) is
+  stored with `secret-tool` as `service irori-<id>`, never shown again; the State's `secretChanged()` is called after
+  a save or Forget. `head` is a small heading.
+- `settingsPage` (optional) is a QML file shown under those rows, for what rows can't do. It gets `required property
+  var api` and exists only while the page is open. Both need irori 0.20 or later.
 
 Every part declares `required property var api`:
 
@@ -203,6 +212,7 @@ Every part declares `required property var api`:
 | `theme` | `accent`, `fg`, `fgDim`, `subtle`, `outline`, `font`, `mono`, `radius`, `animMs`, `islandHeight`, `dark`, `card`, `onAccent`, `danger`, `ink(a)`, `onInk(a)`; sizes in px: `textXs` `textSm` `textMd` `textLg` `textXl` `textDisplay` `textHuge` `textStage` (10–56), `iconSm` `iconMd` `iconLg` `iconXl` `iconHero` (12–48) |
 | `settings`, `set(key, value)` | The plugin's own settings (`pluginSettings.<id>` in settings.json). |
 | `state` | The plugin's `state` object, if any. |
+| `openSettings()` | Opens irori Settings on the plugin's page. |
 | `togglePanel(name)`, `openPanel(name, where)`, `closePanel()` | The plugin's panels (name defaults to the element's `panel`). A panel set to "Always open here" opens its bottom island; `where: "panel"` opens the panel even then, for one that opens by itself. |
 | `openSheet(name, size)`, `closeSheet()`, `sheetSize` | The plugin's bottom island: `size` is `"half"` or `"full"` (default: the last one used); `sheetSize` is the current one, on the sheet part. |
 | `hideSheet(on)` | Takes the bottom island off the screen with its contents kept, e.g. for a screenshot, until `hideSheet(false)`. |

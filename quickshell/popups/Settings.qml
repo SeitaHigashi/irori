@@ -31,16 +31,51 @@ Item {
       out.push({ sec: sec, label: sec, hint: "", page: true });
       for (const r of sections[sec]) if (r.t !== "head" && r.t !== "text") out.push({ sec: sec, label: r.label, hint: r.hint ?? "", page: false });
     }
+    for (const p of Plugins.found) if (Plugins.hasSettings(p.id)) {
+      out.push({ sec: "Plugins", label: p.name, hint: "", page: true, plugin: p.id });
+      for (const r of p.settings) if (r.type !== "head") out.push({ sec: "Plugins › " + p.name, label: r.label, hint: r.hint, page: false, plugin: p.id });
+    }
     return out;
   }
   // Show page `sec` (a name in `sections`; others are ignored); a row `label` on it blinks for a moment.
   property string flash: ""
-  function jump(name, label) {
+  function jump(name, label, plugin) {
+    if (plugin) name = "Plugins";   // search rows call their section "Plugins › <name>"
     if (!(name in sections)) return;
     sec = name;
+    pluginId = plugin ?? "";
     flash = label ?? "";
     if (flash) flashTimer.restart();
   }
+  // Settings > Plugins: the plugin whose page is shown ("" = the list).
+  property string pluginId: ""
+  readonly property var plugin: sec === "Plugins" && Plugins.hasSettings(pluginId) ? Plugins.plugin(pluginId) : null
+  readonly property var pluginRows: plugin ? plugin.settings.map(r => pluginRow(plugin.id, r)).filter(r => r) : []
+  function pluginRow(p, r) {
+    const out = { p, k: r.key, label: r.label, hint: r.hint, def: r.def };
+    if (r.type === "head") return { t: "head", label: r.label };
+    if (r.type === "switch") return Object.assign(out, { t: "sw" });
+    if (r.type === "text") return Object.assign(out, { t: "str", placeholder: r.placeholder });
+    if (r.type === "secret") return Object.assign(out, { t: "secret" });
+    if (r.type === "number") return Object.assign(out, { t: "num", min: r.min, max: r.max, step: r.step, unit: r.unit });
+    const opts = r.from ? Plugins.options(Plugins.stateOf(p)?.[r.from]) : r.opts;
+    return opts.length < 2 ? null : Object.assign(out, { t: "seg", opts });
+  }
+  function numText(r) {
+    const d = (String(r.step).split(".")[1] ?? "").length, v = Number(val(r)).toFixed(d);
+    return r.unit === "$" ? "$" + v : r.unit ? v + " " + r.unit : v;
+  }
+  function stepNum(r, dir) {
+    const d = (String(r.step).split(".")[1] ?? "").length;
+    put(r, Number(Math.max(r.min, Math.min(r.max, Number(val(r)) + dir * r.step)).toFixed(d)));
+  }
+  // Segments are equal, so the longest label sets them (7px a character plus padding).
+  function segWidth(r) {
+    const n = Math.max(0, ...(r.opts ?? []).map(o => String(o[0]).length));
+    return (r.opts?.length ?? 0) * (n > 6 ? Math.max(88, n * 7 + 16) : 64);
+  }
+  // Room a plugin row's control takes, so its label and hint stop short of it.
+  function controlWidth(r) { return r.t === "seg" ? segWidth(r) : ({ sw: 44, num: 130, str: 240, secret: 300 })[r.t] ?? 0; }
   Timer { id: flashTimer; interval: 1200; onTriggered: root.flash = "" }
   onOpenChanged: if (open) keys.forceActiveFocus()
   Item { id: keys; focus: true; Keys.onEscapePressed: root.closeRequested() }
@@ -49,6 +84,7 @@ Item {
   Process { running: true; command: ["qs", "--version"]; stdout: StdioCollector { id: qsv } }
   FileView { id: host; path: "/proc/sys/kernel/hostname" }
 
+  // Plugin pages (plugin.json `settings`) use the same rows with `p` = the plugin id, plus num, str and secret.
   // Rows: sw = switch on Config key k, seg = segmented [label, value] pairs,
   // dir = editable folder path (Enter or leaving the field saves, Esc reverts),
   // text / link = right-aligned value or button, head = small caps group label.
@@ -60,8 +96,8 @@ Item {
   // Low battery measures live in Config.s.lbMeasures (LowBattery.measure); `m` names one instead of `k`.
   function msw(m, label, hint) { return { t: "sw", m, label, hint: hint ?? "" }; }
   function mseg(m, label, opts, hint) { return { t: "seg", m, label, opts, hint: hint ?? "" }; }
-  function val(r) { return r.m ? LowBattery.measure(r.m) : Config.s[r.k]; }
-  function put(r, v) { if (r.m) LowBattery.setMeasure(r.m, v); else Config.set(r.k, v); }
+  function val(r) { return r.p ? Config.s.pluginSettings[r.p]?.[r.k] ?? r.def : r.m ? LowBattery.measure(r.m) : Config.s[r.k]; }
+  function put(r, v) { if (r.p) Plugins.setSetting(r.p, r.k, v); else if (r.m) LowBattery.setMeasure(r.m, v); else Config.set(r.k, v); }
   readonly property var sections: ({
     "General": [
       sw("autoHide", "Auto-hide", "Show islands only on hover or events"),
@@ -164,7 +200,7 @@ Item {
             color: parent.on ? Theme.onAccent : Theme.fg
           }
           // allow-raw: section list row
-          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.sec = parent.modelData }
+          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pluginId = ""; root.sec = parent.modelData; } }
         }
       }
     }
@@ -180,7 +216,15 @@ Item {
     Item {
       width: parent.width
       height: 40
-      Label { anchors.verticalCenter: parent.verticalCenter; text: root.sec; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
+      IconButton {
+        visible: !!root.plugin
+        anchors.verticalCenter: parent.verticalCenter
+        size: 30
+        color: Theme.ink(0.05)
+        code: 0xF0141   // back
+        onClicked: root.pluginId = ""
+      }
+      Label { x: root.plugin ? 40 : 0; anchors.verticalCenter: parent.verticalCenter; text: root.plugin?.name ?? root.sec; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
       IconButton {
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
         size: 30
@@ -196,7 +240,7 @@ Item {
       spacing: 0
       maxHeight: root.height - 22 - 40 - 20
       Repeater {
-        model: root.sections[root.sec]
+        model: root.plugin ? root.pluginRows : root.sections[root.sec]
         Item {
           id: row
           required property var modelData
@@ -223,58 +267,103 @@ Item {
           Column {
             visible: !row.isHead
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - (row.r.t === "dir" ? 300 : 240)
+            width: parent.width - (row.r.p ? root.controlWidth(row.r) + 16 : row.r.t === "dir" ? 300 : 240)
             spacing: 2
             Label { text: row.r.label; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
             Label { visible: !!row.r.hint; width: parent.width; elide: Text.ElideRight; text: row.r.hint ?? ""; font.pixelSize: Theme.textSm; color: Theme.fgDim }
           }
           Divider { visible: !row.isHead; anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
 
-          Switch {
-            visible: row.r.t === "sw"
-            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-            on: !!root.val(row.r)
-            onToggled: root.put(row.r, !on)
-          }
-          Segmented {
-            visible: row.r.t === "seg"
-            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-            // Long labels ("Per island") get wider segments so the text keeps its padding.
-            width: (row.r.opts?.length ?? 0) * ((row.r.opts ?? []).some(o => String(o[0]).length > 6) ? 88 : 64)
-            options: (row.r.opts ?? []).map(o => o[0])
-            value: (row.r.opts ?? []).find(o => o[1] === root.val(row.r))?.[0] ?? ""
-            onPicked: name => root.put(row.r, row.r.opts.find(o => o[0] === name)[1])
-          }
-          Label {
-            visible: row.r.t === "text"
-            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-            text: row.r.k ? Config.s[row.r.k] : row.r.value ?? ""
-            font.family: Theme.mono
-            font.pixelSize: Theme.textMd
-            color: Theme.ink(0.7)
-          }
-          Field {
-            visible: row.r.t === "dir"
-            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-            width: 280
-            height: 32
-            inset: 10
-            text: row.r.t === "dir" ? Config.s[row.r.k] : ""
-            function save() {
-              const v = text.trim().replace(/(.)\/+$/, "$1");
-              if (v && v !== Config.s[row.r.k]) Config.set(row.r.k, v);
-              text = Qt.binding(() => Config.s[row.r.k]);
+          Item {
+            id: controls
+            anchors.fill: parent
+            Switch {
+              visible: row.r.t === "sw"
+              anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+              on: !!root.val(row.r)
+              onToggled: root.put(row.r, !on)
             }
-            onEditingFinished: save()
-            onEscapePressed: { text = Qt.binding(() => Config.s[row.r.k]); keys.forceActiveFocus(); }
-          }
-          PillButton {
-            visible: row.r.t === "link"
-            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-            text: row.r.value ?? ""
-            onClicked: root.panelRequested(row.r.panel)
+            Segmented {
+              visible: row.r.t === "seg"
+              anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+              // Long labels ("Per island") get wider segments so the text keeps its padding.
+              width: root.segWidth(row.r)
+              options: (row.r.opts ?? []).map(o => o[0])
+              value: (row.r.opts ?? []).find(o => o[1] === root.val(row.r))?.[0] ?? ""
+              onPicked: name => root.put(row.r, row.r.opts.find(o => o[0] === name)[1])
+            }
+            Label {
+              visible: row.r.t === "text"
+              anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+              text: row.r.t !== "text" ? "" : row.r.k ? Config.s[row.r.k] : row.r.value ?? ""
+              font.family: Theme.mono
+              font.pixelSize: Theme.textMd
+              color: Theme.ink(0.7)
+            }
+            Row {
+              visible: row.r.t === "num"
+              anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+              spacing: 4
+              PillButton { text: "−"; pad: 16; height: 26; onClicked: root.stepNum(row.r, -1) }
+              Label {
+                width: 56; height: 26
+                horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                text: row.r.t === "num" ? root.numText(row.r) : ""
+                font.family: Theme.mono; font.pixelSize: Theme.textMd
+              }
+              PillButton { text: "+"; pad: 16; height: 26; onClicked: root.stepNum(row.r, 1) }
+            }
+            Field {
+              visible: row.r.t === "str"
+              anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+              width: 240
+              height: 32
+              inset: 10
+              placeholder: row.r.placeholder ?? ""
+              text: row.r.t === "str" ? String(root.val(row.r)) : ""
+              function save() { if (text !== String(root.val(row.r))) root.put(row.r, text); text = Qt.binding(() => String(root.val(row.r))); }
+              onEditingFinished: save()
+              onEscapePressed: { text = Qt.binding(() => String(root.val(row.r))); keys.forceActiveFocus(); }
+            }
+            Loader {
+              active: row.r.t === "secret"
+              anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+              sourceComponent: SecretSetting {
+                plugin: row.r.p
+                onEscapePressed: keys.forceActiveFocus()
+              }
+            }
+            Field {
+              visible: row.r.t === "dir"
+              anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+              width: 280
+              height: 32
+              inset: 10
+              text: row.r.t === "dir" ? Config.s[row.r.k] : ""
+              function save() {
+                const v = text.trim().replace(/(.)\/+$/, "$1");
+                if (v && v !== Config.s[row.r.k]) Config.set(row.r.k, v);
+                text = Qt.binding(() => Config.s[row.r.k]);
+              }
+              onEditingFinished: save()
+              onEscapePressed: { text = Qt.binding(() => Config.s[row.r.k]); keys.forceActiveFocus(); }
+            }
+            PillButton {
+              visible: row.r.t === "link"
+              anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+              text: row.r.value ?? ""
+              onClicked: root.panelRequested(row.r.panel)
+            }
           }
         }
+      }
+
+      PluginSettingsPage {
+        active: root.open && !!root.plugin?.page
+        visible: active
+        width: parent.width
+        plugin: root.plugin?.id ?? ""
+        url: root.plugin?.page ?? ""
       }
 
       // Islands: one column per island, side by side like the bar; rows move between them.
@@ -298,7 +387,7 @@ Item {
 
       // Plugins: one row per plugin folder, with its parts and an on/off switch (or its error).
       Item {
-        visible: root.sec === "Plugins"
+        visible: root.sec === "Plugins" && !root.plugin
         width: parent.width
         height: 40
         Label {
@@ -326,14 +415,14 @@ Item {
         }
       }
       Label {
-        visible: root.sec === "Plugins" && !Plugins.off && Plugins.found.length === 0
+        visible: root.sec === "Plugins" && !root.plugin && !Plugins.off && Plugins.found.length === 0
         topPadding: 12
         text: "No plugins yet. Put one in the folder above and press Rescan."
         font.pixelSize: Theme.textMd
         color: Theme.fgDim
       }
       Repeater {
-        model: root.sec === "Plugins" ? Plugins.found : []
+        model: root.sec === "Plugins" && !root.plugin ? Plugins.found : []
         Item {
           id: prow
           required property var modelData
@@ -349,11 +438,15 @@ Item {
           }
           width: parent.width
           height: 52
+          readonly property bool page: Plugins.hasSettings(modelData.id)
+          // allow-raw: plugin list row, opens the plugin's settings page
+          MouseArea { anchors.fill: parent; enabled: prow.page; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: root.pluginId = prow.modelData.id }
+          Icon { visible: prow.page; anchors { right: parent.right; rightMargin: 56; verticalCenter: parent.verticalCenter } code: 0xF0142; font.pixelSize: Theme.iconMd; color: Theme.fgDim }
           Icon { anchors.verticalCenter: parent.verticalCenter; code: 0xF0431; font.pixelSize: Theme.iconLg; color: Theme.fgDim }
           Column {
             x: 26
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - x - 60
+            width: parent.width - x - 80
             spacing: 2
             Label { text: prow.modelData.name; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
             Label {

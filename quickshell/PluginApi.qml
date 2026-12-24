@@ -95,6 +95,8 @@ QtObject {
   function openSheet(name, size) { BarState.openSheet(pluginId + "/sheet:" + name, size ?? "", mon()); }
   function closeSheet() { for (const m in BarState.sheets) if (BarState.sheets[m].key.startsWith(pluginId + "/")) BarState.closeSheet(m); }
   function hideSheet(on) { BarState.sheetHidden = on; }
+  // Opens irori Settings on this plugin's page (its `settings` rows and `settingsPage`).
+  function openSettings() { closeSheet(); BarState.openPluginSettings(pluginId, mon()); }
   // Keeps panel `name` open under its island while no other panel is, with the island in its short form,
   // until hold(name, false) (or the plugin goes off). Not over a fullscreen window. For things that
   // follow playback (lyrics); call it on state changes, never on a timer.
