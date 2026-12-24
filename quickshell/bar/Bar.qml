@@ -177,7 +177,7 @@ PanelWindow {
   function toSheet(name, mode) {
     const key = BarState.sheetFor(name), m = monitor?.name ?? "";
     if (!key) return false;
-    hoverArmed = false;   // the pointer still resting on the button must not open its island's row panel (Control Center)
+    disarmHover();   // the pointer still resting on the button must not open its island's row panel (Control Center)
     const isOpen = BarState.sheets[m]?.key === key;
     if (mode !== "open" && isOpen) BarState.closeSheet(m);
     else if (mode !== "close" && !isOpen) BarState.openSheet(key, "", m);
@@ -264,7 +264,11 @@ PanelWindow {
   // Re-arm when the pointer moves to another button / row, not when the panel closing flips `hoverTarget`
   // (closing a panel by clicking its button must not reopen it while the pointer rests there).
   readonly property string hoverKey: hoverButton || rowHover
-  onHoverKeyChanged: hoverArmed = true
+  // Settled for a moment: a window opening under the pointer makes it leave the bar and come back at once.
+  property string spentKey: ""
+  function disarmHover() { hoverArmed = false; spentKey = hoverKey; }
+  onHoverKeyChanged: rearm.restart()
+  Timer { id: rearm; interval: 100; onTriggered: if (bar.hoverKey !== bar.spentKey) bar.hoverArmed = true }
   onHoverTargetChanged: { if (hoverTarget) openHover.restart(); else openHover.stop(); }
   Timer {
     id: openHover
@@ -273,7 +277,7 @@ PanelWindow {
       const n = bar.hoverTarget;
       if (!n || !bar.hoverArmed) return;
       bar.popup = n;
-      bar.hoverArmed = false;
+      bar.disarmHover();
     }
   }
   component Reveal: Item {
