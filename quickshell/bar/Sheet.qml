@@ -100,15 +100,15 @@ Scope {
         onSizeChanged: if (up) resizing.restart()
         Timer { id: resizing; interval: Theme.animMs + 20 }
 
-        // Opaque pieces in one layer, the surface alpha on the layer (as in Island.qml); full size is opaque.
+        // Opaque pieces in one layer, the surface alpha on the layer (as in Island.qml).
         readonly property color solid: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 1)
         Item {
           x: -sheet.fillet
           width: sheet.width + 2 * sheet.fillet
           height: sheet.height
           clip: true
-          opacity: sheet.full ? 1 : Theme.surface.a
-          layer.enabled: !sheet.full
+          opacity: Theme.surface.a
+          layer.enabled: true
           Rectangle {
             x: sheet.fillet
             width: sheet.width
@@ -144,6 +144,12 @@ Scope {
             y: 8
             x: sheet.width - width - 12
             spacing: 6
+            IconButton {   // "Always open here": the panel's button opens this
+              visible: Plugins.keys("panel").some(k => Plugins.part(k)?.sheet === root.key)
+              code: 0xF10A9   // dock-bottom
+              on: Config.s.sheetFirst[root.key] ?? false
+              onClicked: BarState.toggleSheetFirst(root.key)
+            }
             IconButton {
               code: sheet.full ? 0xF0615 : 0xF0616   // arrow-collapse / arrow-expand
               onClicked: BarState.sizeSheet(sheet.full ? "half" : "full", root.screen.name)

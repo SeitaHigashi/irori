@@ -18,7 +18,7 @@ import qs.services
 Singleton {
   id: root
   signal peekRequested(string monitor, string block)
-  signal panelRequested(string monitor, string name, string mode)   // mode: "toggle" / "open" / "close" ("" closes any)
+  signal panelRequested(string monitor, string name, string mode)   // mode: "toggle" / "open" / "close" ("" closes any) / "panel" (open, never the bottom island)
   signal hintsRequested(string monitor, string mode)                // keyboard hint mode: "toggle" / "on" / "off"
   signal settingsPageRequested(string monitor, string page)         // Settings opened on a page
   signal pinRequested(string monitor, string name, string level)    // panel pin: "0" / "1" / "2" / "cycle"
@@ -61,6 +61,9 @@ Singleton {
     setSheet(monitor, { key: s.key, size });
     Config.set("sheetSizes", Object.assign({}, Config.s.sheetSizes, { [s.key]: size }));
   }
+  // "Always open here": the panel that offers this sheet opens it instead. sheetFor: the sheet a panel opens, "" = itself.
+  function sheetFor(panel) { const k = Plugins.part(panel)?.sheet ?? ""; return k && Config.s.sheetFirst[k] ? k : ""; }
+  function toggleSheetFirst(key) { Config.set("sheetFirst", Object.assign({}, Config.s.sheetFirst, { [key]: !Config.s.sheetFirst[key] })); }
   function setSheet(monitor, v) {
     const o = Object.assign({}, sheets);
     if (v) o[monitor] = v; else delete o[monitor];

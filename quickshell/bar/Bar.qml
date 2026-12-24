@@ -169,7 +169,20 @@ PanelWindow {
   // moved to another island (opened from IPC while Settings > Islands changed) closes.
   property string popupAt: ""
   onPanelsChanged: if (popup && (!panels[popup] || panels[popup].island !== popupAt)) popup = ""
-  function toggle(name) { if (panels[name]) popup = popup === name ? "" : name; }
+  function toggle(name) {
+    if (!panels[name] || (popup !== name && toSheet(name, "toggle"))) return;
+    popup = popup === name ? "" : name;
+  }
+  // A panel set to "Always open here" on its bottom island opens (toggle: or closes) that instead.
+  function toSheet(name, mode) {
+    const key = BarState.sheetFor(name), m = monitor?.name ?? "";
+    if (!key) return false;
+    disarmHover();   // the pointer still resting on the button must not open its island's row panel (Control Center)
+    const isOpen = BarState.sheets[m]?.key === key;
+    if (mode !== "open" && isOpen) BarState.closeSheet(m);
+    else if (mode !== "close" && !isOpen) BarState.openSheet(key, "", m);
+    return true;
+  }
   // Tray menu: right click on a tray icon; the same icon again closes it, another icon switches to its menu.
   property SystemTrayItem trayItem: null
   function trayMenu(item) {
@@ -181,7 +194,7 @@ PanelWindow {
   // A panel opened from IPC or a plugin while the pointer is elsewhere keeps its island up until
   // the pointer has been over the bar once; from then on it hides like a clicked-open panel.
   property bool remoteOpen: false
-  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; pinNow = -1; busyHold = false; hoverArmed = false; if (!popup) remoteOpen = false; }
+  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; pinNow = -1; busyHold = false; disarmHover(); if (!popup) remoteOpen = false; }
   Connections { target: hover; function onHoveredChanged() { if (hover.hovered) bar.remoteOpen = false; } }
   // The workspace on screen: an open special workspace (scratchpad) counts, not the one behind it.
   readonly property HyprlandWorkspace workspace: Hypr.shown(monitor)
@@ -243,7 +256,7 @@ PanelWindow {
     return "";
   }
   readonly property string hoverButton: left.hoverPanel || center.hoverPanel || right.hoverPanel
-  readonly property string hoverTarget: hoverButton && panels[hoverButton] && hoverOn(hoverButton)
+  readonly property string hoverTarget: hoverButton && panels[hoverButton] && hoverOn(hoverButton) && !BarState.sheetFor(hoverButton)
       && (!popup || (pin === 0 && popup !== hoverButton)) ? hoverButton
     : popup ? ""
     : rowHover && hoverOn(rowHover) ? rowHover : ""
@@ -251,7 +264,11 @@ PanelWindow {
   // Re-arm when the pointer moves to another button / row, not when the panel closing flips `hoverTarget`
   // (closing a panel by clicking its button must not reopen it while the pointer rests there).
   readonly property string hoverKey: hoverButton || rowHover
-  onHoverKeyChanged: hoverArmed = true
+  // Settled for a moment: a window opening under the pointer makes it leave the bar and come back at once.
+  property string spentKey: ""
+  function disarmHover() { hoverArmed = false; spentKey = hoverKey; }
+  onHoverKeyChanged: rearm.restart()
+  Timer { id: rearm; interval: 100; onTriggered: if (bar.hoverKey !== bar.spentKey) bar.hoverArmed = true }
   onHoverTargetChanged: { if (hoverTarget) openHover.restart(); else openHover.stop(); }
   Timer {
     id: openHover
@@ -260,7 +277,7 @@ PanelWindow {
       const n = bar.hoverTarget;
       if (!n || !bar.hoverArmed) return;
       bar.popup = n;
-      bar.hoverArmed = false;
+      bar.disarmHover();
     }
   }
   component Reveal: Item {
@@ -339,13 +356,14 @@ PanelWindow {
   Connections {
     target: BarState
     function onPeekRequested(monitor, block) { if (monitor === bar.monitor?.name) bar.peek(block); }
-    // toggle / open / close (BarState.panel): a closed or unknown name is left alone by close.
+    // toggle / open / close / panel (BarState.panel): a closed or unknown name is left alone by close.
     function onPanelRequested(monitor, name, mode) {
       if (monitor !== bar.monitor?.name || (name ? !bar.panels[name] : mode !== "close")) return;
       const isOpen = name ? bar.popup === name || bar.deferred === name : !!(bar.popup || bar.deferred);
       if (mode === "close" || (mode === "toggle" && isOpen)) {
         if (isOpen) { bar.cancelDeferred(); bar.popup = ""; }
-      } else bar.openFromRemote(name);
+        else if (name) bar.toSheet(name, "close");
+      } else if (mode === "panel" || isOpen || !bar.toSheet(name, mode)) bar.openFromRemote(name);
     }
     // `panel pin <name> 0|1|2|cycle`: a closed panel keeps the level for its next opening.
     function onPinRequested(monitor, name, level) {
