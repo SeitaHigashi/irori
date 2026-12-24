@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.20.0](https://github.com/SeitaHigashi/irori/compare/v0.19.0...v0.20.0) (2026-12-24)
+
+
+### Features
+
+* plugin settings pages inside irori Settings ([f1cd8bc](https://github.com/SeitaHigashi/irori/commit/f1cd8bc78681d62c92312e22bd4d005e29d1064a))
+* plugin settings pages inside irori Settings ([97fe018](https://github.com/SeitaHigashi/irori/commit/97fe01845505daea6f37083ae9c3fd1b0dbe3ff0))
+
+
+### Bug Fixes
+
+* widen setting segments for long option labels ([b5356a0](https://github.com/SeitaHigashi/irori/commit/b5356a096f8d6826f69386652059bcc9b1c7072b))
+
 ## [0.19.0](https://github.com/SeitaHigashi/irori/compare/v0.18.0...v0.19.0) (2026-12-24)
 
 
