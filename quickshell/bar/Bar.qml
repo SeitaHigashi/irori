@@ -381,6 +381,11 @@ PanelWindow {
       if (name) settingsPanel.jump(name, "");
       bar.openFromRemote("settings");
     }
+    function onPluginSettingsRequested(monitor, id) {
+      if (monitor !== bar.monitor?.name || !Plugins.hasSettings(id)) return;
+      settingsPanel.jump("Plugins", "", id);
+      bar.openFromRemote("settings");
+    }
     function onLeaderRequested(monitor) {
       if (monitor !== bar.monitor?.name) return;
       if (bar.hinting) bar.hinting = false;
@@ -634,7 +639,7 @@ PanelWindow {
       onCloseRequested: bar.closeReq()
       settingsIndex: settingsPanel.searchIndex
       // A Settings page or row picked in the search: Settings takes this panel's place.
-      onSettingsRequested: (sec, label) => { settingsPanel.jump(sec, label); bar.popup = "settings"; }
+      onSettingsRequested: (sec, label, plugin) => { settingsPanel.jump(sec, label, plugin); bar.popup = "settings"; }
     }
     Calendar {
       parent: bar.holderOf("calendar")

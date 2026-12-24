@@ -17,8 +17,8 @@ import qs.bar
 Popup {
   id: root
   signal closeRequested()
-  signal settingsRequested(string sec, string label)   // sec "" = Settings where it was left; label "" = the page only
-  property var settingsIndex: []   // [{ sec, label, hint, page }] from Settings.searchIndex
+  signal settingsRequested(string sec, string label, string plugin)   // sec "" = Settings where it was left; label "" = the page only
+  property var settingsIndex: []   // [{ sec, label, hint, page, plugin? }] from Settings.searchIndex
   width: 480
   pad: 10
   spacing: 6
@@ -152,8 +152,8 @@ Popup {
       desc: "Window · " + w.w.title + " · WS " + (w.ipc.workspace?.name ?? "?") }));
     const list = out.concat(apps.map((a, i) => ({ head: i === 0 ? (q ? (out.length ? "Apps" : "") : "Frequent") : "",
       name: a.e.name, at: a.at, desc: a.e.genericName || a.e.comment || "", letter: a.e.name.charAt(0), icon: a.e.icon, entry: a.e })));
-    return list.concat(sets.map((x, i) => ({ head: i === 0 ? "Settings" : "", name: x.e.label, at: x.at, set: { sec: x.e.sec, label: x.e.page ? "" : x.e.label },
-      desc: x.e.sec === "" ? x.e.hint : x.e.page ? "Settings page" : "Settings › " + x.e.sec + (x.e.hint ? " · " + x.e.hint : "") })));
+    return list.concat(sets.map((x, i) => ({ head: i === 0 ? "Settings" : "", name: x.e.label, at: x.at, set: { sec: x.e.sec, label: x.e.page ? "" : x.e.label, plugin: x.e.plugin ?? "" },
+      desc: x.e.sec === "" ? x.e.hint : x.e.page ? (x.e.plugin ? "Settings › Plugins" : "Settings page") : "Settings › " + x.e.sec + (x.e.hint ? " · " + x.e.hint : "") })));
   }
 
   onRowsChanged: sel = 0
@@ -172,7 +172,7 @@ Popup {
     if (mode === "cmd") Quickshell.execDetached(["sh", "-c", r.name]);
     else if (mode === "calc") Quickshell.clipboardText = r.name;
     else if (r.win) Hypr.focusWindow(r.win);
-    else if (r.set) { settingsRequested(r.set.sec, r.set.label); return; }   // the bar swaps this panel for Settings
+    else if (r.set) { settingsRequested(r.set.sec, r.set.label, r.set.plugin); return; }   // the bar swaps this panel for Settings
     else { AppUsage.record(r.entry.id); r.entry.execute(); }
     closeRequested();
   }

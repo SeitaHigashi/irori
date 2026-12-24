@@ -3,6 +3,10 @@
   "name": "Pomodoro",
   "api": 1,
   "state": "State.qml",
+  "settings": [
+    { "type": "number", "key": "focusMin", "label": "Focus", "min": 5, "max": 90, "step": 5, "unit": "min", "default": 25 },
+    { "type": "number", "key": "breakMin", "label": "Break", "min": 1, "max": 30, "unit": "min", "default": 5 }
+  ],
   "items": [
     { "kind": "island", "island": "right", "name": "Pomodoro", "source": "Widget.qml", "panel": "Timer" },
     { "kind": "tile", "name": "Pomodoro", "source": "Tile.qml" },

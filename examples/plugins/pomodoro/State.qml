@@ -14,6 +14,10 @@ QtObject {
   property double endsAt: 0                // running: when it ends (ms since epoch)
   property double left: focusMin * 60000   // paused / stopped: ms left
 
+  // A new length from Settings shows at once unless the timer is running.
+  onFocusMinChanged: if (!running && mode === "focus") reset()
+  onBreakMinChanged: if (!running && mode === "break") reset()
+
   function length(m) { return (m === "break" ? breakMin : focusMin) * 60000; }
   function remaining(now) { return running ? Math.max(0, endsAt - now) : left; }
   function format(ms) {

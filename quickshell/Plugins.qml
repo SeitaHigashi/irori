@@ -67,7 +67,7 @@ Singleton {
 
   function validate(dir, m) {
     const id = dir.replace(/\/$/, "").split("/").pop();
-    const p = { id, name: m?.name || id, dir, error: "", items: [], tools: [], state: "" };
+    const p = { id, name: m?.name || id, dir, error: "", items: [], tools: [], state: "", settings: [], page: "" };
     const rel = s => typeof s === "string" && /^[\w.\/-]+\.qml$/.test(s) && !s.split("/").includes("..");
     if (!m || typeof m !== "object") { p.error = "plugin.json is not valid JSON"; return p; }
     if (m.id !== undefined && m.id !== id) { p.error = `id "${m.id}" does not match the folder name`; return p; }
@@ -116,9 +116,47 @@ Singleton {
         timeoutMs: ms >= 1000 && ms <= 120000 ? ms : 10000, url: "file://" + dir + t.source
       });
     }
+    // Settings (Settings > Plugins > the plugin): rows irori draws, then an optional QML page.
+    for (const r of Array.isArray(m.settings) ? m.settings : []) {
+      const row = settingRow(r);
+      if (typeof row === "string") { p.error = `setting ${r?.label ?? r?.key ?? "?"}: ${row}`; return p; }
+      if (row.type === "secret" && p.settings.some(o => o.type === "secret")) { p.error = "only one secret setting"; return p; }
+      p.settings.push(row);
+    }
+    if (m.settingsPage !== undefined) {
+      if (!rel(m.settingsPage)) { p.error = `settingsPage: "${m.settingsPage}" is not a .qml file in the plugin`; return p; }
+      p.page = "file://" + dir + m.settingsPage;
+    }
     if (!p.items.length && !p.tools.length) p.error = "no items";
     return p;
   }
+
+  // One validated row, or why it is refused. options: "a" or ["label", value] -> [label, value].
+  function settingRow(r) {
+    const types = ["switch", "choice", "number", "text", "secret", "head"];
+    if (!types.includes(r?.type)) return `unknown type "${r?.type}"`;
+    if (typeof r.label !== "string" || !r.label) return "label is required";
+    const keyed = r.type !== "secret" && r.type !== "head";
+    if (keyed && (typeof r.key !== "string" || !/^\w+$/.test(r.key))) return "key is required";
+    if (keyed && r.default === undefined) return "default is required";
+    const row = { type: r.type, label: r.label, hint: typeof r.hint === "string" ? r.hint : "", key: r.key ?? "", def: r.default,
+      placeholder: typeof r.placeholder === "string" ? r.placeholder : "" };
+    if (r.type === "choice") {
+      if (typeof r.optionsFrom === "string") row.from = r.optionsFrom;
+      else if (Array.isArray(r.options) && r.options.length) row.opts = root.options(r.options);
+      else return "options or optionsFrom is required";
+    }
+    if (r.type === "number") {
+      row.min = typeof r.min === "number" ? r.min : -Infinity;
+      row.max = typeof r.max === "number" ? r.max : Infinity;
+      row.step = r.step > 0 ? r.step : 1;
+      row.unit = typeof r.unit === "string" ? r.unit : "";
+    }
+    return row;
+  }
+  function options(list) { return (Array.isArray(list) ? list : []).map(o => Array.isArray(o) ? [String(o[0]), o[1]] : [String(o), o]); }
+  // Plugins with a settings page: on, loaded, and with rows or a page.
+  function hasSettings(id) { const p = plugin(id); return !!p && !p.error && isOn(id) && (p.settings.length > 0 || p.page !== ""); }
 
   function rescan() { errors = ({}); scan.running = true; }
   Process {
