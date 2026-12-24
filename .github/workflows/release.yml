@@ -37,8 +37,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          PR=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=autorelease:%20pending" \
-            --jq '[.[] | select(.pull_request)][0].number // empty')
+          # The label filter can lag a PR created a second ago, so look again before giving up.
+          for i in 1 2 3 4 5; do
+            PR=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=autorelease:%20pending" \
+              --jq '[.[] | select(.pull_request)][0].number // empty')
+            if [ -n "$PR" ] || [ "$i" = 5 ]; then break; fi
+            sleep 5
+          done
           if [ -z "$PR" ]; then
             echo "no open release PR"
             exit 0
