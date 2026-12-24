@@ -434,6 +434,7 @@ Item {
               const n = it.kind === "island" ? names[it.island] : it.kind === "tile" ? "Tile" : it.kind === "slider" ? "Slider" : it.kind === "sheet" ? "Bottom island" : "Panel";
               if (!out.includes(n)) out.push(n);
             }
+            if (modelData.calendar) out.push("Calendar");
             return out.join(" · ");
           }
           width: parent.width
