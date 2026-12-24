@@ -33,7 +33,7 @@ Item {
     }
     for (const p of Plugins.found) if (Plugins.hasSettings(p.id)) {
       out.push({ sec: "Plugins", label: p.name, hint: "", page: true, plugin: p.id });
-      for (const r of p.settings) if (r.type !== "head") out.push({ sec: "Plugins › " + p.name, label: r.label, hint: r.hint, page: false, plugin: p.id });
+      for (const r of pluginSettingRows(p)) if (r.type !== "head") out.push({ sec: "Plugins › " + p.name, label: r.label, hint: r.hint, page: false, plugin: p.id });
     }
     return out;
   }
@@ -50,7 +50,14 @@ Item {
   // Settings > Plugins: the plugin whose page is shown ("" = the list).
   property string pluginId: ""
   readonly property var plugin: sec === "Plugins" && Plugins.hasSettings(pluginId) ? Plugins.plugin(pluginId) : null
-  readonly property var pluginRows: plugin ? plugin.settings.map(r => pluginRow(plugin.id, r)).filter(r => r) : []
+  readonly property var pluginRows: plugin ? pluginSettingRows(plugin).map(r => pluginRow(plugin.id, r)).filter(r => r) : []
+  // The plugin's rows, after irori's own "Show in launcher" for one that adds to the launcher.
+  function pluginSettingRows(p) {
+    if (!p.launcher) return p.settings;
+    const k = p.launcher.keyword;
+    return [{ type: "switch", key: "showInLauncher", label: "Show in launcher", def: true,
+      hint: k ? "Its results, and search with \"" + k + " \"" : "Its results appear as you type" }].concat(p.settings);
+  }
   function pluginRow(p, r) {
     const out = { p, k: r.key, label: r.label, hint: r.hint, def: r.def };
     if (r.type === "head") return { t: "head", label: r.label };
@@ -434,6 +441,7 @@ Item {
               const n = it.kind === "island" ? names[it.island] : it.kind === "tile" ? "Tile" : it.kind === "slider" ? "Slider" : it.kind === "sheet" ? "Bottom island" : "Panel";
               if (!out.includes(n)) out.push(n);
             }
+            if (modelData.launcher) out.push("Launcher");
             return out.join(" · ");
           }
           width: parent.width

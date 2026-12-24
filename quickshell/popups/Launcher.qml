@@ -13,6 +13,9 @@ import qs.bar
 // With a Japanese IME on, the kana (also while still composing) are searched as romaji too (Romaji.qml).
 // irori's own Settings pages and rows (settingsIndex, from Settings.searchIndex) follow the apps under "Settings";
 // choosing one asks the bar to open Settings there (settingsRequested).
+// Plugins add their own (plugin.json "launcher", Plugins.launchers): items their State already holds are matched
+// here as you type, under the plugin's name; "<keyword> text" hands the list to that plugin's search, the only
+// time what is typed leaves the launcher.
 // Keys follow vim insert mode (ListKeys.qml): Ctrl+N/P move, Ctrl+Y runs, Ctrl+E closes, Ctrl+W/U/H edit.
 Popup {
   id: root
@@ -28,7 +31,13 @@ Popup {
   property string prefill: ""   // Super leader: the key typed after the tap starts the search
   // displayText includes the IME's preedit, so results follow the typing before the kana are confirmed.
   readonly property string q: input.displayText.trim()
-  readonly property string mode: q.startsWith(">") ? "cmd" : q.startsWith("=") ? "calc" : q.startsWith("@") ? "win" : "app"
+  // "sp words": the plugin whose keyword starts the line, and the words after it.
+  readonly property var kw: {
+    const m = input.displayText.replace(/^\s+/, "").match(/^([A-Za-z0-9]+)[ \u3000](.*)$/);
+    const p = m ? Plugins.launchers.find(x => x.keyword === m[1].toLowerCase()) : null;
+    return p ? { plugin: p, text: m[2].trim() } : null;
+  }
+  readonly property string mode: kw ? "plug" : q.startsWith(">") ? "cmd" : q.startsWith("=") ? "calc" : q.startsWith("@") ? "win" : "app"
 
   // Fuzzy subsequence match: { score, at: [indices] } or null. Word starts and runs score higher.
   // Tried twice (letters at word starts first, then plain left-to-right); the better one wins.
@@ -145,15 +154,84 @@ Popup {
     try { const v = Function("return (" + e + ")")(); return Number.isFinite(v) ? String(+v.toPrecision(12)) : ""; }
     catch (_) { return ""; }
   }
+  // What plugins hold already (3 each, 6 in all), and a way into each search. From two letters on.
+  // Kana are compared as hiragana, so アイコン is found by あいこん (the indices stay the same).
+  function hira(t) { return t.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)); }
+  readonly property var plugRows: {
+    if (!open || mode !== "app" || q.length < 2) return [];
+    const s = root.hira(q.toLowerCase());
+    const toks = Romaji.tokens(s);
+    const out = [];
+    for (const p of Plugins.launchers) {
+      const hit = [], more = [];
+      for (const it of p.state.launcherItems ?? []) {
+        const name = String(it.name ?? "");
+        const m = root.fuzzyAny(root.hira(name), s, toks);
+        if (m) hit.push({ it: it, at: m.at, k: m.score });
+        else {
+          const about = root.hira(String(it.words ?? "").toLowerCase());
+          if (about.includes(s) || (toks && Romaji.contains(about, toks))) more.push({ it: it, at: [], k: 0 });
+        }
+      }
+      hit.sort((a, b) => b.k - a.k);
+      const rows = hit.concat(more).slice(0, 3).map(x => root.itemRow(p, x.it, x.at));
+      const self = p.keyword ? root.fuzzyAny(p.name, s, toks) : null;
+      if (self && rows.length < 3) rows.push({ plugin: p, name: "Search " + p.name, at: self.at.map(i => i + 7), desc: "Type " + p.keyword + " and a space", code: 0xF0349, fill: p.keyword + " " });
+      const room = 6 - out.length;
+      rows.slice(0, room).forEach((r, i) => out.push(Object.assign(r, { head: i === 0 ? p.name : "" })));
+    }
+    return out;
+  }
+  function itemRow(p, it, at) {
+    return { plugin: p, item: it, name: String(it.name ?? ""), at: at ?? [], desc: it.desc ?? "", code: it.icon ?? 0xF0431, image: it.image ?? "" };
+  }
+
+  // Keyword search: asked once typing pauses. The rows of the last answer stay, dimmed, until the next one.
+  property var found: ({ id: "", text: "", items: [], error: "", settings: false })
+  property int asked: 0
+  readonly property bool waiting: !!kw && kw.text !== "" && (found.id !== kw.plugin.id || found.text !== kw.text)
+  readonly property string kwKey: open && kw ? kw.plugin.id + "\n" + kw.text : ""
+  onKwKeyChanged: { asked++; if (kwKey && kw.text) pause.restart(); else { pause.stop(); found = { id: "", text: "", items: [], error: "", settings: false }; } }
+  Timer {
+    id: pause
+    interval: 400
+    onTriggered: {
+      if (!root.kw) return;
+      const p = root.kw.plugin, text = root.kw.text, n = root.asked;
+      const done = r => {
+        if (n !== root.asked) return;   // an older question
+        root.found = { id: p.id, text: text, items: r?.items ?? [], error: r?.error ?? "", settings: !!r?.settings };
+      };
+      try { p.state.launcherSearch(text, done); } catch (e) { done({ error: p.name + " could not search: " + e.message }); }
+    }
+  }
+  readonly property var searchRows: {
+    if (mode !== "plug" || found.id !== kw.plugin.id || !kw.text) return [];
+    const p = kw.plugin;
+    if (found.error) return [{ plugin: p, name: found.error, at: [], code: 0xF0026, openSettings: found.settings,
+      desc: found.settings ? "Enter opens Settings › Plugins › " + p.name : "" }];
+    let last = "";
+    return found.items.map(it => {
+      const head = it.head && it.head !== last ? it.head : "";
+      last = it.head ?? last;
+      return Object.assign(root.itemRow(p, it), { head: head });
+    });
+  }
+
   readonly property var rows: {
+    if (mode === "plug") return searchRows;
     if (mode === "cmd") return q.length > 1 ? [{ name: q.slice(1).trim(), desc: "Run in shell", letter: ">" }] : [];
     if (mode === "calc") return calc ? [{ name: calc, desc: "Enter to copy", letter: "=" }] : [];
     const out = wins.map((w, i) => ({ head: i === 0 ? "Windows" : "", name: w.name, at: w.at, win: w.ipc.address, icon: w.icon,
       desc: "Window · " + w.w.title + " · WS " + (w.ipc.workspace?.name ?? "?") }));
-    const list = out.concat(apps.map((a, i) => ({ head: i === 0 ? (q ? (out.length ? "Apps" : "") : "Frequent") : "",
+    const list = out.concat(apps.map((a, i) => ({ head: i === 0 ? (q ? (out.length || plugRows.length ? "Apps" : "") : "Frequent") : "",
       name: a.e.name, at: a.at, desc: a.e.genericName || a.e.comment || "", letter: a.e.name.charAt(0), icon: a.e.icon, entry: a.e })));
-    return list.concat(sets.map((x, i) => ({ head: i === 0 ? "Settings" : "", name: x.e.label, at: x.at, set: { sec: x.e.sec, label: x.e.page ? "" : x.e.label, plugin: x.e.plugin ?? "" },
+    const all = list.concat(plugRows).concat(sets.map((x, i) => ({ head: i === 0 ? "Settings" : "", name: x.e.label, at: x.at, set: { sec: x.e.sec, label: x.e.page ? "" : x.e.label, plugin: x.e.plugin ?? "" },
       desc: x.e.sec === "" ? x.e.hint : x.e.page ? (x.e.plugin ? "Settings › Plugins" : "Settings page") : "Settings › " + x.e.sec + (x.e.hint ? " · " + x.e.hint : "") })));
+    // Nothing to open here: offer to search the plugins for it.
+    if (wins.length === 0 && apps.length === 0 && q.length > 1) for (const p of Plugins.launchers) if (p.keyword)
+      all.push({ plugin: p, name: "Search " + p.name + " for “" + q + "”", at: [], desc: "Enter shows the results here", code: 0xF0349, fill: p.keyword + " " + q });
+    return all;
   }
 
   onRowsChanged: sel = 0
@@ -169,7 +247,16 @@ Popup {
   function run(i) {
     const r = rows[i];
     if (!r) return;
-    if (mode === "cmd") Quickshell.execDetached(["sh", "-c", r.name]);
+    if (waiting) return;
+    if (r.fill !== undefined) { input.text = r.fill; input.cursorPosition = input.text.length; return; }
+    if (r.openSettings) { settingsRequested("Plugins", "", r.plugin.id); return; }
+    if (r.plugin) {
+      if (!r.item) return;   // an error line
+      const name = r.plugin.name;
+      const failed = e => { if (e) Quickshell.execDetached(["notify-send", "-a", "irori", "--", name, String(e)]); };
+      try { r.plugin.state.launcherRun(r.item, failed); } catch (e) { failed(e.message); }
+    }
+    else if (mode === "cmd") Quickshell.execDetached(["sh", "-c", r.name]);
     else if (mode === "calc") Quickshell.clipboardText = r.name;
     else if (r.win) Hypr.focusWindow(r.win);
     else if (r.set) { settingsRequested(r.set.sec, r.set.label, r.set.plugin); return; }   // the bar swaps this panel for Settings
@@ -209,7 +296,7 @@ Popup {
         event.accepted = true;
       }
     }
-    Label { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: "Super"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.fgDim }
+    Label { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: root.kw ? root.kw.plugin.name : "Super"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.fgDim }
   }
 
   Repeater {
@@ -221,6 +308,7 @@ Popup {
       readonly property bool on: index === root.sel
       width: parent.width
       spacing: 2
+      opacity: root.waiting ? 0.5 : 1
       // Section heading (Frequent / Windows / Apps) above the first row of its kind.
       Label {
         visible: !!rowItem.modelData.head
@@ -243,7 +331,7 @@ Popup {
           x: 10
           anchors.verticalCenter: parent.verticalCenter
           implicitSize: 30
-          source: root.appIcons && rowItem.modelData.icon ? root.appIcons.url(rowItem.modelData.icon) : ""
+          source: rowItem.modelData.image || (root.appIcons && rowItem.modelData.icon ? root.appIcons.url(rowItem.modelData.icon) : "")
         }
         Rectangle {
           visible: !appIcon.visible
@@ -251,8 +339,8 @@ Popup {
           anchors.verticalCenter: parent.verticalCenter
           width: 30; height: 30; radius: 8
           color: rowItem.on ? Theme.onInk(0.2) : Theme.ink(0.07)
-          Label { visible: !rowItem.modelData.win && !rowItem.modelData.set; anchors.centerIn: parent; text: rowItem.modelData.letter ?? ""; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: rowItem.on ? Theme.onAccent : Theme.fg }
-          Icon { visible: !!rowItem.modelData.win || !!rowItem.modelData.set; anchors.centerIn: parent; code: rowItem.modelData.set ? 0xF0493 : 0xF05AF; font.pixelSize: Theme.iconLg; color: rowItem.on ? Theme.onAccent : Theme.fg }
+          Label { visible: !rowItem.modelData.win && !rowItem.modelData.set && !rowItem.modelData.code; anchors.centerIn: parent; text: rowItem.modelData.letter ?? ""; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: rowItem.on ? Theme.onAccent : Theme.fg }
+          Icon { visible: !!rowItem.modelData.win || !!rowItem.modelData.set || !!rowItem.modelData.code; anchors.centerIn: parent; code: rowItem.modelData.code || (rowItem.modelData.set ? 0xF0493 : 0xF05AF); font.pixelSize: Theme.iconLg; color: rowItem.on ? Theme.onAccent : Theme.fg }
         }
         Column {
           x: 52
@@ -290,9 +378,9 @@ Popup {
   }
 
   Label {
-    visible: root.rows.length === 0 && root.q !== ""
+    visible: root.rows.length === 0 && (root.q !== "" || !!root.kw)
     leftPadding: 4
-    text: root.mode === "calc" ? "Type an expression" : root.mode === "cmd" ? "Type a command" : "No matches"
+    text: root.mode === "plug" ? (!root.kw.text ? "Type to search " + root.kw.plugin.name : root.waiting ? "Searching…" : "No matches") : root.mode === "calc" ? "Type an expression" : root.mode === "cmd" ? "Type a command" : "No matches"
     font.pixelSize: Theme.textMd
     color: Theme.fgDim
   }
