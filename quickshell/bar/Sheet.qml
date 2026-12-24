@@ -100,15 +100,15 @@ Scope {
         onSizeChanged: if (up) resizing.restart()
         Timer { id: resizing; interval: Theme.animMs + 20 }
 
-        // Opaque pieces in one layer, the surface alpha on the layer (as in Island.qml); full size is opaque.
+        // Opaque pieces in one layer, the surface alpha on the layer (as in Island.qml).
         readonly property color solid: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 1)
         Item {
           x: -sheet.fillet
           width: sheet.width + 2 * sheet.fillet
           height: sheet.height
           clip: true
-          opacity: sheet.full ? 1 : Theme.surface.a
-          layer.enabled: !sheet.full
+          opacity: Theme.surface.a
+          layer.enabled: true
           Rectangle {
             x: sheet.fillet
             width: sheet.width
