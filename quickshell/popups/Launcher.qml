@@ -166,7 +166,7 @@ Popup {
       const hit = [], more = [];
       for (const it of p.state.launcherItems ?? []) {
         const name = String(it.name ?? "");
-        const m = root.fuzzyAny(root.hira(name), s, toks);
+        const m = root.tightAny(root.hira(name), s, toks);
         if (m) hit.push({ it: it, at: m.at, k: m.score });
         else {
           const about = root.hira(String(it.words ?? "").toLowerCase());
@@ -175,12 +175,26 @@ Popup {
       }
       hit.sort((a, b) => b.k - a.k);
       const rows = hit.concat(more).slice(0, 3).map(x => root.itemRow(p, x.it, x.at));
-      const self = p.keyword ? root.fuzzyAny(p.name, s, toks) : null;
+      const self = p.keyword ? root.tightAny(p.name, s, toks) : null;
       if (self && rows.length < 3) rows.push({ plugin: p, name: "Search " + p.name, at: self.at.map(i => i + 7), desc: "Type " + p.keyword + " and a space", code: 0xF0349, fill: p.keyword + " " });
       const room = 6 - out.length;
       rows.slice(0, room).forEach((r, i) => out.push(Object.assign(r, { head: i === 0 ? p.name : "" })));
     }
     return out;
+  }
+  // Plugin results can act on the home (an AC), so they match tighter than app names: a run of letters as typed,
+  // or letters that each continue a run or start a word ("edm" must not find "Bedroom AC").
+  function tight(text, s) {
+    const m = root.fuzzy(text, s);
+    if (!m) return null;
+    const i = text.toLowerCase().indexOf(s);
+    if (i >= 0) return { score: m.score, at: Array.from(s, (c, j) => i + j) };
+    const start = k => k === 0 || /[\s\-_.\/·]/.test(text[k - 1]);
+    return m.at.every((k, j) => (j > 0 && m.at[j - 1] === k - 1) || start(k)) ? m : null;
+  }
+  function tightAny(text, s, toks) {
+    const r = toks ? Romaji.pick(text, toks) : "";
+    return root.tight(text, s) || (r ? root.tight(text, r) : null);
   }
   function itemRow(p, it, at) {
     return { plugin: p, item: it, name: String(it.name ?? ""), at: at ?? [], desc: it.desc ?? "", code: it.icon ?? 0xF0431, image: it.image ?? "" };
