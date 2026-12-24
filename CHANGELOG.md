@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.18.0](https://github.com/SeitaHigashi/irori/compare/v0.17.0...v0.18.0) (2026-12-24)
+
+
+### Features
+
+* **plugins:** add the bottom island, half or full screen ([d7cb058](https://github.com/SeitaHigashi/irori/commit/d7cb058a81cf812d6e624d80b76837b469eb00a6))
+* **plugins:** add the bottom island, half or full screen ([3aff236](https://github.com/SeitaHigashi/irori/commit/3aff2368ec1d542de46093e0c20a66f5fded1382))
+
+
+### Bug Fixes
+
+* keep every setting when several are saved in a row ([9e9939d](https://github.com/SeitaHigashi/irori/commit/9e9939d7de58254a1b1c68b4c5fea321cbeeabcc))
+* keep every setting when several are saved in a row ([8517bdd](https://github.com/SeitaHigashi/irori/commit/8517bdd7953c16b0fd2c47fec2b8dd0ae000096f))
+* **plugins:** give the bottom island the keyboard as it opens, keep it out of screenshots ([baf2d11](https://github.com/SeitaHigashi/irori/commit/baf2d1109cc98175db8570d704d46e254d2dcdca))
+* **plugins:** give the keyboard back to the bottom island after a launcher or prompt ([d81debc](https://github.com/SeitaHigashi/irori/commit/d81debc2f1d26a7b66d4c1aca4a3f70928343b77))
+* **plugins:** wait for the launcher to let go before taking the keyboard back ([95f9a52](https://github.com/SeitaHigashi/irori/commit/95f9a52db7f5698cd858cbc616b9df3c39eefbe3))
+
 ## [0.17.0](https://github.com/SeitaHigashi/irori/compare/v0.16.2...v0.17.0) (2026-12-23)
 
 
