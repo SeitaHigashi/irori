@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs
 import qs.bar
+import qs.state
 import qs.services
 
 // Confirm card for an AI tool call that needs a yes (services/AiTools.qml): hangs from the top center of the
@@ -23,6 +24,7 @@ PanelWindow {
   WlrLayershell.namespace: "qs-toolconfirm"
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: ask ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  onVisibleChanged: BarState.takeKeys(win, visible)
 
   onAskChanged: if (ask) { keys.forceActiveFocus(); quiet.restart(); }
   // The card takes the keyboard without warning: Enter allows only after 1 s with no key, counted from the card too.

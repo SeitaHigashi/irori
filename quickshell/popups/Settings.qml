@@ -342,7 +342,7 @@ Item {
             const names = { left: "Left island", center: "Center island", right: "Right island" };
             const out = [];
             for (const it of modelData.items) {
-              const n = it.kind === "island" ? names[it.island] : it.kind === "tile" ? "Tile" : it.kind === "slider" ? "Slider" : "Panel";
+              const n = it.kind === "island" ? names[it.island] : it.kind === "tile" ? "Tile" : it.kind === "slider" ? "Slider" : it.kind === "sheet" ? "Bottom island" : "Panel";
               if (!out.includes(n)) out.push(n);
             }
             return out.join(" · ");

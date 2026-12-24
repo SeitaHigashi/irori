@@ -65,6 +65,8 @@ Item {
   signal pinClicked()
   property bool hoverOpen: false   // the open panel's hover open (Bar.hoverOn), shown left of the pin
   signal hoverClicked()
+  property bool canExpand: false   // the open panel's plugin has a bottom island for it (plugin.json "sheet")
+  signal expandClicked()
   readonly property int pinH: pin >= 0 && openPanel !== null && openPanel["resting"] !== true ? 24 : 0
   // Panel taller than the screen (design doc "画面に収まらないパネル"): the body stops at the usable height
   // (monitor height - the body's top - 16px) and scrolls; the row and the pin strip stay. A panel with a
@@ -137,35 +139,15 @@ Item {
           }
         }
 
-        // Concave corner: a 14px box minus a quarter circle, drawn as a thick ring clipped to the box.
-        // mirror false: circle centered at the box's bottom-left, so the fill hugs the top-right corner.
-        component Fillet: Item {
-          property bool mirror: false
-          width: island.fillet
-          height: island.fillet
-          clip: true
-          Rectangle {
-            readonly property int f: island.fillet
-            readonly property int b: island.fillet   // > f*(sqrt2-1), so the ring covers the whole box
-            x: (parent.mirror ? f : 0) - (f + b)
-            y: f - (f + b)
-            width: 2 * (f + b)
-            height: width
-            radius: f + b
-            color: "transparent"
-            border.width: b
-            border.color: island.solid
-          }
-        }
         // Each overlaps the island by 1px to hide its outline where the two surfaces join.
-        Fillet { visible: island.edge !== -1; x: 1 - width }                          // top, left of the island
-        Fillet { visible: island.edge !== 1; x: island.width - 1; mirror: true }       // top, right of the island
-        Fillet { visible: island.edge === -1; y: island.height - 1; mirror: true }     // below, along the left edge
+        Fillet { color: island.solid; size: island.fillet; visible: island.edge !== -1; x: 1 - width }                          // top, left of the island
+        Fillet { color: island.solid; size: island.fillet; visible: island.edge !== 1; x: island.width - 1; mirror: true }       // top, right of the island
+        Fillet { color: island.solid; size: island.fillet; visible: island.edge === -1; y: island.height - 1; mirror: true }     // below, along the left edge
         // At a fractional scale (1.25) the clip box above starts half a pixel into the layer and its first
         // column, the screen's left edge, came out empty: a 1px gap under the island. A copy 1px to the left
         // (its own lost column is off-screen) fills that column along the curve, and adds nothing at scale 1.
-        Fillet { visible: island.edge === -1; x: -1; y: island.height - 1; mirror: true }
-        Fillet { visible: island.edge === 1; x: island.width - width; y: island.height - 1 }
+        Fillet { color: island.solid; size: island.fillet; visible: island.edge === -1; x: -1; y: island.height - 1; mirror: true }
+        Fillet { color: island.solid; size: island.fillet; visible: island.edge === 1; x: island.width - width; y: island.height - 1 }
     }
   }
 
@@ -297,5 +279,14 @@ Item {
     x: scroller.x + scroller.width - 2 * width - 12
     y: scroller.y - island.pinH + 4
     onClicked: island.hoverClicked()
+  }
+  IconButton {
+    visible: island.pinH > 0 && island.canExpand
+    flat: true
+    size: 22
+    code: 0xF0616   // arrow-expand
+    x: scroller.x + scroller.width - 3 * width - 16
+    y: scroller.y - island.pinH + 4
+    onClicked: island.expandClicked()
   }
 }

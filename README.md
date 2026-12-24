@@ -136,6 +136,7 @@ IPC (`qs ipc call <target> <function>`):
 | `display` | `cycle`, `set <extend\|mirror\|external\|internal>`, `side <left\|right\|up\|down>`, `source <output>` (mirror that display), `status` (`extend right`, `mirror eDP-1`, …) |
 | `audio` | `outputs`, `inputs` (`*` marks the default), `output <id or part of the name>`, `input <id or part of the name>`, `mute <toggle\|on\|off\|status>`, `mic <toggle\|on\|off\|status>` (bind `XF86AudioMute` / `XF86AudioMicMute` to `audio mute toggle` / `audio mic toggle`) |
 | `plugins` | `toggle <id>/<panel>`, `rescan` |
+| `sheet` | `toggle <id>/<name>`, `open <id>/<name>`, `close`, `size <half\|full>` (a plugin's bottom island, on the focused monitor) |
 
 Keybind list: holding Super shows the Super binds of the current submap from `hyprctl binds -j`, grouped by the
 `description` bind flag written as `"Category: text"` (`Apps`, `Windows`, `Focus & move`, `Workspaces`, `irori`,
@@ -157,7 +158,7 @@ The Notion calendar token is kept in `~/.config/qs/notion-token` or libsecret, n
 ## Plugins
 
 A plugin is a folder in `~/.config/irori/plugins/<id>/` with a `plugin.json` and QML files. It can add island
-elements, Control Center tiles and sliders, and panels that open under an island. New plugins are off: switch them on in
+elements, Control Center tiles and sliders, panels that open under an island, and a bottom island for big views. New plugins are off: switch them on in
 Settings > Plugins. Plugins run with your rights, so install only ones you trust. `IRORI_NO_PLUGINS=1` starts
 the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodoro) for a complete one.
 
@@ -185,6 +186,12 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
 - `panel` items open under their island, 260–560px wide (a held panel up to 60% of the screen; an item with
   `flush: true` gets no padding). `keys: true` gives them the keyboard (Esc closes),
   `held: true` keeps them open without hover. Open one with `qs ipc call plugins toggle pomodoro/Timer`.
+- `sheet` items (`{ "kind": "sheet", "name": "Stage", "source": "Stage.qml", "size": "half" }`) open in the bottom
+  island, which rises from the bottom edge at half size (70% of the screen wide, at most 1120px, half as tall as the
+  screen) or over the whole screen. irori draws the title and the size / close buttons and gives the item its width and
+  height. `size` is the first size; later the last one used. A `panel` item with `"sheet": "Stage"` gets a button that
+  opens it. It stays until × or Esc; at full size, also until the workspace changes. Needs irori 0.18 or later
+  (older versions reject the plugin).
 - `state` (optional) is one object shared by all of the plugin's parts on every monitor.
 
 Every part declares `required property var api`:
@@ -193,10 +200,12 @@ Every part declares `required property var api`:
 | --- | --- |
 | `active` | The part is on screen. Run timers and processes only while it is true. |
 | `compact`, `vertical` | The island shows its Peek form; the element sits in the 40px Vertical column. |
-| `theme` | `accent`, `fg`, `fgDim`, `subtle`, `outline`, `font`, `mono`, `radius`, `animMs`, `islandHeight`, `dark`, `card`, `onAccent`, `danger`, `ink(a)`, `onInk(a)`; sizes in px: `textXs` `textSm` `textMd` `textLg` `textXl` `textDisplay` (10–28), `iconSm` `iconMd` `iconLg` `iconXl` `iconHero` (12–48) |
+| `theme` | `accent`, `fg`, `fgDim`, `subtle`, `outline`, `font`, `mono`, `radius`, `animMs`, `islandHeight`, `dark`, `card`, `onAccent`, `danger`, `ink(a)`, `onInk(a)`; sizes in px: `textXs` `textSm` `textMd` `textLg` `textXl` `textDisplay` `textHuge` `textStage` (10–56), `iconSm` `iconMd` `iconLg` `iconXl` `iconHero` (12–48) |
 | `settings`, `set(key, value)` | The plugin's own settings (`pluginSettings.<id>` in settings.json). |
 | `state` | The plugin's `state` object, if any. |
 | `togglePanel(name)`, `openPanel(name)`, `closePanel()` | The plugin's panels (name defaults to the element's `panel`). |
+| `openSheet(name, size)`, `closeSheet()`, `sheetSize` | The plugin's bottom island: `size` is `"half"` or `"full"` (default: the last one used); `sheetSize` is the current one, on the sheet part. |
+| `hideSheet(on)` | Takes the bottom island off the screen with its contents kept, e.g. for a screenshot, until `hideSheet(false)`. |
 | `busy` | Set on a panel part while it is mid-task (a form being filled): the panel stays at least at pin 1 (no close on pointer leave). |
 | `panelOpen` | The element's panel is open. |
 | `peek()` | Shows the part's island for the Peek duration. Call it when something changes, not on a timer. |

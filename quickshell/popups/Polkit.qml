@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Services.Polkit
 import qs
 import qs.bar
+import qs.state
 
 // Polkit agent (don't run hyprpolkitagent alongside). A dimmed full-screen layer on the focused
 // monitor with the prompt hanging from the top center; Enter authenticates, Esc cancels.
@@ -21,6 +22,7 @@ PanelWindow {
   WlrLayershell.namespace: "qs-polkit"
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+  onVisibleChanged: BarState.takeKeys(win, visible)
 
   PolkitAgent { id: agent }
 

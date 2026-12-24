@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs
 import qs.bar
+import qs.state
 
 // Screen-share picker: xdg-desktop-portal-hyprland runs scripts/irori-share-picker for every screen share
 // (Cast, browsers, meeting apps), which calls `pick` here with the screens and windows and waits on a FIFO.
@@ -32,6 +33,7 @@ PanelWindow {
   WlrLayershell.namespace: "qs-sharepicker"
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+  onVisibleChanged: BarState.takeKeys(win, visible)
 
   // XDPH_OUTPUT_SHARING_LIST: "<len>:<name>:<x>:<y>:<w>:<h>;" per output (the name is length-prefixed).
   function parseScreens(s) {

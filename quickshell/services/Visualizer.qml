@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import qs
+import qs.state
 
 // Audio levels from cava (raw ascii, 36 bars, 30 / 60 fps from Config) for the center island's wavy bottom edge.
 // cava only runs while enabled, something is playing, the focused monitor isn't fullscreen
@@ -14,7 +15,7 @@ Singleton {
   readonly property bool enabled: Config.s.visualizer
   property int viewers: 0   // Viewer count: center islands on screen
   readonly property bool active: enabled && !LowBattery.stopViz && Media.playing && (Config.s.vizSliver || viewers > 0)
-    && !(Config.s.fsSuppress && (Hypr.shown(Hyprland.focusedMonitor)?.hasFullscreen ?? false))
+    && !(Config.s.fsSuppress && (BarState.sheetFull(BarState.focused()) || (Hypr.shown(Hyprland.focusedMonitor)?.hasFullscreen ?? false)))
   readonly property real amp: ({ Low: 3, Medium: 5, High: 8 })[Config.s.vizAmp] ?? 5   // px
   readonly property int fps: Config.s.vizFps
   property var vals: []   // 0..1, smoothed; [] = flat

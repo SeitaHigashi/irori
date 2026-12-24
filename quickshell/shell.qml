@@ -31,6 +31,7 @@ ShellRoot {
         sideL: sideL.visible && sideL.hovered
         sideR: sideR.visible && sideR.hovered
       }
+      Sheet { screen: perScreen.modelData }   // plugins' bottom island
       WaveSliver { screen: perScreen.modelData; want: bar.sliver; minWidth: bar.centerMin }
       Repaint { screen: perScreen.modelData }
     }
