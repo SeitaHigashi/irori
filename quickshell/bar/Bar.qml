@@ -177,6 +177,7 @@ PanelWindow {
   function toSheet(name, mode) {
     const key = BarState.sheetFor(name), m = monitor?.name ?? "";
     if (!key) return false;
+    hoverArmed = false;   // the pointer still resting on the button must not open its island's row panel (Control Center)
     const isOpen = BarState.sheets[m]?.key === key;
     if (mode !== "open" && isOpen) BarState.closeSheet(m);
     else if (mode !== "close" && !isOpen) BarState.openSheet(key, "", m);
