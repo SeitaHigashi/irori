@@ -194,7 +194,7 @@ PanelWindow {
   // A panel opened from IPC or a plugin while the pointer is elsewhere keeps its island up until
   // the pointer has been over the bar once; from then on it hides like a clicked-open panel.
   property bool remoteOpen: false
-  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; pinNow = -1; busyHold = false; hoverArmed = false; if (!popup) remoteOpen = false; }
+  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; pinNow = -1; busyHold = false; disarmHover(); if (!popup) remoteOpen = false; }
   Connections { target: hover; function onHoveredChanged() { if (hover.hovered) bar.remoteOpen = false; } }
   // The workspace on screen: an open special workspace (scratchpad) counts, not the one behind it.
   readonly property HyprlandWorkspace workspace: Hypr.shown(monitor)
