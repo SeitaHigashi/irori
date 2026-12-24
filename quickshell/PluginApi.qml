@@ -15,7 +15,7 @@ QtObject {
   property bool vertical: false   // Edge islands "Vertical": the element sits in a 40px column
   property string island: ""      // "left" / "center" / "right", "bottom" for a sheet ("" for State)
   property string monitor: ""
-  property bool panelOpen: false  // element: its own panel is open
+  property bool panelOpen: false  // element: its own panel is open, or the bottom island opened in its place
   property string panel: ""       // element: the panel it opens (plugin.json "panel")
 
   property string sheetSize: ""   // sheet: "half" / "full"
@@ -85,7 +85,9 @@ QtObject {
   function key(name) { return name ? pluginId + "/" + name : panel; }
   function mon() { return monitor || BarState.focused(); }
   function togglePanel(name) { BarState.panel(key(name), "toggle", mon()); }
-  function openPanel(name) { BarState.panel(key(name), "open", mon()); }
+  // The user can set a panel to open in its bottom island instead ("Always open here"); where "panel": the panel
+  // even then, e.g. for one that opens by itself.
+  function openPanel(name, where) { BarState.panel(key(name), where === "panel" ? "panel" : "open", mon()); }
   function closePanel() { BarState.panel("", "close", mon()); }
   // The bottom island: a `sheet` part by its plugin.json name. size: "half" / "full" (default: the size it last had).
   // It takes the place of an open panel. closeSheet closes this plugin's sheet on any monitor; hideSheet(true)

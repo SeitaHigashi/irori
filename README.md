@@ -190,7 +190,7 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   island, which rises from the bottom edge at half size (70% of the screen wide, at most 1120px, half as tall as the
   screen) or over the whole screen. irori draws the title and the size / close buttons and gives the item its width and
   height. `size` is the first size; later the last one used. A `panel` item with `"sheet": "Stage"` gets a button that
-  opens it. It stays until × or Esc; at full size, also until the workspace changes. Needs irori 0.18 or later
+  opens it; with "Always open here" on (the button in the bottom island), the panel opens there every time, not on hover. It stays until × or Esc; at full size, also until the workspace changes. Needs irori 0.18 or later
   (older versions reject the plugin).
 - `state` (optional) is one object shared by all of the plugin's parts on every monitor.
 
@@ -203,11 +203,11 @@ Every part declares `required property var api`:
 | `theme` | `accent`, `fg`, `fgDim`, `subtle`, `outline`, `font`, `mono`, `radius`, `animMs`, `islandHeight`, `dark`, `card`, `onAccent`, `danger`, `ink(a)`, `onInk(a)`; sizes in px: `textXs` `textSm` `textMd` `textLg` `textXl` `textDisplay` `textHuge` `textStage` (10–56), `iconSm` `iconMd` `iconLg` `iconXl` `iconHero` (12–48) |
 | `settings`, `set(key, value)` | The plugin's own settings (`pluginSettings.<id>` in settings.json). |
 | `state` | The plugin's `state` object, if any. |
-| `togglePanel(name)`, `openPanel(name)`, `closePanel()` | The plugin's panels (name defaults to the element's `panel`). |
+| `togglePanel(name)`, `openPanel(name, where)`, `closePanel()` | The plugin's panels (name defaults to the element's `panel`). A panel set to "Always open here" opens its bottom island; `where: "panel"` opens the panel even then, for one that opens by itself. |
 | `openSheet(name, size)`, `closeSheet()`, `sheetSize` | The plugin's bottom island: `size` is `"half"` or `"full"` (default: the last one used); `sheetSize` is the current one, on the sheet part. |
 | `hideSheet(on)` | Takes the bottom island off the screen with its contents kept, e.g. for a screenshot, until `hideSheet(false)`. |
 | `busy` | Set on a panel part while it is mid-task (a form being filled): the panel stays at least at pin 1 (no close on pointer leave). |
-| `panelOpen` | The element's panel is open. |
+| `panelOpen` | The element's panel is open, or the bottom island the user set it to open in. |
 | `peek()` | Shows the part's island for the Peek duration. Call it when something changes, not on a timer. |
 | `hold(name, on, opts)` | Keeps panel `name` open under its island (in its short form, without hover) while no other panel is open, until `hold(name, false)`. `opts.row: true` puts the panel in place of the island's row while the island is in its short form. Not over fullscreen windows; for things that follow playback, like lyrics. |
 | `lowBattery`, `reduceMotion`, `pauseSync` | Low battery mode is on; skip animations; skip optional network fetches. |

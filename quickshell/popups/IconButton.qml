@@ -11,12 +11,13 @@ Rectangle {
   property int size: 28
   property int iconSize: Theme.iconMd
   property bool flat: false
-  property color iconColor: flat ? Theme.fgDim : Theme.fg
+  property bool on: false     // a toggle that is on: accent fill
+  property color iconColor: on ? Theme.onAccent : flat ? Theme.fgDim : Theme.fg
   signal clicked()
   width: size
   height: size
   radius: flat ? 6 : 8
-  color: !flat || area.containsMouse ? Theme.subtle : "transparent"
+  color: on ? Theme.accent : !flat || area.containsMouse ? Theme.subtle : "transparent"
   Icon { anchors.centerIn: parent; code: root.code; font.pixelSize: root.iconSize; color: root.iconColor }
   MouseArea { id: area; anchors.fill: parent; hoverEnabled: root.flat; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
 }

@@ -144,6 +144,12 @@ Scope {
             y: 8
             x: sheet.width - width - 12
             spacing: 6
+            IconButton {   // "Always open here": the panel's button opens this
+              visible: Plugins.keys("panel").some(k => Plugins.part(k)?.sheet === root.key)
+              code: 0xF10A9   // dock-bottom
+              on: Config.s.sheetFirst[root.key] ?? false
+              onClicked: BarState.toggleSheetFirst(root.key)
+            }
             IconButton {
               code: sheet.full ? 0xF0615 : 0xF0616   // arrow-collapse / arrow-expand
               onClicked: BarState.sizeSheet(sheet.full ? "half" : "full", root.screen.name)

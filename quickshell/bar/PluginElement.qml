@@ -1,5 +1,6 @@
 import QtQuick
 import qs
+import qs.state
 
 // A plugin's island element, loaded by bar/Element.qml for a "<id>/<name>" slot.
 // Shown like built-in parts: its Settings > Islands switch, the island's full (not Peek) form,
@@ -41,6 +42,7 @@ Item {
     api.active: el.island.show && el.shown
     api.compact: el.island.compact
     api.vertical: el.vertical
-    api.panelOpen: !!api.panel && el.island.popup === api.panel
+    readonly property string sheet: BarState.sheetFor(api.panel)
+    api.panelOpen: !!api.panel && (el.island.popup === api.panel || (!!sheet && BarState.sheets[el.island.monitorName]?.key === sheet))
   }
 }
