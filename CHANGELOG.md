@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.19.0](https://github.com/SeitaHigashi/irori/compare/v0.18.0...v0.19.0) (2026-12-24)
+
+
+### Features
+
+* **plugins:** let a panel always open in the bottom island ([65aee3e](https://github.com/SeitaHigashi/irori/commit/65aee3e943fcb2afc1f7adef7bffa0b041491513))
+* **plugins:** make the full-size bottom island translucent too ([80785e2](https://github.com/SeitaHigashi/irori/commit/80785e264b6b31026bfb1b50dbeb4ff4b891bac6))
+* **plugins:** translucent full size and an always-open-here button for the bottom island ([287702a](https://github.com/SeitaHigashi/irori/commit/287702ab3cb57022413d2f61d587f02b0af8b521))
+
+
+### Bug Fixes
+
+* **bar:** don't open the Control Center over a bottom island just opened by a click ([42547a0](https://github.com/SeitaHigashi/irori/commit/42547a0b4d825ab8a341f0febc9372b30d4d2032))
+* **bar:** keep hover open quiet when a window maps under the resting pointer ([2b37e71](https://github.com/SeitaHigashi/irori/commit/2b37e714122ce3527c616653384355f2d3ea3f75))
+* **bar:** remember which button hover open was spent on when a panel changes ([7a67f87](https://github.com/SeitaHigashi/irori/commit/7a67f87110ac45c322553baf3d7280977a4b289b))
+
 ## [0.18.0](https://github.com/SeitaHigashi/irori/compare/v0.17.0...v0.18.0) (2026-12-24)
 
 
