@@ -123,10 +123,8 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
 - Privacy dots use `PwNode.type` (`properties` is empty for untracked nodes). Tray menus are drawn by irori
   (`popups/TrayMenu.qml`, panel `traymenu`, QsMenuOpener only while open; submenus add columns to the left, from the top), not
   `SystemTrayItem.display()`, so shell.qml needs no `UseQApplication`. Test with any SNI app in the guest.
-- Calendar events: Notion via curl (`services/NotionCalendar.qml`); settings in Config (`cal*` keys), edited in
-  Settings > Integrations (`CalendarSettings.qml` embedded; the calendar's gear opens that section),
-  token in ~/.config/qs/notion-token or libsecret; saving a typed token needs a Secret Service
-  (the VM has none: use the file there), cache ~/.cache/irori/calendar.json.
+- Calendar events come from plugins (`"calendar": true`, State `calendarEvents`, merged in `Plugins.calendarEvents`);
+  Notion is the separate repo irori-notion-calendar. `Config.migrateNotion()` hands old `cal*` settings to it once.
 - Settings: every user setting is in `~/.config/irori/settings.json` via `Config.qml` (FileView + JsonAdapter,
   `watchChanges`, so hand edits apply live); write with `Config.set(key, value)`. A missing file is seeded once from
   the old ~/.cache/qs-theme.json and ~/.local/state/qs/calendar.json (left in place). Caches go to ~/.cache/irori/.

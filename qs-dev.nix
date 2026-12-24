@@ -19,7 +19,7 @@
   environment.systemPackages = with pkgs; [ hyprland.inputs.nixpkgs.legacyPackages.x86_64-linux.quickshell wayvnc grim slurp wtype jq foot swww matugen
     hyprsunset brightnessctl   # Control Center: night light, brightness
     cliphist wl-clipboard wf-recorder libnotify   # clipboard history, capture, notify-send
-    curl libsecret             # Notion calendar sync (secret-tool for the token)
+    curl libsecret             # plugin tokens (secret-tool), e.g. irori-notion-calendar
     networkmanagerapplet       # nm-applet: a tray item to test the tray with
     gnome-network-displays     # Control Center Cast tile (opens it; no real receiver in the VM)
     (mpv.override { scripts = [ mpvScripts.mpris ]; })  # MPRIS test player

@@ -144,7 +144,7 @@ Item {
       msw("hz", "Refresh rate 60 Hz", "Built-in display only"),
       msw("viz", "Stop audio visualizer"),
       msw("motion", "Reduced animation", "irori islands and panels"),
-      msw("cal", "Pause calendar sync", "Notion is fetched only when the calendar opens")
+      msw("cal", "Pause calendar sync", "Calendar plugins fetch only when the calendar opens")
     ],
     "Notifications": [
       sw("dnd", "Do Not Disturb"),
@@ -532,16 +532,6 @@ Item {
           }
           Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
         }
-      }
-
-      // Notion calendar (formerly its own panel behind the calendar's gear), under the Integrations rows.
-      Item { visible: root.sec === "Integrations"; width: 1; height: 16 }
-      CalendarSettings {
-        width: parent.width
-        pad: 0
-        embedded: true
-        open: root.open && root.sec === "Integrations"
-        onBackRequested: root.closeRequested()   // Esc in a field
       }
     }
   }

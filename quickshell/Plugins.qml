@@ -12,6 +12,7 @@ import Quickshell.Io
 // Parts are keyed "<id>/<name>" ("<id>/tile:<name>" for tiles, "<id>/slider:<name>" for sliders): island elements join
 // Config.defaults.left/center/right, tiles and sliders join Config.defaults.tiles, panels join Bar's panel registry. Every part gets a PluginApi.
 // Power: nothing of a plugin is created while it is off; panels and tiles only while on screen.
+// A calendar plugin (`"calendar": true`) hands events to irori's calendar through its State's `calendarEvents`.
 Singleton {
   id: root
   readonly property int apiVersion: 1
@@ -67,7 +68,7 @@ Singleton {
 
   function validate(dir, m) {
     const id = dir.replace(/\/$/, "").split("/").pop();
-    const p = { id, name: m?.name || id, dir, error: "", items: [], tools: [], state: "", settings: [], page: "" };
+    const p = { id, name: m?.name || id, dir, error: "", items: [], tools: [], state: "", settings: [], page: "", calendar: false };
     const rel = s => typeof s === "string" && /^[\w.\/-]+\.qml$/.test(s) && !s.split("/").includes("..");
     if (!m || typeof m !== "object") { p.error = "plugin.json is not valid JSON"; return p; }
     if (m.id !== undefined && m.id !== id) { p.error = `id "${m.id}" does not match the folder name`; return p; }
@@ -127,7 +128,9 @@ Singleton {
       if (!rel(m.settingsPage)) { p.error = `settingsPage: "${m.settingsPage}" is not a .qml file in the plugin`; return p; }
       p.page = "file://" + dir + m.settingsPage;
     }
-    if (!p.items.length && !p.tools.length) p.error = "no items";
+    p.calendar = m.calendar === true;
+    if (p.calendar && !p.state) p.error = "calendar needs a state";
+    if (!p.items.length && !p.tools.length && !p.calendar) p.error = "no items";
     return p;
   }
 
@@ -157,6 +160,27 @@ Singleton {
   function options(list) { return (Array.isArray(list) ? list : []).map(o => Array.isArray(o) ? [String(o[0]), o[1]] : [String(o), o]); }
   // Plugins with a settings page: on, loaded, and with rows or a page.
   function hasSettings(id) { const p = plugin(id); return !!p && !p.error && isOn(id) && (p.settings.length > 0 || p.page !== ""); }
+
+  // Calendar plugins, and how many calendar popups are open (their State is `active` meanwhile).
+  readonly property var calendarPlugins: found.filter(p => !p.error && p.calendar && isOn(p.id))
+  property int calendarViews: 0
+  // { "yyyy-MM-dd": [{ t: "19:00" | "All day", title, plugin, event }] }, all day first, then by time.
+  // `event` is the plugin's own object, kept for a later click action.
+  readonly property var calendarEvents: {
+    const out = {};
+    for (const p of calendarPlugins) {
+      for (const e of states[p.id]?.calendarEvents ?? []) {
+        const start = String(e?.start ?? "");
+        const allDay = /^\d{4}-\d{2}-\d{2}$/.test(start);
+        const d = new Date(start);
+        if (!allDay && isNaN(d)) continue;
+        const key = allDay ? start : Qt.formatDate(d, "yyyy-MM-dd");
+        (out[key] = out[key] ?? []).push({ t: allDay ? "All day" : Qt.formatTime(d, "HH:mm"), title: String(e.title || "Untitled"), plugin: p.id, event: e });
+      }
+    }
+    for (const k in out) out[k].sort((a, b) => a.t === b.t ? 0 : a.t === "All day" ? -1 : b.t === "All day" ? 1 : a.t.localeCompare(b.t));
+    return out;
+  }
 
   function rescan() { errors = ({}); scan.running = true; }
   Process {
@@ -188,7 +212,7 @@ Singleton {
     delegate: QtObject {
       id: holder
       required property var modelData
-      property var api: PluginApi { pluginId: holder.modelData.id; active: (root.seen[holder.modelData.id] ?? 0) > 0 }
+      property var api: PluginApi { pluginId: holder.modelData.id; active: (root.seen[holder.modelData.id] ?? 0) > 0 || (holder.modelData.calendar && root.calendarViews > 0) }
       property var obj: null
       Component.onCompleted: {
         const c = Qt.createComponent(modelData.state);

@@ -33,7 +33,7 @@ They are drawn in translucent white, with an accent color taken from the wallpap
     reorders and hides its tiles and rows
   - Media player (MPRIS, artwork) and an audio visualizer (cava)
   - Notification center (Quickshell itself is the notification daemon)
-  - Calendar (events from a Notion database)
+  - Calendar (events from calendar plugins, e.g. [irori-notion-calendar](https://github.com/SeitaHigashi/irori-notion-calendar))
   - Power menu (lock with hyprlock) and system tray
 - **Launcher**: launch apps, `>` runs a shell command, `=` evaluates arithmetic (Enter copies the result);
   vim insert-mode keys pick results (Ctrl+N / Ctrl+P, Ctrl+Y runs, Ctrl+E closes, Ctrl+W / Ctrl+U / Ctrl+H edit)
@@ -153,7 +153,7 @@ hl.bind("SUPER + E", hl.dsp.exec_cmd("nemo"), { description = "Apps: Files" })
 All settings are in `~/.config/irori/settings.json`. Change them from the Settings panel (the gear in the
 Control Center), or edit the file by hand: changes apply live. Caches go to `~/.cache/irori/`.
 
-The Notion calendar token is kept in `~/.config/qs/notion-token` or libsecret, never in settings.json.
+Plugin secrets (tokens, API keys) are kept in the keyring, never in settings.json.
 
 ## Plugins
 
@@ -193,6 +193,9 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   opens it; with "Always open here" on (the button in the bottom island), the panel opens there every time, not on hover. It stays until × or Esc; at full size, also until the workspace changes. Needs irori 0.18 or later
   (older versions reject the plugin).
 - `state` (optional) is one object shared by all of the plugin's parts on every monitor.
+- `"calendar": true` makes the plugin a calendar source (needs `state`; `items` may be empty). irori's calendar shows
+  the State's `calendarEvents`: `[{ id, title, start }]`, `start` being `"2026-12-24"` (all day) or an ISO date and
+  time. The State's `api.active` is true while the calendar is open.
 - `settings` (optional) lists rows irori draws on the plugin's page in Settings > Plugins (opened by clicking the
   plugin's row there, `api.openSettings()`, or a launcher result). Each row has `type`, `label` and an optional `hint`;
   `switch`, `choice`, `number` and `text` also need `key` and `default`, and are saved in `pluginSettings.<id>`.
@@ -274,7 +277,7 @@ ignored), `off` tools are not listed. Nothing listens while the switch is off.
 
 `nixosModules.default` installs what the shell needs from the system: the tools above, fonts, UPower, dconf and
 the GTK portal (Color mode), hyprlock, a cliphist user service and a Secret Service for the tokens irori and its
-plugins keep with `secret-tool` (Notion calendar, Nature Remo, AI agent).
+plugins keep with `secret-tool` (Notion calendar, Nature Remo, AI agent plugins).
 
 ```nix
 {

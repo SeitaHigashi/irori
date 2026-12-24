@@ -645,8 +645,12 @@ PanelWindow {
       parent: bar.holderOf("calendar")
       x: bar.alignX(parent, width)
       open: bar.popup === "calendar"
-      // The gear opens irori Settings > Integrations, where the Notion form lives.
-      onSettingsRequested: { settingsPanel.sec = "Integrations"; bar.popup = "settings"; }
+      // The gear opens the one calendar plugin's settings page, otherwise Settings > Plugins.
+      onSettingsRequested: {
+        const c = Plugins.calendarPlugins;
+        settingsPanel.jump("Plugins", "", c.length === 1 && Plugins.hasSettings(c[0].id) ? c[0].id : "");
+        bar.popup = "settings";
+      }
     }
     Clipboard {
       parent: bar.holderOf("clipboard")

@@ -6,7 +6,7 @@ import qs.bar
 import qs.services
 
 // Month view opened from the date chip in the center island. Week starts on Monday.
-// Dots and the day list come from NotionCalendar; the gear opens its settings.
+// Dots and the day list come from calendar plugins (Plugins.calendarEvents); the gear opens their settings.
 Popup {
   id: root
   signal settingsRequested()
@@ -18,9 +18,13 @@ Popup {
   readonly property date today: clock.date
   property int offset: 0   // months from the current one
   property date sel: today
-  onOpenChanged: if (open) { offset = 0; sel = today; if (LowBattery.pauseSync) NotionCalendar.sync(); }
+  onOpenChanged: {
+    Plugins.calendarViews += open ? 1 : -1;
+    if (open) { offset = 0; sel = today; }
+  }
+  Component.onDestruction: if (open) Plugins.calendarViews--
   function key(d) { return Qt.formatDate(d, "yyyy-MM-dd"); }
-  readonly property var selEvents: NotionCalendar.events[key(sel)] ?? []
+  readonly property var selEvents: Plugins.calendarEvents[key(sel)] ?? []
 
   readonly property date first: new Date(today.getFullYear(), today.getMonth() + offset, 1)
   readonly property var cells: {
@@ -82,7 +86,7 @@ Popup {
         readonly property date day: new Date(root.first.getFullYear(), root.first.getMonth(), modelData)
         readonly property bool isToday: root.thisMonth && modelData === root.today.getDate()
         readonly property bool picked: modelData > 0 && root.key(day) === root.key(root.sel)
-        readonly property bool hasEvents: modelData > 0 && (NotionCalendar.events[root.key(day)]?.length ?? 0) > 0
+        readonly property bool hasEvents: modelData > 0 && (Plugins.calendarEvents[root.key(day)]?.length ?? 0) > 0
         width: grid.cell
         height: 36
         radius: 9
@@ -124,7 +128,7 @@ Popup {
   }
   Label {
     visible: root.selEvents.length === 0
-    text: NotionCalendar.settings.dbId ? "No events" : "No events · connect Notion with the gear"
+    text: Plugins.calendarPlugins.length ? "No events" : "No events · turn on a calendar plugin with the gear"
     font.pixelSize: Theme.textMd
     color: Theme.fgDim
   }
