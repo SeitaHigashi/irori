@@ -38,6 +38,30 @@ Singleton {
   // "Don't ask again" is offered for writes that say they are not destructive; the rest stay on ask.
   function canRemember(def) { return def.annotations?.readOnlyHint !== true && def.annotations?.destructiveHint === false; }
 
+  // ---- groups (Settings > AI tools): one per source, in `all`'s order ----
+  readonly property var groups: {
+    const out = [];
+    for (const t of all) {
+      let g = out.find(x => x.id === t.plugin);
+      if (!g) out.push(g = { id: t.plugin, name: origin(t), tools: [] });
+      g.tools.push(t);
+    }
+    return out;
+  }
+  // A group's "auto" leaves writes that may not be undoable on "ask"; only their own row can lift that.
+  function groupTarget(def, policy) {
+    return policy === "auto" && def.annotations?.readOnlyHint !== true && !canRemember(def) ? "ask" : policy;
+  }
+  // The group button that matches every tool now ("" = mixed). "ask" first: it wins when two would match.
+  function groupPolicy(defs) {
+    return ["ask", "off", "auto"].find(p => defs.every(d => policyOf(d) === groupTarget(d, p))) ?? "";
+  }
+  function setGroupPolicy(defs, policy) {
+    const next = Object.assign({}, Config.s.aiTools);
+    for (const d of defs) next[d.key] = groupTarget(d, policy);
+    Config.set("aiTools", next);
+  }
+
   // ---- what consumers see ----
   function view(def) {
     return {

@@ -265,7 +265,8 @@ the consumer's search (`always`: give it to the model without searching).
 
 Who may run a tool is a policy per tool in Settings > AI tools (`aiTools` in settings.json): `auto` runs at once,
 `ask` shows a confirm card first, `off` hides the tool. Without a setting, `readOnlyHint: true` tools are `auto`
-and every other one is `ask`. The card offers "Don't ask again" (sets `auto`) only for tools that say
+and every other one is `ask`. The page folds the tools into one group per source; a group's Auto / Ask / Off sets all its
+tools, except that Auto leaves writes without `destructiveHint: false` on `ask`. The card offers "Don't ask again" (sets `auto`) only for tools that say
 `destructiveHint: false`; a caller that has already asked the user passes `confirmed: true`.
 
 From a plugin part: `api.tools.list(opts)` (`opts.plugin` filters), `api.tools.get(name)`,

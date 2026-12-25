@@ -84,7 +84,7 @@ Item {
   // Room a plugin row's control takes, so its label and hint stop short of it.
   function controlWidth(r) { return r.t === "seg" ? segWidth(r) : ({ sw: 44, num: 130, str: 240, secret: 300 })[r.t] ?? 0; }
   Timer { id: flashTimer; interval: 1200; onTriggered: root.flash = "" }
-  onOpenChanged: if (open) keys.forceActiveFocus()
+  onOpenChanged: if (open) keys.forceActiveFocus(); else openGroups = ({})
   Item { id: keys; focus: true; Keys.onEscapePressed: root.closeRequested() }
 
   readonly property string qsVersion: qsv.text.trim().split(" (")[0].replace(/^Quickshell /, "")
@@ -482,7 +482,7 @@ Item {
         width: parent.width
         wrapMode: Text.WordWrap
         bottomPadding: 8
-        text: "Tools an AI (irori-agent, other plugins) can call. Auto runs at once, Ask shows a confirm card first, Off hides the tool. A plugin's tools appear while it is on."
+        text: "Tools an AI (irori-agent, other plugins) can call. Auto runs at once, Ask shows a confirm card first, Off hides the tool. A group's buttons set all its tools; ones that can't be undone stay on Ask."
         font.pixelSize: Theme.textSm
         color: Theme.fgDim
       }
@@ -512,34 +512,82 @@ Item {
         Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
       }
       Repeater {
-        model: root.sec === "AI tools" ? AiTools.all : []
-        Item {
-          id: trow
+        model: root.sec === "AI tools" ? AiTools.groups : []
+        Column {
+          id: grp
           required property var modelData
-          readonly property string pol: AiTools.policyOf(modelData)
+          readonly property bool unfolded: root.openGroups[modelData.id] === true
+          readonly property string summary: {
+            const tools = modelData.tools;
+            let out = tools.length === 1 ? "1 tool" : tools.length + " tools";
+            for (const p of ["Auto", "Ask", "Off"]) {
+              const n = tools.filter(t => AiTools.policyOf(t) === p.toLowerCase()).length;
+              if (n) out += " · " + n + " " + p;
+            }
+            return out;
+          }
           width: parent.width
-          height: 58
-          Column {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 226
-            spacing: 2
-            Label { text: trow.modelData.key; font.family: Theme.mono; font.pixelSize: Theme.textMd; font.weight: Font.Medium }
-            Label {
-              width: parent.width
-              elide: Text.ElideRight
-              text: AiTools.origin(trow.modelData) + " · " + (trow.modelData.annotations?.readOnlyHint === true ? "reads" : "changes things") + " · " + trow.modelData.description
-              font.pixelSize: Theme.textSm
-              color: Theme.fgDim
+          Item {
+            width: parent.width
+            height: 58
+            // allow-raw: group header row, folds and unfolds the group
+            MouseArea {
+              anchors { fill: parent; rightMargin: 226 }
+              cursorShape: Qt.PointingHandCursor
+              onClicked: root.openGroups = Object.assign({}, root.openGroups, { [grp.modelData.id]: !grp.unfolded })
+            }
+            Icon { anchors.verticalCenter: parent.verticalCenter; code: grp.unfolded ? 0xF0140 : 0xF0142; font.pixelSize: Theme.iconMd; color: Theme.fgDim }
+            Column {
+              x: 26
+              anchors.verticalCenter: parent.verticalCenter
+              width: parent.width - x - 226
+              spacing: 2
+              Label { width: parent.width; elide: Text.ElideRight; text: grp.modelData.name; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
+              Label { text: grp.summary; font.pixelSize: Theme.textSm; color: Theme.fgDim }
+            }
+            Segmented {
+              anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+              width: 210
+              options: ["Auto", "Ask", "Off"]
+              value: ({ auto: "Auto", ask: "Ask", off: "Off" })[AiTools.groupPolicy(grp.modelData.tools)] ?? ""
+              onPicked: name => AiTools.setGroupPolicy(grp.modelData.tools, name.toLowerCase())
+            }
+            Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
+          }
+          Repeater {
+            model: grp.unfolded ? grp.modelData.tools : []
+            Item {
+              id: trow
+              required property var modelData
+              readonly property string pol: AiTools.policyOf(modelData)
+              readonly property string kind: modelData.annotations?.readOnlyHint === true ? "reads"
+                : AiTools.canRemember(modelData) ? "changes things" : "changes things, can't be undone"
+              x: 26
+              width: grp.width - x
+              height: 58
+              Column {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 226
+                spacing: 2
+                Label { text: trow.modelData.key; font.family: Theme.mono; font.pixelSize: Theme.textMd; font.weight: Font.Medium }
+                Label {
+                  width: parent.width
+                  elide: Text.ElideRight
+                  text: trow.kind + " · " + trow.modelData.description
+                  font.pixelSize: Theme.textSm
+                  color: Theme.fgDim
+                }
+              }
+              Segmented {
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                width: 210
+                options: ["Auto", "Ask", "Off"]
+                value: trow.pol === "auto" ? "Auto" : trow.pol === "ask" ? "Ask" : "Off"
+                onPicked: name => AiTools.setPolicy(trow.modelData.key, name.toLowerCase())
+              }
+              Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
             }
           }
-          Segmented {
-            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-            width: 210
-            options: ["Auto", "Ask", "Off"]
-            value: trow.pol === "auto" ? "Auto" : trow.pol === "ask" ? "Ask" : "Off"
-            onPicked: name => AiTools.setPolicy(trow.modelData.key, name.toLowerCase())
-          }
-          Divider { anchors.bottom: parent.bottom; color: Theme.ink(0.06) }
         }
       }
     }
