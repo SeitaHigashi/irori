@@ -192,6 +192,13 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   height. `size` is the first size; later the last one used. A `panel` item with `"sheet": "Stage"` gets a button that
   opens it; with "Always open here" on (the button in the bottom island), the panel opens there every time, not on hover. It stays until × or Esc; at full size, also until the workspace changes. Needs irori 0.18 or later
   (older versions reject the plugin).
+- `launcher` (optional) puts the plugin's results in the launcher: `true`, or `{ "keyword": "sp" }` for a search of
+  its own. It needs `state`. The state object holds `launcherItems`, `[{ id, name, desc?, icon?, image?, words? }]`
+  (`icon`: a Nerd Font code point; `words`: other names), matched by irori as the user types, so nothing is sent;
+  `launcherRun(item, done)`, called on Enter with `done("")` or `done("why it failed")`; and, with a keyword,
+  `launcherSearch(text, done)` answering `done({ items })` (`head` on an item groups them) or
+  `done({ error, settings? })` (`settings: true`: Enter opens the plugin's settings page). irori adds
+  "Show in launcher" to the plugin's settings page.
 - `state` (optional) is one object shared by all of the plugin's parts on every monitor.
 - `"calendar": true` makes the plugin a calendar source (needs `state`; `items` may be empty). irori's calendar shows
   the State's `calendarEvents`: `[{ id, title, start }]`, `start` being `"2026-12-24"` (all day) or an ISO date and

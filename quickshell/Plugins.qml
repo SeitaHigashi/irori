@@ -68,7 +68,7 @@ Singleton {
 
   function validate(dir, m) {
     const id = dir.replace(/\/$/, "").split("/").pop();
-    const p = { id, name: m?.name || id, dir, error: "", items: [], tools: [], state: "", settings: [], page: "", calendar: false };
+    const p = { id, name: m?.name || id, dir, error: "", items: [], tools: [], state: "", settings: [], page: "", launcher: null, calendar: false };
     const rel = s => typeof s === "string" && /^[\w.\/-]+\.qml$/.test(s) && !s.split("/").includes("..");
     if (!m || typeof m !== "object") { p.error = "plugin.json is not valid JSON"; return p; }
     if (m.id !== undefined && m.id !== id) { p.error = `id "${m.id}" does not match the folder name`; return p; }
@@ -130,7 +130,15 @@ Singleton {
     }
     p.calendar = m.calendar === true;
     if (p.calendar && !p.state) p.error = "calendar needs a state";
-    if (!p.items.length && !p.tools.length && !p.calendar) p.error = "no items";
+    // Launcher results (popups/Launcher.qml): `true`, or { keyword } for a search of its own ("<keyword> text").
+    // The State object holds `launcherItems`, `launcherSearch(text, done)` and `launcherRun(item, done)`.
+    if (m.launcher !== undefined && m.launcher !== false) {
+      const k = m.launcher === true ? "" : m.launcher?.keyword;
+      if (typeof k !== "string" || (m.launcher !== true && !/^[a-z0-9]{1,12}$/.test(k))) { p.error = "launcher must be true or { \"keyword\": \"a-z0-9\" }"; return p; }
+      if (!p.state) { p.error = "launcher needs a state"; return p; }
+      p.launcher = { keyword: k };
+    }
+    if (!p.items.length && !p.tools.length && !p.launcher && !p.calendar) p.error = "no items";
     return p;
   }
 
@@ -159,7 +167,11 @@ Singleton {
   }
   function options(list) { return (Array.isArray(list) ? list : []).map(o => Array.isArray(o) ? [String(o[0]), o[1]] : [String(o), o]); }
   // Plugins with a settings page: on, loaded, and with rows or a page.
-  function hasSettings(id) { const p = plugin(id); return !!p && !p.error && isOn(id) && (p.settings.length > 0 || p.page !== ""); }
+  function hasSettings(id) { const p = plugin(id); return !!p && !p.error && isOn(id) && (p.settings.length > 0 || p.page !== "" || !!p.launcher); }
+  // Plugins that add to the launcher now: on, loaded, and not switched off with "Show in launcher".
+  readonly property var launchers: found.filter(p => p.launcher && !p.error && isOn(p.id) && states[p.id]
+      && (Config.s.pluginSettings[p.id]?.showInLauncher ?? true))
+    .map(p => ({ id: p.id, name: p.name, keyword: p.launcher.keyword, state: states[p.id] }))
 
   // Calendar plugins, and how many calendar popups are open (their State is `active` meanwhile).
   readonly property var calendarPlugins: found.filter(p => !p.error && p.calendar && isOn(p.id))
@@ -199,7 +211,17 @@ Singleton {
           try { m = JSON.parse(json); } catch (e) {}
           out.push(root.validate(d, m));
         }
-        root.found = out.sort((a, b) => a.id.localeCompare(b.id));
+        out.sort((a, b) => a.id.localeCompare(b.id));
+        // A keyword belongs to the first plugin (by id) that asks for it.
+        const taken = {}, clash = {};
+        for (const p of out) {
+          const k = p.error ? "" : p.launcher?.keyword;
+          if (!k) continue;
+          if (taken[k]) { clash[p.id] = `launcher keyword "${k}" is already used by ${taken[k]}`; p.launcher.keyword = ""; }
+          else taken[k] = p.id;
+        }
+        root.errors = Object.assign({}, root.errors, clash);
+        root.found = out;
       }
     }
   }

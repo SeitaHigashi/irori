@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.21.0](https://github.com/SeitaHigashi/irori/compare/v0.20.0...v0.21.0) (2026-12-25)
+
+
+### Features
+
+* plugins can add results to the launcher ([5f97f09](https://github.com/SeitaHigashi/irori/commit/5f97f098f5fd728a3450a956268eabaacb4f69c1))
+* plugins can add results to the launcher ([344cf5b](https://github.com/SeitaHigashi/irori/commit/344cf5beceb2b41185dc242a9abeda7417bdc0a8))
+
+
+### Bug Fixes
+
+* match plugin launcher results tighter than app names ([9a9ba26](https://github.com/SeitaHigashi/irori/commit/9a9ba2610f0bd66b87f7e2f1edbed33f557f5db6))
+
 ## [0.20.0](https://github.com/SeitaHigashi/irori/compare/v0.19.0...v0.20.0) (2026-12-24)
 
 
