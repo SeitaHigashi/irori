@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/SeitaHigashi/irori/compare/v0.21.0...v0.22.0) (2026-12-25)
+
+
+### Features
+
+* take calendar events from plugins and move Notion out ([72b870c](https://github.com/SeitaHigashi/irori/commit/72b870ce50b4f1713c99d7f328583ca1df6b78a4))
+
 ## [0.21.0](https://github.com/SeitaHigashi/irori/compare/v0.20.0...v0.21.0) (2026-12-25)
 
 
