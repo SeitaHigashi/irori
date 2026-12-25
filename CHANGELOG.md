@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.24.0](https://github.com/SeitaHigashi/irori/compare/v0.23.0...v0.24.0) (2026-12-25)
+
+
+### Features
+
+* use English for the share picker and the Cast page ([8526e01](https://github.com/SeitaHigashi/irori/commit/8526e01f3585ed2dd84d3df3603f9198fa05c97a))
+* use English for the share picker, the Cast page and comments ([77d6f48](https://github.com/SeitaHigashi/irori/commit/77d6f482bfb4c7e8bafebf2dc7e7a2df0773e1a0))
+
 ## [0.23.0](https://github.com/SeitaHigashi/irori/compare/v0.22.0...v0.23.0) (2026-12-25)
 
 
