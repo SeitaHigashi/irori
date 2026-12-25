@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs
 
-// Keyboard hint mode (design doc "キーボード操作（ヒントモード）"): labels every clickable item in the bar
+// Keyboard hint mode (design doc: keyboard control (hint mode)): labels every clickable item in the bar
 // window and clicks the one whose label is typed. Nothing opts in: the item tree under `scope` is walked
 // for visible, enabled MouseAreas and text fields, and the click is a real (synthetic) mouse event, so
 // handlers that read mouse.button / x / y behave as with the pointer. Loaded by Bar only while on.

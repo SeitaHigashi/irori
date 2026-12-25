@@ -2,7 +2,7 @@ import QtQuick
 import qs
 import qs.bar
 
-// Pin of an open panel (design doc "パネルのピン"): none (outline, dim) -> pin 1 (filled) -> pin 2 (accent fill
+// Pin of an open panel (design doc: panel pin): none (outline, dim) -> pin 1 (filled) -> pin 2 (accent fill
 // + underline). Island.qml puts one at the top right of every open panel; clicking cycles the level.
 Rectangle {
   id: root

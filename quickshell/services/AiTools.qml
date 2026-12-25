@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs
 
-// Registry of AI-facing tools (design doc "AI 向けツール（ツールレジストリ）"). irori core (AiCoreTools) and enabled
+// Registry of AI-facing tools (design doc: tools for AI (tool registry)). irori core (AiCoreTools) and enabled
 // plugins (plugin.json `tools`) define tools in the MCP shape (name, title, description, inputSchema, annotations)
 // plus keywords / always / timeoutMs. irori only lists them and runs them; searching and talking to a model is the
 // consumer's job (irori-agent, other plugins via api.tools). Names are "<plugin id>.<tool>", core "irori.<tool>".

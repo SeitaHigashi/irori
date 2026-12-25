@@ -2,7 +2,7 @@ import QtQuick
 import qs
 import qs.bar
 
-// Hover open of an open panel (design doc "ホバーで開く", icon B): off = cursor outline, dim; on = cursor with
+// Hover open of an open panel (design doc: hover open, icon B): off = cursor outline, dim; on = cursor with
 // click lines, filled. Island.qml puts it left of the PinButton; clicking toggles it for that panel.
 Rectangle {
   id: root

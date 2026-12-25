@@ -6,7 +6,7 @@ import Quickshell.Services.UPower
 import qs
 import qs.state
 
-// Low battery mode (design doc "低バッテリーモード"): turned on by hand (Control Center tile,
+// Low battery mode (design doc: low battery mode): turned on by hand (Control Center tile,
 // `qs ipc call lowbattery toggle`) or when the battery falls to Config.s.lbAuto % on battery power.
 // While on, each measure enabled in Settings > Battery is applied once; the values it replaced are
 // kept in `saved` (and ~/.cache/irori/lowbattery.json, so a restart can still put them back) and

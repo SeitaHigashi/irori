@@ -12,17 +12,17 @@ import qs.state
 // Screen-share picker: xdg-desktop-portal-hyprland runs scripts/irori-share-picker for every screen share
 // (Cast, browsers, meeting apps), which calls `pick` here with the screens and windows and waits on a FIFO.
 // A dimmed layer on the focused monitor with the dialog hanging from the top center, like Polkit.
-// 共有 writes "screen:<output>" / "window:<handle>" to the FIFO; キャンセル / Esc writes an empty line.
+// Share writes "screen:<output>" / "window:<handle>" to the FIFO; Cancel / Esc writes an empty line.
 PanelWindow {
   id: win
   property string fifo: ""
   property var screens: []    // [{ name, w, h }]
   property var windows: []    // [{ handle, cls, title }]
-  property string tab: "画面"
-  // One selection per tab; 共有 sends the one of the tab in view.
+  property string tab: "Screen"
+  // One selection per tab; Share sends the one of the tab in view.
   property string selScreen: ""   // "screen:<name>"
   property string selWindow: ""   // "window:<handle>"
-  readonly property string sel: tab === "画面" ? selScreen : selWindow
+  readonly property string sel: tab === "Screen" ? selScreen : selWindow
   readonly property bool active: fifo !== ""
 
   screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
@@ -74,7 +74,7 @@ PanelWindow {
       win.answer("");   // a newer request replaces one still open
       win.screens = win.parseScreens(outputs);
       win.windows = win.parseWindows(windows);
-      win.tab = "画面";
+      win.tab = "Screen";
       win.selScreen = win.screens.length === 1 ? "screen:" + win.screens[0].name : "";
       win.selWindow = "";
       win.fifo = fifo;
@@ -103,18 +103,18 @@ PanelWindow {
       width: 480
       spacing: 14
 
-      Label { text: "画面を共有"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
+      Label { text: "Share your screen"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
 
       Segmented {
         width: 220
-        options: ["画面", "ウィンドウ"]
+        options: ["Screen", "Window"]
         value: win.tab
-        enabledFor: n => n === "画面" || win.windows.length > 0
+        enabledFor: n => n === "Screen" || win.windows.length > 0
         onPicked: n => win.tab = n
       }
 
       Grid {
-        visible: win.tab === "画面"
+        visible: win.tab === "Screen"
         width: parent.width
         columns: 2
         spacing: 10
@@ -151,7 +151,7 @@ PanelWindow {
       }
 
       ScrollColumn {
-        visible: win.tab === "ウィンドウ"
+        visible: win.tab === "Window"
         width: parent.width
         Repeater {
           model: win.windows
@@ -198,8 +198,8 @@ PanelWindow {
       Row {
         anchors.right: parent.right
         spacing: 8
-        PillButton { height: 36; radius: 9; pad: 28; fontSize: Theme.textLg; text: "キャンセル"; onClicked: win.answer("") }
-        PillButton { height: 36; radius: 9; pad: 32; fontSize: Theme.textLg; primary: true; enabled: win.sel !== ""; opacity: enabled ? 1 : 0.4; text: "共有"; onClicked: win.answer(win.sel) }
+        PillButton { height: 36; radius: 9; pad: 28; fontSize: Theme.textLg; text: "Cancel"; onClicked: win.answer("") }
+        PillButton { height: 36; radius: 9; pad: 32; fontSize: Theme.textLg; primary: true; enabled: win.sel !== ""; opacity: enabled ? 1 : 0.4; text: "Share"; onClicked: win.answer(win.sel) }
       }
     }
   }

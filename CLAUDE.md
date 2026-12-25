@@ -105,12 +105,12 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   Hover open is per panel (`Bar.hoverOn(name)`, `Config.s.hoverPanels`, else the registry's `hover` default: control and picker; `row` panels, Overview / CC, open from their island's row),
   toggled by `popups/HoverButton.qml` left of the pin: resting 0.4 s on the panel's button (Overview / CC: their island row) opens it
   (`Bar.hoverTarget` / `openHover`, re-armed when the target changes).
-- Panel pin (design doc "パネルのピン"): `Bar.pin` 0 closes on leave, 1 on outside click / Esc, 2 only by its button; remembered in
+- Panel pin (design doc: panel pin): `Bar.pin` 0 closes on leave, 1 on outside click / Esc, 2 only by its button; remembered in
   `Config.s.panelPins` (default 1 for `held` panels). `popups/PinButton.qml` sits in a 24px strip above the open panel (`Island.pinH`).
   Panels close themselves with `closeRequested` -> `bar.closeReq()` (ignored at pin 2); IPC `panel pin <name> 0|1|2|cycle`.
   DND lives in `Notifications`; the VM has no Bluetooth adapter or backlight, so those show
   "No adapter" / no brightness slider.
-- Bottom island (`bar/Sheet.qml`, design doc "下の島"; plugin.json `sheet` items, keyed `<id>/sheet:<name>`): one layer window per monitor, created on
+- Bottom island (`bar/Sheet.qml`, design doc: bottom island; plugin.json `sheet` items, keyed `<id>/sheet:<name>`): one layer window per monitor, created on
   open and destroyed after it slid out. State = `BarState.sheets[monitor]`; at full size `Bar` treats it like a fullscreen window. `api.hideSheet` steps aside for grim.
   IPC `sheet toggle|open|close|size`. Panels offer the expand button when their plugin.json item names a `sheet`.
 - Notifications: Quickshell is the daemon (`services/Notifications.qml`; never run mako/dunst). Toast hangs
@@ -132,7 +132,7 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   the bar window is full screen height while the islands are revealed (dim layer, click outside / Esc closes).
   Folder rows (Wallpaper folder, Screenshot folder) are text fields: Enter or leaving the field saves, Esc reverts.
   On the VM, moving the wallpaper folder off ~/Pictures/wallpapers hides the 9p-mounted samples.
-- Clicks (design doc "クリック時の挙動"): `Island.qml` swallows clicks on its own surface (empty space in an open panel does
+- Clicks (design doc: click behaviour): `Island.qml` swallows clicks on its own surface (empty space in an open panel does
   nothing) and, with `rowClick`, sends row empty space to `clicked` (left: Overview, right: Control Center). Held panels
   and CC edit mode raise `Bar.catchOutside`: a transparent layer in the (already full-height) window (dimmed for Settings)
   closes the panel on an outside click without passing it on; other panels let it through and close on pointer leave.
