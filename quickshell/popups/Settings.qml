@@ -24,6 +24,8 @@ Item {
   Behavior on opacity { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
 
   property string sec: "General"
+  // Settings > AI tools: the groups unfolded now; all fold again once Settings closes.
+  property var openGroups: ({})
   // Launcher search: every page and row to jump to (head and text rows left out).
   readonly property var searchIndex: {
     const out = [];
