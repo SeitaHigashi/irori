@@ -7,7 +7,7 @@ import qs
 import qs.bar
 import qs.state
 
-// Keybind list while Super is held (design doc "Super 長押しでキーバインド一覧"). Hyprland decides the
+// Keybind list while Super is held (design doc: keybind list on holding Super). Hyprland decides the
 // long press (`long_press = true` -> `keyhelp open`) and calls `keyhelp release <tap>` on Super release:
 // shown -> close only, else run the tap action (leader / launcher). irori keeps no timer of its own.
 // The list is `hyprctl binds -j`, read once per show: binds with Super in the current submap, grouped by

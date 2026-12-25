@@ -7,7 +7,7 @@ import qs.state
 import qs.popups
 import qs.services
 
-// The bottom island (design doc "下の島"): a plugin's `sheet` part, rising from the bottom edge at half size
+// The bottom island (design doc: bottom island): a plugin's `sheet` part, rising from the bottom edge at half size
 // (up to 1120px wide, half the screen tall) or over the whole screen. One per screen; its window and the plugin's
 // QML exist only while it is open. BarState.sheets says which one is open and how big it is.
 Scope {

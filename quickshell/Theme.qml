@@ -45,7 +45,7 @@ Singleton {
   readonly property string font: "Inter"
   readonly property string mono: "JetBrainsMono Nerd Font"
 
-  // Type scale: every text and icon size comes from these steps (design doc "文字サイズの段階").
+  // Type scale: every text and icon size comes from these steps (design doc: type scale).
   readonly property int textXs: 10        // badges, small chips, window names in Overview
   readonly property int textSm: 11        // secondary lines, section labels, times, hints
   readonly property int textMd: 12        // body: rows, tiles, buttons, menus, island text

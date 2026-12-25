@@ -68,7 +68,7 @@ Item {
   property bool canExpand: false   // the open panel's plugin has a bottom island for it (plugin.json "sheet")
   signal expandClicked()
   readonly property int pinH: pin >= 0 && openPanel !== null && openPanel["resting"] !== true ? 24 : 0
-  // Panel taller than the screen (design doc "画面に収まらないパネル"): the body stops at the usable height
+  // Panel taller than the screen (design doc: panels taller than the screen): the body stops at the usable height
   // (monitor height - the body's top - 16px) and scrolls; the row and the pin strip stay. A panel with a
   // `fitHeight` property (Settings) is given that height and shrinks itself instead of scrolling as a whole.
   readonly property real bodyTop: (side ? 0 : rowH ? rowH + 1 : 0) + pinH

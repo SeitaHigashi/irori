@@ -138,7 +138,7 @@ PanelWindow {
   readonly property var rightPopups: panelNames(p => p.island === "right")
   readonly property var keyPopups: panelNames(p => !!p.keys)
   readonly property var heldPopups: panelNames(p => !!p.held)
-  // Pin (design doc "パネルのピン"): 0 closes when the pointer leaves, 1 on an outside click / Esc / its button,
+  // Pin (design doc: panel pin): 0 closes when the pointer leaves, 1 on an outside click / Esc / its button,
   // 2 only by its button (keybind / IPC toggle included). Remembered per panel in Config.s.panelPins; a panel
   // never pinned starts at 1 if it is `held`, else 0. `pinNow` overrides it until the panel closes: a panel
   // opened from a keybind / IPC starts at least at 1. Hover opens it at its remembered level.
@@ -399,7 +399,7 @@ PanelWindow {
     }
   }
 
-  // Overlap (design doc "島の重なり"): a panel that grows over another island sends that island up until the
+  // Overlap (design doc: island overlap): a panel that grows over another island sends that island up until the
   // panel closes or narrows. Islands all hang from the top edge, so only the horizontal spans are compared,
   // fillets included, at the widths the islands are heading for. Only an island with an open panel covers.
   // Plain bindings: nothing polls.

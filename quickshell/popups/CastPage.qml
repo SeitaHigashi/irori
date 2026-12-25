@@ -29,7 +29,7 @@ Column {
     x: 10
     spacing: 8
     Spinner { anchors.verticalCenter: parent.verticalCenter }
-    Label { text: "受信機を探しています…"; font.pixelSize: Theme.textSm; color: Theme.fgDim }
+    Label { text: "Looking for receivers…"; font.pixelSize: Theme.textSm; color: Theme.fgDim }
   }
 
   Column {
@@ -59,7 +59,7 @@ Column {
             font.weight: row.sel ? Font.DemiBold : Font.Normal
           }
           Label {
-            text: row.failed ? "接続できませんでした" : row.modelData.kind
+            text: row.failed ? "Couldn’t connect" : row.modelData.kind
             font.pixelSize: Theme.textSm
             color: row.failed ? Theme.danger : Theme.fgDim
           }
