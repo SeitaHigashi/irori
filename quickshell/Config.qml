@@ -29,6 +29,25 @@ Singleton {
     onTriggered: Quickshell.execDetached(["notify-send", "-a", "irori", "Settings are not being saved",
       "Fix the JSON syntax in " + root.path])
   }
+  // The Notion calendar moved into the irori-notion-calendar plugin: hand it the old `cal*` settings and the
+  // keyring token once, and switch it on. The old token is left in place.
+  function migrateNotion() {
+    if (!broken && s.calDb && !s.pluginSettings["notion-calendar"]) notionMove.running = true;
+  }
+  Process {
+    id: notionMove
+    command: ["sh", "-c", `
+      secret-tool lookup service irori-notion-calendar >/dev/null 2>&1 && exit 0
+      t=$(secret-tool lookup service qs-notion 2>/dev/null) || exit 0
+      printf %s "$t" | secret-tool store --label="irori Notion calendar" service irori-notion-calendar
+    `]
+    onExited: {
+      root.set("pluginSettings", Object.assign({}, root.s.pluginSettings, { "notion-calendar":
+        { dbId: root.s.calDb, dateProp: root.s.calDateProp, titleProp: root.s.calTitleProp, interval: root.s.calInterval } }));
+      root.set("plugins", Object.assign({}, root.s.plugins, { "notion-calendar": true }));
+    }
+  }
+
   // "~/x" -> "$HOME/x" for shell commands.
   function expand(p) { return p.replace(/^~(?=\/|$)/, Quickshell.env("HOME")); }
 
@@ -55,7 +74,7 @@ Singleton {
     blockWrites: true    // an async save, once done, sets the settings back to what it wrote: a set() made meanwhile was lost
     printErrors: false   // missing on first run; the first set() creates it
     onFileChanged: reload()
-    onLoaded: root.check(text())
+    onLoaded: { root.check(text()); Qt.callLater(root.migrateNotion); }
     JsonAdapter {
       id: store
       // General
@@ -120,6 +139,7 @@ Singleton {
       property string wallpaperDir: "~/Pictures/wallpapers"
       property string launcherIcons: "App"        // launcher rows: the app's own icon, or "Letter": the first letter of its name
       property bool wallpaperNames: true          // file names under the picker thumbnails and in its Preview row
+      // Old Notion calendar settings, only read by migrateNotion()
       property string calDb: ""
       property string calDateProp: "Date"
       property string calTitleProp: "Name"

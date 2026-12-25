@@ -4,7 +4,7 @@
 # - Runtime tools the shell calls (capture, clipboard, wallpaper, colours, secret-tool, ...): missing ones fail
 #   silently (no screenshot, empty clipboard history), so they are all installed here.
 # - Services it talks to over D-Bus: UPower (battery), dconf + the GTK portal (Color mode), a Secret Service
-#   (tokens of the Notion calendar, Nature Remo, irori-agent, ...), hyprlock's PAM service (lock).
+#   (tokens of the Notion calendar and Nature Remo plugins, irori-agent, ...), hyprlock's PAM service (lock).
 # - services.irori.keyring.provider picks the Secret Service. "auto" keeps one the system already has and
 #   only adds gnome-keyring (unlocked at login by PAM) when there is none, so two never run at once.
 { config, lib, pkgs, ... }:
@@ -81,7 +81,7 @@ in
         cliphist wl-clipboard      # clipboard history
         hyprsunset brightnessctl   # night light, brightness
         awww matugen               # wallpaper + colours (swww was renamed awww)
-        libsecret libnotify curl jq  # secret-tool, notify-send, calendar sync
+        libsecret libnotify curl jq  # secret-tool, notify-send, plugins
         cava                       # audio visualizer
         playerctl                  # media keys, irori-agent's now_playing
         qt6.qtimageformats         # WebP artwork
