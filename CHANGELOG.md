@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.23.0](https://github.com/SeitaHigashi/irori/compare/v0.22.0...v0.23.0) (2026-12-25)
+
+
+### Features
+
+* **settings:** group AI tools by source with group-wide Auto / Ask / Off ([8edd654](https://github.com/SeitaHigashi/irori/commit/8edd654fe6e3531d9668ad9fc67ee24bc8d0e922))
+* **settings:** group AI tools by source with group-wide Auto / Ask / Off ([33da3cf](https://github.com/SeitaHigashi/irori/commit/33da3cfee50684d96be63c5d2c18bb25bb4e230b))
+
+
+### Bug Fixes
+
+* **settings:** declare the open AI tool groups ([ff123c7](https://github.com/SeitaHigashi/irori/commit/ff123c7803f3ded0375ed0ec83e6e68419bd9f68))
+
 ## [0.22.0](https://github.com/SeitaHigashi/irori/compare/v0.21.0...v0.22.0) (2026-12-25)
 
 
