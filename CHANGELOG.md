@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.25.0](https://github.com/SeitaHigashi/irori/compare/v0.24.0...v0.25.0) (2026-12-26)
+
+
+### Features
+
+* add a Dashboard panel to the center island ([cafd618](https://github.com/SeitaHigashi/irori/commit/cafd6186009c6a1db3d2545db87400ff15ce2000))
+* add a Dashboard panel to the center island ([3dabe70](https://github.com/SeitaHigashi/irori/commit/3dabe7059365ab690725546e22aad7eab8a73887))
+
+
+### Bug Fixes
+
+* keep Dashboard cards from taking focus or looping when they are rebuilt ([28a5df3](https://github.com/SeitaHigashi/irori/commit/28a5df36194032a2e932d33a3190095560403618))
+
 ## [0.24.0](https://github.com/SeitaHigashi/irori/compare/v0.23.0...v0.24.0) (2026-12-25)
 
 
