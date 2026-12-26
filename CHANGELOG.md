@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.25.1](https://github.com/SeitaHigashi/irori/compare/v0.25.0...v0.25.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* show labels as plain text so titles can't load images ([aff40f1](https://github.com/SeitaHigashi/irori/commit/aff40f1768218c842622ea62dc70bf1ffed79ef6))
+* show labels as plain text so titles can't load images ([1d66b72](https://github.com/SeitaHigashi/irori/commit/1d66b72de2bdc602f5a6a559312acf7007fef114))
+
 ## [0.25.0](https://github.com/SeitaHigashi/irori/compare/v0.24.0...v0.25.0) (2026-12-26)
 
 
