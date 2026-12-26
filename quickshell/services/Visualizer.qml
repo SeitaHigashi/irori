@@ -7,24 +7,29 @@ import qs
 import qs.state
 
 // Audio levels from cava (raw ascii, 36 bars, 30 / 60 fps from Config) for the center island's wavy bottom edge.
-// cava only runs while enabled, something is playing, the focused monitor isn't fullscreen
+// Plugins can ask for the levels too (api.wantLevels, `listeners`), also with the wave off or under a full sheet.
+// For the wave, cava only runs while enabled, something is playing, the focused monitor isn't fullscreen
 // (unless "Quiet in fullscreen" is off) and something can show it: the hidden-bar sliver is on,
 // or a center island is on screen (Viewer).
 Singleton {
   id: root
   readonly property bool enabled: Config.s.visualizer
   property int viewers: 0   // Viewer count: center islands on screen
+  property int listeners: 0   // Viewer count: plugin parts that want `levels`
   readonly property bool active: enabled && !LowBattery.stopViz && Media.playing && (Config.s.vizSliver || viewers > 0)
     && !(Config.s.fsSuppress && (BarState.sheetFull(BarState.focused()) || (Hypr.shown(Hyprland.focusedMonitor)?.hasFullscreen ?? false)))
+  // cava itself: a plugin gates on its own player, so Media.playing and fullscreen don't count for it.
+  readonly property bool sampling: active || (listeners > 0 && !LowBattery.stopViz)
   readonly property real amp: ({ Low: 3, Medium: 5, High: 8 })[Config.s.vizAmp] ?? 5   // px
   readonly property int fps: Config.s.vizFps
-  property var vals: []   // 0..1, smoothed; [] = flat
+  property var levels: []   // 0..1 per bar (bass first), smoothed; [] = silent
+  readonly property var vals: active ? levels : []   // the island wave
   property var smooth: []   // unquantized smoothing state
 
-  onActiveChanged: if (!active) vals = smooth = []
+  onSamplingChanged: if (!sampling) levels = smooth = []
 
   Process {
-    running: root.active
+    running: root.sampling
     command: ["sh", "-c", `exec cava -p /dev/stdin <<EOF
 [general]
 bars = 36
@@ -47,7 +52,7 @@ EOF`]
         // Redraw only when the wave moves by a visible amount (1/32 of the amplitude, under 0.3px):
         // a steady or silent signal stops repainting the island instead of redrawing the same shape.
         const q = root.smooth.map(x => Math.round(x * 32) / 32);
-        if (q.length !== root.vals.length || q.some((x, i) => x !== root.vals[i])) root.vals = q;
+        if (q.length !== root.levels.length || q.some((x, i) => x !== root.levels[i])) root.levels = q;
       }
     }
   }

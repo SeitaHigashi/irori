@@ -231,6 +231,7 @@ Every part declares `required property var api`:
 | `peek()` | Shows the part's island for the Peek duration. Call it when something changes, not on a timer. |
 | `hold(name, on, opts)` | Keeps panel `name` open under its island (in its short form, without hover) while no other panel is open, until `hold(name, false)`. `opts.row: true` puts the panel in place of the island's row while the island is in its short form. Not over fullscreen windows; for things that follow playback, like lyrics. |
 | `lowBattery`, `reduceMotion`, `pauseSync` | Low battery mode is on; skip animations; skip optional network fetches. |
+| `wantLevels`, `levels` | Sound levels of the system output for effects: set `wantLevels` while something moves to them (cava runs meanwhile, at the visualizer's frame rate), and `levels` is 0..1 per bar, bass first. Empty when silent or stopped by low battery mode. |
 | `dir`, `monitor` | The plugin folder and the monitor name. |
 
 Power: parts of a plugin that is off are never created, a panel exists only while it is open, and a tile only

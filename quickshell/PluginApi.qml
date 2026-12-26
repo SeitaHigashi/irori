@@ -25,6 +25,12 @@ QtObject {
   readonly property bool reduceMotion: LowBattery.reduceMotion
   readonly property bool pauseSync: LowBattery.pauseSync
 
+  // Sound levels (cava, the same as the island wave): set wantLevels while something moves to them.
+  // levels: 0..1 per bar, bass first; [] while not wanted, not active, silent or stopped by low battery mode.
+  property bool wantLevels: false
+  readonly property var levels: wantLevels && active ? Visualizer.levels : []
+  readonly property Viewer levelsViewer: Viewer { target: Visualizer; count: "listeners"; active: api.wantLevels && api.active }
+
   readonly property string dir: Plugins.plugin(pluginId)?.dir ?? ""
   readonly property var state: Plugins.stateOf(pluginId)
   readonly property var settings: Config.s.pluginSettings[pluginId] ?? ({})
