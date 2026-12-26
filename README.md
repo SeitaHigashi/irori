@@ -35,6 +35,7 @@ They are drawn in translucent white, with an accent color taken from the wallpap
   - Notification center (Quickshell itself is the notification daemon)
   - Calendar (events from calendar plugins, e.g. [irori-notion-calendar](https://github.com/SeitaHigashi/irori-notion-calendar))
   - Power menu (lock with hyprlock) and system tray
+  - Dashboard: a center island panel that shows other panels as cards, 1–3 columns, arranged in an edit mode
 - **Launcher**: launch apps, `>` runs a shell command, `=` evaluates arithmetic (Enter copies the result);
   vim insert-mode keys pick results (Ctrl+N / Ctrl+P, Ctrl+Y runs, Ctrl+E closes, Ctrl+W / Ctrl+U / Ctrl+H edit)
 - **Clipboard history** (cliphist) and **screenshots / screen recording** (grim, slurp, wf-recorder)
@@ -126,7 +127,7 @@ IPC (`qs ipc call <target> <function>`):
 
 | Target | Functions |
 |---|---|
-| `panel` | `toggle <name>`, `open <name>`, `close <name>` (`close ""` closes any open panel). Names: `launcher`, `clipboard`, `capture`, `settings`, `overview`, `control`, `calendar`, `media`, `notif`, `power`, `picker`, `rec`, or a plugin's `<id>/<panel>` |
+| `panel` | `toggle <name>`, `open <name>`, `close <name>` (`close ""` closes any open panel). Names: `launcher`, `clipboard`, `capture`, `settings`, `overview`, `control`, `dashboard`, `calendar`, `media`, `notif`, `power`, `picker`, `rec`, or a plugin's `<id>/<panel>` |
 | `launcher`, `clipboard`, `capture`, `settings`, `overview` | `toggle` (short form of `panel toggle <name>` for keybinds) |
 | `capture` | also `screenshot <region\|window\|screen>` (shoots at once, without the panel) |
 | `settings` | also `open`, and `page <name>` (a page such as `General`, `Appearance`, `Battery`; case-insensitive) |

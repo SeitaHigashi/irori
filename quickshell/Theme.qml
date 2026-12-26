@@ -29,6 +29,7 @@ Singleton {
   readonly property color accentContainer: Qt.rgba(accent.r, accent.g, accent.b, 0.14 + k * 0.08)
   readonly property color onAccent: onInk(1)
   readonly property color danger: mix(Qt.color("#B03A2E"), Qt.color("#F2B8B5"), k)   // errors (wrong password, failed pairing)
+  readonly property color warn: mix(Qt.color("#7A4B00"), Qt.color("#F2C879"), k)   // allowed but not recommended
   readonly property color ok: mix(Qt.color("#1F5E3A"), Qt.color("#9AD7A8"), k)
 
   readonly property int islandHeight: 32
