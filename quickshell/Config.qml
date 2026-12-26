@@ -110,6 +110,7 @@ Singleton {
       // Element order per island ("left" / "center" / "right") and of the Control Center "tiles":
       // names from `defaults` (missing = default order)
       property var order: ({})
+      property var dashboard: ({})      // { columns, cards: [{ name, col, span }] }; empty = default (popups/Dashboard.qml)
       // Control Center tiles and rows: name -> shown (missing = shown)
       property var controls: ({})
       // Media & visualizer
@@ -160,7 +161,7 @@ Singleton {
   // Enabled plugins' elements and tiles ("<id>/<name>") follow the built-in ones, so they start last.
   readonly property var builtins: ({
     "left": ["Workspaces", "Monitor name"],
-    "center": ["Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
+    "center": ["Dashboard button", "Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
     "right": ["Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"],
     "tiles": CcTiles.names   // popups/tiles/, one file per tile
   })
@@ -173,7 +174,7 @@ Singleton {
   })
   // Elements that stay in their own island (reorder only); everything else in left / center / right
   // can move to another island (Settings > Islands). REC and power are not listed: they are fixed.
-  readonly property var stay: ({ "Workspaces": "left", "Now playing": "center" })
+  readonly property var stay: ({ "Workspaces": "left", "Now playing": "center", "Dashboard button": "center" })
   readonly property var islandGroups: ["left", "center", "right"]
   function home(name) { return islandGroups.find(g => root.defaults[g].includes(name)) ?? ""; }
   // The island an element is in: the first saved island list that holds it (left, center, right),

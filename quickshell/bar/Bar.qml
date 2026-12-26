@@ -94,6 +94,7 @@ PanelWindow {
   // between islands (Settings > Islands) is shown by the island that button is placed in (`openers`).
   readonly property var builtinPanels: ({
     "overview": { island: "left", keys: true, held: true, row: true },
+    "dashboard": { island: "center", keys: true, row: true },
     "picker": { island: "center", hover: true },
     "launcher": { island: "center", keys: true, held: true },
     "calendar": { island: "center" },
@@ -123,6 +124,12 @@ PanelWindow {
       o[k] = { island: opener ? Config.placeOf(opener) : p.island, keys: p.keys, held: p.held };
     }
     return o;
+  }
+  // A calendar's gear opens the one calendar plugin's settings page, otherwise Settings > Plugins.
+  function calendarSettings() {
+    const c = Plugins.calendarPlugins;
+    settingsPanel.jump("Plugins", "", c.length === 1 && Plugins.hasSettings(c[0].id) ? c[0].id : "");
+    popup = "settings";
   }
   function islandItem(name) { return name === "left" ? left : name === "right" ? right : center; }
   // Where a following panel lives (Island.panelHolder of its button's island) and its x there:
@@ -537,10 +544,18 @@ PanelWindow {
       // Only while on screen (until faded out): a hidden island would rebuild its path every frame.
       wave: Visualizer.active && !bar.quiet && center.opacity > 0 ? Visualizer.vals : []
       waveAmp: Visualizer.amp
+      onClicked: bar.toggle("dashboard")
       onPanelRequested: name => bar.toggle(name)
       onTrayMenuRequested: item => bar.trayMenu(item)
 
       panels: [
+        Dashboard {
+          x: Math.round((parent.width - width) / 2)
+          monitorName: bar.monitor?.name ?? ""
+          open: bar.popup === "dashboard"
+          onCloseRequested: bar.closeReq()
+          onCalendarSettingsRequested: bar.calendarSettings()
+        },
         MediaPlayer {
           x: Math.round((parent.width - width) / 2)
           open: bar.popup === "media"
@@ -646,11 +661,7 @@ PanelWindow {
       x: bar.alignX(parent, width)
       open: bar.popup === "calendar"
       // The gear opens the one calendar plugin's settings page, otherwise Settings > Plugins.
-      onSettingsRequested: {
-        const c = Plugins.calendarPlugins;
-        settingsPanel.jump("Plugins", "", c.length === 1 && Plugins.hasSettings(c[0].id) ? c[0].id : "");
-        bar.popup = "settings";
-      }
+      onSettingsRequested: bar.calendarSettings()
     }
     Clipboard {
       parent: bar.holderOf("clipboard")

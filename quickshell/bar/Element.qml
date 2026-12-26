@@ -24,6 +24,7 @@ Loader {
 
   readonly property var parts: ({
     "Monitor name": partMonitor,
+    "Dashboard button": partDashboard,
     "Wallpaper button": partWallpaper,
     "Launcher button": partLauncher,
     "Clipboard button": partClipboard,
@@ -150,6 +151,7 @@ Loader {
     }
   }
 
+  Component { id: partDashboard; Btn { property bool shown: !el.reduced && Config.island("Dashboard button"); code: 0xF056E; panel: "dashboard"; on: el.island.popup === "dashboard"; onClicked: el.island.panelRequested("dashboard") } }
   Component {
     id: partWallpaper
     Btn {

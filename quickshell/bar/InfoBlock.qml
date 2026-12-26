@@ -11,6 +11,7 @@ Island {
   readonly property bool media: Media.player !== null && Config.island("Now playing")
 
   name: "center"
+  rowClick: true   // empty space in the row: the Dashboard
   ownParts: ({ "Now playing": nowPlaying })
   leftPad: compact ? 14 : 3
   rightPad: compact ? 14 : 6

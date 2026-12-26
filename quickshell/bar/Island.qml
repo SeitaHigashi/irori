@@ -226,9 +226,10 @@ Item {
         if (!it) return;
         for (let p = it; p; p = p.parent) if (p === holder) {
           const r = it.mapToItem(holder, 0, 0);
+          const view = Math.max(scroller.height, island.bodyMax - Theme.islandRadius - 4);   // full size: the island may still be growing
           if (r.y < scroller.contentY) scroller.contentY = Math.max(0, r.y - 8);
-          else if (r.y + it.height > scroller.contentY + scroller.height)
-            scroller.contentY = Math.min(scroller.contentHeight - scroller.height, r.y + it.height - scroller.height + 8);
+          else if (r.y + it.height > scroller.contentY + view)
+            scroller.contentY = Math.min(scroller.contentHeight - view, r.y + it.height - view + 8);
           return;
         }
       }
