@@ -161,7 +161,11 @@ Popup {
           width: parent.width
           active: cell.here && !root.editing && (root.open || root.opacity > 0)
           sourceComponent: cell.builtin ?? pluginCard
-          onHeightChanged: if (item) root.setHeight(cell.modelData, height)
+          // Deferred: a card can change height while `placed` is still being evaluated (a binding loop).
+          function report() { if (item) root.setHeight(cell.modelData, height); }
+          onHeightChanged: Qt.callLater(report)
+          // Cards are rebuilt when the plugin list changes, and some take the keyboard as they are built.
+          onLoaded: Qt.callLater(root.takeKeys)
           Binding { target: view.item; property: "width"; value: cell.width; when: view.item !== null }
           Connections {
             target: view.item
