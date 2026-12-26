@@ -28,7 +28,11 @@ QtObject {
   // Sound levels (cava, the same as the island wave): set wantLevels while something moves to them.
   // levels: 0..1 per bar, bass first; [] while not wanted, not active, silent or stopped by low battery mode.
   property bool wantLevels: false
-  readonly property var levels: wantLevels && active ? Visualizer.levels : []
+  readonly property var levels: {
+    const v = wantLevels && active ? Visualizer.levels : [];
+    const n = v.length >> 1;   // fold cava's mirrored stereo halves
+    return Array.from({ length: n }, (_, i) => (v[n - 1 - i] + v[n + i]) / 2);
+  }
   readonly property Viewer levelsViewer: Viewer { target: Visualizer; count: "listeners"; active: api.wantLevels && api.active }
 
   readonly property string dir: Plugins.plugin(pluginId)?.dir ?? ""

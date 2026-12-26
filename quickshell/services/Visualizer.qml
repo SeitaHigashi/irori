@@ -22,7 +22,7 @@ Singleton {
   readonly property bool sampling: active || (listeners > 0 && !LowBattery.stopViz)
   readonly property real amp: ({ Low: 3, Medium: 5, High: 8 })[Config.s.vizAmp] ?? 5   // px
   readonly property int fps: Config.s.vizFps
-  property var levels: []   // 0..1 per bar (bass first), smoothed; [] = silent
+  property var levels: []   // 0..1 per bar, smoothed; [] = silent. cava's stereo order: bass in the middle
   readonly property var vals: active ? levels : []   // the island wave
   property var smooth: []   // unquantized smoothing state
 
