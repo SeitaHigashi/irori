@@ -32,7 +32,9 @@ Singleton {
   readonly property color subtle: ink(0.06 + k * 0.02)   // button / used-workspace fill
   readonly property color accent: mix(Qt.color(ThemeGen.accentLight), Qt.color(ThemeGen.accentDark), k)
   readonly property color accentContainer: Qt.rgba(accent.r, accent.g, accent.b, 0.14 + k * 0.08)
-  readonly property color onAccent: onInk(1)
+  // "on" + capital reads as a signal handler, so a declared binding is silently dropped (stayed black): assign it.
+  property color onAccent
+  Component.onCompleted: onAccent = Qt.binding(() => onInk(1))
   readonly property color danger: mix(Qt.color("#B03A2E"), Qt.color("#F2B8B5"), k)   // errors (wrong password, failed pairing)
   readonly property color warn: mix(Qt.color("#7A4B00"), Qt.color("#F2C879"), k)   // allowed but not recommended
   readonly property color ok: mix(Qt.color("#1F5E3A"), Qt.color("#9AD7A8"), k)

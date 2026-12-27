@@ -21,7 +21,10 @@ Item {
 
   function list() {
     // Surfaces that hold other targets (the island, a panel's click catcher) are not controls.
-    const all = Targets.collect(island, root, false).filter(t => t.item !== restore);
+    // The island's own row and surfaces are not the panel's controls.
+    const inRow = it => { for (let p = it; p; p = p.parent) if (p === island.contentRow) return true; return false; };
+    const all = Targets.collect(island, root, false)
+      .filter(t => t.item !== restore && t.item.parent !== island && !inRow(t.item));
     return all.filter(t => !(t.item instanceof MouseArea && t.item.cursorShape === Qt.ArrowCursor))
       .sort((a, b) => Math.round((a.r.y + a.r.h / 2) / 12) - Math.round((b.r.y + b.r.h / 2) / 12) || a.r.x - b.r.x);
   }
@@ -51,10 +54,15 @@ Item {
     const p = target.mapToItem(root, 0, 0);
     box = Qt.rect(p.x, p.y, target.width, target.height);
   }
-  // Give the keyboard back and go away.
-  function back() {
+  // Give the keyboard back, pass on the key that ended the ring, and go away.
+  function back(key, text, modifiers) {
+    const b = bar;   // tabbing = false destroys this item: it comes last
     if (restore && restore.visible) restore.forceActiveFocus();
-    bar.tabbing = false;
+    if (key !== undefined) {
+      if (text && text >= " ") ensureClicker().keyClickChar(text, modifiers, -1);
+      else ensureClicker().keyClick(key, modifiers, -1);
+    }
+    b.tabbing = false;
   }
   function ensureClicker() {
     if (!clicker) clicker = Qt.createQmlObject("import QtTest; TestEvent {}", root);
@@ -94,8 +102,7 @@ Item {
       return;
     }
     // Anything else (Esc, typing) is for whoever had the keyboard.
-    back();
-    ensureClicker().keyClick(k, event.modifiers, -1);
+    back(k, event.text, event.modifiers);
   }
 
   Rectangle {
