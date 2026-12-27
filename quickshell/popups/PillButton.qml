@@ -14,8 +14,10 @@ Rectangle {
   signal clicked()
   width: lbl.implicitWidth + pad
   height: 30
-  radius: 8
+  radius: Theme.radiusSm
+  opacity: enabled ? 1 : 0.4
   color: primary ? Theme.accent : flat ? "transparent" : Theme.subtle
+  StateLayer { area: hit; accent: root.primary }
   Label {
     id: lbl
     anchors.centerIn: parent
@@ -24,5 +26,5 @@ Rectangle {
     font.weight: root.primary ? Font.DemiBold : Font.Normal
     color: root.primary ? Theme.onAccent : root.flat ? Theme.fgDim : Theme.fg
   }
-  MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
+  MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
 }

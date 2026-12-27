@@ -81,7 +81,7 @@ Popup {
         readonly property bool selected: ThemeGen.wallpaper === filePath
         width: thumbs.cellWidth - 10
         height: 72 + 8 + (root.names ? 22 : 0)
-        radius: 10
+        radius: Theme.radiusMd
         color: Theme.card
         border.width: 2
         border.color: selected ? root.seed : "transparent"
@@ -179,9 +179,9 @@ Popup {
         required property var modelData
         width: swatches.cell
         spacing: 6
-        Rectangle { width: parent.width; height: 40; radius: 8; color: parent.modelData.color; border.color: Theme.ink(0.1) }
+        Rectangle { width: parent.width; height: 40; radius: Theme.radiusSm; color: parent.modelData.color; border.color: Theme.ink(0.1) }
         Label { text: parent.modelData.name; font.pixelSize: Theme.textSm; font.weight: Font.DemiBold }
-        Label { text: parent.modelData.val; font.family: Theme.mono; font.pixelSize: Theme.textXs; color: Theme.ink(0.6) }
+        Label { text: parent.modelData.val; font.family: Theme.mono; font.pixelSize: Theme.textXs; color: Theme.dim(0.6) }
       }
     }
   }
@@ -218,14 +218,14 @@ Popup {
   Rectangle {
     width: parent.width
     height: 42
-    radius: 10
+    radius: Theme.radiusMd
     color: Theme.card
     border.color: Theme.ink(0.06)
     Row {
       x: 10
       anchors.verticalCenter: parent.verticalCenter
       spacing: 8
-      Label { text: "Preview"; font.pixelSize: Theme.textSm; color: Theme.ink(0.6); anchors.verticalCenter: parent.verticalCenter }
+      Label { text: "Preview"; font.pixelSize: Theme.textSm; color: Theme.dim(0.6); anchors.verticalCenter: parent.verticalCenter }
       Rectangle {
         width: 22; height: 22; radius: 11; color: root.seed
         Label { anchors.centerIn: parent; text: "2"; color: Theme.onAccent; font.pixelSize: Theme.textSm; font.weight: Font.DemiBold }
@@ -245,7 +245,7 @@ Popup {
       visible: root.names
       text: root.current
       font.pixelSize: Theme.textSm
-      color: Theme.ink(0.6)
+      color: Theme.dim(0.6)
     }
   }
 

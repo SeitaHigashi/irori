@@ -152,9 +152,9 @@ Item {
                   Rectangle {
                     visible: !entryItem.sep
                     anchors.fill: parent
-                    radius: 8
+                    radius: Theme.radiusSm
                     color: entryItem.entry.enabled && (rowHover.hovered || entryItem.expanded) ? Theme.subtle : "transparent"
-                    opacity: entryItem.entry.enabled ? 1 : 0.35
+                    opacity: entryItem.entry.enabled ? 1 : 0.4
 
                     // Left slot: check / radio, else ‹ for a submenu, else the entry's icon.
                     Item {

@@ -44,8 +44,8 @@ Column {
         readonly property bool failed: Cast.failed === modelData.uuid
         width: parent.width
         height: 44
-        radius: 9
-        color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.03) : "transparent"
+        radius: Theme.radiusMd
+        color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.08) : "transparent"
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: 0xF0118; font.pixelSize: Theme.iconLg; color: row.sel ? Theme.accent : Theme.fg }   // cast
         Column {
           x: 36

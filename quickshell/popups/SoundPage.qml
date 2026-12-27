@@ -27,7 +27,7 @@ Column {
     id: vb
     width: parent.width
     height: 14
-    IconButton { x: -4; anchors.verticalCenter: parent.verticalCenter; size: 22; flat: true; iconColor: Theme.fg; code: Audio.muted ? 0xF075F : 0xF057E; onClicked: Audio.toggleMute() }
+    IconButton { x: -4; anchors.verticalCenter: parent.verticalCenter; size: 22; flat: true; iconColor: Theme.fg; code: Audio.muted ? 0xF075F : 0xF057E; tip: Audio.muted ? "Unmute" : "Mute"; onClicked: Audio.toggleMute() }
     Rectangle {
       id: track
       x: 24
@@ -38,13 +38,14 @@ Column {
       color: Theme.ink(0.1)
       Rectangle { width: parent.width * Math.min(1, Audio.percent / 100); height: parent.height; radius: 3; color: Theme.accent }
     }
-    Label { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: Audio.percent + "%"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
+    Label { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: Audio.percent + "%"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.dim(0.6) }
     // allow-raw: slider track, press and drag
     MouseArea {
       x: track.x
       width: track.width
       height: parent.height
       cursorShape: Qt.PointingHandCursor
+      function step(d) { Audio.setVolume(Math.max(0, Math.min(100, Audio.percent + 5 * d))); return false; }
       function set(mx) { Audio.setVolume(Math.round(Math.max(0, Math.min(1, mx / width)) * 100)); }
       onPressed: mouse => set(mouse.x)
       onPositionChanged: mouse => set(mouse.x)
@@ -69,8 +70,8 @@ Column {
         readonly property bool sel: modelData === dl.current
         width: dl.width
         height: 36
-        radius: 9
-        color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.03) : "transparent"
+        radius: Theme.radiusMd
+        color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.08) : "transparent"
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: Audio.icon(row.modelData); font.pixelSize: Theme.iconLg; color: row.sel ? Theme.accent : Theme.fg }
         Label {
           x: 36
@@ -100,6 +101,7 @@ Column {
       size: 22
       flat: true
       iconColor: Audio.micOn ? Theme.fg : Theme.fgDim
+      tip: Audio.micOn ? "Mute" : "Unmute"
       code: Audio.micOn ? 0xF036C : 0xF036D
       onClicked: Audio.setMic(!Audio.micOn)
     }

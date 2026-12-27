@@ -22,7 +22,7 @@ Item {
   Rectangle {
     visible: root.card
     anchors.fill: parent
-    radius: 10
+    radius: Theme.radiusLg
     color: Theme.card
     border.color: Theme.ink(0.06)
   }
@@ -42,7 +42,7 @@ Item {
     width: parent.width - 2 * x
     spacing: 10
     Rectangle {
-      width: 30; height: 30; radius: 8
+      width: 30; height: 30; radius: Theme.radiusSm
       color: Theme.ink(0.07)
       Label {
         anchors.centerIn: parent
@@ -70,7 +70,7 @@ Item {
         textFormat: Text.PlainText
         text: root.notif?.body ?? ""
         font.pixelSize: Theme.textMd
-        color: Theme.ink(0.7)
+        color: Theme.dim(0.7)
       }
       Row {
         visible: root.action !== null
@@ -86,11 +86,12 @@ Item {
       columns: root.card && !root.notif?.body && root.action === null ? 2 : 1
       layoutDirection: Qt.RightToLeft   // close stays at the corner
       spacing: 2
-      IconButton { visible: root.card; flat: true; size: 24; iconSize: Theme.iconSm; code: 0xF0156; onClicked: root.notif.dismiss() }   // close
+      IconButton { visible: root.card; flat: true; size: 24; iconSize: Theme.iconSm; code: 0xF0156; tip: "Dismiss"; onClicked: root.notif.dismiss() }   // close
       IconButton {
         flat: true
         size: 24
         iconSize: Theme.iconSm
+        tip: "Copy text"
         code: root.copied ? 0xF012C : 0xF018F   // check / content-copy
         iconColor: root.copied ? Theme.accent : Theme.fgDim
         onClicked: { Notifications.copy(root.notif); root.copied = true; copiedTimer.restart(); }
@@ -106,10 +107,11 @@ Item {
     signal clicked()
     width: lbl.implicitWidth + 24
     height: 28
-    radius: 7
+    radius: Theme.radiusSm
     color: primary ? Theme.accent : Theme.subtle
+    StateLayer { area: hit; accent: parent.primary }
     Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: Theme.textMd; font.weight: parent.primary ? Font.Medium : Font.Normal; color: parent.primary ? Theme.onAccent : Theme.fg }
     // allow-raw: local Btn: 28px action button
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+    MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
 }

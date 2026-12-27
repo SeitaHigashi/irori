@@ -41,7 +41,7 @@ Grid {
   }
   Rectangle {
     visible: root.items.length > 2
-    width: 18; height: 18; radius: 5
+    width: 18; height: 18; radius: Theme.radiusXs
     color: chevHover.hovered ? Theme.subtle : "transparent"
     Icon { anchors.centerIn: parent; code: root.expanded ? 0xF0143 : 0xF0140; font.pixelSize: Theme.iconSm }
     HoverHandler { id: chevHover }

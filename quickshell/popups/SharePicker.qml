@@ -126,8 +126,8 @@ PanelWindow {
             readonly property string key: "screen:" + modelData.name
             width: (col.width - 10) / 2
             height: 64
-            radius: 12
-            color: Theme.ink(cma.containsMouse ? 0.07 : 0.04)
+            radius: Theme.radiusLg
+            color: Theme.ink(cma.containsMouse ? 0.12 : 0.04)
             border.width: 2
             border.color: win.sel === key ? Theme.accent : "transparent"
             Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0379; font.pixelSize: Theme.iconLg; color: win.sel === card.key ? Theme.accent : Theme.fg }   // monitor
@@ -161,8 +161,8 @@ PanelWindow {
             readonly property string key: "window:" + modelData.handle
             width: col.width
             height: 44
-            radius: 9
-            color: win.sel === key ? Theme.subtle : wma.containsMouse ? Theme.ink(0.03) : "transparent"
+            radius: Theme.radiusMd
+            color: win.sel === key ? Theme.subtle : wma.containsMouse ? Theme.ink(0.08) : "transparent"
             border.width: win.sel === key ? 2 : 0
             border.color: Theme.accent
             // The app's icon when the theme has it, else a neutral app glyph (never the missing-icon checkerboard).
@@ -198,8 +198,8 @@ PanelWindow {
       Row {
         anchors.right: parent.right
         spacing: 8
-        PillButton { height: 36; radius: 9; pad: 28; fontSize: Theme.textLg; text: "Cancel"; onClicked: win.answer("") }
-        PillButton { height: 36; radius: 9; pad: 32; fontSize: Theme.textLg; primary: true; enabled: win.sel !== ""; opacity: enabled ? 1 : 0.4; text: "Share"; onClicked: win.answer(win.sel) }
+        PillButton { height: 36; pad: 28; fontSize: Theme.textLg; text: "Cancel"; onClicked: win.answer("") }
+        PillButton { height: 36; pad: 32; fontSize: Theme.textLg; primary: true; enabled: win.sel !== ""; opacity: enabled ? 1 : 0.4; text: "Share"; onClicked: win.answer(win.sel) }
       }
     }
   }

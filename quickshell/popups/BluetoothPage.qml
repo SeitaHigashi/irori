@@ -147,8 +147,8 @@ Column {
     readonly property var prompt: BtAgent.device === d ? BtAgent.prompt : null
     width: list.width
     height: (mine ? 40 : 36) + (prompt ? promptBox.height : 0)
-    radius: 9
-    color: prompt || hover.hovered || (mine && d.connected) ? Theme.ink(0.04) : "transparent"
+    radius: Theme.radiusMd
+    color: prompt || hover.hovered ? Theme.ink(0.08) : (mine && d.connected) ? Theme.ink(0.04) : "transparent"
 
     Connections {
       target: row.d
@@ -251,7 +251,7 @@ Column {
           : row.prompt.kind === "show" ? "Enter this PIN on " + row.d.name + "."
           : "Enter the PIN for " + row.d.name + " (often 0000)."
         font.pixelSize: Theme.textMd
-        color: Theme.ink(0.72)
+        color: Theme.dim(0.72)
       }
       Text {
         visible: !!row.prompt && row.prompt.kind !== "pin"

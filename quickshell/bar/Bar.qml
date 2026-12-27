@@ -35,7 +35,7 @@ PanelWindow {
   property bool tall: false
   onWantTallChanged: if (wantTall) { shrinkTimer.stop(); tall = true; } else shrinkTimer.restart()
   Component.onCompleted: tall = wantTall
-  Timer { id: shrinkTimer; interval: Theme.animMs + 100; onTriggered: bar.tall = false }
+  Timer { id: shrinkTimer; interval: Theme.motionSlow + 100; onTriggered: bar.tall = false }
   // A panel opened from IPC / a keybind while the bar is hidden (Print, Super+V, the launcher key) would
   // show its island in the same frame as the window grows: it waits until the window has grown and the
   // compositor has drawn a few frames at the new size (the squeeze lasts 2–4 frames after the resize).
@@ -69,9 +69,9 @@ PanelWindow {
   // Grab keys only while a keyboard-driven panel is open; OnDemand misses the click that opened it.
   // Pin 1 takes the keyboard too (Esc closes any panel); pin 2 lets other windows keep it: the panel gets
   // keys only after it is clicked (OnDemand).
-  readonly property bool wantsKeys: keyPopups.includes(popup) || pin === 1 || hinting || leading
+  readonly property bool wantsKeys: keyPopups.includes(popup) || pin === 1 || hinting || leading || tabbing
   WlrLayershell.keyboardFocus: !wantsKeys ? WlrKeyboardFocus.None
-    : pin === 2 && !hinting && !leading ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
+    : pin === 2 && !hinting && !leading && !tabbing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
   readonly property bool grabsKeys: WlrLayershell.keyboardFocus === WlrKeyboardFocus.Exclusive
   onGrabsKeysChanged: BarState.takeKeys(bar, grabsKeys)
   Component.onDestruction: BarState.takeKeys(bar, false)
@@ -79,6 +79,31 @@ PanelWindow {
   property bool shown: false
   // Keyboard hint mode (bar/Hints.qml): labels on every clickable item; keeps all three islands up.
   property bool hinting: false
+  property bool tabbing: false   // the Tab focus ring is up (FocusRing.qml)
+  property bool synthing: false  // the ring's synthetic click moves the pointer: not the user's
+  // The ring's synthetic events are sent from here, after its key handler returned: they can close the panel,
+  // and a ring destroyed inside its own handler crashes Quickshell.
+  property var clicker: null
+  function testEvent() {
+    if (!clicker) clicker = Qt.createQmlObject("import QtTest; TestEvent {}", ringLayer);
+    return clicker;
+  }
+  function sendKey(key, text, modifiers) {
+    Qt.callLater(() => {
+      if (text && text >= " ") testEvent().keyClickChar(text, modifiers, -1);
+      else testEvent().keyClick(key, modifiers, -1);
+    });
+  }
+  function sendClick(item) {
+    Qt.callLater(() => {
+      const wasHover = pointerInside;
+      synthing = true;
+      testEvent().mouseClick(item, item.width / 2, item.height / 2, Qt.LeftButton, Qt.NoModifier, -1);
+      if (!wasHover) testEvent().mouseMove(ringLayer, -100, -100, -1, Qt.NoButton, Qt.NoModifier);
+      synthing = false;
+      ring.item?.settleSoon();
+    });
+  }
   readonly property bool pointerInside: hover.hovered
   // Super leader: tapped once, waiting up to 2 s for the next key (see onLeaderRequested).
   property bool leading: false
@@ -201,7 +226,7 @@ PanelWindow {
   // A panel opened from IPC or a plugin while the pointer is elsewhere keeps its island up until
   // the pointer has been over the bar once; from then on it hides like a clicked-open panel.
   property bool remoteOpen: false
-  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; pinNow = -1; busyHold = false; disarmHover(); if (!popup) remoteOpen = false; }
+  onPopupChanged: { tabbing = false; popupAt = panels[popup]?.island ?? ""; pinNow = -1; busyHold = false; disarmHover(); if (!popup) remoteOpen = false; }
   Connections { target: hover; function onHoveredChanged() { if (hover.hovered) bar.remoteOpen = false; } }
   // The workspace on screen: an open special workspace (scratchpad) counts, not the one behind it.
   readonly property HyprlandWorkspace workspace: Hypr.shown(monitor)
@@ -463,8 +488,38 @@ PanelWindow {
   }
 
   Item {
+    id: ringLayer
     anchors.fill: parent
-    HoverHandler { id: hover }
+    HoverHandler {
+      id: hover
+      // A real pointer move takes the Tab ring away.
+      property point last
+      onPointChanged: {
+        const p = point.position;
+        if (bar.tabbing && ring.item && !bar.synthing && (p.x !== last.x || p.y !== last.y)) ring.item.back();
+        last = p;
+      }
+    }
+    // Tab walks the open panel's controls (keys the focused item left alone end up here).
+    Keys.onPressed: event => {
+      if ((event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) || !bar.popup || bar.hinting) return;
+      event.accepted = true;
+      const d = event.key === Qt.Key_Backtab ? -1 : 1;
+      if (bar.tabbing) { ring.item?.move(d); return; }
+      bar.tabbing = true;
+      const it = ring.item;
+      if (!it) return;
+      it.bar = bar;
+      it.island = bar.popupAt === "left" ? left : bar.popupAt === "right" ? right : center;
+      it.start(d);
+    }
+    Loader {
+      id: ring
+      anchors.fill: parent
+      z: 1000
+      active: bar.tabbing
+      source: "FocusRing.qml"
+    }
     // Esc for a pin-1 panel that has no keys of its own (Calendar, Control Center, …).
     Item {
       id: escKeys
@@ -723,7 +778,7 @@ PanelWindow {
       y: center.y + center.height + 10
       width: cue.implicitWidth + 24
       height: 26
-      radius: 8
+      radius: Theme.radiusSm
       color: Theme.surface
       border.color: Theme.outline
       Text {
@@ -748,6 +803,8 @@ PanelWindow {
       property real remain: 1
       NumberAnimation on remain { running: bar.leading; from: 1; to: 0; duration: leaderTimer.interval }
     }
+
+    TipLayer {}
 
     // Hint mode: loaded on first use only (it pulls in QtTest for the synthetic clicks).
     Loader {

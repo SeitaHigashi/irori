@@ -166,7 +166,7 @@ PanelWindow {
     border.color: Theme.outline
     clip: true
     opacity: win.shown ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: Theme.animMs ? 120 : 0 } }
+    Behavior on opacity { NumberAnimation { duration: Theme.motionFast } }
 
     Column {
       id: body
@@ -214,7 +214,7 @@ PanelWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         width: keyText.implicitWidth + 16
                         height: 22
-                        radius: 6
+                        radius: Theme.radiusSm
                         color: Theme.card
                         border.width: 1
                         border.color: Theme.outline

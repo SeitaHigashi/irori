@@ -10,9 +10,10 @@ Rectangle {
   signal clicked()
   width: lbl.implicitWidth + (filled ? 28 : 16)
   height: 22
-  radius: 7
+  radius: Theme.radiusSm
   opacity: enabled ? 1 : 0.4
-  color: filled ? Theme.accent : area.containsMouse ? Theme.subtle : "transparent"
+  color: filled ? Theme.accent : "transparent"
+  StateLayer { area: area; accent: root.filled }
   Label {
     id: lbl
     anchors.centerIn: parent
@@ -24,7 +25,6 @@ Rectangle {
   MouseArea {
     id: area
     anchors.fill: parent
-    hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: root.clicked()
   }

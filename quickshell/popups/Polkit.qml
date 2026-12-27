@@ -44,7 +44,7 @@ PanelWindow {
       Row {
         spacing: 12
         Rectangle {
-          width: 36; height: 36; radius: 10
+          width: 36; height: 36; radius: Theme.radiusMd
           color: Theme.accent
           Icon { anchors.centerIn: parent; code: 0xF033E; font.pixelSize: Theme.iconLg; color: Theme.onAccent }
         }
@@ -52,7 +52,7 @@ PanelWindow {
           width: col.width - 48
           spacing: 4
           Label { text: "Authentication required"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
-          Label { width: parent.width; wrapMode: Text.Wrap; text: win.flow?.message ?? ""; font.pixelSize: Theme.textMd; color: Theme.ink(0.65) }
+          Label { width: parent.width; wrapMode: Text.Wrap; text: win.flow?.message ?? ""; font.pixelSize: Theme.textMd; color: Theme.dim(0.65) }
         }
       }
 
@@ -67,7 +67,7 @@ PanelWindow {
         Rectangle {
           width: parent.width
           height: 40
-          radius: 9
+          radius: Theme.radiusMd
           color: Theme.onAccent
           border.width: 2
           border.color: win.flow?.failed ? Theme.danger : Theme.accent
@@ -99,8 +99,8 @@ PanelWindow {
       Row {
         anchors.right: parent.right
         spacing: 8
-        PillButton { height: 36; radius: 9; pad: 28; fontSize: Theme.textLg; text: "Cancel"; onClicked: win.flow?.cancelAuthenticationRequest() }
-        PillButton { height: 36; radius: 9; pad: 32; fontSize: Theme.textLg; primary: true; text: "Authenticate"; onClicked: win.submit() }
+        PillButton { height: 36; pad: 28; fontSize: Theme.textLg; text: "Cancel"; onClicked: win.flow?.cancelAuthenticationRequest() }
+        PillButton { height: 36; pad: 32; fontSize: Theme.textLg; primary: true; text: "Authenticate"; onClicked: win.submit() }
       }
     }
   }

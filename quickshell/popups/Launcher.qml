@@ -281,7 +281,7 @@ Popup {
   Rectangle {
     width: parent.width
     height: 40
-    radius: 9
+    radius: Theme.radiusMd
     color: Theme.ink(0.05)
     Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0349; font.pixelSize: Theme.iconLg; color: Theme.fgDim }
     // allow-raw: launcher search line with icon and list keys, not a card field
@@ -336,7 +336,7 @@ Popup {
       Rectangle {
         width: parent.width
         height: 48
-        radius: 9
+        radius: Theme.radiusMd
         color: rowItem.on ? Theme.accent : "transparent"
         // The app's own icon ("Launcher icons": App) when there is one, else the tile below.
         IconImage {
@@ -351,7 +351,7 @@ Popup {
           visible: !appIcon.visible
           x: 10
           anchors.verticalCenter: parent.verticalCenter
-          width: 30; height: 30; radius: 8
+          width: 30; height: 30; radius: Theme.radiusSm
           color: rowItem.on ? Theme.onInk(0.2) : Theme.ink(0.07)
           Label { visible: !rowItem.modelData.win && !rowItem.modelData.set && !rowItem.modelData.code; anchors.centerIn: parent; text: rowItem.modelData.letter ?? ""; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: rowItem.on ? Theme.onAccent : Theme.fg }
           Icon { visible: !!rowItem.modelData.win || !!rowItem.modelData.set || !!rowItem.modelData.code; anchors.centerIn: parent; code: rowItem.modelData.code || (rowItem.modelData.set ? 0xF0493 : 0xF05AF); font.pixelSize: Theme.iconLg; color: rowItem.on ? Theme.onAccent : Theme.fg }

@@ -80,10 +80,10 @@ Popup {
       readonly property bool on: root.armed === modelData.id
       width: parent.width
       height: 40
-      radius: 8
-      color: on ? root.danger : hoverRow.hovered ? Theme.subtle : "transparent"
+      radius: Theme.radiusSm
+      color: on ? root.danger : "transparent"
 
-      HoverHandler { id: hoverRow }
+      StateLayer { area: hit; accent: row.on }
       Row {
         x: 10
         anchors.verticalCenter: parent.verticalCenter
@@ -96,10 +96,10 @@ Popup {
         text: row.modelData.key
         font.family: Theme.mono
         font.pixelSize: Theme.textSm
-        color: row.on ? Theme.onInk(0.8) : Theme.ink(0.5)
+        color: row.on ? Theme.onInk(0.8) : Theme.dim(0.5)
       }
       // allow-raw: list row
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.press(row.modelData) }
+      MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.press(row.modelData) }
     }
   }
 
@@ -107,7 +107,7 @@ Popup {
     visible: root.armed !== ""
     width: parent.width
     height: note.implicitHeight + 16
-    radius: 8
+    radius: Theme.radiusSm
     color: Qt.rgba(176 / 255, 58 / 255, 46 / 255, 0.1)
     Label {
       id: note

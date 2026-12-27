@@ -124,6 +124,7 @@ Item {
       seg("opacity", "Surface opacity", [["60%", 0.6], ["72%", 0.72], ["86%", 0.86]]),
       seg("radius", "Corner radius", [["10px", 10], ["14px", 14], ["18px", 18]]),
       seg("motion", "Animation", same(["Reduced", "Normal", "Fast"])),
+      seg("contrast", "Contrast", same(["Standard", "High"]), "High: stronger edges and dim text, a more solid surface"),
       seg("edgeLayout", "Edge islands", same(["Horizontal", "Vertical"]), "Vertical: one column each, also revealed from the side edges"),
       seg("centerWidth", "Center island width", same(["Fit", "1/3 screen"]), "Minimum width of the center island and its visualizer"),
       seg("launcherIcons", "Launcher icons", same(["App", "Letter"]), "Letter: the first letter of the name, no colors"),
@@ -198,8 +199,9 @@ Item {
           readonly property bool on: root.sec === modelData
           width: parent.width
           height: 34
-          radius: 8
+          radius: Theme.radiusSm
           color: on ? Theme.accent : "transparent"
+          StateLayer { area: hit; accent: parent.on }
           Label {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
@@ -209,7 +211,7 @@ Item {
             color: parent.on ? Theme.onAccent : Theme.fg
           }
           // allow-raw: section list row
-          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pluginId = ""; root.sec = parent.modelData; } }
+          MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pluginId = ""; root.sec = parent.modelData; } }
         }
       }
     }
@@ -231,6 +233,7 @@ Item {
         size: 30
         color: Theme.ink(0.05)
         code: 0xF0141   // back
+        tip: "Back"
         onClicked: root.pluginId = ""
       }
       Label { x: root.plugin ? 40 : 0; anchors.verticalCenter: parent.verticalCenter; text: root.plugin?.name ?? root.sec; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
@@ -239,6 +242,7 @@ Item {
         size: 30
         color: Theme.ink(0.05)
         code: 0xF0156   // close
+        tip: "Close"
         onClicked: root.closeRequested()
       }
     }
@@ -261,7 +265,7 @@ Item {
           // Jumped to from the launcher: the row blinks until Settings.flash clears.
           Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: Theme.radiusSm
             color: Theme.accent
             opacity: !row.isHead && root.flash !== "" && row.r.label === root.flash ? 0.25 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.animMs } }
@@ -307,7 +311,7 @@ Item {
               text: row.r.t !== "text" ? "" : row.r.k ? Config.s[row.r.k] : row.r.value ?? ""
               font.family: Theme.mono
               font.pixelSize: Theme.textMd
-              color: Theme.ink(0.7)
+              color: Theme.dim(0.7)
             }
             Row {
               visible: row.r.t === "num"

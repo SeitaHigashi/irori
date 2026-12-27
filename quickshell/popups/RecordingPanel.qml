@@ -17,7 +17,7 @@ Popup {
       anchors.baseline: big.baseline
       text: [Capture.area, Capture.resolution.replace("x", "×"), Capture.sizeText].join(" · ")
       font.pixelSize: Theme.textMd
-      color: Theme.ink(0.6)
+      color: Theme.dim(0.6)
     }
   }
   Label {
@@ -26,7 +26,7 @@ Popup {
     text: Capture.path.replace(/^\/home\/[^/]+/, "~")
     font.family: Theme.mono
     font.pixelSize: Theme.textSm
-    color: Theme.ink(0.6)
+    color: Theme.dim(0.6)
   }
   // ponytail: shows what is being recorded; wf-recorder can't switch devices mid-recording.
   // The design's live toggle needs muting wf-recorder's Pipewire stream.
@@ -39,10 +39,11 @@ Popup {
   Rectangle {
     width: parent.width
     height: 40
-    radius: 10
+    radius: Theme.radiusMd
     color: Theme.danger
+    StateLayer { area: hit; accent: true }
     Label { anchors.centerIn: parent; text: "Stop and save"; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: Theme.onAccent }
     // allow-raw: 40px full-width action; no shared widget this size
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.closeRequested(); Capture.stop(); } }
+    MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.closeRequested(); Capture.stop(); } }
   }
 }

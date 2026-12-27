@@ -17,7 +17,8 @@ Singleton {
   // Arrival times by id; the spec carries no timestamp.
   property var times: ({})
 
-  readonly property var list: [...server.trackedNotifications.values].reverse()   // newest first
+  // Newest first, without the ones a "Clear all" is about to dismiss.
+  readonly property var list: [...server.trackedNotifications.values].filter(n => !Undo.notifications.items.includes(n)).reverse()
 
   function ago(n) {
     const s = (Date.now() - (times[n.id] ?? Date.now())) / 1000;
@@ -31,7 +32,7 @@ Singleton {
     const text = [head, n.body].filter(s => s).join("\n");
     if (text) Quickshell.execDetached(["wl-copy", "--", text]);
   }
-  function clearAll() { for (const n of list) n.dismiss(); }
+  function clearAll() { Undo.notifications.start(list); }
   // Toast closed (timeout, dismiss or action): show the next queued one.
   function nextToast() {
     toast = queue.length ? queue[0] : null;

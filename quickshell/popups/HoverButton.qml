@@ -10,13 +10,14 @@ Rectangle {
   signal clicked()
   width: 22
   height: 22
-  radius: 7
-  color: on || area.containsMouse ? Theme.subtle : "transparent"
+  radius: Theme.radiusSm
+  color: on ? Theme.subtle : "transparent"
+  StateLayer { area: area; tip: root.on ? "Open on click only" : "Open on hover" }
   Icon {
     anchors.centerIn: parent
     code: root.on ? 0xF0CFD : 0xF01BF   // cursor-default-click / cursor-default-outline
     font.pixelSize: Theme.iconMd
     color: root.on ? Theme.fg : Theme.fgDim
   }
-  MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
+  MouseArea { id: area; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
 }

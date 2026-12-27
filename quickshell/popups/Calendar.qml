@@ -54,9 +54,9 @@ Popup {
     Row {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }
       spacing: 4
-      NavBtn { code: 0xF0493; onClicked: root.settingsRequested() }
-      NavBtn { code: 0xF0141; onClicked: root.offset-- }
-      NavBtn { code: 0xF0142; onClicked: root.offset++ }
+      NavBtn { tip: "Settings"; code: 0xF0493; onClicked: root.settingsRequested() }
+      NavBtn { tip: "Previous month"; code: 0xF0141; onClicked: root.offset-- }
+      NavBtn { tip: "Next month"; code: 0xF0142; onClicked: root.offset++ }
     }
   }
 
@@ -89,7 +89,7 @@ Popup {
         readonly property bool hasEvents: modelData > 0 && (Plugins.calendarEvents[root.key(day)]?.length ?? 0) > 0
         width: grid.cell
         height: 36
-        radius: 9
+        radius: Theme.radiusMd
         color: isToday ? Theme.accent : picked ? Theme.accentContainer : "transparent"
         Column {
           anchors.centerIn: parent
@@ -122,7 +122,7 @@ Popup {
       required property var modelData
       spacing: 10
       Rectangle { width: 3; height: 28; radius: 2; color: Theme.accent }
-      Label { width: 50; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.t; font.family: Theme.mono; font.pixelSize: Theme.textMd; color: Theme.ink(0.6) }
+      Label { width: 50; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.t; font.family: Theme.mono; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
       Label { width: root.width - 2 * root.pad - 63; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: parent.modelData.title; font.pixelSize: Theme.textMd }
     }
   }

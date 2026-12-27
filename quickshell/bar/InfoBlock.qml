@@ -50,7 +50,7 @@ Island {
         font.pixelSize: Theme.textSm
         font.weight: Font.DemiBold
         font.letterSpacing: 0.66
-        color: Theme.ink(0.6)
+        color: Theme.dim(0.6)
       }
       Label {
         anchors.verticalCenter: parent.verticalCenter
@@ -83,7 +83,7 @@ Island {
       }
       Rectangle {
         visible: !root.compact
-        width: 26; height: 26; radius: 8
+        width: 26; height: 26; radius: Theme.radiusSm
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.subtle
         Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: Theme.iconMd }
@@ -92,7 +92,7 @@ Island {
       }
       Rectangle {
         visible: !root.compact
-        width: 26; height: 26; radius: 8
+        width: 26; height: 26; radius: Theme.radiusSm
         anchors.verticalCenter: parent.verticalCenter
         color: "transparent"
         Icon { anchors.centerIn: parent; code: 0xF04AD; font.pixelSize: Theme.iconMd }

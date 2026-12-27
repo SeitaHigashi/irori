@@ -22,17 +22,19 @@ Popup {
     property int code
     property int size: 32
     property bool on: false
+    property alias tip: layer.tip
     signal clicked()
     width: size; height: size; radius: size / 4
     color: on ? Theme.accentContainer : "transparent"
     Icon { anchors.centerIn: parent; code: parent.code; font.pixelSize: parent.size > 32 ? Theme.iconXl : Theme.iconMd }
     // allow-raw: local Btn: square icon button with accent-container state
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+    MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+    StateLayer { id: layer; area: hit }
   }
 
   ClippingRectangle {
     anchors.horizontalCenter: parent.horizontalCenter
-    width: 220; height: 220; radius: 14
+    width: 220; height: 220; radius: Theme.radiusLg
     color: Theme.subtle
     Icon { anchors.centerIn: parent; visible: art.status !== Image.Ready; code: 0xF075A; font.pixelSize: Theme.iconHero; color: Theme.fgDim }
     Image {
@@ -49,7 +51,7 @@ Popup {
     width: parent.width
     spacing: 3
     Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Media.title || "Nothing playing"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
-    Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Media.artist; font.pixelSize: Theme.textLg; color: Theme.ink(0.6) }
+    Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Media.artist; font.pixelSize: Theme.textLg; color: Theme.dim(0.6) }
   }
 
   Column {
@@ -70,8 +72,8 @@ Popup {
     }
     Item {
       width: parent.width; height: 14
-      Label { text: Media.time(root.p?.position ?? 0); font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
-      Label { anchors.right: parent.right; text: Media.time(root.p?.length ?? 0); font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
+      Label { text: Media.time(root.p?.position ?? 0); font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.dim(0.6) }
+      Label { anchors.right: parent.right; text: Media.time(root.p?.length ?? 0); font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.dim(0.6) }
     }
   }
 
@@ -81,22 +83,25 @@ Popup {
     Btn {
       anchors.verticalCenter: parent.verticalCenter
       code: 0xF049D
+      tip: "Shuffle"
       on: root.p?.shuffle ?? false
       opacity: root.p?.shuffleSupported ? 1 : 0.4
       onClicked: if (root.p?.shuffleSupported) root.p.shuffle = !root.p.shuffle
     }
-    Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AE; onClicked: root.p?.previous() }
+    Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AE; tip: "Previous"; onClicked: root.p?.previous() }
     Rectangle {
       width: 52; height: 52; radius: 26
       color: Theme.accent
       Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: Theme.iconXl; color: Theme.onAccent }
       // allow-raw: round play / pause button
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.p?.togglePlaying() }
+      MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.p?.togglePlaying() }
+      StateLayer { area: hit; accent: true; tip: "Play / Pause" }
     }
-    Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AD; onClicked: root.p?.next() }
+    Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AD; tip: "Next"; onClicked: root.p?.next() }
     Btn {
       anchors.verticalCenter: parent.verticalCenter
       readonly property int loop: root.p?.loopState ?? MprisLoopState.None
+      tip: "Repeat"
       code: loop === MprisLoopState.Track ? 0xF0458 : 0xF0456
       on: loop !== MprisLoopState.None
       opacity: root.p?.loopSupported ? 1 : 0.4
@@ -111,10 +116,10 @@ Popup {
     visible: Media.players.length > 1
     width: parent.width
     height: 32
-    Label { anchors.verticalCenter: parent.verticalCenter; text: "Playing on"; font.pixelSize: Theme.textMd; color: Theme.ink(0.6) }
+    Label { anchors.verticalCenter: parent.verticalCenter; text: "Playing on"; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
     Rectangle {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-      width: seg.implicitWidth + 6; height: 32; radius: 9
+      width: seg.implicitWidth + 6; height: 32; radius: Theme.radiusMd
       color: Theme.ink(0.05)
       Row {
         id: seg
@@ -125,10 +130,10 @@ Popup {
           Rectangle {
             required property var modelData
             readonly property bool on: modelData === root.p
-            width: name.implicitWidth + 20; height: 26; radius: 7
+            width: name.implicitWidth + 20; height: 26; radius: Theme.radiusSm
             color: on ? Theme.card : "transparent"
             border.color: on ? Theme.ink(0.12) : "transparent"
-            Label { id: name; anchors.centerIn: parent; text: parent.modelData.identity || "Player"; font.pixelSize: Theme.textSm; color: parent.on ? Theme.fg : Theme.ink(0.6) }
+            Label { id: name; anchors.centerIn: parent; text: parent.modelData.identity || "Player"; font.pixelSize: Theme.textSm; color: parent.on ? Theme.fg : Theme.dim(0.6) }
             // allow-raw: player chip; no shared chip yet
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.pinned = parent.modelData }
           }

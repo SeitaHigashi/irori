@@ -26,17 +26,19 @@ Popup {
   Item {
     width: parent.width
     height: 16
-    Label { text: root.isRec ? "~/Videos/Recordings" : Config.s.shotDir; font.family: Theme.mono; font.pixelSize: Theme.textMd; color: Theme.ink(0.6) }
-    Label { anchors.right: parent.right; text: "Copy to clipboard"; font.pixelSize: Theme.textMd; color: Theme.ink(0.6) }
+    Label { text: root.isRec ? "~/Videos/Recordings" : Config.s.shotDir; font.family: Theme.mono; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
+    Label { anchors.right: parent.right; text: "Copy to clipboard"; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
   }
   Rectangle {
     width: parent.width
     height: 40
-    radius: 10
+    radius: Theme.radiusMd
     color: root.isRec ? Theme.danger : Theme.accent
+    StateLayer { area: hit; accent: true }
     Label { anchors.centerIn: parent; text: (root.isRec ? "Start recording · " : "Capture · ") + root.area; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: Theme.onAccent }
     // allow-raw: 40px full-width action; no shared widget this size
     MouseArea {
+      id: hit
       anchors.fill: parent
       cursorShape: Qt.PointingHandCursor
       onClicked: {
