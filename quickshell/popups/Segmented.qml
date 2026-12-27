@@ -26,6 +26,7 @@ Rectangle {
       model: root.options
       Rectangle {
         required property string modelData
+        required property int index
         readonly property bool on: root.value === modelData
         readonly property bool avail: root.enabledFor(modelData)
         readonly property bool poor: root.weak(modelData)
@@ -46,7 +47,20 @@ Rectangle {
             Rectangle { width: 2; height: 1; color: lbl.color }
           }
         }
-        MouseArea { id: hit; anchors.fill: parent; enabled: parent.avail; cursorShape: Qt.PointingHandCursor; onClicked: root.picked(parent.modelData) }
+        MouseArea {
+          id: hit
+          anchors.fill: parent
+          enabled: parent.avail
+          cursorShape: Qt.PointingHandCursor
+          onClicked: root.picked(parent.modelData)
+          // Tab ring ← →: pick the next option.
+          function step(d) {
+            const o = root.options[parent.index + d];
+            if (o === undefined || !root.enabledFor(o)) return false;
+            root.picked(o);
+            return true;
+          }
+        }
       }
     }
   }

@@ -91,6 +91,19 @@ Item {
   Behavior on y { NumberAnimation { duration: Theme.motionSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
   Behavior on opacity { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
 
+  // Scrolls an item of an overflowing panel into view (keyboard focus, the Tab ring).
+  function reveal(it) {
+    if (!it || !scroller.over) return;
+    for (let p = it; p; p = p.parent) if (p === holder) {
+      const r = it.mapToItem(holder, 0, 0);
+      const view = Math.max(scroller.height, bodyMax - Theme.islandRadius - 4);   // full size: the island may still be growing
+      if (r.y < scroller.contentY) scroller.contentY = Math.max(0, r.y - 8);
+      else if (r.y + it.height > scroller.contentY + view)
+        scroller.contentY = Math.min(scroller.contentHeight - view, r.y + it.height - view + 8);
+      return;
+    }
+  }
+
   function wavePath() {
     const W = width, H = height, N = wave.length, r = Math.min(Theme.islandRadius, H / 2);
     const x0 = r, st = (W - 2 * r) / (N - 1);
@@ -221,18 +234,7 @@ Item {
     Connections {
       target: scroller.Window.window
       enabled: scroller.over
-      function onActiveFocusItemChanged() {
-        const it = scroller.Window.activeFocusItem;
-        if (!it) return;
-        for (let p = it; p; p = p.parent) if (p === holder) {
-          const r = it.mapToItem(holder, 0, 0);
-          const view = Math.max(scroller.height, island.bodyMax - Theme.islandRadius - 4);   // full size: the island may still be growing
-          if (r.y < scroller.contentY) scroller.contentY = Math.max(0, r.y - 8);
-          else if (r.y + it.height > scroller.contentY + view)
-            scroller.contentY = Math.min(scroller.contentHeight - view, r.y + it.height - view + 8);
-          return;
-        }
-      }
+      function onActiveFocusItemChanged() { island.reveal(scroller.Window.activeFocusItem); }
     }
   }
   // Overflow cues: the content itself fades out over 16px on the side with more of it (an alpha mask on the

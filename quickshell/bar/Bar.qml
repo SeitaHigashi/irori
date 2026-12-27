@@ -79,6 +79,7 @@ PanelWindow {
   property bool shown: false
   // Keyboard hint mode (bar/Hints.qml): labels on every clickable item; keeps all three islands up.
   property bool hinting: false
+  property bool tabbing: false   // the Tab focus ring is up (FocusRing.qml)
   readonly property bool pointerInside: hover.hovered
   // Super leader: tapped once, waiting up to 2 s for the next key (see onLeaderRequested).
   property bool leading: false
@@ -201,7 +202,7 @@ PanelWindow {
   // A panel opened from IPC or a plugin while the pointer is elsewhere keeps its island up until
   // the pointer has been over the bar once; from then on it hides like a clicked-open panel.
   property bool remoteOpen: false
-  onPopupChanged: { popupAt = panels[popup]?.island ?? ""; pinNow = -1; busyHold = false; disarmHover(); if (!popup) remoteOpen = false; }
+  onPopupChanged: { tabbing = false; popupAt = panels[popup]?.island ?? ""; pinNow = -1; busyHold = false; disarmHover(); if (!popup) remoteOpen = false; }
   Connections { target: hover; function onHoveredChanged() { if (hover.hovered) bar.remoteOpen = false; } }
   // The workspace on screen: an open special workspace (scratchpad) counts, not the one behind it.
   readonly property HyprlandWorkspace workspace: Hypr.shown(monitor)
@@ -464,7 +465,36 @@ PanelWindow {
 
   Item {
     anchors.fill: parent
-    HoverHandler { id: hover }
+    HoverHandler {
+      id: hover
+      // A real pointer move takes the Tab ring away.
+      property point last
+      onPointChanged: {
+        const p = point.position;
+        if (bar.tabbing && ring.item && !ring.item.clicking && (p.x !== last.x || p.y !== last.y)) ring.item.back();
+        last = p;
+      }
+    }
+    // Tab walks the open panel's controls (keys the focused item left alone end up here).
+    Keys.onPressed: event => {
+      if ((event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) || !bar.popup || bar.hinting) return;
+      event.accepted = true;
+      const d = event.key === Qt.Key_Backtab ? -1 : 1;
+      if (bar.tabbing) { ring.item?.move(d); return; }
+      bar.tabbing = true;
+      const it = ring.item;
+      if (!it) return;
+      it.bar = bar;
+      it.island = bar.popupAt === "left" ? left : bar.popupAt === "right" ? right : center;
+      it.start(d);
+    }
+    Loader {
+      id: ring
+      anchors.fill: parent
+      z: 1000
+      active: bar.tabbing
+      source: "FocusRing.qml"
+    }
     // Esc for a pin-1 panel that has no keys of its own (Calendar, Control Center, …).
     Item {
       id: escKeys

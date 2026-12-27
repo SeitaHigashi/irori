@@ -189,6 +189,7 @@ Popup {
         height: parent.height
         enabled: !slider.editing
         cursorShape: Qt.PointingHandCursor
+        function step(d) { slider.moved(Math.max(0, Math.min(100, slider.value + 5 * d))); return false; }
         function set(mx) { slider.moved(Math.round(Math.max(0, Math.min(1, mx / width)) * 100)); }
         onPressed: mouse => set(mouse.x)
         onPositionChanged: mouse => set(mouse.x)

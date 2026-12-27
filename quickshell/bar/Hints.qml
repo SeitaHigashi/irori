@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs
+import qs.services
 
 // Keyboard hint mode (design doc: keyboard control (hint mode)): labels every clickable item in the bar
 // window and clicks the one whose label is typed. Nothing opts in: the item tree under `scope` is walked
@@ -45,40 +46,9 @@ Item {
   // Wait for the islands / a panel to finish moving before measuring.
   Timer { id: scanTimer; interval: Theme.motionSlow + 40; onTriggered: root.scan() }
 
-  function rectIn(it) {
-    const p = it.mapToItem(scope, 0, 0);
-    return { x: p.x, y: p.y, w: it.width, h: it.height };
-  }
-  function cut(a, b) {
-    const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y);
-    return { x, y, w: Math.min(a.x + a.w, b.x + b.w) - x, h: Math.min(a.y + a.h, b.y + b.h) - y };
-  }
-  function inside(r, x, y) { return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h; }
-  function clickable(it) {
-    if (it instanceof MouseArea)
-      return it.enabled && it.acceptedButtons !== Qt.NoButton && !it.drag.target;
-    if (it instanceof TextInput || it instanceof TextEdit) return it.enabled && !it.readOnly;
-    return false;
-  }
-
   function scan() {
-    const found = [];
-    const all = { x: 0, y: 0, w: scope.width, h: scope.height };
-    const walk = (it, clipR) => {
-      if (it === root || !it.visible || it.opacity < 0.01 || it.width < 0 || it.height < 0) return;
-      let c = clipR;
-      if (it.clip) c = cut(c, rectIn(it));
-      if (c.w <= 0 || c.h <= 0) return;
-      if (clickable(it) && it.width > 0 && it.height > 0) {
-        const r = rectIn(it);
-        const v = cut(r, c);
-        // Full-window layers (outside-click catcher) are left to Esc.
-        if (v.w > 0 && v.h > 0 && !(r.w >= scope.width * 0.9 && r.h >= scope.height * 0.9))
-          found.push({ item: it, r, v });
-      }
-      for (const ch of it.children) walk(ch, c);
-    };
-    walk(scope, all);
+    // Full-window layers (outside-click catcher) are left to Esc.
+    const found = Targets.collect(scope, root, true).filter(t => !(t.r.w >= scope.width * 0.9 && t.r.h >= scope.height * 0.9));
 
     const out = [];
     for (const t of found) {

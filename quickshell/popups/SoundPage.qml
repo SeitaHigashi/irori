@@ -45,6 +45,7 @@ Column {
       width: track.width
       height: parent.height
       cursorShape: Qt.PointingHandCursor
+      function step(d) { Audio.setVolume(Math.max(0, Math.min(100, Audio.percent + 5 * d))); return false; }
       function set(mx) { Audio.setVolume(Math.round(Math.max(0, Math.min(1, mx / width)) * 100)); }
       onPressed: mouse => set(mouse.x)
       onPositionChanged: mouse => set(mouse.x)
