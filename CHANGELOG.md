@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.26.0](https://github.com/SeitaHigashi/irori/compare/v0.25.2...v0.26.0) (2026-12-27)
+
+
+### Features
+
+* **ui:** close the gaps with Material 3 (feedback, contrast, tooltips, undo, focus, tokens) ([bc25f48](https://github.com/SeitaHigashi/irori/commit/bc25f483f67387dacc66f775f38e2fd632c19dff))
+* **ui:** hover and press feedback on shared controls ([63d4d34](https://github.com/SeitaHigashi/irori/commit/63d4d345d9ffdc6e62ff64e85f4bff7934dce046))
+* **ui:** step corners and motion into theme tokens ([0a29ecf](https://github.com/SeitaHigashi/irori/commit/0a29ecf4adcad19ca2e2638c85423963d4489a8b))
+* **ui:** Tab focus ring in panels ([da1a073](https://github.com/SeitaHigashi/irori/commit/da1a07396b36bd41c442e76ac9eda0afd262cb37))
+* **ui:** tooltips on icon buttons ([1abb387](https://github.com/SeitaHigashi/irori/commit/1abb387bb3b5316df76431454d372d7c0efd8646))
+* **ui:** undo for clearing the clipboard and notifications ([653cfaf](https://github.com/SeitaHigashi/irori/commit/653cfaf081391e101721bf2563fb5b46acabd825))
+* **ui:** visible switch and field edges and a High contrast setting ([a39d4bb](https://github.com/SeitaHigashi/irori/commit/a39d4bbfd5271befc068ce2fd1a72a676ecfd15f))
+
+
+### Bug Fixes
+
+* **ui:** keep the keyboard while the Tab ring pins a panel ([8cad9d0](https://github.com/SeitaHigashi/irori/commit/8cad9d0c4984385de3d9a68c7b98ec4d84feeb41))
+* **ui:** send the Tab ring's keys and clicks after its handler returns ([800a7e1](https://github.com/SeitaHigashi/irori/commit/800a7e14ab197d8be3a69f07c0eaac182c4a2522))
+* **ui:** white text on accent fills, keys and panel-only walk for the Tab ring ([1c8931d](https://github.com/SeitaHigashi/irori/commit/1c8931d8158dc51b9689de3900c96ef3b80746c8))
+
 ## [0.25.2](https://github.com/SeitaHigashi/irori/compare/v0.25.1...v0.25.2) (2026-12-27)
 
 
