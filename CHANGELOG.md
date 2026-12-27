@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.25.2](https://github.com/SeitaHigashi/irori/compare/v0.25.1...v0.25.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* report a failed recording instead of "Recording saved" ([1063545](https://github.com/SeitaHigashi/irori/commit/10635458de4e6c3621d225d7e487bd3760eb157e))
+* report a failed recording instead of "Recording saved" ([22a0269](https://github.com/SeitaHigashi/irori/commit/22a0269f030c1a09a0dd33868512520c585e782c))
+
 ## [0.25.1](https://github.com/SeitaHigashi/irori/compare/v0.25.0...v0.25.1) (2026-12-26)
 
 
