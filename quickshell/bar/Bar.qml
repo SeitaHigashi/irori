@@ -47,6 +47,10 @@ PanelWindow {
     shrinkTimer.stop();
     deferTimer.restart();   // in case the compositor never answers with the new size
   }
+  // Super leader on a hidden bar: keys typed while the window grows must not reach the app behind. Take them
+  // already (aheadKeys); the first character turns the pending Dashboard into the launcher.
+  property string ahead: ""
+  readonly property bool typingAhead: deferred === "dashboard" || (deferred === "launcher" && ahead !== "")
   function cancelDeferred() {
     deferred = "";
     deferTimer.stop();
@@ -69,9 +73,9 @@ PanelWindow {
   // Grab keys only while a keyboard-driven panel is open; OnDemand misses the click that opened it.
   // Pin 1 takes the keyboard too (Esc closes any panel); pin 2 lets other windows keep it: the panel gets
   // keys only after it is clicked (OnDemand).
-  readonly property bool wantsKeys: keyPopups.includes(popup) || pin === 1 || hinting || tabbing
+  readonly property bool wantsKeys: keyPopups.includes(popup) || pin === 1 || hinting || tabbing || typingAhead
   WlrLayershell.keyboardFocus: !wantsKeys ? WlrKeyboardFocus.None
-    : pin === 2 && !hinting && !tabbing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
+    : pin === 2 && !hinting && !tabbing && !typingAhead ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
   readonly property bool grabsKeys: WlrLayershell.keyboardFocus === WlrKeyboardFocus.Exclusive
   onGrabsKeysChanged: BarState.takeKeys(bar, grabsKeys)
   Component.onDestruction: BarState.takeKeys(bar, false)
@@ -424,7 +428,11 @@ PanelWindow {
       }
       else if (bar.popup === "launcher") bar.popup = "";
       else if (bar.popup === "dashboard") bar.hinting = true;
-      else bar.openFromRemote("dashboard");
+      else {
+        bar.ahead = "";
+        bar.openFromRemote("dashboard");
+        if (bar.deferred) aheadKeys.forceActiveFocus();
+      }
     }
     function onHintsRequested(monitor, mode) {
       if (monitor !== bar.monitor?.name) return;
@@ -522,6 +530,20 @@ PanelWindow {
       source: "FocusRing.qml"
     }
     // Esc for a pin-1 panel that has no keys of its own (Calendar, Control Center, …).
+    Item {
+      id: aheadKeys
+      Keys.onPressed: event => {
+        if (!bar.typingAhead) return;
+        event.accepted = true;
+        if (event.key === Qt.Key_Escape) { bar.cancelDeferred(); return; }
+        const ch = event.text;
+        if (ch.length !== 1 || ch <= " " || ch === "\x7f"
+            || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) return;
+        bar.ahead += ch;
+        launcher.prefill = bar.ahead;
+        bar.deferred = "launcher";
+      }
+    }
     Item {
       id: escKeys
       Keys.onEscapePressed: bar.closeReq()
