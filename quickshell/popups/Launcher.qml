@@ -28,7 +28,7 @@ Popup {
 
   readonly property var appIcons: Config.s.launcherIcons === "App" ? AppIcons : null   // starts the lookup with the shell, not on first open
   property int sel: 0
-  property string prefill: ""   // Super leader: the key typed after the tap starts the search
+  property string prefill: ""   // the character typed on the Dashboard starts the search
   // displayText includes the IME's preedit, so results follow the typing before the kana are confirmed.
   readonly property string q: input.displayText.trim()
   // "sp words": the plugin whose keyword starts the line, and the words after it.

@@ -110,5 +110,5 @@ end)
 hl.on("input.keyboard.key", function(keycode, _, state)
     if state == 0 and (keycode == 64 or keycode == 108) then tab_end("commit") end -- XKB Alt_L / Alt_R
 end)
--- Super leader (Super tap on seita-thinkpad): then a key = search, again = hint mode.
+-- Super leader (Super tap on seita-thinkpad): Dashboard; typing = search, again = hint mode.
 hl.bind(key(mod, "semicolon"), qs("leader tap"))

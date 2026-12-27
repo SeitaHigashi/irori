@@ -12,6 +12,7 @@ Popup {
   required property string monitorName
   signal closeRequested()
   signal calendarSettingsRequested()
+  signal typed(string ch)   // a character no card took: the launcher starts with it
 
   readonly property int colW: 380
   readonly property int gap: 10
@@ -100,6 +101,14 @@ Popup {
   function takeKeys() { if (open) keys.forceActiveFocus(); }
   onOpenChanged: { if (open) Qt.callLater(takeKeys); else { editing = false; temp = null; } }
   onEditingChanged: Qt.callLater(takeKeys)
+  // Keys bubble up to here unless a card's text field took them.
+  Keys.onPressed: event => {
+    const ch = event.text;
+    if (editing || ch.length !== 1 || ch <= " " || ch === "\x7f"
+        || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) return;
+    event.accepted = true;
+    typed(ch);
+  }
   Item {
     id: keys
     width: 0; height: 0
@@ -113,6 +122,14 @@ Popup {
     Row {
       anchors.right: parent.right
       spacing: 6
+      Label {
+        visible: !root.editing
+        anchors.verticalCenter: parent.verticalCenter
+        textFormat: Text.StyledText
+        text: "<b>Type</b> to search  ·  <b>Super</b> hints  ·  <b>Esc</b>"
+        font.pixelSize: Theme.textMd
+        color: Theme.fgDim
+      }
       Label { visible: root.editing && root.maxCols > 1; anchors.verticalCenter: parent.verticalCenter; text: "Columns"; font.pixelSize: Theme.textMd; color: Theme.fgDim }
       Segmented {
         visible: root.editing && root.maxCols > 1
