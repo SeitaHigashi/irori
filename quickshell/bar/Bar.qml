@@ -69,9 +69,9 @@ PanelWindow {
   // Grab keys only while a keyboard-driven panel is open; OnDemand misses the click that opened it.
   // Pin 1 takes the keyboard too (Esc closes any panel); pin 2 lets other windows keep it: the panel gets
   // keys only after it is clicked (OnDemand).
-  readonly property bool wantsKeys: keyPopups.includes(popup) || pin === 1 || hinting || leading
+  readonly property bool wantsKeys: keyPopups.includes(popup) || pin === 1 || hinting || leading || tabbing
   WlrLayershell.keyboardFocus: !wantsKeys ? WlrKeyboardFocus.None
-    : pin === 2 && !hinting && !leading ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
+    : pin === 2 && !hinting && !leading && !tabbing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
   readonly property bool grabsKeys: WlrLayershell.keyboardFocus === WlrKeyboardFocus.Exclusive
   onGrabsKeysChanged: BarState.takeKeys(bar, grabsKeys)
   Component.onDestruction: BarState.takeKeys(bar, false)
