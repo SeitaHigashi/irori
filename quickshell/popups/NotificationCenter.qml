@@ -58,4 +58,10 @@ Popup {
     font.pixelSize: Theme.textMd
     color: Theme.fgDim
   }
+
+  UndoBar {
+    readonly property int n: job.items.length
+    job: Undo.notifications
+    text: n === 1 ? "1 notification cleared" : n + " notifications cleared"
+  }
 }
