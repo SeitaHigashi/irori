@@ -152,7 +152,7 @@ Item {
                   Rectangle {
                     visible: !entryItem.sep
                     anchors.fill: parent
-                    radius: 8
+                    radius: Theme.radiusSm
                     color: entryItem.entry.enabled && (rowHover.hovered || entryItem.expanded) ? Theme.subtle : "transparent"
                     opacity: entryItem.entry.enabled ? 1 : 0.35
 

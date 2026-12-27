@@ -123,7 +123,7 @@ Column {
         property bool connecting: false
         width: list.width
         height: 36 + (pw ? pwBox.height : 0)
-        radius: 9
+        radius: Theme.radiusMd
         color: pw || hover.hovered ? Theme.ink(0.04) : "transparent"
 
         Connections {

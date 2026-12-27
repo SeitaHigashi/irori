@@ -14,7 +14,7 @@ Rectangle {
   signal clicked()
   width: lbl.implicitWidth + pad
   height: 30
-  radius: 8
+  radius: Theme.radiusSm
   color: primary ? Theme.accent : flat ? "transparent" : Theme.subtle
   Label {
     id: lbl

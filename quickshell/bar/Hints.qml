@@ -43,7 +43,7 @@ Item {
   }
 
   // Wait for the islands / a panel to finish moving before measuring.
-  Timer { id: scanTimer; interval: Theme.animMs + 40; onTriggered: root.scan() }
+  Timer { id: scanTimer; interval: Theme.motionSlow + 40; onTriggered: root.scan() }
 
   function rectIn(it) {
     const p = it.mapToItem(scope, 0, 0);
@@ -178,7 +178,7 @@ Item {
       y: Math.round(modelData.ly)
       width: txt.implicitWidth + 10
       height: 17
-      radius: 5
+      radius: Theme.radiusXs
       color: Theme.accent
       border.color: Qt.rgba(1, 1, 1, 0.5)
       border.width: 1
@@ -202,7 +202,7 @@ Item {
     y: 40
     width: fracTxt.implicitWidth + 16
     height: 22
-    radius: 6
+    radius: Theme.radiusSm
     color: Theme.accent
     Text {
       id: fracTxt

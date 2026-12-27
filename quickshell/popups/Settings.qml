@@ -198,7 +198,7 @@ Item {
           readonly property bool on: root.sec === modelData
           width: parent.width
           height: 34
-          radius: 8
+          radius: Theme.radiusSm
           color: on ? Theme.accent : "transparent"
           Label {
             x: 10
@@ -261,7 +261,7 @@ Item {
           // Jumped to from the launcher: the row blinks until Settings.flash clears.
           Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: Theme.radiusSm
             color: Theme.accent
             opacity: !row.isHead && root.flash !== "" && row.r.label === root.flash ? 0.25 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.animMs } }

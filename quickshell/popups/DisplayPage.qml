@@ -39,7 +39,7 @@ Column {
         readonly property bool sel: Display.mode === modelData.mode
         width: parent.width
         height: 36
-        radius: 9
+        radius: Theme.radiusMd
         color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.03) : "transparent"
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: mrow.modelData.code; font.pixelSize: Theme.iconLg; color: mrow.sel ? Theme.accent : Theme.fg }
         Label {
@@ -72,11 +72,11 @@ Column {
       readonly property string side: Display.sideOf(modelData)
       width: root.width
       height: 150
-      radius: 10
+      radius: Theme.radiusMd
       color: Theme.ink(0.04)
       readonly property real cx: width / 2
       Rectangle {
-        x: arr.cx - 31; y: 50; width: 62; height: 40; radius: 5
+        x: arr.cx - 31; y: 50; width: 62; height: 40; radius: Theme.radiusXs
         color: Theme.ink(0.12)
         Label { anchors.centerIn: parent; text: Display.internal?.name ?? ""; font.pixelSize: Theme.textXs; color: Theme.fgDim }
       }
@@ -91,7 +91,7 @@ Column {
           id: slot
           required property var modelData
           readonly property bool sel: arr.side === modelData.side
-          x: arr.cx + modelData.x; y: modelData.y; width: modelData.w; height: modelData.h; radius: 5
+          x: arr.cx + modelData.x; y: modelData.y; width: modelData.w; height: modelData.h; radius: Theme.radiusXs
           color: sel ? Theme.accent : sm.containsMouse ? Theme.ink(0.06) : "transparent"
           border.width: sel ? 0 : 1.5
           border.color: Theme.ink(0.2)

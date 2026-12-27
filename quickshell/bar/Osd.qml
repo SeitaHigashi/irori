@@ -65,7 +65,7 @@ Island {
         required property var modelData
         required property int index
         readonly property bool hi: Display.pending === index
-        width: 76; height: 62; radius: 10
+        width: 76; height: 62; radius: Theme.radiusMd
         color: hi ? Theme.accent : "transparent"
         Column {
           anchors.centerIn: parent

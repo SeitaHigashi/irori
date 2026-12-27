@@ -11,7 +11,7 @@ Singleton {
   id: theme
   readonly property bool dark: ThemeGen.dark
   property real k: dark ? 1 : 0
-  Behavior on k { NumberAnimation { duration: theme.animMs; easing.type: Easing.OutCubic } }
+  Behavior on k { NumberAnimation { duration: theme.motionFast; easing.type: Easing.OutCubic } }
 
   function mix(a, b, t) { return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t); }
   // Text-coloured overlay at alpha a: black on light, white on dark (hover fills, tracks, dividers).
@@ -34,12 +34,24 @@ Singleton {
 
   readonly property int islandHeight: 32
   readonly property int marginTop: 6
-  readonly property int radius: 12
+  // Corner steps (design doc: corners and motion). Nested: inner = outer - padding. Tracks stay height / 2.
+  readonly property int radiusXs: 4    // badges, kind chips
+  readonly property int radiusSm: 8    // buttons, fields, small chips
+  readonly property int radiusMd: 10   // tiles, list rows, segmented, OSD
+  readonly property int radiusLg: 12   // cards, notifications, dialogs
+  readonly property int radius: radiusLg
   readonly property int triggerHeight: Config.s.trigger   // 1–4; raise if the VM cursor can't reach row 0
   readonly property int centerMaxWidth: 480
 
   readonly property int islandRadius: Config.s.radius   // island bottom corners; +4 with a panel open
-  readonly property int animMs: LowBattery.reduceMotion ? 0 : ({ Reduced: 0, Normal: 220, Fast: 140 })[Config.s.motion] ?? 220
+  // Motion steps [fast, base, slow]: hover and colours / knobs, tiles, opacity / islands and panels growing.
+  readonly property var motionMs: LowBattery.reduceMotion || Config.s.motion === "Reduced" ? [0, 0, 0]
+                                : Config.s.motion === "Fast" ? [80, 140, 180] : [120, 220, 280]
+  readonly property int motionFast: motionMs[0]
+  readonly property int motionBase: motionMs[1]
+  readonly property int motionSlow: motionMs[2]
+  readonly property int animMs: motionBase
+  readonly property var moveCurve: [0.27, 1.06, 0.18, 1, 1, 1]   // M3 standard, for things that move; no visible bounce
   readonly property int peekMs: Config.s.peek
   readonly property int hideMs: Config.s.hideDelay
 

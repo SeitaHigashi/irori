@@ -17,7 +17,7 @@ Popup {
     signal clicked()
     width: lbl.implicitWidth + 20
     height: 26
-    radius: 7
+    radius: Theme.radiusSm
     color: on ? Theme.accent : Theme.subtle
     Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: Theme.textSm; color: parent.on ? Theme.onAccent : Theme.fg }
     // allow-raw: local Chip; no shared chip yet

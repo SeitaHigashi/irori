@@ -89,7 +89,7 @@ Popup {
         readonly property bool hasEvents: modelData > 0 && (Plugins.calendarEvents[root.key(day)]?.length ?? 0) > 0
         width: grid.cell
         height: 36
-        radius: 9
+        radius: Theme.radiusMd
         color: isToday ? Theme.accent : picked ? Theme.accentContainer : "transparent"
         Column {
           anchors.centerIn: parent

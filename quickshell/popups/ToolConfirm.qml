@@ -61,7 +61,7 @@ PanelWindow {
       Row {
         spacing: 12
         Rectangle {
-          width: 36; height: 36; radius: 10
+          width: 36; height: 36; radius: Theme.radiusMd
           color: Theme.accent
           Icon { anchors.centerIn: parent; code: 0xF06A9; font.pixelSize: Theme.iconLg; color: Theme.onAccent }
         }
@@ -92,7 +92,7 @@ PanelWindow {
         visible: win.argsText !== ""
         width: parent.width
         height: argLabel.implicitHeight + 16
-        radius: 9
+        radius: Theme.radiusMd
         color: Theme.card
         Label {
           id: argLabel
@@ -117,14 +117,14 @@ PanelWindow {
       Row {
         anchors.right: parent.right
         spacing: 8
-        PillButton { height: 36; radius: 9; pad: 24; fontSize: Theme.textLg; text: "Deny"; onClicked: win.answer("deny") }
+        PillButton { height: 36; pad: 24; fontSize: Theme.textLg; text: "Deny"; onClicked: win.answer("deny") }
         PillButton {
           visible: win.ask !== null && AiTools.canRemember(win.ask.def)
-          height: 36; radius: 9; pad: 24; fontSize: Theme.textLg
+          height: 36; pad: 24; fontSize: Theme.textLg
           text: "Don't ask again"
           onClicked: win.answer("always")
         }
-        PillButton { height: 36; radius: 9; pad: 32; fontSize: Theme.textLg; primary: true; text: "Allow once"; opacity: quiet.running ? 0.45 : 1; onClicked: win.answer("once") }
+        PillButton { height: 36; pad: 32; fontSize: Theme.textLg; primary: true; text: "Allow once"; opacity: quiet.running ? 0.45 : 1; onClicked: win.answer("once") }
       }
     }
   }

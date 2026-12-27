@@ -13,7 +13,7 @@ Rectangle {
     y: 3
     width: 20; height: 20; radius: 10
     color: "white"
-    Behavior on x { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
+    Behavior on x { NumberAnimation { duration: Theme.motionBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
   }
   MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggled() }
 }

@@ -32,7 +32,7 @@ Popup {
 
   ClippingRectangle {
     anchors.horizontalCenter: parent.horizontalCenter
-    width: 220; height: 220; radius: 14
+    width: 220; height: 220; radius: Theme.radiusLg
     color: Theme.subtle
     Icon { anchors.centerIn: parent; visible: art.status !== Image.Ready; code: 0xF075A; font.pixelSize: Theme.iconHero; color: Theme.fgDim }
     Image {
@@ -114,7 +114,7 @@ Popup {
     Label { anchors.verticalCenter: parent.verticalCenter; text: "Playing on"; font.pixelSize: Theme.textMd; color: Theme.ink(0.6) }
     Rectangle {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-      width: seg.implicitWidth + 6; height: 32; radius: 9
+      width: seg.implicitWidth + 6; height: 32; radius: Theme.radiusMd
       color: Theme.ink(0.05)
       Row {
         id: seg
@@ -125,7 +125,7 @@ Popup {
           Rectangle {
             required property var modelData
             readonly property bool on: modelData === root.p
-            width: name.implicitWidth + 20; height: 26; radius: 7
+            width: name.implicitWidth + 20; height: 26; radius: Theme.radiusSm
             color: on ? Theme.card : "transparent"
             border.color: on ? Theme.ink(0.12) : "transparent"
             Label { id: name; anchors.centerIn: parent; text: parent.modelData.identity || "Player"; font.pixelSize: Theme.textSm; color: parent.on ? Theme.fg : Theme.ink(0.6) }

@@ -83,12 +83,12 @@ Item {
   readonly property real targetWidth: Math.ceil(side ? rowWidth + panelW + 1 : Math.max(rowWidth, panelW, minWidth))   // whole px: a fractional width left the fillet half over the outline
   width: targetWidth
   height: side ? Math.max(rowH, panelH) : rowH + (openPanel ? panelH + (rowH ? 1 : 0) : 0)
-  Behavior on width { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
-  Behavior on height { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
+  Behavior on width { NumberAnimation { duration: Theme.motionSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
+  Behavior on height { NumberAnimation { duration: Theme.motionSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
 
   y: show ? 0 : -height - fillet - 2
   opacity: show ? 1 : 0
-  Behavior on y { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
+  Behavior on y { NumberAnimation { duration: Theme.motionSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
   Behavior on opacity { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
 
   function wavePath() {

@@ -23,7 +23,7 @@ Scope {
     if (want) { leave.stop(); key = want.key; }
     else leave.restart();
   }
-  Timer { id: leave; interval: Theme.animMs + 20; onTriggered: root.key = "" }
+  Timer { id: leave; interval: Theme.motionSlow + 20; onTriggered: root.key = "" }
 
   // Full size covers the workspace, so switching to another one closes it (half stays).
   readonly property var workspace: Hypr.shown(monitor)
@@ -93,12 +93,12 @@ Scope {
         height: targetH
         x: Math.round((win.screenW - width) / 2)
         y: up && root.want ? win.screenH - height : win.screenH + 2
-        Behavior on width { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
-        Behavior on height { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
-        Behavior on y { enabled: !resizing.running; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: Theme.motionSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
+        Behavior on height { NumberAnimation { duration: Theme.motionSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
+        Behavior on y { enabled: !resizing.running; NumberAnimation { duration: Theme.motionSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
         // While the height animates, y follows it directly: two eased animations would lift the bottom off the edge.
         onSizeChanged: if (up) resizing.restart()
-        Timer { id: resizing; interval: Theme.animMs + 20 }
+        Timer { id: resizing; interval: Theme.motionSlow + 20 }
 
         // Opaque pieces in one layer, the surface alpha on the layer (as in Island.qml).
         readonly property color solid: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 1)

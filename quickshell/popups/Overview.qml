@@ -47,7 +47,7 @@ Popup {
           Rectangle {
             width: root.cardW
             height: root.cardH
-            radius: 10
+            radius: Theme.radiusMd
             clip: true
             color: card.wins.length ? Theme.ink(0.18) : "transparent"
             border.width: card.current ? 2 : 1

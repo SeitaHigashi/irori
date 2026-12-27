@@ -151,11 +151,11 @@ Popup {
         z: dragging ? 2 : 0
         width: r?.w ?? root.colW
         height: r?.h ?? 0
-        Behavior on x { enabled: root.editing && !cell.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
-        Behavior on y { enabled: root.editing && !cell.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
+        Behavior on x { enabled: root.editing && !cell.dragging; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
+        Behavior on y { enabled: root.editing && !cell.dragging; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
 
         // The card: the panel itself, at the card's width.
-        Rectangle { anchors.fill: parent; visible: !root.editing; radius: 12; color: Theme.ink(0.045) }
+        Rectangle { anchors.fill: parent; visible: !root.editing; radius: Theme.radiusLg; color: Theme.ink(0.045) }
         Loader {
           id: view
           width: parent.width
@@ -215,7 +215,7 @@ Popup {
         Rectangle {
           anchors.fill: parent
           visible: root.editing
-          radius: 10
+          radius: Theme.radiusMd
           color: Theme.subtle
           border.width: 1
           border.color: Theme.ink(0.18)
@@ -298,7 +298,7 @@ Popup {
         Rectangle {
           id: chip
           required property string modelData
-          width: chipRow.implicitWidth + 18; height: 30; radius: 9
+          width: chipRow.implicitWidth + 18; height: 30; radius: Theme.radiusMd
           color: "transparent"
           border.color: Theme.ink(0.25)
           Row {

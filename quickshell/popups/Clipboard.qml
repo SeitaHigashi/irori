@@ -56,7 +56,7 @@ Popup {
   Rectangle {
     width: parent.width
     height: 40
-    radius: 9
+    radius: Theme.radiusMd
     color: Theme.ink(0.05)
     Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0349; font.pixelSize: Theme.iconLg; color: Theme.fgDim }
     // allow-raw: launcher-style search line with icon and list keys, not a card field
@@ -81,7 +81,7 @@ Popup {
     PillButton {
       anchors { right: parent.right; rightMargin: 7; verticalCenter: parent.verticalCenter }
       height: 26
-      radius: 7
+      radius: Theme.radiusSm
       pad: 20
       fontSize: Theme.textSm
       text: "Clear"
@@ -100,12 +100,12 @@ Popup {
       readonly property bool mono: modelData.kind === "Color" || /^(sudo|nix|git|hyprctl|systemctl|cd|ls|cat|ssh) |--|\||&&/.test(modelData.text)
       width: parent.width
       height: 40
-      radius: 9
+      radius: Theme.radiusMd
       color: on ? Theme.accent : "transparent"
       Rectangle {
         x: 10
         anchors.verticalCenter: parent.verticalCenter
-        width: 44; height: 18; radius: 5
+        width: 44; height: 18; radius: Theme.radiusXs
         color: row.on ? Theme.onInk(0.2) : Theme.subtle
         Label { anchors.centerIn: parent; text: row.modelData.kind; font.pixelSize: Theme.textXs; font.weight: Font.DemiBold; color: row.on ? Theme.onAccent : Theme.fg }
       }

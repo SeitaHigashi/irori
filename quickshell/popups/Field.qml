@@ -23,7 +23,7 @@ Rectangle {
 
   width: parent?.width ?? 0
   height: 30
-  radius: 8
+  radius: Theme.radiusSm
   color: Theme.card
   border.color: error ? Theme.danger : input.activeFocus ? Theme.accent : Theme.ink(0.14)
 

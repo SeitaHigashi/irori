@@ -47,6 +47,13 @@ QtObject {
     readonly property string mono: Theme.mono   // Nerd Font: icons by code point
     readonly property int radius: Theme.radius
     readonly property int animMs: Theme.animMs
+    readonly property int radiusXs: Theme.radiusXs
+    readonly property int radiusSm: Theme.radiusSm
+    readonly property int radiusMd: Theme.radiusMd
+    readonly property int radiusLg: Theme.radiusLg
+    readonly property int motionFast: Theme.motionFast
+    readonly property int motionBase: Theme.motionBase
+    readonly property int motionSlow: Theme.motionSlow
     readonly property int islandHeight: Theme.islandHeight
     // Type scale (sizes in px): use these instead of numbers so plugins follow the shell.
     readonly property int textXs: Theme.textXs

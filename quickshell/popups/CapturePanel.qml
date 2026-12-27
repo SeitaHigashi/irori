@@ -32,7 +32,7 @@ Popup {
   Rectangle {
     width: parent.width
     height: 40
-    radius: 10
+    radius: Theme.radiusMd
     color: root.isRec ? Theme.danger : Theme.accent
     Label { anchors.centerIn: parent; text: (root.isRec ? "Start recording · " : "Capture · ") + root.area; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: Theme.onAccent }
     // allow-raw: 40px full-width action; no shared widget this size

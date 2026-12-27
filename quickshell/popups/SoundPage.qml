@@ -69,7 +69,7 @@ Column {
         readonly property bool sel: modelData === dl.current
         width: dl.width
         height: 36
-        radius: 9
+        radius: Theme.radiusMd
         color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.03) : "transparent"
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: Audio.icon(row.modelData); font.pixelSize: Theme.iconLg; color: row.sel ? Theme.accent : Theme.fg }
         Label {

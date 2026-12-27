@@ -22,7 +22,7 @@ Item {
   Rectangle {
     visible: root.card
     anchors.fill: parent
-    radius: 10
+    radius: Theme.radiusLg
     color: Theme.card
     border.color: Theme.ink(0.06)
   }
@@ -42,7 +42,7 @@ Item {
     width: parent.width - 2 * x
     spacing: 10
     Rectangle {
-      width: 30; height: 30; radius: 8
+      width: 30; height: 30; radius: Theme.radiusSm
       color: Theme.ink(0.07)
       Label {
         anchors.centerIn: parent
@@ -106,7 +106,7 @@ Item {
     signal clicked()
     width: lbl.implicitWidth + 24
     height: 28
-    radius: 7
+    radius: Theme.radiusSm
     color: primary ? Theme.accent : Theme.subtle
     Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: Theme.textMd; font.weight: parent.primary ? Font.Medium : Font.Normal; color: parent.primary ? Theme.onAccent : Theme.fg }
     // allow-raw: local Btn: 28px action button

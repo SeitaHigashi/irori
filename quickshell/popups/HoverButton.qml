@@ -10,7 +10,7 @@ Rectangle {
   signal clicked()
   width: 22
   height: 22
-  radius: 7
+  radius: Theme.radiusSm
   color: on || area.containsMouse ? Theme.subtle : "transparent"
   Icon {
     anchors.centerIn: parent

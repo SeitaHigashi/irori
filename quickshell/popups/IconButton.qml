@@ -16,7 +16,7 @@ Rectangle {
   signal clicked()
   width: size
   height: size
-  radius: flat ? 6 : 8
+  radius: Theme.radiusSm
   color: on ? Theme.accent : !flat || area.containsMouse ? Theme.subtle : "transparent"
   Icon { anchors.centerIn: parent; code: root.code; font.pixelSize: root.iconSize; color: root.iconColor }
   MouseArea { id: area; anchors.fill: parent; hoverEnabled: root.flat; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }

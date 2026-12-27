@@ -80,7 +80,7 @@ Popup {
       readonly property bool on: root.armed === modelData.id
       width: parent.width
       height: 40
-      radius: 8
+      radius: Theme.radiusSm
       color: on ? root.danger : hoverRow.hovered ? Theme.subtle : "transparent"
 
       HoverHandler { id: hoverRow }
@@ -107,7 +107,7 @@ Popup {
     visible: root.armed !== ""
     width: parent.width
     height: note.implicitHeight + 16
-    radius: 8
+    radius: Theme.radiusSm
     color: Qt.rgba(176 / 255, 58 / 255, 46 / 255, 0.1)
     Label {
       id: note

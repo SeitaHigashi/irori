@@ -39,7 +39,7 @@ Popup {
   Rectangle {
     width: parent.width
     height: 40
-    radius: 10
+    radius: Theme.radiusMd
     color: Theme.danger
     Label { anchors.centerIn: parent; text: "Stop and save"; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: Theme.onAccent }
     // allow-raw: 40px full-width action; no shared widget this size

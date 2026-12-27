@@ -35,7 +35,7 @@ PanelWindow {
   property bool tall: false
   onWantTallChanged: if (wantTall) { shrinkTimer.stop(); tall = true; } else shrinkTimer.restart()
   Component.onCompleted: tall = wantTall
-  Timer { id: shrinkTimer; interval: Theme.animMs + 100; onTriggered: bar.tall = false }
+  Timer { id: shrinkTimer; interval: Theme.motionSlow + 100; onTriggered: bar.tall = false }
   // A panel opened from IPC / a keybind while the bar is hidden (Print, Super+V, the launcher key) would
   // show its island in the same frame as the window grows: it waits until the window has grown and the
   // compositor has drawn a few frames at the new size (the squeeze lasts 2–4 frames after the resize).
@@ -723,7 +723,7 @@ PanelWindow {
       y: center.y + center.height + 10
       width: cue.implicitWidth + 24
       height: 26
-      radius: 8
+      radius: Theme.radiusSm
       color: Theme.surface
       border.color: Theme.outline
       Text {

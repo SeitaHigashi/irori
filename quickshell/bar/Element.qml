@@ -55,7 +55,7 @@ Loader {
     signal clicked()
     width: text ? lbl.implicitWidth + 30 : 26
     height: 26
-    radius: 9
+    radius: Theme.radiusMd
     color: on ? Theme.accent : Theme.subtle
     Row {
       anchors.centerIn: parent
@@ -200,7 +200,7 @@ Loader {
       readonly property bool open: el.island.popup === "rec"
       width: el.vertical ? 40 : recRow.implicitWidth + (chip ? 20 : 0)
       height: el.vertical ? recRow.implicitHeight + 10 : 26
-      radius: 9
+      radius: Theme.radiusMd
       color: !chip ? "transparent" : open ? Theme.danger : Qt.rgba(0.69, 0.23, 0.18, 0.12)
       Grid {
         id: recRow
@@ -249,7 +249,7 @@ Loader {
     id: partIme
     Rectangle {
       property bool shown: !el.reduced && Ime.present && Config.island("Input method")
-      width: 20; height: 20; radius: 5
+      width: 20; height: 20; radius: Theme.radiusXs
       color: "transparent"
       border.color: Theme.ink(0.3)
       // Ime polls fcitx5 only while an island shows it.

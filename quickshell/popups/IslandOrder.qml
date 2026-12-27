@@ -121,13 +121,13 @@ Item {
       y: homeY()
       z: dragging ? 2 : 0
       opacity: root.dragName && !dragging && !root.allowed(root.dragName, group) ? 0.35 : 1
-      Behavior on x { enabled: !row.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
-      Behavior on y { enabled: !row.dragging; NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
+      Behavior on x { enabled: !row.dragging; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
+      Behavior on y { enabled: !row.dragging; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
 
       Rectangle {
         anchors.fill: parent
         visible: row.dragging
-        radius: 6
+        radius: Theme.radiusSm
         color: Theme.card
         border.color: Theme.accent
       }
