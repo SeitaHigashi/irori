@@ -9,7 +9,7 @@ import qs.services
 // Workspace overview: a card per workspace of this monitor (as many as the left island shows), each
 // window drawn where it sits, from one ScreencopyView frame taken when the panel opens (live: false).
 // Everything is in a Loader on `open`, so closing drops the captures; nothing runs while it is shut.
-// Opened by the active workspace dot, `qs ipc call overview toggle` or ALT+Tab (VM). A card goes to
+// Opened by the active workspace dot, `qs ipc call overview toggle` or ALT+O (VM). A card goes to
 // its workspace, a thumbnail focuses its window; Esc closes.
 Popup {
   id: root

@@ -77,6 +77,38 @@ hl.bind(key(mod, "SHIFT", "S"), qs("capture screenshot region"))
 -- Display key: Extend / Mirror / External only / Built-in only (ALT+P over VNC).
 hl.bind("XF86Display", qs("display cycle"))
 hl.bind(key(mod, "P"), qs("display cycle"))
-hl.bind(key(mod, "Tab"), qs("overview toggle"))
+hl.bind(key(mod, "O"), qs("overview toggle"))
+-- Alt+Tab: irori's switcher over every workspace (quickshell/services/Switcher.qml). The submap takes the
+-- other keys while Alt is held; releasing Alt switches.
+local tabbing = false
+local function alttab(verb) hl.dispatch(hl.dsp.event("alttab " .. verb)) end
+local function tab_end(verb)
+    if not tabbing then return end
+    tabbing = false
+    hl.dispatch(hl.dsp.submap("reset"))
+    alttab(verb)
+end
+local function tab_step(verb)
+    if not tabbing then
+        tabbing = true
+        hl.dispatch(hl.dsp.submap("alttab"))
+    end
+    alttab(verb)
+end
+local function tab_binds()
+    hl.bind("ALT + Tab", function() tab_step("next") end, { description = "Windows: Switch window" })
+    hl.bind("ALT + SHIFT + Tab", function() tab_step("prev") end, { description = "Windows: Switch window" })
+end
+tab_binds()
+hl.define_submap("alttab", function()
+    tab_binds()
+    hl.bind("ALT + Right", function() alttab("next") end)
+    hl.bind("ALT + Left", function() alttab("prev") end)
+    hl.bind("ALT + Q", function() alttab("close") end)
+    hl.bind("ALT + Escape", function() tab_end("cancel") end)
+end)
+hl.on("input.keyboard.key", function(keycode, _, state)
+    if state == 0 and (keycode == 64 or keycode == 108) then tab_end("commit") end -- XKB Alt_L / Alt_R
+end)
 -- Super leader (Super tap on seita-thinkpad): then a key = search, again = hint mode.
 hl.bind(key(mod, "semicolon"), qs("leader tap"))

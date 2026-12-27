@@ -129,6 +129,7 @@ IPC (`qs ipc call <target> <function>`):
 |---|---|
 | `panel` | `toggle <name>`, `open <name>`, `close <name>` (`close ""` closes any open panel). Names: `launcher`, `clipboard`, `capture`, `settings`, `overview`, `control`, `dashboard`, `calendar`, `media`, `notif`, `power`, `picker`, `rec`, or a plugin's `<id>/<panel>` |
 | `launcher`, `clipboard`, `capture`, `settings`, `overview` | `toggle` (short form of `panel toggle <name>` for keybinds) |
+| `alttab` | `next`, `prev`, `commit`, `cancel`, `close` (the selected window), `status`. Hyprland binds Alt+Tab and sends `hl.dsp.event("alttab next")` (see `hyprland.lua`) |
 | `capture` | also `screenshot <region\|window\|screen>` (shoots at once, without the panel) |
 | `settings` | also `open`, and `page <name>` (a page such as `General`, `Appearance`, `Battery`; case-insensitive) |
 | `hints`, `lowbattery` | `toggle`, `on`, `off` (`lowbattery status` prints `on` / `auto` / `off`) |

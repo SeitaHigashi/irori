@@ -120,6 +120,7 @@ PanelWindow {
   readonly property var builtinPanels: ({
     "overview": { island: "left", keys: true, held: true, row: true },
     "dashboard": { island: "center", keys: true, row: true },
+    "alttab": { island: "center" },
     "picker": { island: "center", hover: true },
     "launcher": { island: "center", keys: true, held: true },
     "calendar": { island: "center" },
@@ -183,8 +184,9 @@ PanelWindow {
     return false;
   }
   readonly property int pin: !popup ? 0 : Math.max(busy || busyHold ? 1 : 0, pinNow >= 0 ? pinNow : pinOf(popup))
-  readonly property bool stay: pin >= 1
-  function keyPin() { if (popup) pinNow = Math.max(1, pinOf(popup)); }
+  // The Alt+Tab panel is up while Alt is held (services/Switcher.qml closes it): no pin, no keyboard.
+  readonly property bool stay: pin >= 1 || popup === "alttab"
+  function keyPin() { if (popup && popup !== "alttab") pinNow = Math.max(1, pinOf(popup)); }
   function cyclePin() {
     if (!popup) return;
     const p = (pin + 1) % 3;
@@ -590,7 +592,7 @@ PanelWindow {
       compact: !(bar.shownC || bar.pinned)
       rowHidden: compact && bar.restRow && bar.restAt === "center"
       popup: bar.popup
-      pin: bar.popup && bar.popupAt === "center" ? bar.pin : -1
+      pin: bar.popup && bar.popupAt === "center" && bar.popup !== "alttab" ? bar.pin : -1
       onPinClicked: bar.cyclePin()
       hoverOpen: !!bar.popup && bar.hoverOn(bar.popup)
       onHoverClicked: bar.toggleHover()
@@ -614,6 +616,11 @@ PanelWindow {
         MediaPlayer {
           x: Math.round((parent.width - width) / 2)
           open: bar.popup === "media"
+        },
+        AltTab {
+          x: Math.round((parent.width - width) / 2)
+          screenW: bar.screen.width
+          open: bar.popup === "alttab" && Switcher.open
         },
         Settings {
           id: settingsPanel
