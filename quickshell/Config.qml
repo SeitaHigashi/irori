@@ -102,6 +102,7 @@ Singleton {
       property real opacity: 0.72
       property int radius: 14
       property string motion: "Normal"   // Reduced / Normal / Fast
+      property string contrast: "Standard"   // Standard / High
       property string edgeLayout: "Horizontal"   // or "Vertical": left / right island contents in one column, also revealed from the side edges
       property string centerWidth: "Fit"   // or "1/3 screen": center island (and its visualizer) at least a third of the screen wide
       // Islands: element name -> shown (missing = shown)

@@ -124,6 +124,7 @@ Item {
       seg("opacity", "Surface opacity", [["60%", 0.6], ["72%", 0.72], ["86%", 0.86]]),
       seg("radius", "Corner radius", [["10px", 10], ["14px", 14], ["18px", 18]]),
       seg("motion", "Animation", same(["Reduced", "Normal", "Fast"])),
+      seg("contrast", "Contrast", same(["Standard", "High"]), "High: stronger edges and dim text, a more solid surface"),
       seg("edgeLayout", "Edge islands", same(["Horizontal", "Vertical"]), "Vertical: one column each, also revealed from the side edges"),
       seg("centerWidth", "Center island width", same(["Fit", "1/3 screen"]), "Minimum width of the center island and its visualizer"),
       seg("launcherIcons", "Launcher icons", same(["App", "Letter"]), "Letter: the first letter of the name, no colors"),
@@ -308,7 +309,7 @@ Item {
               text: row.r.t !== "text" ? "" : row.r.k ? Config.s[row.r.k] : row.r.value ?? ""
               font.family: Theme.mono
               font.pixelSize: Theme.textMd
-              color: Theme.ink(0.7)
+              color: Theme.dim(0.7)
             }
             Row {
               visible: row.r.t === "num"

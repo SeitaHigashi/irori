@@ -26,8 +26,8 @@ Popup {
   Item {
     width: parent.width
     height: 16
-    Label { text: root.isRec ? "~/Videos/Recordings" : Config.s.shotDir; font.family: Theme.mono; font.pixelSize: Theme.textMd; color: Theme.ink(0.6) }
-    Label { anchors.right: parent.right; text: "Copy to clipboard"; font.pixelSize: Theme.textMd; color: Theme.ink(0.6) }
+    Label { text: root.isRec ? "~/Videos/Recordings" : Config.s.shotDir; font.family: Theme.mono; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
+    Label { anchors.right: parent.right; text: "Copy to clipboard"; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
   }
   Rectangle {
     width: parent.width

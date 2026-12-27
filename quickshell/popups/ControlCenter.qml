@@ -152,9 +152,9 @@ Popup {
         elide: Text.ElideRight
         text: slider.label + (slider.sub ? " · " + slider.sub : "")
         font.pixelSize: Theme.textSm
-        color: Theme.ink(0.6)
+        color: Theme.dim(0.6)
       }
-      Label { anchors { right: parent.right; rightMargin: slider.more ? 22 : 0 } text: slider.value + "%"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
+      Label { anchors { right: parent.right; rightMargin: slider.more ? 22 : 0 } text: slider.value + "%"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.dim(0.6) }
     }
     Item {
       width: parent.width - (slider.more ? 22 : 0)
@@ -430,7 +430,7 @@ Popup {
     width: parent.width
     height: 16
     Label { text: "Battery " + Battery.percent + "%"; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
-    Label { anchors.right: parent.right; text: Battery.eta; font.pixelSize: Theme.textMd; color: Theme.ink(0.6) }
+    Label { anchors.right: parent.right; text: Battery.eta; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
   }
 
   // power-profiles-daemon may lack Performance (the VM: placeholder driver).

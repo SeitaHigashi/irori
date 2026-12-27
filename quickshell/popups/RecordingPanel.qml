@@ -17,7 +17,7 @@ Popup {
       anchors.baseline: big.baseline
       text: [Capture.area, Capture.resolution.replace("x", "×"), Capture.sizeText].join(" · ")
       font.pixelSize: Theme.textMd
-      color: Theme.ink(0.6)
+      color: Theme.dim(0.6)
     }
   }
   Label {
@@ -26,7 +26,7 @@ Popup {
     text: Capture.path.replace(/^\/home\/[^/]+/, "~")
     font.family: Theme.mono
     font.pixelSize: Theme.textSm
-    color: Theme.ink(0.6)
+    color: Theme.dim(0.6)
   }
   // ponytail: shows what is being recorded; wf-recorder can't switch devices mid-recording.
   // The design's live toggle needs muting wf-recorder's Pipewire stream.

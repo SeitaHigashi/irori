@@ -181,7 +181,7 @@ Popup {
         spacing: 6
         Rectangle { width: parent.width; height: 40; radius: Theme.radiusSm; color: parent.modelData.color; border.color: Theme.ink(0.1) }
         Label { text: parent.modelData.name; font.pixelSize: Theme.textSm; font.weight: Font.DemiBold }
-        Label { text: parent.modelData.val; font.family: Theme.mono; font.pixelSize: Theme.textXs; color: Theme.ink(0.6) }
+        Label { text: parent.modelData.val; font.family: Theme.mono; font.pixelSize: Theme.textXs; color: Theme.dim(0.6) }
       }
     }
   }
@@ -225,7 +225,7 @@ Popup {
       x: 10
       anchors.verticalCenter: parent.verticalCenter
       spacing: 8
-      Label { text: "Preview"; font.pixelSize: Theme.textSm; color: Theme.ink(0.6); anchors.verticalCenter: parent.verticalCenter }
+      Label { text: "Preview"; font.pixelSize: Theme.textSm; color: Theme.dim(0.6); anchors.verticalCenter: parent.verticalCenter }
       Rectangle {
         width: 22; height: 22; radius: 11; color: root.seed
         Label { anchors.centerIn: parent; text: "2"; color: Theme.onAccent; font.pixelSize: Theme.textSm; font.weight: Font.DemiBold }
@@ -245,7 +245,7 @@ Popup {
       visible: root.names
       text: root.current
       font.pixelSize: Theme.textSm
-      color: Theme.ink(0.6)
+      color: Theme.dim(0.6)
     }
   }
 

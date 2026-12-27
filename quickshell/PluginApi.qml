@@ -47,6 +47,7 @@ QtObject {
     readonly property string mono: Theme.mono   // Nerd Font: icons by code point
     readonly property int radius: Theme.radius
     readonly property int animMs: Theme.animMs
+    readonly property color control: Theme.control
     readonly property int radiusXs: Theme.radiusXs
     readonly property int radiusSm: Theme.radiusSm
     readonly property int radiusMd: Theme.radiusMd

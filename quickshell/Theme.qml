@@ -19,10 +19,15 @@ Singleton {
   // Text on an accent / danger fill: white on light, near-black on dark (the dark accent is a light tone).
   function onInk(a) { return Qt.rgba(1 - k * 0.937, 1 - k * 0.925, 1 - k * 0.898, a); }
 
-  readonly property color surface: { const c = mix(Qt.color("#FFFFFF"), Qt.color("#16161A"), k); return Qt.rgba(c.r, c.g, c.b, Config.s.opacity); }
+  // Settings > Appearance > Contrast "High": stronger edges and dim text, a more solid surface.
+  readonly property bool high: Config.s.contrast === "High"
+  function dim(a) { return ink(high ? Math.max(a, 0.75 + k * 0.05) : a); }   // secondary text
+
+  readonly property color surface: { const c = mix(Qt.color("#FFFFFF"), Qt.color("#16161A"), k); return Qt.rgba(c.r, c.g, c.b, high ? Math.max(0.94, Config.s.opacity) : Config.s.opacity); }
   readonly property color card: mix(Qt.color("#FFFFFF"), Qt.color("#2A2A30"), k)   // fields, cards, selected segment
   readonly property color fg: mix(Qt.color("#111111"), Qt.color("#F2F2F2"), k)
-  readonly property color fgDim: ink(0.55 + k * 0.05)
+  readonly property color fgDim: dim(0.55 + k * 0.05)
+  readonly property color control: ink(high ? 0.7 : 0.45 - k * 0.05)   // switch and field edges (3:1)
   readonly property color outline: ink(0.08 + k * 0.02)
   readonly property color subtle: ink(0.06 + k * 0.02)   // button / used-workspace fill
   readonly property color accent: mix(Qt.color(ThemeGen.accentLight), Qt.color(ThemeGen.accentDark), k)

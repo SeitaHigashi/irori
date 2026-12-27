@@ -52,7 +52,7 @@ PanelWindow {
           width: col.width - 48
           spacing: 4
           Label { text: "Authentication required"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
-          Label { width: parent.width; wrapMode: Text.Wrap; text: win.flow?.message ?? ""; font.pixelSize: Theme.textMd; color: Theme.ink(0.65) }
+          Label { width: parent.width; wrapMode: Text.Wrap; text: win.flow?.message ?? ""; font.pixelSize: Theme.textMd; color: Theme.dim(0.65) }
         }
       }
 

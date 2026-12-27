@@ -25,7 +25,7 @@ Rectangle {
   height: 30
   radius: Theme.radiusSm
   color: Theme.card
-  border.color: error ? Theme.danger : input.activeFocus ? Theme.accent : Theme.ink(0.14)
+  border.color: error ? Theme.danger : input.activeFocus ? Theme.accent : Theme.control
 
   TextInput {
     id: input
@@ -40,6 +40,6 @@ Rectangle {
     onAccepted: root.accepted()
     onEditingFinished: root.editingFinished()
     Keys.onEscapePressed: root.escapePressed()
-    Text { visible: !input.text && root.placeholder !== ""; text: root.placeholder; font: input.font; color: Theme.ink(0.4) }
+    Text { visible: !input.text && root.placeholder !== ""; text: root.placeholder; font: input.font; color: Theme.fgDim }
   }
 }

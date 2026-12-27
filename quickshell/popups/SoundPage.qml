@@ -38,7 +38,7 @@ Column {
       color: Theme.ink(0.1)
       Rectangle { width: parent.width * Math.min(1, Audio.percent / 100); height: parent.height; radius: 3; color: Theme.accent }
     }
-    Label { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: Audio.percent + "%"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.ink(0.6) }
+    Label { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: Audio.percent + "%"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.dim(0.6) }
     // allow-raw: slider track, press and drag
     MouseArea {
       x: track.x

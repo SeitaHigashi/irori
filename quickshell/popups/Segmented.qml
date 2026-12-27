@@ -36,7 +36,7 @@ Rectangle {
         color: on ? Theme.card : "transparent"
         border.color: on ? Theme.ink(0.12) : "transparent"
         StateLayer { area: hit }
-        Label { id: lbl; anchors.centerIn: parent; text: parent.modelData; font.pixelSize: root.fontSize; font.weight: Font.Medium; color: parent.poor ? (parent.on ? Theme.warn : Theme.ink(0.4)) : parent.on ? Theme.fg : Theme.ink(0.6) }
+        Label { id: lbl; anchors.centerIn: parent; text: parent.modelData; font.pixelSize: root.fontSize; font.weight: Font.Medium; color: parent.poor ? (parent.on ? Theme.warn : Theme.ink(0.4)) : parent.on ? Theme.fg : Theme.dim(0.6) }
         Row {
           visible: parent.poor
           anchors { horizontalCenter: parent.horizontalCenter; top: lbl.bottom }

@@ -50,7 +50,7 @@ Island {
         font.pixelSize: Theme.textSm
         font.weight: Font.DemiBold
         font.letterSpacing: 0.66
-        color: Theme.ink(0.6)
+        color: Theme.dim(0.6)
       }
       Label {
         anchors.verticalCenter: parent.verticalCenter

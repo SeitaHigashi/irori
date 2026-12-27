@@ -251,7 +251,7 @@ Column {
           : row.prompt.kind === "show" ? "Enter this PIN on " + row.d.name + "."
           : "Enter the PIN for " + row.d.name + " (often 0000)."
         font.pixelSize: Theme.textMd
-        color: Theme.ink(0.72)
+        color: Theme.dim(0.72)
       }
       Text {
         visible: !!row.prompt && row.prompt.kind !== "pin"

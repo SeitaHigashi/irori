@@ -70,7 +70,7 @@ Item {
         textFormat: Text.PlainText
         text: root.notif?.body ?? ""
         font.pixelSize: Theme.textMd
-        color: Theme.ink(0.7)
+        color: Theme.dim(0.7)
       }
       Row {
         visible: root.action !== null
