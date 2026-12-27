@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.0](https://github.com/SeitaHigashi/irori/compare/v0.26.0...v0.27.0) (2026-12-27)
+
+
+### Features
+
+* add Alt+Tab switcher over all workspaces ([1f80d79](https://github.com/SeitaHigashi/irori/commit/1f80d79287ba0d99519f095c040cddd63a3f31a9))
+* add Alt+Tab switcher over all workspaces ([9c2225d](https://github.com/SeitaHigashi/irori/commit/9c2225d0c979d583d813b7945451178a0ab75860))
+
 ## [0.26.0](https://github.com/SeitaHigashi/irori/compare/v0.25.2...v0.26.0) (2026-12-27)
 
 
