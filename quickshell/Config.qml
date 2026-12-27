@@ -79,7 +79,6 @@ Singleton {
       id: store
       // General
       property bool autoHide: true
-      property string ccOpen: "Hover"   // old global switch, unused (hoverPanels replaced it)
       property var hoverPanels: ({})    // panel name -> true: resting ~0.4 s on its button opens it (toggled on the panel)
       property var panelPins: ({})      // panel name -> pin 0 (closes on leave) / 1 (outside click, Esc) / 2 (only its button)
       property var sheetSizes: ({})     // plugin sheet key -> "half" / "full", the size it last had
