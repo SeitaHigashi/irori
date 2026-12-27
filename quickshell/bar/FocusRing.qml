@@ -13,8 +13,6 @@ Item {
   property Item target: null
   property int index: 0
   property Item restore: null       // what had the keyboard (a panel's search field)
-  property var clicker: null
-  property bool clicking: false     // the synthetic click moves the pointer: not the user's
   property rect box
 
   focus: true
@@ -56,26 +54,11 @@ Item {
   }
   // Give the keyboard back, pass on the key that ended the ring, and go away.
   function back(key, text, modifiers) {
-    const b = bar;   // tabbing = false destroys this item: it comes last
     if (restore && restore.visible) restore.forceActiveFocus();
-    if (key !== undefined) {
-      if (text && text >= " ") ensureClicker().keyClickChar(text, modifiers, -1);
-      else ensureClicker().keyClick(key, modifiers, -1);
-    }
-    b.tabbing = false;
+    if (key !== undefined) bar.sendKey(key, text, modifiers);
+    bar.tabbing = false;
   }
-  function ensureClicker() {
-    if (!clicker) clicker = Qt.createQmlObject("import QtTest; TestEvent {}", root);
-    return clicker;
-  }
-  function click() {
-    clicking = true;
-    const wasHover = bar.pointerInside;
-    ensureClicker().mouseClick(target, target.width / 2, target.height / 2, Qt.LeftButton, Qt.NoModifier, -1);
-    if (!wasHover) clicker.mouseMove(root, -100, -100, -1, Qt.NoButton, Qt.NoModifier);
-    clicking = false;
-    settle.restart();
-  }
+  function settleSoon() { settle.restart(); }
 
   // After an action the panel may rebuild or resize: find the ring's place again.
   Timer {
@@ -94,7 +77,7 @@ Item {
     if (k === Qt.Key_Tab || k === Qt.Key_Backtab || [Qt.Key_Shift, Qt.Key_Control, Qt.Key_Alt, Qt.Key_Meta].includes(k)) return;   // Bar handles Tab
     event.accepted = true;
     if (!target) return;
-    if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space) { click(); return; }
+    if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space) { bar.sendClick(target); return; }
     if ((k === Qt.Key_Left || k === Qt.Key_Right) && typeof target.step === "function") {
       const d = k === Qt.Key_Right ? 1 : -1;
       const all = list();

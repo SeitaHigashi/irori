@@ -80,6 +80,30 @@ PanelWindow {
   // Keyboard hint mode (bar/Hints.qml): labels on every clickable item; keeps all three islands up.
   property bool hinting: false
   property bool tabbing: false   // the Tab focus ring is up (FocusRing.qml)
+  property bool synthing: false  // the ring's synthetic click moves the pointer: not the user's
+  // The ring's synthetic events are sent from here, after its key handler returned: they can close the panel,
+  // and a ring destroyed inside its own handler crashes Quickshell.
+  property var clicker: null
+  function testEvent() {
+    if (!clicker) clicker = Qt.createQmlObject("import QtTest; TestEvent {}", ringLayer);
+    return clicker;
+  }
+  function sendKey(key, text, modifiers) {
+    Qt.callLater(() => {
+      if (text && text >= " ") testEvent().keyClickChar(text, modifiers, -1);
+      else testEvent().keyClick(key, modifiers, -1);
+    });
+  }
+  function sendClick(item) {
+    Qt.callLater(() => {
+      const wasHover = pointerInside;
+      synthing = true;
+      testEvent().mouseClick(item, item.width / 2, item.height / 2, Qt.LeftButton, Qt.NoModifier, -1);
+      if (!wasHover) testEvent().mouseMove(ringLayer, -100, -100, -1, Qt.NoButton, Qt.NoModifier);
+      synthing = false;
+      ring.item?.settleSoon();
+    });
+  }
   readonly property bool pointerInside: hover.hovered
   // Super leader: tapped once, waiting up to 2 s for the next key (see onLeaderRequested).
   property bool leading: false
@@ -464,6 +488,7 @@ PanelWindow {
   }
 
   Item {
+    id: ringLayer
     anchors.fill: parent
     HoverHandler {
       id: hover
@@ -471,7 +496,7 @@ PanelWindow {
       property point last
       onPointChanged: {
         const p = point.position;
-        if (bar.tabbing && ring.item && !ring.item.clicking && (p.x !== last.x || p.y !== last.y)) ring.item.back();
+        if (bar.tabbing && ring.item && !bar.synthing && (p.x !== last.x || p.y !== last.y)) ring.item.back();
         last = p;
       }
     }
