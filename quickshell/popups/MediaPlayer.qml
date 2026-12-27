@@ -27,7 +27,8 @@ Popup {
     color: on ? Theme.accentContainer : "transparent"
     Icon { anchors.centerIn: parent; code: parent.code; font.pixelSize: parent.size > 32 ? Theme.iconXl : Theme.iconMd }
     // allow-raw: local Btn: square icon button with accent-container state
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+    MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+    StateLayer { area: hit }
   }
 
   ClippingRectangle {
@@ -91,7 +92,8 @@ Popup {
       color: Theme.accent
       Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: Theme.iconXl; color: Theme.onAccent }
       // allow-raw: round play / pause button
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.p?.togglePlaying() }
+      MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.p?.togglePlaying() }
+      StateLayer { area: hit; accent: true }
     }
     Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AD; onClicked: root.p?.next() }
     Btn {

@@ -301,6 +301,7 @@ Popup {
           width: chipRow.implicitWidth + 18; height: 30; radius: Theme.radiusMd
           color: "transparent"
           border.color: Theme.ink(0.25)
+          StateLayer { area: chipHit }
           Row {
             id: chipRow
             anchors.centerIn: parent
@@ -309,7 +310,7 @@ Popup {
             Label { text: root.label(chip.modelData); font.pixelSize: Theme.textMd; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
           }
           // allow-raw: dashed add-card chip (edit mode)
-          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.add(chip.modelData) }
+          MouseArea { id: chipHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.add(chip.modelData) }
         }
       }
     }

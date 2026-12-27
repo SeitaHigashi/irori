@@ -11,12 +11,13 @@ Rectangle {
   width: 22
   height: 22
   radius: Theme.radiusSm
-  color: on || area.containsMouse ? Theme.subtle : "transparent"
+  color: on ? Theme.subtle : "transparent"
+  StateLayer { area: area }
   Icon {
     anchors.centerIn: parent
     code: root.on ? 0xF0CFD : 0xF01BF   // cursor-default-click / cursor-default-outline
     font.pixelSize: Theme.iconMd
     color: root.on ? Theme.fg : Theme.fgDim
   }
-  MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
+  MouseArea { id: area; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
 }

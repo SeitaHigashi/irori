@@ -124,7 +124,7 @@ Column {
         width: list.width
         height: 36 + (pw ? pwBox.height : 0)
         radius: Theme.radiusMd
-        color: pw || hover.hovered ? Theme.ink(0.04) : "transparent"
+        color: hover.hovered ? Theme.ink(0.08) : pw ? Theme.ink(0.04) : "transparent"
 
         Connections {
           target: row.n

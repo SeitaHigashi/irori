@@ -81,9 +81,9 @@ Popup {
       width: parent.width
       height: 40
       radius: Theme.radiusSm
-      color: on ? root.danger : hoverRow.hovered ? Theme.subtle : "transparent"
+      color: on ? root.danger : "transparent"
 
-      HoverHandler { id: hoverRow }
+      StateLayer { area: hit; accent: row.on }
       Row {
         x: 10
         anchors.verticalCenter: parent.verticalCenter
@@ -99,7 +99,7 @@ Popup {
         color: row.on ? Theme.onInk(0.8) : Theme.ink(0.5)
       }
       // allow-raw: list row
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.press(row.modelData) }
+      MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.press(row.modelData) }
     }
   }
 

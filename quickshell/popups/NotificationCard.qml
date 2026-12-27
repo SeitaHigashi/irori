@@ -108,8 +108,9 @@ Item {
     height: 28
     radius: Theme.radiusSm
     color: primary ? Theme.accent : Theme.subtle
+    StateLayer { area: hit; accent: parent.primary }
     Label { id: lbl; anchors.centerIn: parent; text: parent.text; font.pixelSize: Theme.textMd; font.weight: parent.primary ? Font.Medium : Font.Normal; color: parent.primary ? Theme.onAccent : Theme.fg }
     // allow-raw: local Btn: 28px action button
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+    MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
   }
 }

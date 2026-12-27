@@ -8,6 +8,7 @@ Rectangle {
   signal toggled()
   width: 44; height: 26; radius: 13
   color: on ? Theme.accent : Theme.ink(0.2)
+  StateLayer { area: hit; accent: root.on }
   Rectangle {
     x: root.on ? parent.width - width - 3 : 3
     y: 3
@@ -15,5 +16,5 @@ Rectangle {
     color: "white"
     Behavior on x { NumberAnimation { duration: Theme.motionBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
   }
-  MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggled() }
+  MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggled() }
 }

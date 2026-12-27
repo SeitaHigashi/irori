@@ -97,6 +97,7 @@ Popup {
     color: lit ? Theme.accent : Theme.subtle
     border.width: editing ? 1 : 0
     border.color: Theme.ink(0.18)
+    StateLayer { area: body; accent: tile.lit }
     Icon { visible: tile.editing; x: 6; anchors.verticalCenter: parent.verticalCenter; code: 0xF01DD; font.pixelSize: Theme.iconMd; color: Theme.fgDim }   // drag-vertical
     Icon { x: tile.editing ? 22 : 12; anchors.verticalCenter: parent.verticalCenter; code: tile.code; font.pixelSize: Theme.iconLg; color: tile.lit ? Theme.onAccent : tile.on ? Theme.accent : Theme.fg }
     Column {
@@ -112,6 +113,7 @@ Popup {
       width: parent.width - (tile.chevron ? 28 : 0)
       height: parent.height
       enabled: !tile.editing
+      id: body
       cursorShape: Qt.PointingHandCursor
       onClicked: tile.toggled()
     }
@@ -120,10 +122,11 @@ Popup {
       x: parent.width - 28
       width: 28
       height: parent.height
+      StateLayer { area: more; accent: tile.lit; radius: Theme.radiusMd }
       Rectangle { width: 1; height: parent.height - 16; y: 8; color: tile.lit ? Theme.onInk(0.25) : Theme.ink(0.1) }
       Icon { anchors.centerIn: parent; code: 0xF0142; font.pixelSize: Theme.iconLg; color: tile.lit ? Theme.onAccent : Theme.fg }   // chevron-right
       // allow-raw: tile chevron
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.moreClicked() }
+      MouseArea { id: more; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.moreClicked() }
     }
   }
 
@@ -375,6 +378,7 @@ Popup {
           width: chipRow.implicitWidth + 18; height: 30; radius: Theme.radiusMd
           color: "transparent"
           border.color: Theme.ink(0.25)
+          StateLayer { area: chipHit }
           Row {
             id: chipRow
             anchors.centerIn: parent
@@ -384,6 +388,7 @@ Popup {
           }
           // allow-raw: dashed add-tile chip (edit mode)
           MouseArea {
+            id: chipHit
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: {

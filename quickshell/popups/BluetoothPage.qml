@@ -148,7 +148,7 @@ Column {
     width: list.width
     height: (mine ? 40 : 36) + (prompt ? promptBox.height : 0)
     radius: Theme.radiusMd
-    color: prompt || hover.hovered || (mine && d.connected) ? Theme.ink(0.04) : "transparent"
+    color: prompt || hover.hovered ? Theme.ink(0.08) : (mine && d.connected) ? Theme.ink(0.04) : "transparent"
 
     Connections {
       target: row.d

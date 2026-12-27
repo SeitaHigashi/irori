@@ -70,7 +70,7 @@ Column {
         width: dl.width
         height: 36
         radius: Theme.radiusMd
-        color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.03) : "transparent"
+        color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.08) : "transparent"
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: Audio.icon(row.modelData); font.pixelSize: Theme.iconLg; color: row.sel ? Theme.accent : Theme.fg }
         Label {
           x: 36

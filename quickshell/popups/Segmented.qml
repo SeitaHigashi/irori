@@ -35,6 +35,7 @@ Rectangle {
         opacity: avail ? 1 : 0.4
         color: on ? Theme.card : "transparent"
         border.color: on ? Theme.ink(0.12) : "transparent"
+        StateLayer { area: hit }
         Label { id: lbl; anchors.centerIn: parent; text: parent.modelData; font.pixelSize: root.fontSize; font.weight: Font.Medium; color: parent.poor ? (parent.on ? Theme.warn : Theme.ink(0.4)) : parent.on ? Theme.fg : Theme.ink(0.6) }
         Row {
           visible: parent.poor
@@ -45,7 +46,7 @@ Rectangle {
             Rectangle { width: 2; height: 1; color: lbl.color }
           }
         }
-        MouseArea { anchors.fill: parent; enabled: parent.avail; cursorShape: Qt.PointingHandCursor; onClicked: root.picked(parent.modelData) }
+        MouseArea { id: hit; anchors.fill: parent; enabled: parent.avail; cursorShape: Qt.PointingHandCursor; onClicked: root.picked(parent.modelData) }
       }
     }
   }

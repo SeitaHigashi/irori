@@ -57,6 +57,7 @@ Loader {
     height: 26
     radius: Theme.radiusMd
     color: on ? Theme.accent : Theme.subtle
+    StateLayer { area: hit; accent: btn.on }
     Row {
       anchors.centerIn: parent
       spacing: 6
@@ -65,10 +66,10 @@ Loader {
     }
     // allow-raw: island button; bar items are not panel widgets
     MouseArea {
+      id: hit
       anchors.fill: parent
       // Hover is tracked on buttons that open a panel (Bar.hoverOn decides); the write waits for the event loop, so a
       // button that appears under the pointer as the bar reveals doesn't feed back into Bar.held while it changes.
-      hoverEnabled: !!btn.panel
       cursorShape: Qt.PointingHandCursor
       onClicked: btn.clicked()
       onContainsMouseChanged: {

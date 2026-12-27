@@ -11,7 +11,8 @@ Rectangle {
   width: 22
   height: 22
   radius: Theme.radiusSm
-  color: level === 2 ? Theme.accent : level === 1 || area.containsMouse ? Theme.subtle : "transparent"
+  color: level === 2 ? Theme.accent : level === 1 ? Theme.subtle : "transparent"
+  StateLayer { area: area; accent: root.level === 2 }
   Icon {
     anchors.centerIn: parent
     anchors.verticalCenterOffset: root.level === 2 ? -1 : 0
@@ -27,5 +28,5 @@ Rectangle {
     radius: 1
     color: Theme.onAccent
   }
-  MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
+  MouseArea { id: area; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
 }

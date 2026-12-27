@@ -34,9 +34,11 @@ Popup {
     height: 40
     radius: Theme.radiusMd
     color: root.isRec ? Theme.danger : Theme.accent
+    StateLayer { area: hit; accent: true }
     Label { anchors.centerIn: parent; text: (root.isRec ? "Start recording · " : "Capture · ") + root.area; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: Theme.onAccent }
     // allow-raw: 40px full-width action; no shared widget this size
     MouseArea {
+      id: hit
       anchors.fill: parent
       cursorShape: Qt.PointingHandCursor
       onClicked: {

@@ -124,7 +124,7 @@ PanelWindow {
           text: "Don't ask again"
           onClicked: win.answer("always")
         }
-        PillButton { height: 36; pad: 32; fontSize: Theme.textLg; primary: true; text: "Allow once"; opacity: quiet.running ? 0.45 : 1; onClicked: win.answer("once") }
+        PillButton { height: 36; pad: 32; fontSize: Theme.textLg; primary: true; text: "Allow once"; opacity: quiet.running ? 0.4 : 1; onClicked: win.answer("once") }
       }
     }
   }

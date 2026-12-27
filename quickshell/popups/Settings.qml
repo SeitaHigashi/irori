@@ -200,6 +200,7 @@ Item {
           height: 34
           radius: Theme.radiusSm
           color: on ? Theme.accent : "transparent"
+          StateLayer { area: hit; accent: parent.on }
           Label {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
@@ -209,7 +210,7 @@ Item {
             color: parent.on ? Theme.onAccent : Theme.fg
           }
           // allow-raw: section list row
-          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pluginId = ""; root.sec = parent.modelData; } }
+          MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pluginId = ""; root.sec = parent.modelData; } }
         }
       }
     }

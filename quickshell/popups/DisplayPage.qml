@@ -40,7 +40,7 @@ Column {
         width: parent.width
         height: 36
         radius: Theme.radiusMd
-        color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.03) : "transparent"
+        color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.08) : "transparent"
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: mrow.modelData.code; font.pixelSize: Theme.iconLg; color: mrow.sel ? Theme.accent : Theme.fg }
         Label {
           x: 36
