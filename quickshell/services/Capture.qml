@@ -83,7 +83,8 @@ Singleton {
     }
     onExited: {
       if (root.recording && root.path)
-        Quickshell.execDetached(["sh", "-c", 'printf "file://%s\\n" "$1" | wl-copy -t text/uri-list; notify-send -a Recorder "Recording saved" "$1"', "sh", root.path]);
+        // wf-recorder can fail right after it started (bad geometry, encoder): only an actual file counts.
+        Quickshell.execDetached(["sh", "-c", 'if [ -s "$1" ]; then printf "file://%s\\n" "$1" | wl-copy -t text/uri-list; notify-send -a Recorder "Recording saved" "$1"; else notify-send -a Recorder "Recording failed" "Nothing was recorded"; fi', "sh", root.path]);
       root.recording = false;
     }
   }
