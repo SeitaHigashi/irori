@@ -233,6 +233,7 @@ Item {
         size: 30
         color: Theme.ink(0.05)
         code: 0xF0141   // back
+        tip: "Back"
         onClicked: root.pluginId = ""
       }
       Label { x: root.plugin ? 40 : 0; anchors.verticalCenter: parent.verticalCenter; text: root.plugin?.name ?? root.sec; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
@@ -241,6 +242,7 @@ Item {
         size: 30
         color: Theme.ink(0.05)
         code: 0xF0156   // close
+        tip: "Close"
         onClicked: root.closeRequested()
       }
     }

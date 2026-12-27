@@ -12,7 +12,7 @@ Rectangle {
   height: 22
   radius: Theme.radiusSm
   color: level === 2 ? Theme.accent : level === 1 ? Theme.subtle : "transparent"
-  StateLayer { area: area; accent: root.level === 2 }
+  StateLayer { area: area; accent: root.level === 2; tip: ["Keep open", "Keep open on outside clicks", "Unpin"][root.level] ?? "" }
   Icon {
     anchors.centerIn: parent
     anchors.verticalCenterOffset: root.level === 2 ? -1 : 0

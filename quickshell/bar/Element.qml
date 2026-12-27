@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import qs
 import qs.services
+import qs.popups
 
 // One island element by name, built the same way in whichever island it is placed (Settings > Islands
 // can move buttons and indicators between islands). Each part has two forms: the row form, and the
@@ -51,13 +52,14 @@ Loader {
     property bool on: false
     property int code
     property string text: ""
+    property string tip: ""     // for icon-only buttons; none where hover open brings up the panel anyway
     property string panel: ""   // the panel it opens: with hover open on for it, resting on the button opens it (Island.hoverPanel)
     signal clicked()
     width: text ? lbl.implicitWidth + 30 : 26
     height: 26
     radius: Theme.radiusMd
     color: on ? Theme.accent : Theme.subtle
-    StateLayer { area: hit; accent: btn.on }
+    StateLayer { area: hit; accent: btn.on; tip: btn.panel && (Config.s.hoverPanels?.[btn.panel] ?? btn.panel === "picker") ? "" : btn.tip }
     Row {
       anchors.centerIn: parent
       spacing: 6
@@ -152,20 +154,21 @@ Loader {
     }
   }
 
-  Component { id: partDashboard; Btn { property bool shown: !el.reduced && Config.island("Dashboard button"); code: 0xF056E; panel: "dashboard"; on: el.island.popup === "dashboard"; onClicked: el.island.panelRequested("dashboard") } }
+  Component { id: partDashboard; Btn { property bool shown: !el.reduced && Config.island("Dashboard button"); code: 0xF056E; panel: "dashboard"; tip: "Dashboard"; on: el.island.popup === "dashboard"; onClicked: el.island.panelRequested("dashboard") } }
   Component {
     id: partWallpaper
     Btn {
       property bool shown: !el.reduced && Config.island("Wallpaper button")
       code: 0xF02E9
+      tip: "Wallpaper"
       panel: "picker"
       on: el.island.popup === "picker"
       onClicked: el.island.panelRequested("picker")
     }
   }
-  Component { id: partLauncher; Btn { property bool shown: !el.reduced && Config.island("Launcher button"); code: 0xF0349; panel: "launcher"; on: el.island.popup === "launcher"; onClicked: el.island.panelRequested("launcher") } }
-  Component { id: partClipboard; Btn { property bool shown: !el.reduced && Config.island("Clipboard button"); code: 0xF014C; panel: "clipboard"; on: el.island.popup === "clipboard"; onClicked: el.island.panelRequested("clipboard") } }
-  Component { id: partCapture; Btn { property bool shown: !el.reduced && Config.island("Capture button"); code: 0xF0100; panel: "capture"; on: el.island.popup === "capture"; onClicked: el.island.panelRequested("capture") } }
+  Component { id: partLauncher; Btn { property bool shown: !el.reduced && Config.island("Launcher button"); code: 0xF0349; panel: "launcher"; tip: "Search"; on: el.island.popup === "launcher"; onClicked: el.island.panelRequested("launcher") } }
+  Component { id: partClipboard; Btn { property bool shown: !el.reduced && Config.island("Clipboard button"); code: 0xF014C; panel: "clipboard"; tip: "Clipboard"; on: el.island.popup === "clipboard"; onClicked: el.island.panelRequested("clipboard") } }
+  Component { id: partCapture; Btn { property bool shown: !el.reduced && Config.island("Capture button"); code: 0xF0100; panel: "capture"; tip: "Capture"; on: el.island.popup === "capture"; onClicked: el.island.panelRequested("capture") } }
 
   // Date: "Sat 12/13" in the button, or a calendar button with "12/13" under it in the column.
   Component {
@@ -360,6 +363,7 @@ Loader {
     Btn {
       property bool shown: !el.reduced && Config.island("Notifications")
       code: 0xF009A
+      tip: "Notifications"
       panel: "notif"
       on: el.island.popup === "notif"
       onClicked: el.island.panelRequested("notif")
@@ -376,6 +380,6 @@ Loader {
 
   Component {
     id: partPower
-    Btn { property bool shown: true; code: 0xF0425; panel: "power"; on: el.island.popup === "power"; onClicked: el.island.panelRequested("power") }
+    Btn { property bool shown: true; code: 0xF0425; panel: "power"; tip: "Power"; on: el.island.popup === "power"; onClicked: el.island.panelRequested("power") }
   }
 }

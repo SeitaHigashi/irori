@@ -124,7 +124,7 @@ Popup {
       }
       PillButton { visible: root.editing; height: 28; flat: true; pad: 16; text: "Reset"; onClicked: Config.set("dashboard", {}) }
       PillButton { visible: root.editing; height: 28; primary: true; text: "Done"; onClicked: root.editing = false }
-      IconButton { visible: !root.editing; code: 0xF03EB; onClicked: root.editing = true }   // pencil
+      IconButton { visible: !root.editing; tip: "Edit cards"; code: 0xF03EB; onClicked: root.editing = true }   // pencil
     }
   }
 

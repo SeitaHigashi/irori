@@ -285,6 +285,7 @@ Item {
     visible: island.pinH > 0 && island.canExpand
     flat: true
     size: 22
+    tip: "Expand"
     code: 0xF0616   // arrow-expand
     x: scroller.x + scroller.width - 3 * width - 16
     y: scroller.y - island.pinH + 4

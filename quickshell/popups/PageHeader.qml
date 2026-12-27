@@ -12,7 +12,7 @@ Item {
   signal toggled()
   height: 28
 
-  IconButton { code: 0xF0141; iconSize: Theme.iconLg; onClicked: root.back() }   // chevron-left
+  IconButton { tip: "Back"; code: 0xF0141; iconSize: Theme.iconLg; onClicked: root.back() }   // chevron-left
   Label {
     x: 36
     anchors.verticalCenter: parent.verticalCenter

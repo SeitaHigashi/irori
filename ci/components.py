@@ -7,6 +7,7 @@ Rules (CLAUDE.md "Shared components and sizes"):
   raw-input      `TextInput {` / `TextField {` / `TextEdit {` / `TextArea {` outside popups/Field.qml: use Field.
   size-literal   a number in a font size (`pixelSize`, `pointSize`, `fontSize`, `iconSize`) outside Theme.qml:
                  use Theme.text* / Theme.icon* (plugins: api.theme.*).
+  icon-tip       `IconButton {` without a `tip:` (the tooltip is the only label an icon button has).
 Plugins (examples/plugins/) can't import irori's widgets, so only size-literal applies to them.
 
 A site that really needs the raw element (a slider, a drag handle, a list row, the island surface, a look the
@@ -37,6 +38,7 @@ THEME = "quickshell/Theme.qml"
 
 MARKER = re.compile(r"//\s*allow-raw\s*:\s*(\S.*)?$")
 MOUSE = re.compile(r"(?<![\w.])MouseArea\s*\{")
+ICON = re.compile(r"(?<!: )(?<![\w.])IconButton\s*\{")   # not `component X: IconButton {`
 INPUT = re.compile(r"(?<![\w.])(TextInput|TextField|TextEdit|TextArea)\s*\{")
 # `font.pixelSize: …`, `pixelSize: …` (inside `font { }`), `fontSize: …`, `iconSize: …`, incl. property declarations.
 SIZE = re.compile(r"(?<![\w])(?:font\.)?(pixelSize|pointSize|fontSize|iconSize)\s*:\s*([^;]*)")
@@ -84,6 +86,17 @@ def allowed(lines, i):
 def check(rel, text, plugin=None):
     out = []
     lines = text.split("\n")
+    if rel.startswith("quickshell/") and rel not in SHARED:
+        for m in ICON.finditer(text):
+            depth, j = 1, m.end()
+            while depth and j < len(text):
+                depth += {"{": 1, "}": -1}.get(text[j], 0)
+                j += 1
+            if not re.search(r"(?<![\w.])tip\s*:", text[m.end():j]):
+                n = text.count("\n", 0, m.start())
+                if not allowed(lines, n)[0]:
+                    col = m.start() - text.rfind("\n", 0, m.start())
+                    out.append(f"Error: {rel}:{n + 1}:{col}: [icon-tip] IconButton without `tip`: (or `// allow-raw: <reason>`)")
     in_block = False
     for i, line in enumerate(lines):
         code = line

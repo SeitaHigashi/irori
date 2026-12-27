@@ -54,9 +54,9 @@ Popup {
     Row {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }
       spacing: 4
-      NavBtn { code: 0xF0493; onClicked: root.settingsRequested() }
-      NavBtn { code: 0xF0141; onClicked: root.offset-- }
-      NavBtn { code: 0xF0142; onClicked: root.offset++ }
+      NavBtn { tip: "Settings"; code: 0xF0493; onClicked: root.settingsRequested() }
+      NavBtn { tip: "Previous month"; code: 0xF0141; onClicked: root.offset-- }
+      NavBtn { tip: "Next month"; code: 0xF0142; onClicked: root.offset++ }
     }
   }
 

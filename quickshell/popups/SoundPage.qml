@@ -27,7 +27,7 @@ Column {
     id: vb
     width: parent.width
     height: 14
-    IconButton { x: -4; anchors.verticalCenter: parent.verticalCenter; size: 22; flat: true; iconColor: Theme.fg; code: Audio.muted ? 0xF075F : 0xF057E; onClicked: Audio.toggleMute() }
+    IconButton { x: -4; anchors.verticalCenter: parent.verticalCenter; size: 22; flat: true; iconColor: Theme.fg; code: Audio.muted ? 0xF075F : 0xF057E; tip: Audio.muted ? "Unmute" : "Mute"; onClicked: Audio.toggleMute() }
     Rectangle {
       id: track
       x: 24
@@ -100,6 +100,7 @@ Column {
       size: 22
       flat: true
       iconColor: Audio.micOn ? Theme.fg : Theme.fgDim
+      tip: Audio.micOn ? "Mute" : "Unmute"
       code: Audio.micOn ? 0xF036C : 0xF036D
       onClicked: Audio.setMic(!Audio.micOn)
     }

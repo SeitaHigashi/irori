@@ -86,11 +86,12 @@ Item {
       columns: root.card && !root.notif?.body && root.action === null ? 2 : 1
       layoutDirection: Qt.RightToLeft   // close stays at the corner
       spacing: 2
-      IconButton { visible: root.card; flat: true; size: 24; iconSize: Theme.iconSm; code: 0xF0156; onClicked: root.notif.dismiss() }   // close
+      IconButton { visible: root.card; flat: true; size: 24; iconSize: Theme.iconSm; code: 0xF0156; tip: "Dismiss"; onClicked: root.notif.dismiss() }   // close
       IconButton {
         flat: true
         size: 24
         iconSize: Theme.iconSm
+        tip: "Copy text"
         code: root.copied ? 0xF012C : 0xF018F   // check / content-copy
         iconColor: root.copied ? Theme.accent : Theme.fgDim
         onClicked: { Notifications.copy(root.notif); root.copied = true; copiedTimer.restart(); }

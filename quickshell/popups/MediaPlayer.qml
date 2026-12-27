@@ -22,13 +22,14 @@ Popup {
     property int code
     property int size: 32
     property bool on: false
+    property alias tip: layer.tip
     signal clicked()
     width: size; height: size; radius: size / 4
     color: on ? Theme.accentContainer : "transparent"
     Icon { anchors.centerIn: parent; code: parent.code; font.pixelSize: parent.size > 32 ? Theme.iconXl : Theme.iconMd }
     // allow-raw: local Btn: square icon button with accent-container state
     MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
-    StateLayer { area: hit }
+    StateLayer { id: layer; area: hit }
   }
 
   ClippingRectangle {
@@ -82,23 +83,25 @@ Popup {
     Btn {
       anchors.verticalCenter: parent.verticalCenter
       code: 0xF049D
+      tip: "Shuffle"
       on: root.p?.shuffle ?? false
       opacity: root.p?.shuffleSupported ? 1 : 0.4
       onClicked: if (root.p?.shuffleSupported) root.p.shuffle = !root.p.shuffle
     }
-    Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AE; onClicked: root.p?.previous() }
+    Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AE; tip: "Previous"; onClicked: root.p?.previous() }
     Rectangle {
       width: 52; height: 52; radius: 26
       color: Theme.accent
       Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: Theme.iconXl; color: Theme.onAccent }
       // allow-raw: round play / pause button
       MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.p?.togglePlaying() }
-      StateLayer { area: hit; accent: true }
+      StateLayer { area: hit; accent: true; tip: "Play / Pause" }
     }
-    Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AD; onClicked: root.p?.next() }
+    Btn { anchors.verticalCenter: parent.verticalCenter; size: 40; code: 0xF04AD; tip: "Next"; onClicked: root.p?.next() }
     Btn {
       anchors.verticalCenter: parent.verticalCenter
       readonly property int loop: root.p?.loopState ?? MprisLoopState.None
+      tip: "Repeat"
       code: loop === MprisLoopState.Track ? 0xF0458 : 0xF0456
       on: loop !== MprisLoopState.None
       opacity: root.p?.loopSupported ? 1 : 0.4

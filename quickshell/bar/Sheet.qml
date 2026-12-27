@@ -124,6 +124,8 @@ Scope {
         // allow-raw: swallows clicks on the sheet's surface
         MouseArea { anchors.fill: parent }
 
+        TipLayer {}
+
         FocusScope {
           id: scope
           anchors.fill: parent
@@ -146,15 +148,17 @@ Scope {
             spacing: 6
             IconButton {   // "Always open here": the panel's button opens this
               visible: Plugins.keys("panel").some(k => Plugins.part(k)?.sheet === root.key)
+              tip: "Always open here"
               code: 0xF10A9   // dock-bottom
               on: Config.s.sheetFirst[root.key] ?? false
               onClicked: BarState.toggleSheetFirst(root.key)
             }
             IconButton {
+              tip: sheet.full ? "Half screen" : "Full screen"
               code: sheet.full ? 0xF0615 : 0xF0616   // arrow-collapse / arrow-expand
               onClicked: BarState.sizeSheet(sheet.full ? "half" : "full", root.screen.name)
             }
-            IconButton { code: 0xF0156; onClicked: BarState.closeSheet(root.screen.name) }   // close
+            IconButton { tip: "Close"; code: 0xF0156; onClicked: BarState.closeSheet(root.screen.name) }   // close
           }
           // Laid out once at the size the island is heading for, not on every frame of the animation.
           // A Repeater, so another plugin's sheet taking its place builds a new part.

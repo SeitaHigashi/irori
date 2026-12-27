@@ -13,13 +13,14 @@ Rectangle {
   property bool flat: false
   property bool on: false     // a toggle that is on: accent fill
   property color iconColor: on ? Theme.onAccent : flat ? Theme.fgDim : Theme.fg
+  property alias tip: layer.tip
   signal clicked()
   width: size
   height: size
   radius: Theme.radiusSm
   opacity: enabled ? 1 : 0.4
   color: on ? Theme.accent : !flat ? Theme.subtle : "transparent"
-  StateLayer { area: area; accent: root.on }
+  StateLayer { id: layer; area: area; accent: root.on }
   Icon { anchors.centerIn: parent; code: root.code; font.pixelSize: root.iconSize; color: root.iconColor }
   MouseArea { id: area; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
 }

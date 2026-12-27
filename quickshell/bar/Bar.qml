@@ -749,6 +749,8 @@ PanelWindow {
       NumberAnimation on remain { running: bar.leading; from: 1; to: 0; duration: leaderTimer.interval }
     }
 
+    TipLayer {}
+
     // Hint mode: loaded on first use only (it pulls in QtTest for the synthetic clicks).
     Loader {
       anchors.fill: parent

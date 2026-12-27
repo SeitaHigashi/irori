@@ -165,12 +165,13 @@ Popup {
         anchors.verticalCenter: parent.verticalCenter
         size: 20
         flat: true
+        tip: "Sound devices"
         code: 0xF0142   // chevron-right
         onClicked: slider.moreClicked()
       }
       Icon { visible: slider.editing; anchors.verticalCenter: parent.verticalCenter; code: 0xF01DD; font.pixelSize: Theme.iconMd; color: Theme.fgDim }   // drag-vertical
       Icon { visible: !slider.iconClickable && !slider.editing; anchors.verticalCenter: parent.verticalCenter; code: slider.code; font.pixelSize: Theme.iconMd }
-      IconButton { visible: slider.iconClickable && !slider.editing; x: -4; anchors.verticalCenter: parent.verticalCenter; size: 22; flat: true; iconColor: Theme.fg; code: slider.code; onClicked: slider.iconClicked() }
+      IconButton { visible: slider.iconClickable && !slider.editing; x: -4; anchors.verticalCenter: parent.verticalCenter; size: 22; flat: true; iconColor: Theme.fg; code: slider.code; tip: Audio.muted ? "Unmute" : "Mute"; onClicked: slider.iconClicked() }
       Rectangle {
         id: track
         x: 24
@@ -206,8 +207,8 @@ Popup {
       // Edit mode: Reset and Done; otherwise the pencil that starts it.
       PillButton { visible: root.editing; height: 28; flat: true; pad: 16; text: "Reset"; onClicked: root.reset() }
       PillButton { visible: root.editing; height: 28; primary: true; text: "Done"; onClicked: root.editing = false }
-      IconButton { visible: !root.editing; code: 0xF03EB; onClicked: root.editing = true }   // pencil
-      IconButton { code: 0xF0493; onClicked: root.settingsRequested() }                       // cog
+      IconButton { visible: !root.editing; tip: "Edit tiles"; code: 0xF03EB; onClicked: root.editing = true }   // pencil
+      IconButton { tip: "Settings"; code: 0xF0493; onClicked: root.settingsRequested() }                       // cog
     }
   }
 

@@ -12,7 +12,7 @@ Rectangle {
   height: 22
   radius: Theme.radiusSm
   color: on ? Theme.subtle : "transparent"
-  StateLayer { area: area }
+  StateLayer { area: area; tip: root.on ? "Open on click only" : "Open on hover" }
   Icon {
     anchors.centerIn: parent
     code: root.on ? 0xF0CFD : 0xF01BF   // cursor-default-click / cursor-default-outline

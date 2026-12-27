@@ -213,6 +213,7 @@ Item {
         iconSize: Theme.iconSm
         color: "transparent"
         code: 0xF0156   // close
+        tip: "Remove separator"
         onClicked: Config.removeSeparator(row.modelData)
       }
     }
