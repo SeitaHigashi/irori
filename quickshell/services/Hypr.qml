@@ -29,5 +29,7 @@ Singleton {
     if (!addr) return;
     Hyprland.dispatch(`hl.dsp.focus({ window = ${q("address:" + addr)} })`);
   }
+  function raiseWindow(addr) { Hyprland.dispatch(`hl.dsp.window.alter_zorder({ mode = "top", window = ${q("address:" + addr)} })`); }
+  function closeWindow(addr) { Hyprland.dispatch(`hl.dsp.window.close({ window = ${q("address:" + addr)} })`); }
   function exit() { Hyprland.dispatch("hl.dsp.exit()"); }
 }
