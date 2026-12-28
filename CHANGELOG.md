@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.28.1](https://github.com/SeitaHigashi/irori/compare/v0.28.0...v0.28.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **plugins:** close plugin panels on Esc from any focused item ([f29a7ea](https://github.com/SeitaHigashi/irori/commit/f29a7ea6ba3d6f8b6d2bbb37941b84379df3de46))
+* **plugins:** close plugin panels on Esc from any focused item ([398915d](https://github.com/SeitaHigashi/irori/commit/398915d4fac3daae43d9cb3464a9a6e1bdb17e27))
+
 ## [0.28.0](https://github.com/SeitaHigashi/irori/compare/v0.27.0...v0.28.0) (2026-12-28)
 
 
