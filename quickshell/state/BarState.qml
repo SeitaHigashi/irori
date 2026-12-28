@@ -136,8 +136,8 @@ Singleton {
     function on(): void { root.hints("on"); }
     function off(): void { root.hints("off"); }
   }
-  // Super leader (seita-thinkpad: bindr SUPER_L): islands + 2 s for a key: a character starts the launcher
-  // search with it, a second tap starts hint mode. A tap while the launcher or hint mode is open closes it.
+  // Super leader (seita-thinkpad: bindr SUPER_L): a tap opens the Dashboard (typing there starts the launcher),
+  // the next tap hint mode, a third closes both. A tap while the launcher is open closes it.
   IpcHandler { target: "leader"; function tap(): void { root.leaderRequested(root.focused()); } }
   // Plugin panels by key: `qs ipc call plugins toggle <id>/<name>` (same as `panel toggle`); `rescan`
   // re-reads the plugin folder.

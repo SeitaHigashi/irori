@@ -31,7 +31,7 @@ PanelWindow {
   // Hidden (Peek, toast, OSD): as tall as the tallest island + 40, at least 560px, at most the screen.
   implicitHeight: tall ? screen.height
     : Math.min(screen.height, Math.max(560, Math.max(left.height, center.height, right.height) + 40))
-  readonly property bool wantTall: up || revL.shown || revC.shown || revR.shown || catchOutside || hinting || leading
+  readonly property bool wantTall: up || revL.shown || revC.shown || revR.shown || catchOutside || hinting
   property bool tall: false
   onWantTallChanged: if (wantTall) { shrinkTimer.stop(); tall = true; } else shrinkTimer.restart()
   Component.onCompleted: tall = wantTall
@@ -47,6 +47,10 @@ PanelWindow {
     shrinkTimer.stop();
     deferTimer.restart();   // in case the compositor never answers with the new size
   }
+  // Super leader on a hidden bar: keys typed while the window grows must not reach the app behind. Take them
+  // already (aheadKeys); the first character turns the pending Dashboard into the launcher.
+  property string ahead: ""
+  readonly property bool typingAhead: deferred === "dashboard" || (deferred === "launcher" && ahead !== "")
   function cancelDeferred() {
     deferred = "";
     deferTimer.stop();
@@ -69,9 +73,9 @@ PanelWindow {
   // Grab keys only while a keyboard-driven panel is open; OnDemand misses the click that opened it.
   // Pin 1 takes the keyboard too (Esc closes any panel); pin 2 lets other windows keep it: the panel gets
   // keys only after it is clicked (OnDemand).
-  readonly property bool wantsKeys: keyPopups.includes(popup) || pin === 1 || hinting || leading || tabbing
+  readonly property bool wantsKeys: keyPopups.includes(popup) || pin === 1 || hinting || tabbing || typingAhead
   WlrLayershell.keyboardFocus: !wantsKeys ? WlrKeyboardFocus.None
-    : pin === 2 && !hinting && !leading && !tabbing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
+    : pin === 2 && !hinting && !tabbing && !typingAhead ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
   readonly property bool grabsKeys: WlrLayershell.keyboardFocus === WlrKeyboardFocus.Exclusive
   onGrabsKeysChanged: BarState.takeKeys(bar, grabsKeys)
   Component.onDestruction: BarState.takeKeys(bar, false)
@@ -105,10 +109,6 @@ PanelWindow {
     });
   }
   readonly property bool pointerInside: hover.hovered
-  // Super leader: tapped once, waiting up to 2 s for the next key (see onLeaderRequested).
-  property bool leading: false
-  onLeadingChanged: if (leading) { leaderTimer.restart(); leaderKeys.forceActiveFocus(); } else leaderTimer.stop()
-  Timer { id: leaderTimer; interval: 2000; onTriggered: bar.leading = false }
   property var peekBlocks: ({})
   // The open panel ("" = none): a name in `panels`.
   property string popup: ""
@@ -250,7 +250,7 @@ PanelWindow {
   // Outside clicks close these panels and don't reach the app; other panels let them through and
   // close on their own once the pointer has left.
   readonly property bool catchOutside: pin === 1
-  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || stay || remoteOpen || hinting || leading
+  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || stay || remoteOpen || hinting
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
   readonly property bool empty: (workspace?.toplevels?.values.length ?? 1) === 0
@@ -340,7 +340,7 @@ PanelWindow {
   Reveal {
     id: revL
     popups: bar.leftPopups
-    held: bar.hinting || bar.leading || (bar.perIsland && (bar.zone === "left" || bar.over(left)
+    held: bar.hinting || (bar.perIsland && (bar.zone === "left" || bar.over(left)
       || (bar.leftPopups.includes(bar.popup) && (bar.stay || bar.remoteOpen))))
       || (bar.sideReveal && (bar.sideL || (revL.shown && bar.over(left))))
       || ((bar.perIsland || bar.sideReveal) && bar.stay && bar.leftPopups.includes(bar.popup))
@@ -348,13 +348,13 @@ PanelWindow {
   Reveal {
     id: revC
     popups: bar.centerPopups
-    held: bar.hinting || bar.leading || bar.perIsland && (bar.zone === "center" || bar.over(center)
+    held: bar.hinting || bar.perIsland && (bar.zone === "center" || bar.over(center)
       || (bar.centerPopups.includes(bar.popup) && (bar.stay || bar.remoteOpen)))
   }
   Reveal {
     id: revR
     popups: bar.rightPopups
-    held: bar.hinting || bar.leading || (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
+    held: bar.hinting || (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
       || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
       || (bar.perIsland && bar.rightPopups.includes(bar.popup) && bar.remoteOpen)
       || ((bar.perIsland || bar.sideReveal) && bar.stay && bar.rightPopups.includes(bar.popup))
@@ -422,10 +422,17 @@ PanelWindow {
     }
     function onLeaderRequested(monitor) {
       if (monitor !== bar.monitor?.name) return;
-      if (bar.hinting) bar.hinting = false;
+      if (bar.hinting) {
+        bar.hinting = false;
+        if (bar.popup === "dashboard") bar.popup = "";
+      }
       else if (bar.popup === "launcher") bar.popup = "";
-      else if (bar.leading) { bar.leading = false; bar.hinting = true; }
-      else bar.leading = true;
+      else if (bar.popup === "dashboard") bar.hinting = true;
+      else {
+        bar.ahead = "";
+        bar.openFromRemote("dashboard");
+        if (bar.deferred) aheadKeys.forceActiveFocus();
+      }
     }
     function onHintsRequested(monitor, mode) {
       if (monitor !== bar.monitor?.name) return;
@@ -524,6 +531,20 @@ PanelWindow {
     }
     // Esc for a pin-1 panel that has no keys of its own (Calendar, Control Center, …).
     Item {
+      id: aheadKeys
+      Keys.onPressed: event => {
+        if (!bar.typingAhead) return;
+        event.accepted = true;
+        if (event.key === Qt.Key_Escape) { bar.cancelDeferred(); return; }
+        const ch = event.text;
+        if (ch.length !== 1 || ch <= " " || ch === "\x7f"
+            || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) return;
+        bar.ahead += ch;
+        launcher.prefill = bar.ahead;
+        bar.deferred = "launcher";
+      }
+    }
+    Item {
       id: escKeys
       Keys.onEscapePressed: bar.closeReq()
     }
@@ -612,6 +633,7 @@ PanelWindow {
           open: bar.popup === "dashboard"
           onCloseRequested: bar.closeReq()
           onCalendarSettingsRequested: bar.calendarSettings()
+          onTyped: ch => { launcher.prefill = ch; bar.popup = "launcher"; }
         },
         MediaPlayer {
           x: Math.round((parent.width - width) / 2)
@@ -762,53 +784,6 @@ PanelWindow {
       id: osd
       x: Math.round((parent.width - width) / 2)
       allowed: bar.focused && !bar.shownC && !bar.quiet && !bar.osdCovered
-    }
-
-    // Super leader: takes the next key; a cue under the center island runs down over the 2 s.
-    Item {
-      id: leaderKeys
-      Keys.onPressed: event => {
-        event.accepted = true;
-        if (!bar.leading) return;
-        if ([Qt.Key_Shift, Qt.Key_Control, Qt.Key_Alt, Qt.Key_Meta, Qt.Key_Super_L, Qt.Key_Super_R, Qt.Key_AltGr].includes(event.key)) return;
-        bar.leading = false;
-        const ch = event.text;
-        if (ch.length === 1 && ch >= " " && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
-          launcher.prefill = ch;
-          bar.popup = "launcher";
-        }
-      }
-    }
-    Rectangle {
-      visible: bar.leading
-      x: Math.round((parent.width - width) / 2)
-      y: center.y + center.height + 10
-      width: cue.implicitWidth + 24
-      height: 26
-      radius: Theme.radiusSm
-      color: Theme.surface
-      border.color: Theme.outline
-      Text {
-        id: cue
-        anchors.centerIn: parent
-        anchors.verticalCenterOffset: -1
-        textFormat: Text.StyledText
-        text: "<b>a–z 0–9 &gt; =</b> search  ·  <b>Super</b> hints  ·  <b>Esc</b>"
-        color: Theme.fgDim
-        font.family: Theme.font
-        font.pixelSize: Theme.textMd
-      }
-      Rectangle {
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 3
-        x: 12
-        height: 2
-        radius: 1
-        color: Theme.accent
-        width: (parent.width - 24) * parent.remain
-      }
-      property real remain: 1
-      NumberAnimation on remain { running: bar.leading; from: 1; to: 0; duration: leaderTimer.interval }
     }
 
     TipLayer {}
