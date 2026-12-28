@@ -186,7 +186,7 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   `moved(v)` and optionally `sub`, `label`, `iconClicked()` (makes the icon a button) and `shown: false`; irori draws a
   full-width slider row that reorders and hides among the tiles in Control Center edit mode.
 - `panel` items open under their island, 260–560px wide (a held panel up to 60% of the screen; an item with
-  `flush: true` gets no padding). `keys: true` gives them the keyboard (Esc closes),
+  `flush: true` gets no padding). `keys: true` gives them the keyboard (irori closes on Esc: a plugin accepts Esc only to dismiss something of its own, e.g. a menu or a confirm card),
   `held: true` keeps them open without hover. Open one with `qs ipc call plugins toggle pomodoro/Timer`.
 - `sheet` items (`{ "kind": "sheet", "name": "Stage", "source": "Stage.qml", "size": "half" }`) open in the bottom
   island, which rises from the bottom edge at half size (70% of the screen wide, at most 1120px, half as tall as the
