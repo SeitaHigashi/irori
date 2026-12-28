@@ -22,7 +22,9 @@ Popup {
   width: Math.round(Math.max(flush ? 0 : 260, Math.min(resting ? Math.max(560, Screen.width * 0.6) : 560,
     (host.item?.item?.implicitWidth || host.item?.item?.width || 0) + 2 * pad)))
   onOpenChanged: if (open && part?.keys) keys.forceActiveFocus()
-  Item { id: keys; width: 0; height: 0; Keys.onEscapePressed: root.closeRequested() }
+  // Esc closes every plugin panel: keys the plugin's focused item leaves unaccepted end up here.
+  Keys.onEscapePressed: root.closeRequested()
+  Item { id: keys; width: 0; height: 0 }
 
   Loader {
     id: host
