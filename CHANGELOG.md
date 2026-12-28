@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.28.0](https://github.com/SeitaHigashi/irori/compare/v0.27.0...v0.28.0) (2026-12-28)
+
+
+### Features
+
+* Super tap opens the Dashboard, typing searches, a second tap starts hints ([40ad8e4](https://github.com/SeitaHigashi/irori/commit/40ad8e491b255146462f37a46a854a5c61e38e7d))
+* Super tap opens the Dashboard, typing searches, a second tap starts hints ([636d3c0](https://github.com/SeitaHigashi/irori/commit/636d3c0c166f05f0e24a48063fe56bab702899f5))
+
+
+### Bug Fixes
+
+* keep keys typed while the bar window grows after a Super tap ([8d0981f](https://github.com/SeitaHigashi/irori/commit/8d0981f21d3235798814bf8237e460ed114052c9))
+
 ## [0.27.0](https://github.com/SeitaHigashi/irori/compare/v0.26.0...v0.27.0) (2026-12-27)
 
 
