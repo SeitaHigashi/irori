@@ -66,6 +66,8 @@ Popup {
         anchors.fill: parent
         anchors.margins: -6   // easier to hit than 4px
         enabled: root.p?.canSeek ?? false
+        readonly property bool noClick: true
+        function step(d) { root.p.position = Math.max(0, Math.min(root.p.length, root.p.position + 5 * d)); return false; }
         cursorShape: Qt.PointingHandCursor
         onClicked: mouse => root.p.position = Math.max(0, Math.min(1, (mouse.x - 6) / (width - 12))) * root.p.length
       }
@@ -135,7 +137,8 @@ Popup {
             border.color: on ? Theme.ink(0.12) : "transparent"
             Label { id: name; anchors.centerIn: parent; text: parent.modelData.identity || "Player"; font.pixelSize: Theme.textSm; color: parent.on ? Theme.fg : Theme.dim(0.6) }
             // allow-raw: player chip; no shared chip yet
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.pinned = parent.modelData }
+            MouseArea { id: chipHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.pinned = parent.modelData }
+            StateLayer { area: chipHit }
           }
         }
       }

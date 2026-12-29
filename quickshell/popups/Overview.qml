@@ -61,8 +61,10 @@ Popup {
               font.weight: Font.DemiBold
               color: Theme.ink(0.3)
             }
+            StateLayer { area: cardHit }
             // allow-raw: workspace card
             MouseArea {
+              id: cardHit
               anchors.fill: parent
               cursorShape: Qt.PointingHandCursor
               onClicked: { Workspaces.go(card.modelData); root.closeRequested(); }
@@ -101,8 +103,10 @@ Popup {
                   captureSource: win.modelData.wayland
                   live: false
                 }
+                StateLayer { area: winHit }
                 // allow-raw: window thumbnail
                 MouseArea {
+                  id: winHit
                   anchors.fill: parent
                   cursorShape: Qt.PointingHandCursor
                   onClicked: {

@@ -93,8 +93,10 @@ Island {
             font.weight: Font.DemiBold
             color: parent.modelData.active ? Theme.onAccent : parent.modelData.used ? Theme.fg : Theme.fgDim
           }
+          StateLayer { area: dotHit; accent: parent.modelData.active }
           // allow-raw: workspace dot in the island row
           MouseArea {
+            id: dotHit
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             // The active dot opens the workspace overview; the others switch as before.

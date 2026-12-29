@@ -48,7 +48,7 @@ Scope {
       // pointer moves outside the island: OnDemand, clicks out there go through, and a click on the island takes
       // the keys back.
       property bool grab: true
-      Connections { target: root; function onKeyChanged() { if (root.key) { outside.start = null; win.grab = true; } } }
+      Connections { target: root; function onKeyChanged() { win.tabbing = false; if (root.key) { outside.start = null; win.grab = true; } } }
       // A top panel or prompt with the keyboard (launcher, Polkit) borrows it: back here when it closes, else nobody would have it.
       // Back a moment later: the other window letting go clears the focus, and may reach Hyprland after our asking.
       readonly property bool taken: BarState.keyTakers.length > 0
@@ -77,8 +77,30 @@ Scope {
         }
       }
 
+      // The Tab ring (FocusRing.qml) as in the bar; it asks its `bar` for these.
+      property bool tabbing: false
+      property bool synthing: false
+      readonly property bool pointerInside: pointer.hovered
+      function sendKey(key, text, modifiers) { synth.key(key, text, modifiers); }
+      function sendClick(item) { synth.click(item, win, () => ring.item?.settleSoon()); }
+      Synth { id: synth }
+
       Item {
         id: sheet
+        // What the ring asks of an island: no row, and no scrolling to the target.
+        readonly property Item contentRow: null
+        // shortcut: a target scrolled out of the plugin's own list stays out of view; needs a reveal in api if it bites.
+        function reveal(it) {}
+        HoverHandler {
+          id: pointer
+          // A real pointer move takes the ring away.
+          property point last
+          onPointChanged: {
+            const p = point.position;
+            if (win.tabbing && ring.item && !win.synthing && (p.x !== last.x || p.y !== last.y)) ring.item.back();
+            last = p;
+          }
+        }
         opacity: BarState.sheetHidden ? 0 : 1   // not unmapped: Hyprland's fade-out would still be in the screenshot
         property bool up: false
         Component.onCompleted: up = true
@@ -131,6 +153,25 @@ Scope {
           anchors.fill: parent
           clip: true
           focus: true
+          Keys.onPressed: event => {
+            if (event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab) return;
+            event.accepted = true;
+            const d = event.key === Qt.Key_Backtab ? -1 : 1;
+            if (win.tabbing) { ring.item?.move(d); return; }
+            win.tabbing = true;
+            const it = ring.item;
+            if (!it) return;
+            it.bar = win;
+            it.island = sheet;
+            it.start(d);
+          }
+          Loader {
+            id: ring
+            anchors.fill: parent
+            z: 1000
+            active: win.tabbing
+            source: "FocusRing.qml"
+          }
           // Esc the plugin didn't take itself (e.g. to stop an answer).
           Keys.onEscapePressed: BarState.closeSheet(root.screen.name)
 
@@ -159,6 +200,19 @@ Scope {
               onClicked: BarState.sizeSheet(sheet.full ? "half" : "full", root.screen.name)
             }
             IconButton { tip: "Close"; code: 0xF0156; onClicked: BarState.closeSheet(root.screen.name) }   // close
+          }
+          Repeater {
+            readonly property string plugin: Plugins.part(root.key)?.plugin ?? ""
+            model: Undo.plugins[plugin] ? [Undo.plugins[plugin]] : []
+            UndoBar {
+              required property var modelData
+              z: 1
+              x: Math.round((sheet.width - width) / 2)
+              y: sheet.height - height - 12
+              width: Math.min(420, sheet.width - 24)
+              job: modelData
+              text: modelData.text
+            }
           }
           // Laid out once at the size the island is heading for, not on every frame of the animation.
           // A Repeater, so another plugin's sheet taking its place builds a new part.

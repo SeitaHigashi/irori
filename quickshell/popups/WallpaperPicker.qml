@@ -105,8 +105,10 @@ Popup {
           font.pixelSize: Theme.textSm
           color: Theme.fg
         }
+        StateLayer { area: thumbHit }
         // allow-raw: wallpaper thumbnail
         MouseArea {
+          id: thumbHit
           anchors.fill: parent
           cursorShape: Qt.PointingHandCursor
           onClicked: ThemeGen.apply(thumb.filePath)
@@ -203,8 +205,10 @@ Popup {
           color: on ? root.seed : "transparent"
           border.color: on ? root.seed : Theme.ink(0.2)
           Label { id: chip; anchors.centerIn: parent; text: parent.modelData; font.pixelSize: Theme.textMd; color: parent.on ? Theme.onAccent : Theme.fg }
+          StateLayer { area: applyHit; accent: parent.on }
           // allow-raw: Apply to chip; no shared chip yet
           MouseArea {
+            id: applyHit
             anchors.fill: parent
             enabled: parent.modelData !== "Shell"
             cursorShape: Qt.PointingHandCursor

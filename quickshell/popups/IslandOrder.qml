@@ -59,6 +59,7 @@ Item {
     color: resetArea.containsMouse ? Theme.fg : Theme.fgDim
     // allow-raw: text-only link label
     MouseArea { id: resetArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Config.resetIslands() }
+    Halo { area: resetArea }
   }
 
   Repeater {

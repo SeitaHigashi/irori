@@ -189,6 +189,7 @@ Popup {
         height: parent.height
         enabled: !slider.editing
         cursorShape: Qt.PointingHandCursor
+        readonly property bool noClick: true
         function step(d) { slider.moved(Math.max(0, Math.min(100, slider.value + 5 * d))); return false; }
         function set(mx) { slider.moved(Math.round(Math.max(0, Math.min(1, mx / width)) * 100)); }
         onPressed: mouse => set(mouse.x)
@@ -355,7 +356,8 @@ Popup {
           border.color: Theme.ink(0.14)
           Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: Theme.iconSm }   // minus
           // allow-raw: tile minus badge (edit mode)
-          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Config.setControl(cell.modelData, false) }
+          MouseArea { id: minusHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Config.setControl(cell.modelData, false) }
+          StateLayer { area: minusHit }
         }
       }
     }

@@ -10,6 +10,7 @@ Singleton {
   component Job: QtObject {
     id: job
     property var items: []       // waiting to be deleted
+    property string text         // the plugin jobs' bar words
     property bool hovered: false // the pointer on the bar pauses the countdown
     property real remain: 1
     property var commit: list => {}
@@ -17,6 +18,8 @@ Singleton {
 
     function start(list) { finish(); items = list; if (list.length) countdown.restart(); }
     function undo() { countdown.stop(); items = []; hovered = false; }
+    // The bar's Undo: the plugin jobs' items say how to put themselves back.
+    function cancel() { const list = items; undo(); for (const e of list) e?.restore?.(); }
     // Committed before the list empties, so the rows don't flash back.
     function finish() { if (items.length) commit(items); undo(); }
 
@@ -25,6 +28,19 @@ Singleton {
       paused: running && job.hovered
       onFinished: job.finish()
     }
+  }
+
+  // One job per plugin (api.undo); a second delete commits the first.
+  property var plugins: ({})
+  property Component jobComponent: Component { Job {} }
+  function plugin(id, text, commit, restore) {
+    let job = plugins[id];
+    if (!job) {
+      job = jobComponent.createObject(root, { commit: list => { for (const e of list) if (Plugins.isOn(id)) e.commit(); } });
+      plugins = Object.assign({}, plugins, { [id]: job });
+    }
+    job.text = text;
+    job.start([{ commit, restore }]);
   }
 
   signal clipboardDeleted(var ids)

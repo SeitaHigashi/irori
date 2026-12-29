@@ -40,7 +40,7 @@ Column {
         width: parent.width
         height: 36
         radius: Theme.radiusMd
-        color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.08) : "transparent"
+        color: ma.pressed ? Theme.ink(0.14) : sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.08) : "transparent"
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: mrow.modelData.code; font.pixelSize: Theme.iconLg; color: mrow.sel ? Theme.accent : Theme.fg }
         Label {
           x: 36
@@ -92,7 +92,7 @@ Column {
           required property var modelData
           readonly property bool sel: arr.side === modelData.side
           x: arr.cx + modelData.x; y: modelData.y; width: modelData.w; height: modelData.h; radius: Theme.radiusXs
-          color: sel ? Theme.accent : sm.containsMouse ? Theme.ink(0.06) : "transparent"
+          color: sel ? Theme.accent : sm.pressed ? Theme.ink(0.14) : sm.containsMouse ? Theme.ink(0.06) : "transparent"
           border.width: sel ? 0 : 1.5
           border.color: Theme.ink(0.2)
           Column {

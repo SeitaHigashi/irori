@@ -4,7 +4,7 @@ import qs
 import qs.services
 
 // Tab focus ring (design doc: focus): Tab / Shift+Tab walk the open panel's controls top to bottom,
-// Enter / Space click, ← → move a slider or a segmented control. Loaded by Bar only after a Tab; a pointer
+// Enter / Space click, ← → move a slider or a segmented control. Loaded (by Bar, Sheet) only after a Tab; a pointer
 // move takes it away. A text field keeps its own keys.
 Item {
   id: root
@@ -77,7 +77,7 @@ Item {
     if (k === Qt.Key_Tab || k === Qt.Key_Backtab || [Qt.Key_Shift, Qt.Key_Control, Qt.Key_Alt, Qt.Key_Meta].includes(k)) return;   // Bar handles Tab
     event.accepted = true;
     if (!target) return;
-    if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space) { bar.sendClick(target); return; }
+    if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space) { if (!target.noClick) bar.sendClick(target); return; }   // noClick: a slider, ← → only
     if ((k === Qt.Key_Left || k === Qt.Key_Right) && typeof target.step === "function") {
       const d = k === Qt.Key_Right ? 1 : -1;
       const all = list();

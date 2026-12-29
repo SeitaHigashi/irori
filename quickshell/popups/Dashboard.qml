@@ -294,7 +294,8 @@ Popup {
           border.color: Theme.ink(0.14)
           Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: Theme.iconSm }   // minus
           // allow-raw: card minus badge (edit mode)
-          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.remove(cell.modelData) }
+          MouseArea { id: minusHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.remove(cell.modelData) }
+          StateLayer { area: minusHit }
         }
       }
     }

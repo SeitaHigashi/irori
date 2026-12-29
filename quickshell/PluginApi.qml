@@ -1,4 +1,5 @@
 import QtQuick
+import qs.popups
 import qs.state
 import qs.services
 
@@ -56,6 +57,7 @@ QtObject {
     readonly property int motionFast: Theme.motionFast
     readonly property int motionBase: Theme.motionBase
     readonly property int motionSlow: Theme.motionSlow
+    readonly property var moveCurve: Theme.moveCurve   // easing.bezierCurve for things that move
     readonly property int islandHeight: Theme.islandHeight
     // Type scale (sizes in px): use these instead of numbers so plugins follow the shell.
     readonly property int textXs: Theme.textXs
@@ -88,6 +90,23 @@ QtObject {
     }
     property Connections registry: Connections { target: AiTools; function onChanged() { toolsApi.changed(); } }
   }
+
+  // Hover / press colours (and a tooltip) for a plugin's own control: feedback(mouseArea, { tip, accent }) draws
+  // irori's state layer over the MouseArea's parent. tip / accent (an accent-filled control) may be functions,
+  // followed like bindings.
+  property Component stateLayer: Component { StateLayer {} }
+  function feedback(area, opts) {
+    const layer = stateLayer.createObject(area.parent, { area });
+    for (const k of ["tip", "accent"]) {
+      const v = opts?.[k];
+      if (v !== undefined) layer[k] = typeof v === "function" ? Qt.binding(v) : v;
+    }
+    return layer;
+  }
+  // Deleting with a way back: irori shows the Undo bar at the foot of the plugin's panel or bottom island, calls
+  // commit() 5 s later (also with the panel closed) or restore() on Undo. Hide the item when calling. Keep the
+  // two functions in State (a panel's QML is gone once it closes). Switched off meanwhile: neither runs.
+  function undo(text, commit, restore) { Undo.plugin(pluginId, text, commit, restore); }
 
   // Panels by their plugin.json name (default: this element's `panel`), on this monitor.
   // Tiles and State have no monitor of their own: they use the focused one.

@@ -109,7 +109,8 @@ Popup {
           }
         }
         // allow-raw: day cell in the month grid
-        MouseArea { anchors.fill: parent; enabled: cell.modelData > 0; cursorShape: Qt.PointingHandCursor; onClicked: root.sel = cell.day }
+        MouseArea { id: dayHit; anchors.fill: parent; enabled: cell.modelData > 0; cursorShape: Qt.PointingHandCursor; onClicked: root.sel = cell.day }
+        StateLayer { area: dayHit; accent: cell.isToday }
       }
     }
   }
