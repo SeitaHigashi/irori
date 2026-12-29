@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.30.1](https://github.com/SeitaHigashi/irori/compare/v0.30.0...v0.30.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* clear the hover left by the Tab ring's click, stop clipping row hovers and keep the ring on a scrolling list ([dad1931](https://github.com/SeitaHigashi/irori/commit/dad19315dd6a21fe970b7e8d290c1246bd70ffac))
+* keep Settings row hover off the icon and scroll nested lists to the Tab target ([fb28d2a](https://github.com/SeitaHigashi/irori/commit/fb28d2a7b92f5ef49c4dc90a495a0b8b5a4c144c))
+
 ## [0.30.0](https://github.com/SeitaHigashi/irori/compare/v0.29.0...v0.30.0) (2026-12-29)
 
 
