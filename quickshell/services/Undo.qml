@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import qs
 
 // "Clear" with a way back (design doc: undo): what was listed at the click leaves the panel at once and is
 // deleted 5 s later, unless Undo. Lives here so closing the panel doesn't cut it short; if irori stops in
