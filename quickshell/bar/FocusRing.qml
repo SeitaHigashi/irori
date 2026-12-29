@@ -43,9 +43,22 @@ Item {
     index = i;
     target = all[i].item;
     island.reveal(target);
+    revealNested();
     if (target instanceof TextInput || target instanceof TextEdit) target.forceActiveFocus();
     else forceActiveFocus();
     place();
+  }
+  // A list inside the panel (lyric lines) scrolls its own target into view. The outermost one of a bar island is
+  // the island's scroller, which reveal() handles.
+  function revealNested() {
+    const lists = [];
+    for (let p = target.parent; p && p !== island; p = p.parent) if (p.clip && p.contentY !== undefined) lists.push(p);
+    if (island.contentRow) lists.pop();
+    for (const list of lists) {
+      const y = target.mapToItem(list, 0, 0).y;
+      if (y < 0) list.contentY += y - 8;
+      else if (y + target.height > list.height) list.contentY += y + target.height - list.height + 8;
+    }
   }
   function place() {
     if (!target) return;
