@@ -249,7 +249,9 @@ Item {
 
     // The rows scroll once they are taller than the panel (a long list such as AI tools); the title stays.
     ScrollColumn {
-      width: parent.width
+      x: -pad
+      pad: 6
+      width: parent.width + 2 * pad
       spacing: 0
       maxHeight: root.height - 22 - 40 - 20
       Repeater {
@@ -456,7 +458,7 @@ Item {
           readonly property bool page: Plugins.hasSettings(modelData.id)
           // allow-raw: plugin list row, opens the plugin's settings page
           MouseArea { id: prowHit; anchors.fill: parent; enabled: prow.page; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: root.pluginId = prow.modelData.id }
-          Halo { area: prowHit; pad: 0; radius: Theme.radiusMd }
+          Halo { area: prowHit; pad: 0; anchors { leftMargin: -6; rightMargin: -6 } radius: Theme.radiusMd }
           Icon { visible: prow.page; anchors { right: parent.right; rightMargin: 56; verticalCenter: parent.verticalCenter } code: 0xF0142; font.pixelSize: Theme.iconMd; color: Theme.fgDim }
           Icon { anchors.verticalCenter: parent.verticalCenter; code: 0xF0431; font.pixelSize: Theme.iconLg; color: Theme.fgDim }
           Column {
@@ -537,7 +539,7 @@ Item {
           Item {
             width: parent.width
             height: 58
-            Halo { area: groupHit; pad: 0; anchors.rightMargin: 226; radius: Theme.radiusMd }
+            Halo { area: groupHit; pad: 0; anchors { leftMargin: -6; rightMargin: 226 } radius: Theme.radiusMd }
             // allow-raw: group header row, folds and unfolds the group
             MouseArea {
               id: groupHit

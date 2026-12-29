@@ -14,6 +14,8 @@ Item {
   property int index: 0
   property Item restore: null       // what had the keyboard (a panel's search field)
   property rect box
+  property Item scroller: null   // the nested list holding the target; the frame follows it as it scrolls
+  Connections { target: root.scroller; function onContentYChanged() { root.place(); } }
 
   focus: true
 
@@ -43,9 +45,23 @@ Item {
     index = i;
     target = all[i].item;
     island.reveal(target);
+    revealNested();
     if (target instanceof TextInput || target instanceof TextEdit) target.forceActiveFocus();
     else forceActiveFocus();
     place();
+  }
+  // A list inside the panel (lyric lines) scrolls its own target into view. The outermost one of a bar island is
+  // the island's scroller, which reveal() handles.
+  function revealNested() {
+    const lists = [];
+    for (let p = target.parent; p && p !== island; p = p.parent) if (p.clip && p.contentY !== undefined) lists.push(p);
+    if (island.contentRow) lists.pop();
+    scroller = lists[0] ?? null;
+    for (const list of lists) {
+      const y = target.mapToItem(list, 0, 0).y;
+      if (y < 0) list.contentY += y - 8;
+      else if (y + target.height > list.height) list.contentY += y + target.height - list.height + 8;
+    }
   }
   function place() {
     if (!target) return;

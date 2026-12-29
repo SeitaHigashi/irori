@@ -88,6 +88,7 @@ PanelWindow {
   function sendKey(key, text, modifiers) { synth.key(key, text, modifiers); }
   function sendClick(item) { synth.click(item, bar, () => ring.item?.settleSoon()); }
   readonly property bool pointerInside: hover.hovered
+  function pointerAt() { return hover.point.position; }
   property var peekBlocks: ({})
   // The open panel ("" = none): a name in `panels`.
   property string popup: ""
