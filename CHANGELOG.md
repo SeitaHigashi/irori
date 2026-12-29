@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.30.0](https://github.com/SeitaHigashi/irori/compare/v0.29.0...v0.30.0) (2026-12-29)
+
+
+### Features
+
+* give plugins irori's hover, tooltip and Undo parts, and cover the rest of the shell ([f043527](https://github.com/SeitaHigashi/irori/commit/f04352742e67cfbbbcbd775431f2a1ffc4ebf819))
+* give plugins irori's hover, tooltip and Undo parts, and cover the rest of the shell ([9582248](https://github.com/SeitaHigashi/irori/commit/9582248e2e3155e3e02992b7db1ed5216000c6fc))
+
+
+### Bug Fixes
+
+* import popups where the island row uses StateLayer and Halo ([10ecb72](https://github.com/SeitaHigashi/irori/commit/10ecb7286c1e7a47a14c7a068ad59cae0c8429de))
+* import qs in Undo so plugin jobs can commit ([fa01526](https://github.com/SeitaHigashi/irori/commit/fa0152672cd7ad9d58e6f2a4d69b262b576dc31d))
+
 ## [0.29.0](https://github.com/SeitaHigashi/irori/compare/v0.28.1...v0.29.0) (2026-12-29)
 
 
