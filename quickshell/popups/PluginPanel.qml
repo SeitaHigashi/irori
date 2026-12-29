@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Window
 import qs
+import qs.services
 import qs.bar
 
 // A plugin's panel in an island (Bar adds one per plugin panel). Its QML is created when the
@@ -37,5 +38,9 @@ Popup {
       api.monitor: root.monitorName
       api.active: root.open
     }
+  }
+  Repeater {   // api.undo's bar, at the panel's foot
+    model: Undo.plugins[root.part?.plugin] ? [Undo.plugins[root.part.plugin]] : []
+    UndoBar { required property var modelData; job: modelData; text: modelData.text }
   }
 }

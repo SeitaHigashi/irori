@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs
+import qs.popups
 import qs.services
 
 // Center: the elements placed here (default: wallpaper / launcher / clipboard / capture / calendar buttons)
@@ -41,7 +42,8 @@ Island {
       Icon {
         code: 0xF075A; font.pixelSize: Theme.iconMd; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter
         // allow-raw: island row item opens the player
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("media") }
+        MouseArea { id: noteHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("media") }
+        Halo { area: noteHit; tip: "Player" }
       }
       Label {
         visible: root.compact
@@ -60,7 +62,8 @@ Island {
         font.weight: Font.Medium
         color: root.popup === "media" ? Theme.accent : Theme.fg
         // allow-raw: island row item opens the player
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("media") }
+        MouseArea { id: titleHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.panelRequested("media") }
+        Halo { area: titleHit }
       }
       Label {
         visible: Media.artist !== ""
@@ -88,7 +91,8 @@ Island {
         color: Theme.subtle
         Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: Theme.iconMd }
         // allow-raw: media button in the island row
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.togglePlaying() }
+        MouseArea { id: playHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.togglePlaying() }
+        StateLayer { area: playHit; tip: "Play / Pause" }
       }
       Rectangle {
         visible: !root.compact
@@ -97,7 +101,8 @@ Island {
         color: "transparent"
         Icon { anchors.centerIn: parent; code: 0xF04AD; font.pixelSize: Theme.iconMd }
         // allow-raw: media button in the island row
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.next() }
+        MouseArea { id: nextHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.next() }
+        StateLayer { area: nextHit; tip: "Next" }
       }
     }
   }

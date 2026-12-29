@@ -85,29 +85,8 @@ PanelWindow {
   property bool hinting: false
   property bool tabbing: false   // the Tab focus ring is up (FocusRing.qml)
   property bool synthing: false  // the ring's synthetic click moves the pointer: not the user's
-  // The ring's synthetic events are sent from here, after its key handler returned: they can close the panel,
-  // and a ring destroyed inside its own handler crashes Quickshell.
-  property var clicker: null
-  function testEvent() {
-    if (!clicker) clicker = Qt.createQmlObject("import QtTest; TestEvent {}", ringLayer);
-    return clicker;
-  }
-  function sendKey(key, text, modifiers) {
-    Qt.callLater(() => {
-      if (text && text >= " ") testEvent().keyClickChar(text, modifiers, -1);
-      else testEvent().keyClick(key, modifiers, -1);
-    });
-  }
-  function sendClick(item) {
-    Qt.callLater(() => {
-      const wasHover = pointerInside;
-      synthing = true;
-      testEvent().mouseClick(item, item.width / 2, item.height / 2, Qt.LeftButton, Qt.NoModifier, -1);
-      if (!wasHover) testEvent().mouseMove(ringLayer, -100, -100, -1, Qt.NoButton, Qt.NoModifier);
-      synthing = false;
-      ring.item?.settleSoon();
-    });
-  }
+  function sendKey(key, text, modifiers) { synth.key(key, text, modifiers); }
+  function sendClick(item) { synth.click(item, bar, () => ring.item?.settleSoon()); }
   readonly property bool pointerInside: hover.hovered
   property var peekBlocks: ({})
   // The open panel ("" = none): a name in `panels`.
@@ -794,6 +773,8 @@ PanelWindow {
     }
 
     TipLayer {}
+
+    Synth { id: synth }
 
     // Hint mode: loaded on first use only (it pulls in QtTest for the synthetic clicks).
     Loader {

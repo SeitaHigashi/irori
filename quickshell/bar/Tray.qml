@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import qs
+import qs.popups
 
 // System tray: the first two items, the rest behind a chevron. Left click activates, right click asks
 // for the item's menu (popups/TrayMenu.qml via Bar; menu-only items open it on left click too).
@@ -26,8 +27,10 @@ Grid {
       required property var modelData
       width: 16; height: 16
       IconImage { anchors.fill: parent; source: it.modelData.icon }
+      Halo { area: trayHit; tip: it.modelData.tooltipTitle || it.modelData.title }
       // allow-raw: tray icon: left / right click
       MouseArea {
+        id: trayHit
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
@@ -42,10 +45,10 @@ Grid {
   Rectangle {
     visible: root.items.length > 2
     width: 18; height: 18; radius: Theme.radiusXs
-    color: chevHover.hovered ? Theme.subtle : "transparent"
+    color: "transparent"
+    StateLayer { area: chevHit; tip: root.expanded ? "Show fewer" : "Show all" }
     Icon { anchors.centerIn: parent; code: root.expanded ? 0xF0143 : 0xF0140; font.pixelSize: Theme.iconSm }
-    HoverHandler { id: chevHover }
     // allow-raw: 18px hover-only chevron; no shared widget this size
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.expanded = !root.expanded }
+    MouseArea { id: chevHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.expanded = !root.expanded }
   }
 }

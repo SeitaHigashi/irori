@@ -94,8 +94,10 @@ Popup {
           font.weight: Font.DemiBold
         }
       }
+      StateLayer { area: cellHit }
       // allow-raw: switcher icon cell
       MouseArea {
+        id: cellHit
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         onClicked: Switcher.commit(item.index)

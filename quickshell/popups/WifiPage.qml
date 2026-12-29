@@ -124,7 +124,7 @@ Column {
         width: list.width
         height: 36 + (pw ? pwBox.height : 0)
         radius: Theme.radiusMd
-        color: hover.hovered ? Theme.ink(0.08) : pw ? Theme.ink(0.04) : "transparent"
+        color: rowHit.pressed ? Theme.ink(0.14) : hover.hovered ? Theme.ink(0.08) : pw ? Theme.ink(0.04) : "transparent"
 
         Connections {
           target: row.n
@@ -152,6 +152,7 @@ Column {
         HoverHandler { id: hover }
         // allow-raw: list row
         MouseArea {
+          id: rowHit
           width: parent.width
           height: 36
           cursorShape: row.ent || row.n.connected ? Qt.ArrowCursor : Qt.PointingHandCursor

@@ -127,7 +127,7 @@ PanelWindow {
             width: (col.width - 10) / 2
             height: 64
             radius: Theme.radiusLg
-            color: Theme.ink(cma.containsMouse ? 0.12 : 0.04)
+            color: Theme.ink(cma.pressed ? 0.14 : cma.containsMouse ? 0.08 : 0.04)
             border.width: 2
             border.color: win.sel === key ? Theme.accent : "transparent"
             Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0379; font.pixelSize: Theme.iconLg; color: win.sel === card.key ? Theme.accent : Theme.fg }   // monitor
@@ -162,7 +162,7 @@ PanelWindow {
             width: col.width
             height: 44
             radius: Theme.radiusMd
-            color: win.sel === key ? Theme.subtle : wma.containsMouse ? Theme.ink(0.08) : "transparent"
+            color: wma.pressed ? Theme.ink(0.14) : win.sel === key ? Theme.subtle : wma.containsMouse ? Theme.ink(0.08) : "transparent"
             border.width: win.sel === key ? 2 : 0
             border.color: Theme.accent
             // The app's icon when the theme has it, else a neutral app glyph (never the missing-icon checkerboard).

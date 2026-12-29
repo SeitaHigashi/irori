@@ -218,7 +218,8 @@ Loader {
         Label { text: Capture.clock; font.family: Theme.mono; font.pixelSize: el.vertical ? Theme.textSm : Theme.textMd; font.weight: Font.Medium; color: rec.open ? Theme.onAccent : Theme.danger }
       }
       // allow-raw: REC chip in the island row
-      MouseArea { anchors.fill: parent; enabled: rec.chip; cursorShape: Qt.PointingHandCursor; onClicked: el.island.panelRequested("rec") }
+      MouseArea { id: recHit; anchors.fill: parent; enabled: rec.chip; cursorShape: Qt.PointingHandCursor; onClicked: el.island.panelRequested("rec") }
+      StateLayer { area: recHit; accent: rec.open }
     }
   }
 
@@ -260,7 +261,8 @@ Loader {
       Viewer { target: Ime; active: el.island.show && !el.reduced && Config.island("Input method") }
       Label { anchors.centerIn: parent; text: Ime.active ? "あ" : "A"; font.pixelSize: Theme.textSm; font.weight: Font.DemiBold }
       // allow-raw: input method box in the island row
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ime.toggle() }
+      MouseArea { id: imeHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ime.toggle() }
+      StateLayer { area: imeHit; tip: "Switch input method" }
     }
   }
 
@@ -297,7 +299,8 @@ Loader {
         textColor: Audio.muted ? Theme.fgDim : Theme.fg
       }
       // allow-raw: volume in the island row, click mutes
-      MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Audio.toggleMute() }
+      MouseArea { id: volHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Audio.toggleMute() }
+      Halo { area: volHit; tip: Audio.muted ? "Unmute" : "Mute" }
     }
   }
 
@@ -355,6 +358,7 @@ Loader {
       }
       // allow-raw: battery in the island row, opens its panel
       MouseArea {
+        id: battHit
         anchors { fill: parent; leftMargin: -6; rightMargin: -6; topMargin: -4; bottomMargin: -4 }
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
@@ -364,6 +368,7 @@ Loader {
           Qt.callLater(() => { el.island.hoverPanel = over ? "battery" : (el.island.hoverPanel === "battery" ? "" : el.island.hoverPanel); });
         }
       }
+      Halo { area: battHit }
     }
   }
 

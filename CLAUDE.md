@@ -72,7 +72,8 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
 
 - Shared panel widgets live in `popups/`: `PillButton` (labelled), `TextButton` (small row action), `IconButton`, `PinButton` (panel pin), `HoverButton` (panel hover open),
   `Field` (text field), `Switch`, `Toggle`, `Segmented`, `SectionLabel` (small caps heading), `Divider`,
-  `ScrollColumn`, `Notes`, `PageHeader`, `Spinner`. Use them instead of a new Rectangle + MouseArea.
+  `ScrollColumn`, `Notes`, `PageHeader`, `Spinner`, `StateLayer` (hover / press / tooltip over a filled control), `Halo`
+  (the same behind a row item with no fill). Use them instead of a new Rectangle + MouseArea.
 - IPC: `state/BarState.qml` holds the panel / hint / leader targets (`panel toggle|open|close <name>`; the per-panel
   `toggle` targets stay for keybinds); modes use `toggle|on|off|status`. Table in README.
 - QML property names starting with `on` + capital (`onSurface`) are parsed as signal handlers: use `fg`/`fgDim`.

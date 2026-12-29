@@ -45,7 +45,7 @@ Column {
         width: parent.width
         height: 44
         radius: Theme.radiusMd
-        color: sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.08) : "transparent"
+        color: ma.pressed ? Theme.ink(0.14) : sel ? Theme.subtle : ma.containsMouse ? Theme.ink(0.08) : "transparent"
         Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; code: 0xF0118; font.pixelSize: Theme.iconLg; color: row.sel ? Theme.accent : Theme.fg }   // cast
         Column {
           x: 36

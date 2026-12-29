@@ -23,7 +23,7 @@ Rectangle {
     StateLayer { area: hit; accent: true }
     Label { id: undo; anchors.centerIn: parent; text: "Undo"; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; color: Theme.card }
     // allow-raw: button on the swapped-colour bar; no shared button has those colours
-    MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.job.undo() }
+    MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.job.cancel() }
   }
   Rectangle {
     anchors { bottom: parent.bottom; bottomMargin: 2 }

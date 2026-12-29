@@ -153,7 +153,7 @@ Item {
                     visible: !entryItem.sep
                     anchors.fill: parent
                     radius: Theme.radiusSm
-                    color: entryItem.entry.enabled && (rowHover.hovered || entryItem.expanded) ? Theme.subtle : "transparent"
+                    color: rowHit.pressed ? Theme.ink(0.14) : entryItem.entry.enabled && (rowHover.hovered || entryItem.expanded) ? Theme.subtle : "transparent"
                     opacity: entryItem.entry.enabled ? 1 : 0.4
 
                     // Left slot: check / radio, else ‹ for a submenu, else the entry's icon.
@@ -207,6 +207,7 @@ Item {
                     }
                     // allow-raw: menu row
                     MouseArea {
+                      id: rowHit
                       anchors.fill: parent
                       enabled: !entryItem.sep && entryItem.entry.enabled
                       cursorShape: Qt.PointingHandCursor
