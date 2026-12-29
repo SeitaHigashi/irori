@@ -22,6 +22,7 @@ while IFS= read -r dir; do
       cp "$f" "$out/$name.qml"
     done
   } > "$out/qmldir"
+  for f in "$dir"/*.js; do [ -e "$f" ] && cp "$f" "$out/"; done
 done < <(find "$root" -type d -not -path '*/matugen*')
 
 mapfile -t files < <(find "$tmp/qs" -name '*.qml' | sort)

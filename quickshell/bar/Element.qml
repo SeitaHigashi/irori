@@ -306,41 +306,63 @@ Loader {
   // before the cell (row form) and draws both in the accent. Redrawn only when UPower reports a change.
   Component {
     id: partBattery
-    Grid {
-      id: batt
+    Item {
       property bool shown: !el.reduced && Battery.present && Config.island("Battery")
-      readonly property bool low: Battery.percent <= 20 && !Battery.charging && !LowBattery.active
-      readonly property color tint: LowBattery.active ? Theme.accent : low ? Theme.danger : Theme.fg
-      columns: el.vertical ? 1 : 2
-      spacing: el.vertical ? 3 : 6   // the 12px cell sits lower in its line than a 15px glyph: 3px matches the others' gap
-      horizontalItemAlignment: Grid.AlignHCenter
-      verticalItemAlignment: Grid.AlignVCenter
-      Row {
-        spacing: 2   // the leaf stays out of the 40px column, where the accent alone marks the mode
-        Icon { visible: LowBattery.active && !el.vertical; code: 0xF032A; color: Theme.accent; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }
-        Item {
-          width: 23; height: 12
-          anchors.verticalCenter: parent.verticalCenter
-          Rectangle {
-            width: 20; height: 12; radius: 3
-            color: "transparent"
-            border.width: 1.5
-            border.color: batt.tint
-          }
-          Rectangle { x: 20.5; y: 4; width: 2; height: 4; radius: 1; color: batt.tint }
-          Rectangle {
-            x: 3; y: 3; height: 6; radius: 1.5
-            width: Math.max(1.5, 14 * Math.min(100, Battery.percent) / 100)
-            color: batt.tint
-          }
-        }
-        Icon { visible: Battery.charging; code: 0xF140B; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }
+      implicitWidth: batt.implicitWidth
+      implicitHeight: batt.implicitHeight
+      // Filled while its panel is open.
+      Rectangle {
+        anchors { fill: parent; leftMargin: -6; rightMargin: -6; topMargin: -4; bottomMargin: -4 }
+        radius: Theme.radiusSm
+        color: Theme.subtle
+        visible: el.island.popup === "battery"
       }
-      Label {
-        text: Battery.percent + "%"
-        color: batt.tint
-        font.pixelSize: el.vertical ? Theme.textSm : Theme.textMd
-        font.weight: batt.low || LowBattery.active ? Font.DemiBold : Font.Normal
+      Grid {
+        id: batt
+        readonly property bool low: Battery.percent <= 20 && !Battery.charging && !LowBattery.active
+        readonly property color tint: LowBattery.active ? Theme.accent : low ? Theme.danger : Theme.fg
+        columns: el.vertical ? 1 : 2
+        spacing: el.vertical ? 3 : 6   // the 12px cell sits lower in its line than a 15px glyph: 3px matches the others' gap
+        horizontalItemAlignment: Grid.AlignHCenter
+        verticalItemAlignment: Grid.AlignVCenter
+        Row {
+          spacing: 2   // the leaf stays out of the 40px column, where the accent alone marks the mode
+          Icon { visible: LowBattery.active && !el.vertical; code: 0xF032A; color: Theme.accent; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }
+          Item {
+            width: 23; height: 12
+            anchors.verticalCenter: parent.verticalCenter
+            Rectangle {
+              width: 20; height: 12; radius: 3
+              color: "transparent"
+              border.width: 1.5
+              border.color: batt.tint
+            }
+            Rectangle { x: 20.5; y: 4; width: 2; height: 4; radius: 1; color: batt.tint }
+            Rectangle {
+              x: 3; y: 3; height: 6; radius: 1.5
+              width: Math.max(1.5, 14 * Math.min(100, Battery.percent) / 100)
+              color: batt.tint
+            }
+          }
+          Icon { visible: Battery.charging; code: 0xF140B; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }
+        }
+        Label {
+          text: Battery.percent + "%"
+          color: batt.tint
+          font.pixelSize: el.vertical ? Theme.textSm : Theme.textMd
+          font.weight: batt.low || LowBattery.active ? Font.DemiBold : Font.Normal
+        }
+      }
+      // allow-raw: battery in the island row, opens its panel
+      MouseArea {
+        anchors { fill: parent; leftMargin: -6; rightMargin: -6; topMargin: -4; bottomMargin: -4 }
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: el.island.panelRequested("battery")
+        onContainsMouseChanged: {
+          const over = containsMouse;
+          Qt.callLater(() => { el.island.hoverPanel = over ? "battery" : (el.island.hoverPanel === "battery" ? "" : el.island.hoverPanel); });
+        }
       }
     }
   }
