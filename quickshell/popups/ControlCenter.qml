@@ -432,7 +432,7 @@ Popup {
     width: parent.width
     height: 16
     Label { text: "Battery " + Battery.percent + "%"; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
-    Label { anchors.right: parent.right; text: Battery.eta; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
+    Label { anchors.right: parent.right; text: (!PowerUse.onAc && PowerUse.rate > 0 ? PowerUse.rate.toFixed(1) + " W · " : "") + Battery.eta; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
   }
 
   // power-profiles-daemon may lack Performance (the VM: placeholder driver).

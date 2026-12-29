@@ -77,7 +77,8 @@ They are drawn in translucent white, with an accent color taken from the wallpap
 - Tools used by individual features: `awww` (formerly swww), `matugen`, `cava`, `cliphist`, `wl-clipboard`,
   `grim`, `slurp`, `wf-recorder`, `hyprsunset`, `brightnessctl`, `hyprlock`, `libnotify`, `jq`, `curl`, `libsecret`
 - Fonts: Inter, JetBrains Mono Nerd Font
-- Volume, network and battery come from PipeWire, NetworkManager and UPower
+- Volume, network and battery come from PipeWire, NetworkManager and UPower (the battery opens a panel with power use, a
+  6 h chart and health; on AC the power use is a rough estimate from RAPL `psys`, shown only if your user can read it)
 
 See [`qs-dev.nix`](qs-dev.nix) for the full set installed in the dev VM.
 

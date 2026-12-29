@@ -126,6 +126,7 @@ PanelWindow {
     "calendar": { island: "center" },
     "clipboard": { island: "center", keys: true, held: true },
     "media": { island: "center" },
+    "battery": { island: "right" },
     "capture": { island: "center", held: true },
     "settings": { island: "center", keys: true, held: true },
     "control": { island: "right", row: true, hover: true },
@@ -136,7 +137,8 @@ PanelWindow {
   })
   readonly property var openers: ({
     "picker": "Wallpaper button", "launcher": "Launcher button", "calendar": "Date and calendar",
-    "clipboard": "Clipboard button", "capture": "Capture button", "notif": "Notifications", "traymenu": "System tray"
+    "clipboard": "Clipboard button", "capture": "Capture button", "notif": "Notifications", "traymenu": "System tray",
+    "battery": "Battery"
   })
   readonly property var panels: {
     const o = {};
@@ -763,6 +765,11 @@ PanelWindow {
       parent: bar.holderOf("notif")
       x: bar.alignX(parent, width)
       open: bar.popup === "notif"
+    }
+    BatteryPanel {
+      parent: bar.holderOf("battery")
+      x: bar.alignX(parent, width)
+      open: bar.popup === "battery" && Battery.present
     }
     TrayMenu {
       parent: bar.holderOf("traymenu")
