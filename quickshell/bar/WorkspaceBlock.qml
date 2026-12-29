@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Hyprland
 import qs
+import qs.popups
 import qs.services
 
 // Left: workspaces + monitor name, and any element moved here (Settings > Islands; bar/Element.qml).

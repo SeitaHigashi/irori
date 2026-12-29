@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs
+import qs.popups
 import qs.services
 
 // Center: the elements placed here (default: wallpaper / launcher / clipboard / capture / calendar buttons)

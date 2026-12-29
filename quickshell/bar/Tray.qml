@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import qs
+import qs.popups
 
 // System tray: the first two items, the rest behind a chevron. Left click activates, right click asks
 // for the item's menu (popups/TrayMenu.qml via Bar; menu-only items open it on left click too).
