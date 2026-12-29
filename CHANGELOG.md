@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.29.0](https://github.com/SeitaHigashi/irori/compare/v0.28.1...v0.29.0) (2026-12-29)
+
+
+### Features
+
+* add a battery panel with power use and history ([c6df33f](https://github.com/SeitaHigashi/irori/commit/c6df33f95a4aeb7b9f7d7f1d52ea0d369d4430c2))
+* add a battery panel with power use and history ([c1cfb65](https://github.com/SeitaHigashi/irori/commit/c1cfb6514f3b55ea26c8c1a5d8bf7b1d40972666))
+
 ## [0.28.1](https://github.com/SeitaHigashi/irori/compare/v0.28.0...v0.28.1) (2026-12-28)
 
 
