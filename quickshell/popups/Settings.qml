@@ -249,7 +249,9 @@ Item {
 
     // The rows scroll once they are taller than the panel (a long list such as AI tools); the title stays.
     ScrollColumn {
-      width: parent.width
+      x: -pad
+      pad: 6
+      width: parent.width + 2 * pad
       spacing: 0
       maxHeight: root.height - 22 - 40 - 20
       Repeater {

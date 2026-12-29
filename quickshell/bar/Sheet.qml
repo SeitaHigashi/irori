@@ -81,6 +81,7 @@ Scope {
       property bool tabbing: false
       property bool synthing: false
       readonly property bool pointerInside: pointer.hovered
+      function pointerAt() { return sheet.mapToItem(null, pointer.point.position.x, pointer.point.position.y); }
       function sendKey(key, text, modifiers) { synth.key(key, text, modifiers); }
       function sendClick(item) { synth.click(item, win, () => ring.item?.settleSoon()); }
       Synth { id: synth }

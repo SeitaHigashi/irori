@@ -14,6 +14,8 @@ Item {
   property int index: 0
   property Item restore: null       // what had the keyboard (a panel's search field)
   property rect box
+  property Item scroller: null   // the nested list holding the target; the frame follows it as it scrolls
+  Connections { target: root.scroller; function onContentYChanged() { root.place(); } }
 
   focus: true
 
@@ -54,6 +56,7 @@ Item {
     const lists = [];
     for (let p = target.parent; p && p !== island; p = p.parent) if (p.clip && p.contentY !== undefined) lists.push(p);
     if (island.contentRow) lists.pop();
+    scroller = lists[0] ?? null;
     for (const list of lists) {
       const y = target.mapToItem(list, 0, 0).y;
       if (y < 0) list.contentY += y - 8;

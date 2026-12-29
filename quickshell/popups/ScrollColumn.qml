@@ -4,6 +4,7 @@ import QtQuick
 Flickable {
   id: root
   property real maxHeight: 360
+  property int pad: 0   // room inside the clip for a row hover that reaches past its row
   default property alias content: col.data
   property alias spacing: col.spacing
   height: Math.min(col.implicitHeight, maxHeight)
@@ -14,7 +15,8 @@ Flickable {
 
   Column {
     id: col
-    width: root.width
+    x: root.pad
+    width: root.width - 2 * root.pad
     spacing: 2
   }
 }
