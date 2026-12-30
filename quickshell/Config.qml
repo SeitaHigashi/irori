@@ -101,6 +101,7 @@ Singleton {
       property var pinnedApps: []                    // desktop ids, in order (launcher grid, desktop menu)
       property bool deskMenu: true                   // right click on the wallpaper
       property bool islandMenu: true                 // right click on an island row's empty space
+      property bool wheelWin: true                   // wheel over the window list switches window
       property bool wheelWs: true                    // wheel over an island row switches workspace
       // Appearance
       property bool themeWall: true
