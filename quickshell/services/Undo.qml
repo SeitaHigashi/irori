@@ -15,8 +15,21 @@ Singleton {
     property bool hovered: false // the pointer on the bar pauses the countdown
     property real remain: 1
     property var commit: list => {}
+    // "Reset" (reset() below): the value it watches, and what Reset left in it.
+    property var read: () => null
+    property string after
+    readonly property string now: JSON.stringify(read()) ?? ""
+    // Edited by hand after Reset: the offer ends, so Undo can't overwrite the newer layout.
+    onNowChanged: if (pending && now !== after) undo()
     readonly property bool pending: items.length > 0
 
+    // Applied at once; Undo puts the old value back. Reset again while pending keeps the first offer.
+    function reset(apply, restore) {
+      if (pending) return;
+      apply();
+      after = JSON.stringify(read()) ?? "";
+      start([{ restore }]);
+    }
     function start(list) { finish(); items = list; if (list.length) countdown.restart(); }
     function undo() { countdown.stop(); items = []; hovered = false; }
     // The bar's Undo: the plugin jobs' items say how to put themselves back.
@@ -43,6 +56,12 @@ Singleton {
     job.text = text;
     job.start([{ commit, restore }]);
   }
+
+  readonly property Job tiles: Job { read: () => [Config.s.order["tiles"], Config.s.controls] }
+  readonly property Job dashboard: Job { read: () => Config.s.dashboard }
+  // "Forget" on the Wi-Fi / Bluetooth pages: the saved entry is removed only when the countdown ends.
+  readonly property Job wifi: Job { commit: list => { for (const n of list) n?.forget(); } }
+  readonly property Job bluetooth: Job { commit: list => { for (const d of list) d?.forget(); } }
 
   signal clipboardDeleted(var ids)
   readonly property Job clipboard: Job {

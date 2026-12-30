@@ -30,8 +30,9 @@ Popup {
   Item { id: keys; width: 0; height: 0; Keys.onEscapePressed: root.editing = false }
   readonly property var rowNames: ["Audio visualizer", "Battery", "Power profile"]
   function reset() {
-    Config.resetOrder("tiles");
-    Config.set("controls", {});
+    const order = Config.s.order["tiles"], controls = Config.s.controls;
+    Undo.tiles.reset(() => { Config.resetOrder("tiles"); Config.set("controls", {}); },
+                     () => { if (order) Config.setOrder("tiles", order); Config.set("controls", controls); });
   }
 
   // Tile / slider state by name (Config.defaults.tiles): a built-in CcTile (popups/tiles/, services/CcTiles.qml)
@@ -122,11 +123,11 @@ Popup {
       x: parent.width - 28
       width: 28
       height: parent.height
-      StateLayer { area: more; accent: tile.lit; radius: Theme.radiusMd }
+      StateLayer { area: moreHit; accent: tile.lit; radius: Theme.radiusMd }
       Rectangle { width: 1; height: parent.height - 16; y: 8; color: tile.lit ? Theme.onInk(0.25) : Theme.ink(0.1) }
       Icon { anchors.centerIn: parent; code: 0xF0142; font.pixelSize: Theme.iconLg; color: tile.lit ? Theme.onAccent : Theme.fg }   // chevron-right
       // allow-raw: tile chevron
-      MouseArea { id: more; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.moreClicked() }
+      MouseArea { id: moreHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tile.moreClicked() }
     }
   }
 
@@ -463,4 +464,6 @@ Popup {
       function onBack() { root.page = ""; }
     }
   }
+
+  UndoBar { visible: job.pending && root.main; job: Undo.tiles; text: "Tiles reset" }
 }

@@ -46,6 +46,7 @@ PanelWindow {
 
   Island {
     id: island
+    solidSurface: true
     x: Math.round((parent.width - width) / 2)
     show: win.ask !== null
     rowHeight: col.implicitHeight + 36

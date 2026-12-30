@@ -30,6 +30,7 @@ PanelWindow {
   function submit() { if (win.flow?.isResponseRequired) win.flow.submit(input.text); input.text = ""; }
 
   Island {
+    solidSurface: true
     x: Math.round((parent.width - width) / 2)
     rowHeight: col.implicitHeight + 38
     leftPad: 18

@@ -161,7 +161,7 @@ PanelWindow {
     width: Math.min(parent.width - 80, cols.implicitWidth + 64)
     height: Math.min(parent.height - 80, body.implicitHeight + 48)
     radius: 18
-    color: Theme.surface
+    color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.panelAlpha)
     border.width: 1
     border.color: Theme.outline
     clip: true

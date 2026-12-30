@@ -278,7 +278,7 @@ Item {
           readonly property var r: modelData
           readonly property bool isHead: r.t === "head"
           width: parent.width
-          height: isHead ? 30 : r.hint ? 50 : 38
+          height: isHead ? 30 : 50
 
           // Jumped to from the launcher: the row blinks until Settings.flash clears.
           Rectangle {

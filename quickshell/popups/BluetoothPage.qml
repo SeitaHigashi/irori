@@ -137,6 +137,12 @@ Column {
     }
   }
 
+  UndoBar {
+    readonly property string name: job.items[0]?.name ?? ""
+    job: Undo.bluetooth
+    text: name + " forgotten"
+  }
+
   component DeviceRow: Rectangle {
     id: row
     required property var modelData
@@ -147,6 +153,9 @@ Column {
     readonly property var prompt: BtAgent.device === d ? BtAgent.prompt : null
     width: list.width
     height: (mine ? 40 : 36) + (prompt ? promptBox.height : 0)
+    readonly property bool forgetting: Undo.bluetooth.items.includes(d)
+    enabled: !forgetting
+    opacity: forgetting ? 0.5 : 1
     radius: Theme.radiusMd
     color: rowHit.pressed ? Theme.ink(0.14) : prompt || hover.hovered ? Theme.ink(0.08) : (mine && d.connected) ? Theme.ink(0.04) : "transparent"
 
@@ -214,12 +223,12 @@ Column {
         spacing: 8
         Spinner { visible: row.busy; anchors.verticalCenter: parent.verticalCenter }
         TextButton {
-          visible: row.mine && hover.hovered && !row.busy
+          visible: row.mine && hover.hovered && !row.busy && !row.forgetting
           text: "Forget"
-          onClicked: row.d.forget()
+          onClicked: Undo.bluetooth.start([row.d])
         }
         Label {
-          readonly property string t: root.notes[row.d.address]
+          readonly property string t: row.forgetting ? "Forgetting…" : root.notes[row.d.address]
             ?? (row.d.pairing ? "Pairing…"
             : row.d.state === BluetoothDeviceState.Connecting ? "Connecting…"
             : row.d.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…" : "")

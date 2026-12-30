@@ -130,7 +130,7 @@ Scope {
           width: sheet.width + 2 * sheet.fillet
           height: sheet.height
           clip: true
-          opacity: Theme.surface.a
+          opacity: Theme.panelAlpha
           layer.enabled: true
           Rectangle {
             x: sheet.fillet

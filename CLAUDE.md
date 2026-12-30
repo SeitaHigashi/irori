@@ -15,6 +15,8 @@ The VM keeps its tooling name `qs-dev`: host side (the `qsdev` wrapper, 5900 on 
 Disk image and VM log: `~/.local/state/qs-dev/` (delete `qs-dev.qcow2` to reset the guest).
 Rendering: virgl on the GTX 1660 SUPER (`renderD128`, 04:00.0); the 3060 Ti is left to the LLMs.
 
+@DESIGN.md
+
 ## Design first, then code (standing rule, 2026-12-09)
 
 Every change to the shell's look or behaviour goes through the design before any QML:

@@ -13,7 +13,7 @@ Rectangle {
   radius: Theme.radiusMd
   color: Theme.fg
   HoverHandler { onHoveredChanged: root.job.hovered = hovered }
-  Label { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.text; font.pixelSize: Theme.textMd; color: Theme.card }
+  Label { x: 12; width: parent.width - 100; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: root.text; font.pixelSize: Theme.textMd; color: Theme.card }
   Rectangle {
     anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
     width: undo.implicitWidth + 24

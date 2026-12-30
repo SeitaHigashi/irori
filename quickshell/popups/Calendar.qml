@@ -91,22 +91,20 @@ Popup {
         height: 36
         radius: Theme.radiusMd
         color: isToday ? Theme.accent : picked ? Theme.accentContainer : "transparent"
-        Column {
+        Label {
           anchors.centerIn: parent
           visible: cell.modelData > 0
-          spacing: 2
-          Label {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: cell.modelData
-            font.pixelSize: Theme.textMd
-            font.weight: cell.isToday || cell.picked ? Font.DemiBold : Font.Normal
-            color: cell.isToday ? Theme.onAccent : cell.picked ? Theme.fg : cell.index % 7 === 6 ? root.sunday : cell.index % 7 === 5 ? Theme.accent : Theme.fg
-          }
-          Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 4; height: 4; radius: 2
-            color: !cell.hasEvents ? "transparent" : cell.isToday ? Theme.onAccent : Theme.accent
-          }
+          text: cell.modelData
+          font.pixelSize: Theme.textMd
+          font.weight: cell.isToday || cell.picked ? Font.DemiBold : Font.Normal
+          color: cell.isToday ? Theme.onAccent : cell.picked ? Theme.fg : cell.index % 7 === 6 ? root.sunday : cell.index % 7 === 5 ? Theme.accent : Theme.fg
+        }
+        // Event dot, under the number without moving it.
+        Rectangle {
+          anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 }
+          visible: cell.hasEvents
+          width: 4; height: 4; radius: 2
+          color: cell.isToday ? Theme.onAccent : Theme.accent
         }
         // allow-raw: day cell in the month grid
         MouseArea { id: dayHit; anchors.fill: parent; enabled: cell.modelData > 0; cursorShape: Qt.PointingHandCursor; onClicked: root.sel = cell.day }
