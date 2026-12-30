@@ -31,7 +31,7 @@ Grid {
     return Switcher.order().find(w => {
       const app = w.wayland?.appId || w.lastIpcObject?.class || "";
       return [app, app.split(".").pop(), DesktopEntries.heuristicLookup(app)?.name].map(clean)
-        .some(c => c.length > 2 && names.some(n => ` ${n} `.includes(` ${c} `) || (n.length > 3 && c.includes(n))));
+        .some(c => c.length > 2 && !["desktop", "client", "app"].includes(c) && names.some(n => ` ${n} `.includes(` ${c} `) || (n.length > 3 && c.includes(n))));
     });
   }
   visible: items.length > 0
