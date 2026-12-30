@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.32.1](https://github.com/SeitaHigashi/irori/compare/v0.32.0...v0.32.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* readable panels, Undo for Reset and Forget, aligned rows ([07390ab](https://github.com/SeitaHigashi/irori/commit/07390abb66d930263028357c2b3da887b60730e2))
+* readable panels, Undo for Reset and Forget, aligned rows, no stray tile chevron ([81ff8d5](https://github.com/SeitaHigashi/irori/commit/81ff8d5bb93e1a2b9f33f44e70e262c3071dc986))
+
 ## [0.32.0](https://github.com/SeitaHigashi/irori/compare/v0.31.0...v0.32.0) (2026-12-30)
 
 
