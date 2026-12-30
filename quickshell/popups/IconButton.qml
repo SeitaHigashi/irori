@@ -14,6 +14,7 @@ Rectangle {
   property bool on: false     // a toggle that is on: accent fill
   property color iconColor: on ? Theme.onAccent : flat ? Theme.fgDim : Theme.fg
   property alias tip: layer.tip
+  readonly property alias hovered: area.containsMouse
   signal clicked()
   width: size
   height: size

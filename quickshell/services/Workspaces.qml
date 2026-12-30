@@ -2,13 +2,14 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import qs
 
 Singleton {
-  // ponytail: always shows 1..max(5, highest id on this monitor); ids living on another
+  // ponytail: always shows 1..max("Workspaces shown", highest id on this monitor); ids living on another
   // monitor show as empty here. Per-monitor id ranges if multi-monitor setups need it.
   function forMonitor(monitorName) {
     const ws = Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor?.name === monitorName);
-    const n = Math.max(5, ...ws.map(w => w.id));
+    const n = Math.max(Config.s.wsShown, ...ws.map(w => w.id));
     const out = [];
     for (let id = 1; id <= n; id++) {
       const w = ws.find(x => x.id === id);
@@ -18,4 +19,10 @@ Singleton {
   }
 
   function go(id) { Hypr.workspace(id); }
+  // Wheel over an island row: the neighbour of the shown workspace, stopping at 1 and the last listed one.
+  function step(monitor, d) {
+    const cur = monitor?.activeWorkspace?.id ?? 0;
+    const next = Math.max(1, Math.min(forMonitor(monitor?.name).length, cur + d));
+    if (cur > 0 && next !== cur) go(next);
+  }
 }

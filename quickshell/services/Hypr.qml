@@ -31,5 +31,15 @@ Singleton {
   }
   function raiseWindow(addr) { Hyprland.dispatch(`hl.dsp.window.alter_zorder({ mode = "top", window = ${q("address:" + addr)} })`); }
   function closeWindow(addr) { Hyprland.dispatch(`hl.dsp.window.close({ window = ${q("address:" + addr)} })`); }
+  // Window actions from the mouse UI (Windows element menu, Overview).
+  function windowDo(call, args, addr) {
+    Hyprland.dispatch(`hl.dsp.window.${call}({ ${args}window = ${q("address:" + addr)} })`);
+  }
+  function maximize(addr) { windowDo("fullscreen", 'mode = "maximized", ', addr); }
+  function fullscreen(addr) { windowDo("fullscreen", 'mode = "fullscreen", ', addr); }
+  function toggleFloat(addr) { windowDo("float", 'action = "toggle", ', addr); }
+  function togglePin(addr) { windowDo("pin", 'action = "toggle", ', addr); }
+  // The view doesn't follow the moved window.
+  function moveWindow(addr, ws) { windowDo("move", `workspace = ${q(ws)}, follow = false, `, addr); }
   function exit() { Hyprland.dispatch("hl.dsp.exit()"); }
 }

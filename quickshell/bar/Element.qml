@@ -24,6 +24,7 @@ Loader {
   Component.onCompleted: if (!Config.isSeparator(name) && !island.ownParts[name] && !parts[name]) setSource(Qt.resolvedUrl("PluginElement.qml"), { key: name, island: island })
 
   readonly property var parts: ({
+    "Windows": partWindows,
     "Monitor name": partMonitor,
     "Dashboard button": partDashboard,
     "Wallpaper button": partWallpaper,
@@ -132,6 +133,11 @@ Loader {
         color: Theme.ink(0.12)
       }
     }
+  }
+
+  Component {
+    id: partWindows
+    WindowList { property bool shown: !el.reduced && windows.length > 0 && Config.island("Windows"); island: el.island }
   }
 
   // Turned 90° in the column, where it would not fit across.

@@ -112,13 +112,14 @@ PanelWindow {
     "control": { island: "right", row: true, hover: true },
     "power": { island: "right", keys: true },
     "traymenu": { island: "right", keys: true },
+    "winmenu": { island: "left", held: true },
     "notif": { island: "right" },
     "rec": { island: "right" }
   })
   readonly property var openers: ({
     "picker": "Wallpaper button", "launcher": "Launcher button", "calendar": "Date and calendar",
     "clipboard": "Clipboard button", "capture": "Capture button", "notif": "Notifications", "traymenu": "System tray",
-    "battery": "Battery"
+    "battery": "Battery", "winmenu": "Windows"
   })
   readonly property var panels: {
     const o = {};
@@ -205,6 +206,13 @@ PanelWindow {
     if (popup === "traymenu" && trayItem === item) { popup = ""; return; }
     trayItem = item;
     popup = "traymenu";
+  }
+  // Window menu: the Windows element; the same window again closes it.
+  property string menuWindow: ""
+  function windowMenu(address) {
+    if (popup === "winmenu" && menuWindow === address) { popup = ""; return; }
+    menuWindow = address;
+    popup = "winmenu";
   }
   onTrayItemChanged: if (!trayItem && popup === "traymenu") popup = ""
   // A panel opened from IPC or a plugin while the pointer is elsewhere keeps its island up until
@@ -560,6 +568,9 @@ PanelWindow {
       onOverviewClicked: bar.toggle("overview")
       onPanelRequested: name => bar.toggle(name)
       onTrayMenuRequested: item => bar.trayMenu(item)
+      onWindowMenuRequested: address => bar.windowMenu(address)
+      onMenuRequested: at => { if (Config.s.islandMenu) BarState.openDesk(bar.monitor?.name ?? "", at.x, at.y); }
+      onWheeled: n => { if (Config.s.wheelWs) Workspaces.step(bar.monitor, n); }
 
       panels: [
         Overview {
@@ -607,6 +618,9 @@ PanelWindow {
       onClicked: bar.toggle("dashboard")
       onPanelRequested: name => bar.toggle(name)
       onTrayMenuRequested: item => bar.trayMenu(item)
+      onWindowMenuRequested: address => bar.windowMenu(address)
+      onMenuRequested: at => { if (Config.s.islandMenu) BarState.openDesk(bar.monitor?.name ?? "", at.x, at.y); }
+      onWheeled: n => { if (Config.s.wheelWs) Workspaces.step(bar.monitor, n); }
 
       panels: [
         Dashboard {
@@ -670,6 +684,9 @@ PanelWindow {
       onClicked: bar.toggle("control")
       onPanelRequested: name => bar.toggle(name)
       onTrayMenuRequested: item => bar.trayMenu(item)
+      onWindowMenuRequested: address => bar.windowMenu(address)
+      onMenuRequested: at => { if (Config.s.islandMenu) BarState.openDesk(bar.monitor?.name ?? "", at.x, at.y); }
+      onWheeled: n => { if (Config.s.wheelWs) Workspaces.step(bar.monitor, n); }
 
       panels: [
         ControlCenter {
@@ -750,6 +767,13 @@ PanelWindow {
       parent: bar.holderOf("battery")
       x: bar.alignX(parent, width)
       open: bar.popup === "battery" && Battery.present
+    }
+    WindowMenu {
+      parent: bar.holderOf("winmenu")
+      x: bar.alignX(parent, width)
+      address: bar.menuWindow
+      open: bar.popup === "winmenu"
+      onCloseRequested: bar.closeReq()
     }
     TrayMenu {
       parent: bar.holderOf("traymenu")

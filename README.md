@@ -38,6 +38,9 @@ They are drawn in translucent white, with an accent color taken from the wallpap
   - Dashboard: a center island panel that shows other panels as cards, 1–3 columns, arranged in an edit mode
 - **Launcher**: launch apps, `>` runs a shell command, `=` evaluates arithmetic (Enter copies the result);
   vim insert-mode keys pick results (Ctrl+N / Ctrl+P, Ctrl+Y runs, Ctrl+E closes, Ctrl+W / Ctrl+U / Ctrl+H edit)
+- **Mouse only**: the left island lists open windows (go to, maximize, close, send to a workspace), the Overview
+  closes and drags windows, the launcher shows every app with pinned ones first, right click on the wallpaper (or an
+  island's empty space) opens a menu, and the wheel over an island row switches workspaces (Settings > Mouse & windows)
 - **Clipboard history** (cliphist) and **screenshots / screen recording** (grim, slurp, wf-recorder)
 - **Polkit agent**
 - **Theme sync**: matugen generates a palette from the wallpaper and applies it to Hyprland borders,
