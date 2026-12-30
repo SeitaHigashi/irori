@@ -89,7 +89,7 @@ Scope {
           }
           MenuRow { code: 0xF003B; text: "All apps…"; onClicked: win.panel("launcher") }
           Divider {}
-          MenuRow { code: 0xF056E; text: "Overview"; onClicked: win.panel("overview") }
+          MenuRow { code: 0xF056C; text: "Overview"; onClicked: win.panel("overview") }
           MenuRow { code: 0xF014C; text: "Clipboard history"; onClicked: win.panel("clipboard") }
           MenuRow { code: 0xF0100; text: "Screenshot…"; onClicked: win.panel("capture") }
           MenuRow { code: 0xF02E9; text: "Wallpaper…"; onClicked: win.panel("picker") }
