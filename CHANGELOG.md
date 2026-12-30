@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.33.1](https://github.com/SeitaHigashi/irori/compare/v0.33.0...v0.33.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* close the open special workspace when going to a window outside it ([bc6bf3b](https://github.com/SeitaHigashi/irori/commit/bc6bf3b5b3690fbac6843804f949d8a768361b16))
+* keep the pointer still while the wheel switches windows ([d9fd2b3](https://github.com/SeitaHigashi/irori/commit/d9fd2b3fb940dfe098f612b615326d67620873a2))
+* stop the pointer jumping on window switches and close the special workspace ([7aa201c](https://github.com/SeitaHigashi/irori/commit/7aa201cee5edd05668351614a83ee07f1e29f3ef))
+
 ## [0.33.0](https://github.com/SeitaHigashi/irori/compare/v0.32.2...v0.33.0) (2026-12-30)
 
 
