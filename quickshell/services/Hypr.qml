@@ -29,7 +29,23 @@ Singleton {
     if (!addr) return;
     Hyprland.dispatch(`hl.dsp.focus({ window = ${q("address:" + addr)} })`);
   }
+  // Focus without losing the pointer: Hyprland warps it to the window, so it is put back (x, y: layout coords).
+  function focusWindowStay(addr, x, y) {
+    focusWindow(addr);
+    moveCursor(x, y);
+  }
+  function moveCursor(x, y) { Hyprland.dispatch(`hl.dsp.cursor.move({ x = ${Math.round(x)}, y = ${Math.round(y)} })`); }
   function raiseWindow(addr) { Hyprland.dispatch(`hl.dsp.window.alter_zorder({ mode = "top", window = ${q("address:" + addr)} })`); }
   function closeWindow(addr) { Hyprland.dispatch(`hl.dsp.window.close({ window = ${q("address:" + addr)} })`); }
+  // Window actions from the mouse UI (Windows element menu, Overview).
+  function windowDo(call, args, addr) {
+    Hyprland.dispatch(`hl.dsp.window.${call}({ ${args}window = ${q("address:" + addr)} })`);
+  }
+  function maximize(addr) { windowDo("fullscreen", 'mode = "maximized", ', addr); }
+  function fullscreen(addr) { windowDo("fullscreen", 'mode = "fullscreen", ', addr); }
+  function toggleFloat(addr) { windowDo("float", 'action = "toggle", ', addr); }
+  function togglePin(addr) { windowDo("pin", 'action = "toggle", ', addr); }
+  // The view doesn't follow the moved window.
+  function moveWindow(addr, ws) { windowDo("move", `workspace = ${q(ws)}, follow = false, `, addr); }
   function exit() { Hyprland.dispatch("hl.dsp.exit()"); }
 }

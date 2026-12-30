@@ -25,6 +25,10 @@ Singleton {
   signal pinRequested(string monitor, string name, string level)    // panel pin: "0" / "1" / "2" / "cycle"
   signal leaderRequested(string monitor)                            // Super leader tap
 
+  // Desktop menu (bar/Desktop.qml): { monitor, x, y } while it is open.
+  property var desk: null
+  function openDesk(monitor, x, y) { desk = { monitor, x, y }; }
+
   function focused() { return Hyprland.focusedMonitor?.name ?? ""; }
 
   // Resting panels: monitor -> panel key a plugin keeps open under its island while no other panel is

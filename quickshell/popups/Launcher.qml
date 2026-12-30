@@ -8,7 +8,7 @@ import qs.services
 import qs.bar
 
 // App launcher in the center island (Super, or the search button).
-// Empty: most used apps. Text: fuzzy app names and matching open windows (Enter focuses).
+// Empty: every app as a grid (AppGrid), or with "Frequent" the most used ones. Text: fuzzy app names and matching open windows (Enter focuses).
 // "@" lists every window, "> cmd" runs a shell command, "= expr" evaluates arithmetic (Enter copies the result).
 // With a Japanese IME on, the kana (also while still composing) are searched as romaji too (Romaji.qml).
 // irori's own Settings pages and rows (settingsIndex, from Settings.searchIndex) follow the apps under "Settings";
@@ -253,7 +253,10 @@ Popup {
     });
   }
 
+  // Before typing: the icon grid (AppGrid) in place of the list.
+  readonly property bool gridMode: open && mode === "app" && !q && Config.s.appsFirst === "All apps"
   readonly property var rows: {
+    if (gridMode) return [];
     if (mode === "plug") return searchRows;
     if (mode === "cmd") return q.length > 1 ? [{ name: q.slice(1).trim(), desc: "Run in shell", letter: ">" }] : [];
     if (mode === "calc") return calc ? [{ name: calc, desc: "Enter to copy", letter: "=" }] : [];
@@ -280,6 +283,7 @@ Popup {
     prefill = "";
     input.cursorPosition = input.text.length;
     sel = 0;
+    grid.item?.reset();
     input.forceActiveFocus();
   }
 
@@ -326,15 +330,38 @@ Popup {
       Keys.onPressed: event => {
         if ((event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && root.sendAsk()) { event.accepted = true; return; }
         if ((event.modifiers & Qt.AltModifier) && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) { root.run(event.key - Qt.Key_1); event.accepted = true; return; }
+        const g = grid.item;
+        if (g && g.menu && event.key === Qt.Key_Escape) { g.menu = null; event.accepted = true; return; }
+        if (g) {
+          const ctrl = event.modifiers & Qt.ControlModifier;
+          const d = event.key === Qt.Key_Left ? [-1, 0] : event.key === Qt.Key_Right ? [1, 0]
+            : event.key === Qt.Key_Up ? [0, -1] : event.key === Qt.Key_Down ? [0, 1]
+            : ctrl && event.key === Qt.Key_P ? [-1, 0] : ctrl && event.key === Qt.Key_N ? [1, 0] : null;
+          if (d) { g.move(d[0], d[1]); event.accepted = true; return; }
+        }
         const r = ListKeys.handle(event, input, root.sel, root.rows.length);
         if (!r) return;
         if (r.act === "close") root.closeRequested();
-        else if (r.act === "run") root.run(root.sel);
+        else if (r.act === "run") { if (g) g.run(); else root.run(root.sel); }
         else if (r.sel !== undefined) root.sel = r.sel;
         event.accepted = true;
       }
     }
     Label { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: root.kw ? root.kw.plugin.name : "Super"; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.fgDim }
+  }
+
+  Loader {
+    id: grid
+    width: parent.width
+    active: root.gridMode
+    visible: active
+    sourceComponent: AppGrid {
+      // entry null: the app's menu already ran an action.
+      onLaunch: entry => {
+        if (entry) { AppUsage.record(entry.id); entry.execute(); }
+        root.closeRequested();
+      }
+    }
   }
 
   Repeater {

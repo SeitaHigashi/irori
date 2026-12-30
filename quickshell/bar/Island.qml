@@ -31,10 +31,13 @@ Item {
   property var ownParts: ({})       // elements only this island builds (Workspaces, Now playing): name -> Component
   signal panelRequested(string name)   // an element's button: toggle that panel
   signal trayMenuRequested(var item)
+  signal windowMenuRequested(string address)
   // Click on the row's empty space (not on a button): edge islands toggle their main panel
   // (left: Overview, right: Control Center). The center island leaves it off.
   signal clicked()
   property bool rowClick: false
+  signal menuRequested(point at)   // right click on the row's empty space (window coordinates)
+  signal wheeled(int steps)        // one per wheel notch over the row; down is positive
 
   readonly property Item openPanel: {
     for (const p of holder.children) if (p.open) return p;
@@ -169,15 +172,26 @@ Item {
   // allow-raw: swallows clicks on the island surface
   MouseArea { z: -2; anchors.fill: parent }
   // The row strip (above the panel's hairline, or the column when the panel opens beside it).
-  // allow-raw: row strip: empty space opens the island's panel
+  // allow-raw: row strip: empty space opens the island's panel, right click the menu, wheel switches workspace
   MouseArea {
     z: -1
-    enabled: island.rowClick
+    acceptedButtons: (island.rowClick ? Qt.LeftButton : Qt.NoButton) | Qt.RightButton
+    property int turned: 0   // touchpads send small steps: collected into notches
     x: island.side && island.edge !== -1 ? island.width - island.rowWidth : 0
     width: island.side ? island.rowWidth : island.width
     height: island.rowH
-    cursorShape: Qt.PointingHandCursor
-    onClicked: island.clicked()
+    cursorShape: island.rowClick ? Qt.PointingHandCursor : Qt.ArrowCursor
+    onClicked: mouse => {
+      if (mouse.button === Qt.RightButton) island.menuRequested(mapToItem(null, mouse.x, mouse.y));
+      else island.clicked();
+    }
+    onWheel: wheel => {
+      turned -= wheel.angleDelta.y;
+      const n = Math.trunc(turned / 120);
+      if (!n) return;
+      turned -= n * 120;
+      island.wheeled(n);
+    }
   }
 
   Row {

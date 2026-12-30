@@ -133,6 +133,22 @@ Item {
       { t: "link", label: "Wallpaper and theme targets", hint: "GTK, Qt, terminal, Neovim, VS Code", value: "Open", panel: "picker" }
     ],
     "Islands": [],   // IslandOrder columns below the rows
+    "Mouse & windows": [
+      head("WORKSPACES"),
+      seg("wsShown", "Workspaces shown", same([3, 5, 7, 10]), "At least this many; one in use past it still shows"),
+      head("WINDOW LIST"),
+      seg("winScope", "Windows shown", same(["All workspaces", "This workspace"]), "Hide or move the list itself in Islands"),
+      seg("winMax", "Most icons", same([4, 6, 8, 12]), "The rest fold into +N"),
+      sw("winTitle", "Name of the active window"),
+      seg("winButtons", "Buttons on the active window", same(["Both", "Close", "None"])),
+      sw("winMiddle", "Middle click closes", "In the window list and the Overview"),
+      head("APP LIST"),
+      seg("appsFirst", "Launcher before typing", same(["All apps", "Frequent"]), "Frequent: the eight most used, as a list"),
+      head("DESKTOP"),
+      sw("deskMenu", "Desktop menu", "Right click on the wallpaper"),
+      sw("islandMenu", "Menu on the islands", "Right click on empty space in an island row"),
+      sw("wheelWs", "Wheel switches workspace", "Over an island row")
+    ],
     "Media & visualizer": [
       sw("visualizer", "Audio visualizer", "Island edge follows the music"),
       seg("vizAmp", "Amplitude", same(["Low", "Medium", "High"])),

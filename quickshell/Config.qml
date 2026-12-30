@@ -90,6 +90,18 @@ Singleton {
       property bool emptyShow: true
       property bool fsSuppress: true
       property string hintChain: "Continue"   // hint mode after a click: "Continue" (new labels) or "Exit"
+      // Mouse & windows (design doc: mouse only)
+      property int wsShown: 5                        // workspaces always listed
+      property string winScope: "All workspaces"     // or "This workspace": what the Windows element lists
+      property int winMax: 6                         // icons before "+N"
+      property bool winTitle: true                   // the active window's name beside its icon
+      property string winButtons: "Both"             // "Both" (maximize, close) / "Close" / "None"
+      property bool winMiddle: true                  // middle click closes (window list, Overview)
+      property string appsFirst: "All apps"          // launcher before typing, or "Frequent" (a list)
+      property var pinnedApps: []                    // desktop ids, in order (launcher grid, desktop menu)
+      property bool deskMenu: true                   // right click on the wallpaper
+      property bool islandMenu: true                 // right click on an island row's empty space
+      property bool wheelWs: true                    // wheel over an island row switches workspace
       // Appearance
       property bool themeWall: true
       property string accent: "#3D5A80"         // last wallpaper-generated accent (light scheme primary)
@@ -160,7 +172,7 @@ Singleton {
   // Reorderable elements per group, in the default order (Settings > Islands lists these).
   // Enabled plugins' elements and tiles ("<id>/<name>") follow the built-in ones, so they start last.
   readonly property var builtins: ({
-    "left": ["Workspaces", "Monitor name"],
+    "left": ["Workspaces", "Windows", "Monitor name"],
     "center": ["Dashboard button", "Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
     "right": ["Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"],
     "tiles": CcTiles.names   // popups/tiles/, one file per tile

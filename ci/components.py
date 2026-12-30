@@ -32,7 +32,7 @@ SKIP_DIRS = {"matugen"}
 # The shared widgets themselves (they are where the raw elements belong).
 SHARED = {f"quickshell/popups/{n}.qml" for n in (
     "PillButton", "TextButton", "IconButton", "PinButton", "HoverButton", "Field", "Switch", "Toggle", "Segmented", "SectionLabel",
-    "Divider", "ScrollColumn", "Notes", "PageHeader", "Spinner")}
+    "Divider", "ScrollColumn", "Notes", "PageHeader", "Spinner", "MenuRow")}
 FIELD = "quickshell/popups/Field.qml"
 THEME = "quickshell/Theme.qml"
 
