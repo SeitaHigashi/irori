@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.33.0](https://github.com/SeitaHigashi/irori/compare/v0.32.2...v0.33.0) (2026-12-30)
+
+
+### Features
+
+* switch windows with the wheel over the window list ([f41fb62](https://github.com/SeitaHigashi/irori/commit/f41fb625d4c1af97eed996c88085f3a71b1cf0b4))
+* switch windows with the wheel over the window list ([de1d9d2](https://github.com/SeitaHigashi/irori/commit/de1d9d2a13f6405b390fd8bfe8d87aa91329bdce))
+
 ## [0.32.2](https://github.com/SeitaHigashi/irori/compare/v0.32.1...v0.32.2) (2026-12-30)
 
 
