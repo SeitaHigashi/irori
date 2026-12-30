@@ -145,7 +145,8 @@ Popup {
                 }
                 // A close or a move retiles the rest: take their frame again once the new size has been drawn.
                 onSizeChanged: retake.restart()
-                Timer { id: retake; interval: 300; onTriggered: shot.captureFrame() }
+                // shortcut: a fixed wait (under ~1s the screencopy fails in the VM); retry on failure if it shows up elsewhere.
+                Timer { id: retake; interval: 1000; onTriggered: shot.captureFrame() }
                 StateLayer { area: winHit }
                 // allow-raw: window thumbnail
                 MouseArea {

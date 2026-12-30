@@ -32,8 +32,9 @@ Singleton {
   // Focus without losing the pointer: Hyprland warps it to the window, so it is put back (x, y: layout coords).
   function focusWindowStay(addr, x, y) {
     focusWindow(addr);
-    Hyprland.dispatch(`hl.dsp.cursor.move({ x = ${Math.round(x)}, y = ${Math.round(y)} })`);
+    moveCursor(x, y);
   }
+  function moveCursor(x, y) { Hyprland.dispatch(`hl.dsp.cursor.move({ x = ${Math.round(x)}, y = ${Math.round(y)} })`); }
   function raiseWindow(addr) { Hyprland.dispatch(`hl.dsp.window.alter_zorder({ mode = "top", window = ${q("address:" + addr)} })`); }
   function closeWindow(addr) { Hyprland.dispatch(`hl.dsp.window.close({ window = ${q("address:" + addr)} })`); }
   // Window actions from the mouse UI (Windows element menu, Overview).

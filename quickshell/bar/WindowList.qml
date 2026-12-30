@@ -28,6 +28,9 @@ Grid {
     return Hyprland.toplevels.values.filter(w => w.workspace && (!here || w.workspace.id === ws))
       .map((w, i) => ({ w, i })).sort((a, b) => (rank(a.w) - rank(b.w)) || (a.i - b.i)).map(x => x.w);
   }
+  // The window just clicked: once it has widened (and the old one folded) the pointer follows its icon,
+  // so it never ends up on that window's Close.
+  property string chase: ""
   // At most winMax, always including the active one.
   readonly property var listed: {
     const n = Config.s.winMax;
@@ -51,6 +54,16 @@ Grid {
       height: 26
       radius: Theme.radiusMd
       color: on ? Theme.accentContainer : "transparent"
+      onOnChanged: if (on && root.chase === addr) follow.restart()
+      Timer {
+        id: follow
+        interval: Theme.motionSlow + 50   // after the island has its new width
+        onTriggered: {
+          root.chase = "";
+          const p = cell.mapToItem(null, 13, 13);
+          Hypr.moveCursor((root.monitor?.x ?? 0) + p.x, (root.monitor?.y ?? 0) + p.y);
+        }
+      }
 
       Row {
         id: inner
@@ -94,6 +107,7 @@ Grid {
               else {
                 // The bar window starts at the monitor's top left.
                 const p = mapToItem(null, mouse.x, mouse.y);
+                root.chase = cell.addr;
                 Hypr.focusWindowStay(cell.addr, (root.monitor?.x ?? 0) + p.x, (root.monitor?.y ?? 0) + p.y);
               }
             }
