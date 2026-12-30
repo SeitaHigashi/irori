@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.32.2](https://github.com/SeitaHigashi/irori/compare/v0.32.1...v0.32.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **menu:** give Overview its own icon, not the Dashboard's ([953bef4](https://github.com/SeitaHigashi/irori/commit/953bef4dff855d85357c8aa50574239fee41650b))
+* **menu:** give Overview its own icon, not the Dashboard's ([f32c712](https://github.com/SeitaHigashi/irori/commit/f32c71280e4c1e326926577be15a58f729098c24))
+* stay on an empty workspace picked in the Overview ([a336bc2](https://github.com/SeitaHigashi/irori/commit/a336bc2ebadc203b8f7e3f590e0953d9b91919b9))
+* stay on an empty workspace picked in the Overview ([2a9edf0](https://github.com/SeitaHigashi/irori/commit/2a9edf0797eb1dcb6992c005d3aec4d25664e20a))
+
 ## [0.32.1](https://github.com/SeitaHigashi/irori/compare/v0.32.0...v0.32.1) (2026-12-30)
 
 
