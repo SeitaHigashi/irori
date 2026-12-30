@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.32.0](https://github.com/SeitaHigashi/irori/compare/v0.31.0...v0.32.0) (2026-12-30)
+
+
+### Features
+
+* use irori and Hyprland with the mouse only ([7e6c866](https://github.com/SeitaHigashi/irori/commit/7e6c8660d831905a5738343aece815c701cde246))
+
+
+### Bug Fixes
+
+* fit the vertical window list on screen, open Overview from +N ([5e10a5e](https://github.com/SeitaHigashi/irori/commit/5e10a5e3b0222075df5693887b7a6e86809c4289))
+* keep the pointer on the clicked window's icon, retake thumbnails later ([9ee2524](https://github.com/SeitaHigashi/irori/commit/9ee2524deffab5a89705f9cf1829da1e7b5981fa))
+* mouse-only UI problems found in the VM ([f7d0c4f](https://github.com/SeitaHigashi/irori/commit/f7d0c4fd41a3a261810578b8b615637a7678c88c))
+
 ## [0.31.0](https://github.com/SeitaHigashi/irori/compare/v0.30.1...v0.31.0) (2026-12-30)
 
 
