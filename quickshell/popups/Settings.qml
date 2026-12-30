@@ -142,6 +142,7 @@ Item {
       sw("winTitle", "Name of the active window"),
       seg("winButtons", "Buttons on the active window", same(["Both", "Close", "None"])),
       sw("winMiddle", "Middle click closes", "In the window list and the Overview"),
+      sw("wheelWin", "Wheel switches window", "Over the window list"),
       head("APP LIST"),
       seg("appsFirst", "Launcher before typing", same(["All apps", "Frequent"]), "Frequent: the eight most used, as a list"),
       head("DESKTOP"),

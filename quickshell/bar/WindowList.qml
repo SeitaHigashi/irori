@@ -11,7 +11,7 @@ import qs.state
 
 // The "Windows" island element (design doc: window list): an icon per window, by workspace then open order.
 // The active one shows its name and maximize / close; past "Most icons" the rest fold into "+N" (Overview).
-// Click: go there (on the active name: its menu), middle click: close, right click: menu.
+// Click: go there (on the active name: its menu), middle click: close, right click: menu, wheel: previous / next.
 // Redrawn only on Hyprland events.
 Grid {
   id: root
@@ -54,6 +54,27 @@ Grid {
     return first;
   }
 
+  // Wheel: the previous / next window in list order (folded ones too), stopping at the ends.
+  // Off: the event falls through to the island row, which switches workspace.
+  WheelHandler {
+    enabled: Config.s.wheelWin
+    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+    margin: 3   // the whole row height, up to the screen edge
+    property int turned: 0
+    onWheel: event => {
+      turned -= event.angleDelta.y;
+      const n = Math.trunc(turned / 120), len = root.windows.length;
+      if (!n || !len) return;
+      turned -= n * 120;
+      const i = root.windows.findIndex(w => w.activated);
+      const next = root.windows[i < 0 ? (n > 0 ? 0 : len - 1) : Math.max(0, Math.min(len - 1, i + n))];
+      if (next.activated) return;
+      const p = root.mapToItem(null, point.position.x, point.position.y);
+      root.chase = "0x" + next.address;
+      Hypr.focusWindowStay(root.chase, (root.monitor?.x ?? 0) + p.x, (root.monitor?.y ?? 0) + p.y);
+    }
+  }
+
   Repeater {
     model: root.listed
     Rectangle {
@@ -69,10 +90,12 @@ Grid {
       radius: Theme.radiusMd
       color: on ? Theme.accentContainer : "transparent"
       onOnChanged: if (on && root.chase === addr) follow.restart()
+      Component.onCompleted: if (on && root.chase === addr) follow.restart()   // unfolded from "+N"
       Timer {
         id: follow
         interval: Theme.motionSlow + 50   // after the island has its new width
         onTriggered: {
+          if (root.chase !== cell.addr) return;   // wheeled on to another window meanwhile
           root.chase = "";
           const p = cell.mapToItem(null, 13, 13);
           Hypr.moveCursor((root.monitor?.x ?? 0) + p.x, (root.monitor?.y ?? 0) + p.y);
