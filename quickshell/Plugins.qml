@@ -131,12 +131,14 @@ Singleton {
     p.calendar = m.calendar === true;
     if (p.calendar && !p.state) p.error = "calendar needs a state";
     // Launcher results (popups/Launcher.qml): `true`, or { keyword } for a search of its own ("<keyword> text").
+    // { keyword, ask: "Main" } sends the text there instead of searching (Enter / Ctrl+Enter: launcherRun({ text })).
     // The State object holds `launcherItems`, `launcherSearch(text, done)` and `launcherRun(item, done)`.
     if (m.launcher !== undefined && m.launcher !== false) {
       const k = m.launcher === true ? "" : m.launcher?.keyword;
       if (typeof k !== "string" || (m.launcher !== true && !/^[a-z0-9]{1,12}$/.test(k))) { p.error = "launcher must be true or { \"keyword\": \"a-z0-9\" }"; return p; }
       if (!p.state) { p.error = "launcher needs a state"; return p; }
-      p.launcher = { keyword: k };
+      const ask = typeof m.launcher?.ask === "string" ? m.launcher.ask : "";
+      p.launcher = { keyword: k, ask: k ? ask : "", icon: typeof m.launcher?.icon === "number" ? m.launcher.icon : 0xF048A };
     }
     if (!p.items.length && !p.tools.length && !p.launcher && !p.calendar) p.error = "no items";
     return p;
@@ -171,7 +173,7 @@ Singleton {
   // Plugins that add to the launcher now: on, loaded, and not switched off with "Show in launcher".
   readonly property var launchers: found.filter(p => p.launcher && !p.error && isOn(p.id) && states[p.id]
       && (Config.s.pluginSettings[p.id]?.showInLauncher ?? true))
-    .map(p => ({ id: p.id, name: p.name, keyword: p.launcher.keyword, state: states[p.id] }))
+    .map(p => ({ id: p.id, name: p.name, keyword: p.launcher.keyword, ask: p.launcher.ask, icon: p.launcher.icon, state: states[p.id] }))
 
   // Calendar plugins, and how many calendar popups are open (their State is `active` meanwhile).
   readonly property var calendarPlugins: found.filter(p => !p.error && p.calendar && isOn(p.id))

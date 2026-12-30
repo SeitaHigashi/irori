@@ -16,6 +16,8 @@ import qs.bar
 // Plugins add their own (plugin.json "launcher", Plugins.launchers): items their State already holds are matched
 // here as you type, under the plugin's name; "<keyword> text" hands the list to that plugin's search, the only
 // time what is typed leaves the launcher.
+// A plugin with "ask" (an AI chat) takes "<keyword> text" as a request: Enter sends it, nothing is searched,
+// and Ctrl+Enter sends whatever is typed to the first such plugin, so the IME can stay on.
 // Keys follow vim insert mode (ListKeys.qml): Ctrl+N/P move, Ctrl+Y runs, Ctrl+E closes, Ctrl+W/U/H edit.
 Popup {
   id: root
@@ -175,7 +177,7 @@ Popup {
       }
       hit.sort((a, b) => b.k - a.k);
       const rows = hit.concat(more).slice(0, 3).map(x => root.itemRow(p, x.it, x.at));
-      const self = p.keyword ? root.tightAny(p.name, s, toks) : null;
+      const self = p.keyword && !p.ask ? root.tightAny(p.name, s, toks) : null;
       if (self && rows.length < 3) rows.push({ plugin: p, name: "Search " + p.name, at: self.at.map(i => i + 7), desc: "Type " + p.keyword + " and a space", code: 0xF0349, fill: p.keyword + " " });
       const room = 6 - out.length;
       rows.slice(0, room).forEach((r, i) => out.push(Object.assign(r, { head: i === 0 ? p.name : "" })));
@@ -203,14 +205,14 @@ Popup {
   // Keyword search: asked once typing pauses. The rows of the last answer stay, dimmed, until the next one.
   property var found: ({ id: "", text: "", items: [], error: "", settings: false })
   property int asked: 0
-  readonly property bool waiting: !!kw && kw.text !== "" && (found.id !== kw.plugin.id || found.text !== kw.text)
+  readonly property bool waiting: !!kw && !kw.plugin.ask && kw.text !== "" && (found.id !== kw.plugin.id || found.text !== kw.text)
   readonly property string kwKey: open && kw ? kw.plugin.id + "\n" + kw.text : ""
   onKwKeyChanged: { asked++; if (kwKey && kw.text) pause.restart(); else { pause.stop(); found = { id: "", text: "", items: [], error: "", settings: false }; } }
   Timer {
     id: pause
     interval: 400
     onTriggered: {
-      if (!root.kw) return;
+      if (!root.kw || root.kw.plugin.ask) return;
       const p = root.kw.plugin, text = root.kw.text, n = root.asked;
       const done = r => {
         if (n !== root.asked) return;   // an older question
@@ -219,7 +221,25 @@ Popup {
       try { p.state.launcherSearch(text, done); } catch (e) { done({ error: p.name + " could not search: " + e.message }); }
     }
   }
+  // The one row that sends `text` to an "ask" plugin.
+  function askRow(p, text) {
+    const note = p.state.launcherNote ?? "";
+    return { plugin: p, item: { text: text }, name: text, at: [], code: p.icon, desc: "Ask " + p.ask + (note ? " · " + note : "") };
+  }
+  function sendAsk() {
+    const p = (kw && kw.plugin.ask) ? kw.plugin : Plugins.launchers.find(x => x.ask);
+    const text = (kw && kw.plugin === p ? kw.text : input.displayText).trim();
+    if (!p || !text) return false;
+    launch(p, { text: text });
+    closeRequested();
+    return true;
+  }
+  function launch(p, item) {
+    const failed = e => { if (e) Quickshell.execDetached(["notify-send", "-a", "irori", "--", p.name, String(e)]); };
+    try { p.state.launcherRun(item, failed); } catch (e) { failed(e.message); }
+  }
   readonly property var searchRows: {
+    if (mode === "plug" && kw.plugin.ask) return kw.text ? [askRow(kw.plugin, kw.text)] : [];
     if (mode !== "plug" || found.id !== kw.plugin.id || !kw.text) return [];
     const p = kw.plugin;
     if (found.error) return [{ plugin: p, name: found.error, at: [], code: 0xF0026, openSettings: found.settings,
@@ -244,7 +264,8 @@ Popup {
       desc: x.e.sec === "" ? x.e.hint : x.e.page ? (x.e.plugin ? "Settings › Plugins" : "Settings page") : "Settings › " + x.e.sec + (x.e.hint ? " · " + x.e.hint : "") })));
     // Nothing to open here: offer to search the plugins for it.
     if (wins.length === 0 && apps.length === 0 && q.length > 1) for (const p of Plugins.launchers) if (p.keyword)
-      all.push({ plugin: p, name: "Search " + p.name + " for “" + q + "”", at: [], desc: "Enter shows the results here", code: 0xF0349, fill: p.keyword + " " + q });
+      all.push(p.ask ? { plugin: p, name: "Ask " + p.ask + " “" + q + "”", at: [], desc: "Ctrl+Enter sends it now", code: p.icon, fill: p.keyword + " " + q }
+        : { plugin: p, name: "Search " + p.name + " for “" + q + "”", at: [], desc: "Enter shows the results here", code: 0xF0349, fill: p.keyword + " " + q });
     return all;
   }
 
@@ -266,9 +287,7 @@ Popup {
     if (r.openSettings) { settingsRequested("Plugins", "", r.plugin.id); return; }
     if (r.plugin) {
       if (!r.item) return;   // an error line
-      const name = r.plugin.name;
-      const failed = e => { if (e) Quickshell.execDetached(["notify-send", "-a", "irori", "--", name, String(e)]); };
-      try { r.plugin.state.launcherRun(r.item, failed); } catch (e) { failed(e.message); }
+      launch(r.plugin, r.item);
     }
     else if (mode === "cmd") Quickshell.execDetached(["sh", "-c", r.name]);
     else if (mode === "calc") Quickshell.clipboardText = r.name;
@@ -301,6 +320,7 @@ Popup {
         color: Theme.fgDim
       }
       Keys.onPressed: event => {
+        if ((event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && root.sendAsk()) { event.accepted = true; return; }
         if ((event.modifiers & Qt.AltModifier) && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) { root.run(event.key - Qt.Key_1); event.accepted = true; return; }
         const r = ListKeys.handle(event, input, root.sel, root.rows.length);
         if (!r) return;
@@ -394,7 +414,7 @@ Popup {
   Label {
     visible: root.rows.length === 0 && (root.q !== "" || !!root.kw)
     leftPadding: 4
-    text: root.mode === "plug" ? (!root.kw.text ? "Type to search " + root.kw.plugin.name : root.waiting ? "Searching…" : "No matches") : root.mode === "calc" ? "Type an expression" : root.mode === "cmd" ? "Type a command" : "No matches"
+    text: root.mode === "plug" ? (!root.kw.text ? (root.kw.plugin.ask ? "Type a request for " + root.kw.plugin.ask : "Type to search " + root.kw.plugin.name) : root.waiting ? "Searching…" : "No matches") : root.mode === "calc" ? "Type an expression" : root.mode === "cmd" ? "Type a command" : "No matches"
     font.pixelSize: Theme.textMd
     color: Theme.fgDim
   }
