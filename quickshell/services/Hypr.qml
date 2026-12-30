@@ -25,16 +25,34 @@ Singleton {
   function q(v) { return JSON.stringify(String(v)); }
   function workspace(id) { Hyprland.dispatch(`hl.dsp.focus({ workspace = ${q(id)} })`); }
   // addr: "0x…", as in hyprctl clients / lastIpcObject.
+  function focusCalls(addr) {
+    const calls = [];
+    // An open special workspace stays over a window outside it: close it first.
+    const ws = Hyprland.toplevels.values.find(w => "0x" + w.address === addr)?.workspace;
+    const mon = ws?.monitor;
+    const special = mon?.lastIpcObject?.specialWorkspace?.name ?? "";
+    if (special && special !== ws.name) {
+      if (mon !== Hyprland.focusedMonitor) calls.push(`hl.dsp.focus({ monitor = ${q(mon.name)} })`);
+      calls.push(`hl.dsp.workspace.toggle_special(${q(special.replace(/^special:/, ""))})`);
+    }
+    calls.push(`hl.dsp.focus({ window = ${q("address:" + addr)} })`);
+    return calls;
+  }
   function focusWindow(addr) {
     if (!addr) return;
-    Hyprland.dispatch(`hl.dsp.focus({ window = ${q("address:" + addr)} })`);
+    for (const c of focusCalls(addr)) Hyprland.dispatch(c);
   }
-  // Focus without losing the pointer: Hyprland warps it to the window, so it is put back (x, y: layout coords).
+  // Focus without moving the pointer (x, y: where it is, layout coords). Hyprland warps it to the
+  // window, and a wheel event in that gap goes to the window, so it all runs as one request with
+  // warps off; the final move gives pointer focus back to the bar.
   function focusWindowStay(addr, x, y) {
-    focusWindow(addr);
-    moveCursor(x, y);
+    if (!addr) return;
+    const calls = focusCalls(addr).map(c => `hl.dispatch(${c})`).join(" ");
+    Hyprland.dispatch(`(function() local old = hl.get_config("cursor.no_warps") hl.config({ cursor = { no_warps = true } }) `
+      + `pcall(function() ${calls} end) hl.config({ cursor = { no_warps = old } }) return ${moveCall(x, y)} end)()`);
   }
-  function moveCursor(x, y) { Hyprland.dispatch(`hl.dsp.cursor.move({ x = ${Math.round(x)}, y = ${Math.round(y)} })`); }
+  function moveCall(x, y) { return `hl.dsp.cursor.move({ x = ${Math.round(x)}, y = ${Math.round(y)} })`; }
+  function moveCursor(x, y) { Hyprland.dispatch(moveCall(x, y)); }
   function raiseWindow(addr) { Hyprland.dispatch(`hl.dsp.window.alter_zorder({ mode = "top", window = ${q("address:" + addr)} })`); }
   function closeWindow(addr) { Hyprland.dispatch(`hl.dsp.window.close({ window = ${q("address:" + addr)} })`); }
   // Window actions from the mouse UI (Windows element menu, Overview).

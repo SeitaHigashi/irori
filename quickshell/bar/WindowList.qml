@@ -66,9 +66,10 @@ Grid {
       const n = Math.trunc(turned / 120), len = root.windows.length;
       if (!n || !len) return;
       turned -= n * 120;
-      const i = root.windows.findIndex(w => w.activated);
+      // From the window just asked for: `activated` may lag behind fast notches.
+      const i = root.windows.findIndex(w => root.chase ? "0x" + w.address === root.chase : w.activated);
       const next = root.windows[i < 0 ? (n > 0 ? 0 : len - 1) : Math.max(0, Math.min(len - 1, i + n))];
-      if (next.activated) return;
+      if (i >= 0 && next === root.windows[i]) return;
       const p = root.mapToItem(null, point.position.x, point.position.y);
       root.chase = "0x" + next.address;
       Hypr.focusWindowStay(root.chase, (root.monitor?.x ?? 0) + p.x, (root.monitor?.y ?? 0) + p.y);
