@@ -202,6 +202,9 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   `launcherSearch(text, done)` answering `done({ items })` (`head` on an item groups them) or
   `done({ error, settings? })` (`settings: true`: Enter opens the plugin's settings page). irori adds
   "Show in launcher" to the plugin's settings page.
+  With `"ask": "Main"` beside `keyword`, `keyword text` is a request instead of a search: Enter (or Ctrl+Enter with
+  anything typed, no keyword needed; or plain Enter when no app or window matches) calls `launcherRun({ text }, done)` and nothing is sent before that. `icon` is the
+  row's Nerd Font code point, and the State's `launcherNote` is added to the row's description.
 - `state` (optional) is one object shared by all of the plugin's parts on every monitor.
 - `"calendar": true` makes the plugin a calendar source (needs `state`; `items` may be empty). irori's calendar shows
   the State's `calendarEvents`: `[{ id, title, start }]`, `start` being `"2026-12-24"` (all day) or an ISO date and
