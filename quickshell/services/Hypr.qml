@@ -27,6 +27,14 @@ Singleton {
   // addr: "0x…", as in hyprctl clients / lastIpcObject.
   function focusWindow(addr) {
     if (!addr) return;
+    // An open special workspace stays over a window outside it: close it first.
+    const ws = Hyprland.toplevels.values.find(w => "0x" + w.address === addr)?.workspace;
+    const mon = ws?.monitor;
+    const special = mon?.lastIpcObject?.specialWorkspace?.name ?? "";
+    if (special && special !== ws.name) {
+      if (mon !== Hyprland.focusedMonitor) Hyprland.dispatch(`hl.dsp.focus({ monitor = ${q(mon.name)} })`);
+      Hyprland.dispatch(`hl.dsp.workspace.toggle_special(${q(special.replace(/^special:/, ""))})`);
+    }
     Hyprland.dispatch(`hl.dsp.focus({ window = ${q("address:" + addr)} })`);
   }
   // Focus without losing the pointer: Hyprland warps it to the window, so it is put back (x, y: layout coords).
