@@ -47,6 +47,9 @@ Item {
   // A plugin's held panel in place of the row (api.hold with row): the row is hidden, the panel is the island.
   property bool rowHidden: false
   readonly property int rowH: rowHidden && openPanel ? 0 : rowHeight
+  property bool solidSurface: openPanel !== null   // Theme.panelAlpha; toast and dialogs set it
+  property real alpha: solidSurface ? Theme.panelAlpha : Theme.surface.a
+  Behavior on alpha { NumberAnimation { duration: Theme.motionSlow; easing.type: Easing.OutCubic } }
   property int fillet: 14
   // Edge islands "Vertical": the open panel sits beside the column (left of the right island's,
   // right of the left island's), not under it.
@@ -125,7 +128,7 @@ Item {
     x: -island.fillet
     width: island.width + 2 * island.fillet
     height: island.height + Math.max(island.fillet, island.waveAmp) + 2
-    opacity: Theme.surface.a
+    opacity: island.alpha
     layer.enabled: true
     Item {
       x: island.fillet

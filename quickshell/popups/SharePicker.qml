@@ -92,6 +92,7 @@ PanelWindow {
   }
 
   Island {
+    solidSurface: true
     x: Math.round((parent.width - width) / 2)
     rowHeight: col.implicitHeight + 38
     leftPad: 18

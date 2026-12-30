@@ -24,9 +24,11 @@ Singleton {
   function dim(a) { return ink(high ? Math.max(a, 0.75 + k * 0.05) : a); }   // secondary text
 
   readonly property color surface: { const c = mix(Qt.color("#FFFFFF"), Qt.color("#16161A"), k); return Qt.rgba(c.r, c.g, c.b, high ? Math.max(0.94, Config.s.opacity) : Config.s.opacity); }
+  // Open panels, toasts and dialogs are at least this solid, so fgDim stays readable over any window.
+  readonly property real panelAlpha: Math.max(surface.a, 0.86)
   readonly property color card: mix(Qt.color("#FFFFFF"), Qt.color("#2A2A30"), k)   // fields, cards, selected segment
   readonly property color fg: mix(Qt.color("#111111"), Qt.color("#F2F2F2"), k)
-  readonly property color fgDim: dim(0.55 + k * 0.05)
+  readonly property color fgDim: dim(0.6)
   readonly property color control: ink(high ? 0.7 : 0.45 - k * 0.05)   // switch and field edges (3:1)
   readonly property color outline: ink(0.08 + k * 0.02)
   readonly property color subtle: ink(0.06 + k * 0.02)   // button / used-workspace fill

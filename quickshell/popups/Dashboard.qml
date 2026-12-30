@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Window
 import qs
 import qs.bar
+import qs.services
 
 // Center island panel that shows other panels as cards (design doc: Dashboard). The pencil turns on edit
 // mode: cards collapse to name tiles that are dragged, resized (1–3 columns), removed and added.
@@ -38,6 +39,10 @@ Popup {
   readonly property int maxCols: Math.max(1, Math.min(3, Math.floor((Screen.width - 2 * pad - 40 + gap) / (colW + gap))))
   readonly property int columns: Math.max(1, Math.min(maxCols, saved.columns ?? 2))
   function save(list, cols) { Config.set("dashboard", { columns: cols ?? saved.columns ?? 2, cards: list }); }
+  function reset() {
+    const old = Config.s.dashboard;
+    Undo.dashboard.reset(() => Config.set("dashboard", {}), () => Config.set("dashboard", old));
+  }
   function fit(c, n) {
     const span = Math.max(1, Math.min(c.span ?? 1, n));
     return { name: c.name, col: Math.max(0, Math.min(c.col ?? 0, n - span)), span: span };
@@ -139,7 +144,7 @@ Popup {
         value: String(root.columns)
         onPicked: n => root.save(root.cards.map(c => root.fit(c, Number(n))), Number(n))
       }
-      PillButton { visible: root.editing; height: 28; flat: true; pad: 16; text: "Reset"; onClicked: Config.set("dashboard", {}) }
+      PillButton { visible: root.editing; height: 28; flat: true; pad: 16; text: "Reset"; onClicked: root.reset() }
       PillButton { visible: root.editing; height: 28; primary: true; text: "Done"; onClicked: root.editing = false }
       IconButton { visible: !root.editing; tip: "Edit cards"; code: 0xF03EB; onClicked: root.editing = true }   // pencil
     }
@@ -344,4 +349,6 @@ Popup {
     font.pixelSize: Theme.textMd
     color: Theme.fgDim
   }
+
+  UndoBar { job: Undo.dashboard; text: "Dashboard reset" }
 }

@@ -121,6 +121,9 @@ Column {
         readonly property bool ent: root.isEnterprise(n)
         readonly property int bars: Math.max(1, Math.ceil(n.signalStrength * 4))
         property bool connecting: false
+        readonly property bool forgetting: Undo.wifi.items.includes(n)
+        enabled: !forgetting
+        opacity: forgetting ? 0.5 : 1
         width: list.width
         height: 36 + (pw ? pwBox.height : 0)
         radius: Theme.radiusMd
@@ -184,17 +187,17 @@ Column {
             Spinner { visible: row.busy; anchors.verticalCenter: parent.verticalCenter }
             // Hover actions: Disconnect on the connected network, Forget on saved ones.
             TextButton {
-              visible: hover.hovered && !row.busy && row.n.connected
+              visible: hover.hovered && !row.busy && row.n.connected && !row.forgetting
               text: "Disconnect"
               onClicked: row.n.disconnect()
             }
             TextButton {
-              visible: hover.hovered && !row.busy && row.n.known
+              visible: hover.hovered && !row.busy && row.n.known && !row.forgetting
               text: "Forget"
-              onClicked: { if (root.pwFor === row.n.name) root.pwFor = ""; row.n.forget(); }
+              onClicked: { if (root.pwFor === row.n.name) root.pwFor = ""; Undo.wifi.start([row.n]); }
             }
             Label {
-              readonly property string t: root.notes[row.n.name]
+              readonly property string t: row.forgetting ? "Forgetting…" : root.notes[row.n.name]
                 ?? (row.busy ? (row.n.connected ? "Disconnecting…" : "Connecting…")
                 : hover.hovered && (row.n.connected || row.n.known) ? ""
                 : row.n.connected ? "Connected" : row.ent ? "Enterprise" : row.n.known ? "Saved" : "")
@@ -261,5 +264,11 @@ Column {
         }
       }
     }
+  }
+
+  UndoBar {
+    readonly property string name: job.items[0]?.name ?? ""
+    job: Undo.wifi
+    text: name + " forgotten"
   }
 }

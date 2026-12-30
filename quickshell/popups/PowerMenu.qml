@@ -88,7 +88,7 @@ Popup {
         x: 10
         anchors.verticalCenter: parent.verticalCenter
         spacing: 10
-        Icon { code: row.modelData.icon; color: row.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
+        Icon { width: 20; horizontalAlignment: Text.AlignHCenter; code: row.modelData.icon; color: row.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
         Label { text: row.modelData.label; color: row.on ? Theme.onAccent : Theme.fg; anchors.verticalCenter: parent.verticalCenter }
       }
       Label {

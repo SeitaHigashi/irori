@@ -7,6 +7,7 @@ import qs.popups
 // countdown bar; hovering pauses it. Timing out only hides the toast: it stays in the panel.
 Island {
   id: root
+  solidSurface: true
   property bool active: true   // false = this screen doesn't show toasts right now
   property bool waiting: false  // covered by an open panel: hidden with the countdown paused until it closes
   readonly property var notif: Notifications.toast
