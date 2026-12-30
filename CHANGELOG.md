@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.31.0](https://github.com/SeitaHigashi/irori/compare/v0.30.1...v0.31.0) (2026-12-30)
+
+
+### Features
+
+* let a launcher plugin take a request (ask) with Ctrl+Enter ([93a0f06](https://github.com/SeitaHigashi/irori/commit/93a0f066e91126fae39eed8362a08cfc8a7f1db1))
+* let a launcher plugin take a request (ask) with Ctrl+Enter ([73eb14c](https://github.com/SeitaHigashi/irori/commit/73eb14c142c7c1ca490060cb68e7d309f3c33822))
+* send an unmatched launcher query to the ask plugin with Enter ([f600199](https://github.com/SeitaHigashi/irori/commit/f6001997b08e11fcc8103b46d2f6201ad87f48c3))
+
 ## [0.30.1](https://github.com/SeitaHigashi/irori/compare/v0.30.0...v0.30.1) (2026-12-29)
 
 
