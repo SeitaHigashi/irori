@@ -1,11 +1,13 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Window
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs
 import qs.popups
 import qs.services
+import qs.state
 
 // The "Windows" island element (design doc: window list): an icon per window, by workspace then open order.
 // The active one shows its name and maximize / close; past "Most icons" the rest fold into "+N" (Overview).
@@ -31,9 +33,21 @@ Grid {
   // The window just clicked: once it has widened (and the old one folded) the pointer follows its icon,
   // so it never ends up on that window's Close.
   property string chase: ""
+  // Vertical edge column: only as many icons as the screen has room for beside the island's other elements.
+  property int fit: 99
+  function refit() {
+    if (!visible) return;
+    const n = Math.floor((Screen.height - 16 - (island.rowHeight - height)) / 30);   // 26px icon + spacing
+    fit = Math.max(1, windows.length <= n ? n : n - 1);                              // one place for "+N"
+  }
+  Timer { id: refitSoon; interval: 50; onTriggered: root.refit() }   // after the column has been laid out
+  Connections { target: root.island; enabled: root.vertical; function onRowHeightChanged() { refitSoon.restart(); } }
+  onVerticalChanged: refitSoon.restart()
+  onVisibleChanged: refitSoon.restart()
+  onWindowsChanged: refitSoon.restart()
   // At most winMax, always including the active one.
   readonly property var listed: {
-    const n = Config.s.winMax;
+    const n = vertical ? Math.min(Config.s.winMax, fit) : Config.s.winMax;
     if (windows.length <= n) return windows;
     const first = windows.slice(0, n), active = windows.find(w => w.activated);
     if (active && !first.includes(active)) first[n - 1] = active;
@@ -142,6 +156,6 @@ Grid {
     StateLayer { area: more; tip: "All windows" }
     Label { anchors.centerIn: parent; text: "+" + (root.windows.length - root.listed.length); font.pixelSize: Theme.textSm; font.weight: Font.DemiBold }
     // allow-raw: "+N" chip in the island row
-    MouseArea { id: more; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.island.panelRequested("overview") }
+    MouseArea { id: more; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: BarState.panel("overview", "open", root.island.monitorName) }   // the left island may be hidden: open pinned
   }
 }
