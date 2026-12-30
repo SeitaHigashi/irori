@@ -143,6 +143,9 @@ Popup {
                   captureSource: win.modelData.wayland
                   live: false
                 }
+                // A close or a move retiles the rest: take their frame again once the new size has been drawn.
+                onSizeChanged: retake.restart()
+                Timer { id: retake; interval: 300; onTriggered: shot.captureFrame() }
                 StateLayer { area: winHit }
                 // allow-raw: window thumbnail
                 MouseArea {
@@ -176,6 +179,7 @@ Popup {
                   visible: over.hovered && !root.drag
                   anchors { top: parent.top; right: parent.right; margins: 2 }
                   size: 16; iconSize: Theme.iconSm
+                  color: Theme.card   // readable over a dark thumbnail
                   code: 0xF0156
                   tip: "Close"
                   onClicked: Hypr.closeWindow(win.addr)

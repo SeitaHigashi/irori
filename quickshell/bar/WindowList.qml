@@ -91,7 +91,11 @@ Grid {
             onClicked: mouse => {
               if (mouse.button === Qt.MiddleButton) { if (Config.s.winMiddle) Hypr.closeWindow(cell.addr); }
               else if (mouse.button === Qt.RightButton || cell.on) root.island.windowMenuRequested(cell.addr);
-              else Hypr.focusWindow(cell.addr);
+              else {
+                // The bar window starts at the monitor's top left.
+                const p = mapToItem(null, mouse.x, mouse.y);
+                Hypr.focusWindowStay(cell.addr, (root.monitor?.x ?? 0) + p.x, (root.monitor?.y ?? 0) + p.y);
+              }
             }
           }
         }

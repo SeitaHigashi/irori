@@ -18,13 +18,13 @@ Item {
 
   readonly property var all: [...DesktopEntries.applications.values].filter(a => !a.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
   readonly property var pins: Config.s.pinnedApps.map(id => all.find(a => a.id === id)).filter(a => a)
-  readonly property var top: pins.length ? pins
+  readonly property var lead: pins.length ? pins
     : all.filter(a => AppUsage.score(a.id) > 0).sort((a, b) => AppUsage.score(b.id) - AppUsage.score(a.id)).slice(0, cols)
-  readonly property var flat: top.concat(all)
+  readonly property var flat: lead.concat(all)
   // Flat indices by grid line, for up / down across the two sections.
   readonly property var lines: {
     const out = [];
-    for (const [from, n] of [[0, top.length], [top.length, all.length]])
+    for (const [from, n] of [[0, lead.length], [lead.length, all.length]])
       for (let i = 0; i < n; i += cols) out.push(Array.from({ length: Math.min(cols, n - i) }, (_, k) => from + i + k));
     return out;
   }
@@ -40,7 +40,7 @@ Item {
       const next = lines[Math.max(0, Math.min(lines.length - 1, l + dy))];
       sel = next[Math.min(next.length - 1, lines[l].indexOf(sel))];
     }
-    const cell = sel < top.length ? head.itemAt(sel) : rest.itemAt(sel - top.length);
+    const cell = sel < lead.length ? head.itemAt(sel) : rest.itemAt(sel - lead.length);
     if (!cell) return;
     const y = cell.mapToItem(col, 0, 0).y;
     if (y < scroll.contentY) scroll.contentY = Math.max(0, y - 20);
@@ -134,12 +134,12 @@ Item {
       id: col
       width: parent.width
       spacing: 4
-      SectionLabel { visible: root.top.length > 0; leftPadding: 4; text: root.pins.length ? "PINNED" : "FREQUENT" }
+      SectionLabel { visible: root.lead.length > 0; leftPadding: 4; text: root.pins.length ? "PINNED" : "FREQUENT" }
       Grid {
         columns: root.cols
         Repeater {
           id: head
-          model: root.top
+          model: root.lead
           Cell { draggable: root.pins.length > 0 }
         }
       }
@@ -149,7 +149,7 @@ Item {
         Repeater {
           id: rest
           model: root.all
-          Cell { at: root.top.length + index }
+          Cell { at: root.lead.length + index }
         }
       }
     }
