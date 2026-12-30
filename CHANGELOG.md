@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.34.0](https://github.com/SeitaHigashi/irori/compare/v0.33.1...v0.34.0) (2026-12-30)
+
+
+### Features
+
+* clicking a tray icon goes to the app's window ([cb95fdc](https://github.com/SeitaHigashi/irori/commit/cb95fdc2253218d08435737113aa817f7a6f0418))
+* clicking a tray icon goes to the app's window ([030d9b6](https://github.com/SeitaHigashi/irori/commit/030d9b6902495fed39d982ef715ba78f9736c438))
+
+
+### Bug Fixes
+
+* don't match a tray icon to a window by a generic word ([0afcd92](https://github.com/SeitaHigashi/irori/commit/0afcd92ee89b293606fc04cc72a54f766cf13116))
+
 ## [0.33.1](https://github.com/SeitaHigashi/irori/compare/v0.33.0...v0.33.1) (2026-12-30)
 
 
