@@ -94,7 +94,7 @@ Popup {
               id: cardHit
               anchors.fill: parent
               cursorShape: Qt.PointingHandCursor
-              onClicked: { Workspaces.go(card.wsId); root.closeRequested(); }
+              onClicked: { const id = card.wsId; root.closeRequested(); Workspaces.goLater(id); }
             }
             PillButton {
               visible: !card.wins.length && !root.drag && cardOver.hovered
