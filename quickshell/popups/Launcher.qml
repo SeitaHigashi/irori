@@ -17,7 +17,8 @@ import qs.bar
 // here as you type, under the plugin's name; "<keyword> text" hands the list to that plugin's search, the only
 // time what is typed leaves the launcher.
 // A plugin with "ask" (an AI chat) takes "<keyword> text" as a request: Enter sends it, nothing is searched,
-// and Ctrl+Enter sends whatever is typed to the first such plugin, so the IME can stay on.
+// and Ctrl+Enter sends whatever is typed to the first such plugin, so the IME can stay on. With no app or window
+// to open, the same plugin gets a row that Enter sends without the keyword.
 // Keys follow vim insert mode (ListKeys.qml): Ctrl+N/P move, Ctrl+Y runs, Ctrl+E closes, Ctrl+W/U/H edit.
 Popup {
   id: root
@@ -262,10 +263,13 @@ Popup {
       name: a.e.name, at: a.at, desc: a.e.genericName || a.e.comment || "", letter: a.e.name.charAt(0), icon: a.e.icon, entry: a.e })));
     const all = list.concat(plugRows).concat(sets.map((x, i) => ({ head: i === 0 ? "Settings" : "", name: x.e.label, at: x.at, set: { sec: x.e.sec, label: x.e.page ? "" : x.e.label, plugin: x.e.plugin ?? "" },
       desc: x.e.sec === "" ? x.e.hint : x.e.page ? (x.e.plugin ? "Settings › Plugins" : "Settings page") : "Settings › " + x.e.sec + (x.e.hint ? " · " + x.e.hint : "") })));
-    // Nothing to open here: offer to search the plugins for it.
-    if (wins.length === 0 && apps.length === 0 && q.length > 1) for (const p of Plugins.launchers) if (p.keyword)
-      all.push(p.ask ? { plugin: p, name: "Ask " + p.ask + " “" + q + "”", at: [], desc: "Ctrl+Enter sends it now", code: p.icon, fill: p.keyword + " " + q }
-        : { plugin: p, name: "Search " + p.name + " for “" + q + "”", at: [], desc: "Enter shows the results here", code: 0xF0349, fill: p.keyword + " " + q });
+    // Nothing to open here: offer to send it to an "ask" plugin (Enter, first), and to search the others for it.
+    if (wins.length === 0 && apps.length === 0) {
+      if (mode === "app" && q) for (const p of Plugins.launchers) if (p.ask)
+        all.push(Object.assign(askRow(p, q), { name: "Ask " + p.ask + " “" + q + "”", desc: "Enter sends it" }));
+      if (q.length > 1) for (const p of Plugins.launchers) if (p.keyword && !p.ask)
+        all.push({ plugin: p, name: "Search " + p.name + " for “" + q + "”", at: [], desc: "Enter shows the results here", code: 0xF0349, fill: p.keyword + " " + q });
+    }
     return all;
   }
 
