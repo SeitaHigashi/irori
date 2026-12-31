@@ -4,8 +4,9 @@
 // validation. Trigger and action definitions (built-in in services/AutomationCore.qml and plugin
 // plugin.json `triggers` / `actions`) use the same shape; see README "Automations".
 // A field: { key, label, type, default, hint?, placeholder?, required?, mono?, min?, max?, step?,
-//   unit?, options? }. type: text / number / switch / choice / time.
-// Normalized fields keep the default as `def` and choices as [{ label, value }].
+//   unit?, options?, source? }. type: text / number / switch / choice / time.
+// Normalized fields keep the default as `def` and static choices as [{ label, value }]. A choice
+// with `source` gets its options live from services/Automation.qml instead (source "monitors").
 
 var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 var KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -53,7 +54,7 @@ function normalizeField(raw) {
   const field = {
     key: raw.key, label: raw.label.trim(), type: type, def: def,
     hint: raw.hint ?? "", placeholder: raw.placeholder ?? "", required: raw.required === true, mono: raw.mono === true,
-    options: []
+    options: [], source: ""
   };
   if (type === "text") {
     if (typeof def !== "string") return { ok: false, error: raw.key + ": default must be text" };
@@ -77,10 +78,17 @@ function normalizeField(raw) {
     if (field.min !== undefined && def < field.min) return { ok: false, error: raw.key + ": default is below min" };
     if (field.max !== undefined && def > field.max) return { ok: false, error: raw.key + ": default is above max" };
   } else if (type === "choice") {
-    const options = normalizeOptions(raw.options);
-    if (!options) return { ok: false, error: raw.key + ": options must be a non-empty list of labels or [label, value] pairs" };
-    if (!options.some(o => o.value === def)) return { ok: false, error: raw.key + ": default must be one of options" };
-    field.options = options;
+    if (raw.source !== undefined) {
+      if (typeof raw.source !== "string" || !/^[a-z][a-z0-9_]*$/.test(raw.source))
+        return { ok: false, error: raw.key + ": source must be a name like monitors" };
+      if (typeof def !== "string") return { ok: false, error: raw.key + ": default must be text" };
+      field.source = raw.source;
+    } else {
+      const options = normalizeOptions(raw.options);
+      if (!options) return { ok: false, error: raw.key + ": options must be a non-empty list of labels or [label, value] pairs" };
+      if (!options.some(o => o.value === def)) return { ok: false, error: raw.key + ": default must be one of options" };
+      field.options = options;
+    }
   }
   return { ok: true, field: field };
 }
@@ -132,6 +140,8 @@ function validateValue(field, value) {
     case "time":
       return typeof value === "string" && TIME_RE.test(value) ? "" : "Use HH:MM";
     case "choice":
+      // A live source can be empty while its device is away: keep any string, including "not connected".
+      if (field.source) return typeof value === "string" ? "" : "Must be text";
       return field.options.some(o => o.value === value) ? "" : "Choose one of the options";
   }
   return "Unknown field";

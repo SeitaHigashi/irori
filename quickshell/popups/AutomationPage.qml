@@ -165,7 +165,8 @@ Column {
     const f = root.pickFieldDef();
     if (!f) return [];
     const q = root.pickQuery.trim().toLowerCase();
-    return (f.options ?? []).filter(o => !q || o.label.toLowerCase().includes(q));
+    const opts = f.source ? Automation.fieldOptionsFor(f, root.pickFieldValue()) : (f.options ?? []);
+    return opts.filter(o => !q || o.label.toLowerCase().includes(q));
   }
   readonly property bool pickEmpty: root.pickFor === "option" ? root.pickOptions.length === 0 : root.pickGroups.length === 0
   readonly property string pickTitle: root.pickFor === "option" ? (root.pickFieldDef()?.label ?? "Choose an option")
@@ -605,6 +606,7 @@ Column {
           text: orow.modelData.label
           font.pixelSize: Theme.textMd
           font.weight: orow.selected ? Font.DemiBold : Font.Normal
+          color: orow.modelData.missing ? Theme.fgDim : Theme.fg
         }
         Icon {
           visible: orow.selected

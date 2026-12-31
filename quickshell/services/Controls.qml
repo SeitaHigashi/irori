@@ -13,6 +13,7 @@ Singleton {
   readonly property var bt: Bluetooth.defaultAdapter
   readonly property bool btOn: bt?.enabled ?? false
   readonly property string btDevice: bt?.devices.values.find(d => d.connected)?.name ?? ""
+  readonly property var btConnected: (bt?.devices.values ?? []).filter(d => d.connected).map(d => ({ name: d.name, address: d.address }))
   readonly property bool btBusy: bt?.devices.values.some(d => d.state === BluetoothDeviceState.Connecting || d.pairing) ?? false
   function setBt(on) { if (bt) bt.enabled = on; }
 

@@ -186,8 +186,11 @@ text filter empty for any):
 | --- | --- | --- |
 | `irori.time` | `at` (HH:MM), `days` (`everyday` / `weekdays` / `weekends`) | at the next local occurrence |
 | `irori.startup` | — | once after irori (and its plugins) has started |
+| `irori.monitor_connected` / `monitor_disconnected` | `monitor` (choice from `source: monitors`; empty = any) | a monitor is connected / disconnected (already connected at start, layout switches and config reloads do not fire; disabled monitors count as connected) |
 | `irori.notification` | `app` (optional, part of the app name) | a notification arrives (also in Do Not Disturb) |
-| `irori.network_connected` / `network_disconnected` | — | the network connects / disconnects |
+| `irori.network_connected` / `network_disconnected` | `network` (optional, part of the SSID or `Wired`) | the network connects / disconnects (a disconnect matches the network connected until then) |
+| `irori.bluetooth_connected` / `bluetooth_disconnected` | `device` (optional, part of the device name or address) | a Bluetooth device connects / disconnects (turning Bluetooth off disconnects its devices; nothing fires without an adapter) |
+| `irori.idle` | `minutes` (1–240) | no input for that many minutes (IdleInhibitors such as Stay Awake are respected) |
 | `irori.media_playing` / `media_paused` | — | media starts playing / pauses |
 | `irori.workspace_changed` | — | the focused workspace changes |
 | `irori.window_opened` | `app` (optional, class or title) | a new window opens |
@@ -201,19 +204,26 @@ text filter empty for any):
 | `irori.command` | `command` (run with `sh -c` in the background) |
 | `irori.dnd` | `on` |
 | `irori.night_light` | `on` |
+| `irori.wifi` | `on` |
+| `irori.bluetooth` | `on` (error without an adapter) |
 | `irori.volume` | `percent` (0–100) |
 | `irori.mute` | `muted` |
+| `irori.mic_mute` | `muted` |
+| `irori.audio_output` | `device` (part of the output name or its id) |
 | `irori.brightness` | `percent` (1–100) |
 | `irori.low_battery` | `on` |
 | `irori.stay_awake` | `on` |
 | `irori.media` | `action` (`play` / `pause` / `toggle` / `next` / `previous`) |
 | `irori.workspace` | `workspace` |
+| `irori.wait` | `seconds` (1–300, before the next action) |
 | `irori.lock` | — |
 
 A field's `type` is `text`, `number`, `switch`, `choice` or `time`; every field has `key`, `label` and
 `default`, plus optional `hint`, `placeholder`, `required`, `mono` (text), `min` / `max` / `step` / `unit`
-(number) or `options` (`"a"` or `["Label", value]` pairs, choice). The same fields describe plugin triggers
-and actions. Deleting an automation shows **Undo** for 5 seconds.
+(number), or `options` (`"a"` or `["Label", value]` pairs, choice) / `source` (choice, live options instead of
+`options`; irori supplies `monitors`, listing Any monitor and the connected monitors, and keeps a saved value that
+is not connected as `<value> (not connected)`; live choices always open the picker). The same fields describe
+plugin triggers and actions. Deleting an automation shows **Undo** for 5 seconds.
 
 ## Plugins
 
