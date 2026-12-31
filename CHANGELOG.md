@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.0](https://github.com/SeitaHigashi/irori/compare/v0.35.0...v0.36.0) (2026-12-31)
+
+
+### Features
+
+* ship qsdev and a dev shell in the flake ([862cb63](https://github.com/SeitaHigashi/irori/commit/862cb63da238cf3f5e77d65fc3b6f60ebe04941b))
+
 ## [0.35.0](https://github.com/SeitaHigashi/irori/compare/v0.34.0...v0.35.0) (2026-12-31)
 
 
