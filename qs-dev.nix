@@ -1,4 +1,17 @@
-{ pkgs, hyprland, ... }:
+{ pkgs, hyprland, lib, ... }:
+let
+  # Set by `qsdev up` (impure build): the checkout to share over 9p, the host
+  # DRM render node for virgl, and the host's SSH public keys. The defaults
+  # keep plain `nix build .#nixosConfigurations.qs-dev` working on baremetal.
+  env = name: default:
+    let v = builtins.getEnv name;
+    in if v == "" then default else v;
+  repo = env "QSDEV_REPO" "/home/seita/src/irori";
+  render = env "QSDEV_RENDER" "/dev/dri/by-path/pci-0000:04:00.0-render";
+  wallpapers = env "QSDEV_WALLPAPERS" "${repo}/wallpapers";
+  sshKeys = lib.filter (k: k != "") (lib.splitString "\n" (env "QSDEV_SSH_KEYS"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA7V97P5fsrTgvgYdianroJvmghVb4chuuCgvdin1zBK seita@seita-nixos-baremetal"));
+in
 {
   system.stateVersion = "26.05";
   networking.hostName = "qs-dev";
@@ -137,9 +150,7 @@
     initialPassword = "dev";
     uid = 1000;
     extraGroups = [ "wheel" "ydotool" "networkmanager" ];
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA7V97P5fsrTgvgYdianroJvmghVb4chuuCgvdin1zBK seita@seita-nixos-baremetal"
-    ];
+    openssh.authorizedKeys.keys = sshKeys;
   };
   security.sudo.wheelNeedsPassword = false;
   # ~/Pictures and ~/.config are created root-owned by the 9p mounts; capture output and ThemeSync
@@ -163,12 +174,12 @@
     diskSize = 8192;
     graphics = true;  # false adds -nographic, which overrides -display egl-headless
     sharedDirectories.qs = {
-      source = "/home/seita/src/irori/quickshell";
+      source = "${repo}/quickshell";
       target = "/home/dev/.config/quickshell";
     };
     # Sample wallpapers for the picker (generated on the host, not committed).
     sharedDirectories.wallpapers = {
-      source = "/home/seita/src/irori/wallpapers";
+      source = wallpapers;
       target = "/home/dev/Pictures/wallpapers";
     };
     forwardPorts = [
@@ -176,10 +187,11 @@
       # Bound on all host interfaces; the host firewall opens 5900 on tailscale0 only.
       { from = "host"; host.port = 5900; guest.port = 5900; }
     ];
-    # Render on the GTX 1660 SUPER (04:00.0); the 3060 Ti is kept for the LLM services.
+    # Render on the host GPU: GTX 1660 SUPER (04:00.0) by default on baremetal;
+    # qsdev up picks another render node on laptops.
     qemu.options = [
       "-device virtio-vga-gl"
-      "-display egl-headless,gl=on,rendernode=/dev/dri/by-path/pci-0000:04:00.0-render"
+      "-display egl-headless,gl=on,rendernode=${render}"
     ];
   };
 }

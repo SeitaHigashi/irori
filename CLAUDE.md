@@ -8,12 +8,18 @@ from the wallpaper. The shell itself is `quickshell/`; the rest is the dev VM it
 - `qs-dev.nix` — guest NixOS config of the dev VM (`nixosConfigurations.qs-dev`); nixpkgs pinned to the host's rev.
 - `hyprland.lua` — guest Hyprland config (Lua, Hyprland 0.57 from the `hyprland` flake input; mod = ALT), starts `qs` and `wayvnc 0.0.0.0 5900`.
 
-The VM keeps its tooling name `qs-dev`: host side (the `qsdev` wrapper, 5900 on tailscale0) is
-`~/.dotfiles/seita-nixos-baremetal/modules/qs-dev.nix`, which references this flake by path only.
-`~/src/qs-dev` is a compatibility symlink to `~/src/irori` for anything still using the old path.
+The VM keeps its tooling name `qs-dev`: the host side `qsdev` command lives in this flake
+(`nix/qsdev.nix`; `nix run .#qsdev -- up`, or install `packages.qsdev`). The old baremetal dotfiles
+module `~/.dotfiles/seita-nixos-baremetal/modules/qs-dev.nix` is the same wrapper installed system-wide
+with a tailscale0 firewall rule for port 5900. `~/src/qs-dev` is a compatibility symlink to
+`~/src/irori` for anything still using the old path.
+
+Pure development tools (no VM) are `nix develop` (qmllint, qmlls, qmlformat, python3, jq) and
+`nix run .#qmllint`.
 
 Disk image and VM log: `~/.local/state/qs-dev/` (delete `qs-dev.qcow2` to reset the guest).
-Rendering: virgl on the GTX 1660 SUPER (`renderD128`, 04:00.0); the 3060 Ti is left to the LLMs.
+Rendering: virgl on the GTX 1660 SUPER (`renderD128`, 04:00.0) on baremetal; `qsdev up` otherwise
+picks the first `/dev/dri/by-path/*-render` node (the laptop's Intel GPU). The 3060 Ti stays for the LLMs.
 
 @DESIGN.md
 
