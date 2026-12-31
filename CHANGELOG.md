@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.37.0](https://github.com/SeitaHigashi/irori/compare/v0.36.0...v0.37.0) (2026-12-31)
+
+
+### Features
+
+* **automations:** add triggers and actions built in Settings ([eeb2b22](https://github.com/SeitaHigashi/irori/commit/eeb2b22fd4f17b36cf3da36af046ef88a569c208))
+* **automations:** add triggers and actions built in Settings ([9d050be](https://github.com/SeitaHigashi/irori/commit/9d050bee559e50930110868b774bfc7a4c10726c))
+
 ## [0.36.0](https://github.com/SeitaHigashi/irori/compare/v0.35.0...v0.36.0) (2026-12-31)
 
 
