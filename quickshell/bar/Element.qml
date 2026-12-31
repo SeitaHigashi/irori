@@ -304,8 +304,22 @@ Loader {
         text: Audio.ready ? Audio.percent + "%" : "—"
         textColor: Audio.muted ? Theme.fgDim : Theme.fg
       }
-      // allow-raw: volume in the island row, click mutes
-      MouseArea { id: volHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Audio.toggleMute() }
+      // allow-raw: volume in the island row, click mutes, wheel changes the volume
+      MouseArea {
+        id: volHit
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: Audio.toggleMute()
+        property int turned: 0   // touchpads send small steps: collected into notches
+        onWheel: wheel => {
+          wheel.accepted = true
+          turned -= wheel.angleDelta.y;
+          const n = Math.trunc(turned / 120);
+          if (!n) return;
+          turned -= n * 120;
+          Audio.setVolume(Audio.percent - 5 * n);
+        }
+      }
       Halo { area: volHit; tip: Audio.muted ? "Unmute" : "Mute" }
     }
   }
