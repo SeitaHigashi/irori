@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
+import qs.services
 import qs.automation
 import "../automation/fields.js" as Fields
 
@@ -50,6 +51,34 @@ Singleton {
   }
   readonly property var triggerGroups: groupsFor(triggerDefs)
   readonly property var actionGroups: groupsFor(actionDefs)
+
+  // Dynamic choice fields: live options instead of static `options`. A saved value that is not
+  // available now stays selectable (marked missing) at the top of the picker instead of vanishing.
+  function fieldOptions(field) {
+    if (!field) return [];
+    if (field.source === "monitors") {
+      const out = [{ label: "Any monitor", value: "" }];
+      for (const m of Display.monitors) {
+        const value = String(m?.name ?? "");
+        if (!value || out.some(o => o.value === value)) continue;
+        const desc = [m.make, m.model].filter(Boolean).join(" ").trim() || String(m.description ?? "").trim();
+        out.push({ label: desc && desc !== value ? value + " — " + desc : value, value: value });
+      }
+      return out;
+    }
+    return field.options ?? [];
+  }
+  function fieldOptionsFor(field, value) {
+    const opts = fieldOptions(field);
+    const v = String(value ?? "");
+    if (!field?.source || !v || opts.some(o => o.value === v)) return opts;
+    return [{ label: v + " (not connected)", value: v, missing: true }].concat(opts);
+  }
+  function fieldLabel(field, value) {
+    const v = String(value ?? "");
+    const hit = fieldOptions(field).find(o => o.value === v);
+    return hit ? hit.label : field?.source && v ? v + " (not connected)" : "Choose";
+  }
 
   // ---- saved automations ----
   // settings.json hands lists loaded at startup back as Qt list wrappers (not JS Arrays); make plain arrays.

@@ -23,8 +23,13 @@ Singleton {
   function sumTime(c) { return "At " + c.at; }
   function sumStartup() { return "When irori starts"; }
   function sumNotification(c) { return c.app ? "When " + c.app + " notifies" : "When a notification arrives"; }
-  function sumNetworkUp() { return "When the network connects"; }
-  function sumNetworkDown() { return "When the network disconnects"; }
+  function sumMonitorOn(c) { return c.monitor ? "When " + c.monitor + " connects" : "When a monitor connects"; }
+  function sumMonitorOff(c) { return c.monitor ? "When " + c.monitor + " disconnects" : "When a monitor disconnects"; }
+  function sumNetworkUp(c) { return c.network ? "When " + c.network + " connects" : "When the network connects"; }
+  function sumNetworkDown(c) { return c.network ? "When " + c.network + " disconnects" : "When the network disconnects"; }
+  function sumBluetoothOn(c) { return c.device ? "When " + c.device + " connects" : "When a Bluetooth device connects"; }
+  function sumBluetoothOff(c) { return c.device ? "When " + c.device + " disconnects" : "When a Bluetooth device disconnects"; }
+  function sumIdle(c) { return "After " + c.minutes + " min idle"; }
   function sumMediaOn() { return "When media starts playing"; }
   function sumMediaOff() { return "When media pauses"; }
   function sumWorkspace() { return "When the workspace changes"; }
@@ -55,6 +60,15 @@ Singleton {
     Controls.night = !!c.on;
     reply({ text: c.on ? "Night light on" : "Night light off" });
   }
+  function runWifi(c, ctx, reply) {
+    Controls.setWifi(!!c.on);
+    reply({ text: c.on ? "Wi‑Fi on" : "Wi‑Fi off" });
+  }
+  function runBluetooth(c, ctx, reply) {
+    if (!Controls.bt) { reply({ error: "No Bluetooth adapter" }); return; }
+    Controls.setBt(!!c.on);
+    reply({ text: c.on ? "Bluetooth on" : "Bluetooth off" });
+  }
   function runVolume(c, ctx, reply) {
     if (!Audio.ready) { reply({ error: "No audio output" }); return; }
     const p = Math.max(0, Math.min(100, Number(c.percent)));
@@ -65,6 +79,20 @@ Singleton {
     if (!Audio.ready) { reply({ error: "No audio output" }); return; }
     Audio.setMuted(!!c.muted);
     reply({ text: c.muted ? "Output muted" : "Output unmuted" });
+  }
+  function runMicMute(c, ctx, reply) {
+    if (!Audio.source?.audio) { reply({ error: "No audio input" }); return; }
+    const muted = !!c.muted;
+    Audio.setMic(!muted);
+    reply({ text: muted ? "Microphone muted" : "Microphone unmuted" });
+  }
+  function runAudioOutput(c, ctx, reply) {
+    const q = String(c.device ?? "").trim();
+    if (!q) { reply({ error: "Device is required" }); return; }
+    const n = Audio.find(Audio.outputs, q);
+    if (!n) { reply({ error: "No matching audio output" }); return; }
+    Audio.setOutput(n);
+    reply({ text: "Audio output: " + Audio.label(n) });
   }
   function runBrightness(c, ctx, reply) {
     if (Controls.brightness < 0) { reply({ error: "No backlight on this machine" }); return; }
@@ -98,6 +126,10 @@ Singleton {
     Hypr.workspace(ws);
     reply({ text: "Workspace " + ws });
   }
+  function runWait(c, ctx, reply) {
+    const sec = Math.max(1, Math.min(300, Number(c.seconds) || 1));
+    waitTimer.createObject(root, { seconds: sec, done: reply });
+  }
   function runLock(c, ctx, reply) {
     Quickshell.execDetached(["hyprlock"]);
     reply({ text: "Locked" });
@@ -119,6 +151,22 @@ Singleton {
       fields: norm([]), summary: sumStartup, component: startupTrigger
     },
     {
+      key: "irori.monitor_connected", name: "monitor_connected", plugin: "irori", title: "Monitor connects",
+      description: "Runs when a display connects, from any monitor or one you pick.",
+      fields: norm([
+        f("monitor", "Monitor", "choice", "", { source: "monitors" })
+      ]),
+      summary: sumMonitorOn, component: monitorConnected
+    },
+    {
+      key: "irori.monitor_disconnected", name: "monitor_disconnected", plugin: "irori", title: "Monitor disconnects",
+      description: "Runs when a display disconnects, from any monitor or one you pick.",
+      fields: norm([
+        f("monitor", "Monitor", "choice", "", { source: "monitors" })
+      ]),
+      summary: sumMonitorOff, component: monitorDisconnected
+    },
+    {
       key: "irori.notification", name: "notification", plugin: "irori", title: "Notification arrives",
       description: "Runs when a notification arrives, from any app or one you name.",
       fields: norm([
@@ -128,13 +176,43 @@ Singleton {
     },
     {
       key: "irori.network_connected", name: "network_connected", plugin: "irori", title: "Network connects",
-      description: "Runs when the network connects (Wi-Fi or wired).",
-      fields: norm([]), summary: sumNetworkUp, component: networkConnected
+      description: "Runs when the network connects (Wi‑Fi or wired), from any network or one you name.",
+      fields: norm([
+        f("network", "Network", "text", "", { placeholder: "Any network", hint: "Part of the Wi‑Fi name or Wired" })
+      ]),
+      summary: sumNetworkUp, component: networkConnected
     },
     {
       key: "irori.network_disconnected", name: "network_disconnected", plugin: "irori", title: "Network disconnects",
-      description: "Runs when the network disconnects.",
-      fields: norm([]), summary: sumNetworkDown, component: networkDisconnected
+      description: "Runs when the network disconnects, from any network or one you name.",
+      fields: norm([
+        f("network", "Network", "text", "", { placeholder: "Any network", hint: "Part of the Wi‑Fi name or Wired" })
+      ]),
+      summary: sumNetworkDown, component: networkDisconnected
+    },
+    {
+      key: "irori.bluetooth_connected", name: "bluetooth_connected", plugin: "irori", title: "Bluetooth device connects",
+      description: "Runs when a Bluetooth device connects, from any device or one you name.",
+      fields: norm([
+        f("device", "Device", "text", "", { placeholder: "Any device", hint: "Part of the device name or address" })
+      ]),
+      summary: sumBluetoothOn, component: bluetoothConnected
+    },
+    {
+      key: "irori.bluetooth_disconnected", name: "bluetooth_disconnected", plugin: "irori", title: "Bluetooth device disconnects",
+      description: "Runs when a Bluetooth device disconnects, from any device or one you name.",
+      fields: norm([
+        f("device", "Device", "text", "", { placeholder: "Any device", hint: "Part of the device name or address" })
+      ]),
+      summary: sumBluetoothOff, component: bluetoothDisconnected
+    },
+    {
+      key: "irori.idle", name: "idle", plugin: "irori", title: "Idle for",
+      description: "Runs after no input for the time you set.",
+      fields: norm([
+        f("minutes", "Idle for", "number", 15, { min: 1, max: 240, step: 1, unit: "min" })
+      ]),
+      summary: sumIdle, component: idleTrigger
     },
     {
       key: "irori.media_playing", name: "media_playing", plugin: "irori", title: "Media starts playing",
@@ -215,6 +293,18 @@ Singleton {
       run: runNightLight
     },
     {
+      key: "irori.wifi", name: "wifi", plugin: "irori", title: "Wi‑Fi",
+      description: "Turns Wi‑Fi on or off.",
+      fields: norm([f("on", "On", "switch", true)]),
+      run: runWifi
+    },
+    {
+      key: "irori.bluetooth", name: "bluetooth", plugin: "irori", title: "Bluetooth",
+      description: "Turns Bluetooth on or off.",
+      fields: norm([f("on", "On", "switch", true)]),
+      run: runBluetooth
+    },
+    {
       key: "irori.volume", name: "volume", plugin: "irori", title: "Set volume",
       description: "Sets the output volume.",
       fields: norm([f("percent", "Volume", "number", 50, { min: 0, max: 100, step: 5, unit: "%" })]),
@@ -225,6 +315,20 @@ Singleton {
       description: "Mutes or unmutes the sound output.",
       fields: norm([f("muted", "Muted", "switch", true)]),
       run: runMute
+    },
+    {
+      key: "irori.mic_mute", name: "mic_mute", plugin: "irori", title: "Mute microphone",
+      description: "Mutes or unmutes the microphone.",
+      fields: norm([f("muted", "Muted", "switch", true)]),
+      run: runMicMute
+    },
+    {
+      key: "irori.audio_output", name: "audio_output", plugin: "irori", title: "Set audio output",
+      description: "Switches the default sound output to a device you name.",
+      fields: norm([
+        f("device", "Device", "text", "", { required: true, placeholder: "HDMI / DisplayPort", hint: "Part of the device name or its id" })
+      ]),
+      run: runAudioOutput
     },
     {
       key: "irori.brightness", name: "brightness", plugin: "irori", title: "Set brightness",
@@ -261,6 +365,12 @@ Singleton {
       run: runWorkspace
     },
     {
+      key: "irori.wait", name: "wait", plugin: "irori", title: "Wait",
+      description: "Waits before running the next action.",
+      fields: norm([f("seconds", "Seconds", "number", 5, { min: 1, max: 300, step: 1, unit: "s" })]),
+      run: runWait
+    },
+    {
       key: "irori.lock", name: "lock", plugin: "irori", title: "Lock the screen",
       description: "Locks the screen with hyprlock.",
       fields: norm([]),
@@ -268,12 +378,35 @@ Singleton {
     }
   ]
 
+  // Wait: one single-shot Timer per run, replying when it ends (Automation.runAction waits for reply).
+  Component {
+    id: waitTimer
+    Timer {
+      id: timer
+      property int seconds: 1
+      property var done: null
+      interval: Math.max(1, timer.seconds * 1000)
+      repeat: false
+      onTriggered: {
+        const s = timer.seconds, d = timer.done;
+        timer.destroy();
+        if (d) d({ text: "Waited " + s + " s" });
+      }
+      Component.onCompleted: start()
+    }
+  }
+
   // One Component per built-in trigger; the host creates it with { config, api }.
   Component { id: timeTrigger; TimeTrigger {} }
   Component { id: startupTrigger; StartupTrigger {} }
+  Component { id: monitorConnected; MonitorTrigger { wantConnected: true } }
+  Component { id: monitorDisconnected; MonitorTrigger { wantConnected: false } }
   Component { id: notificationTrigger; NotificationTrigger {} }
   Component { id: networkConnected; NetworkTrigger { want: true } }
   Component { id: networkDisconnected; NetworkTrigger { want: false } }
+  Component { id: bluetoothConnected; BluetoothTrigger { wantConnected: true } }
+  Component { id: bluetoothDisconnected; BluetoothTrigger { wantConnected: false } }
+  Component { id: idleTrigger; IdleTrigger {} }
   Component { id: mediaPlaying; MediaTrigger { want: true } }
   Component { id: mediaPaused; MediaTrigger { want: false } }
   Component { id: workspaceChanged; WorkspaceTrigger {} }

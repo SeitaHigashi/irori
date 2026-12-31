@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 import qs.bar
+import qs.services
 import "../automation/fields.js" as Fields
 
 // One row of an Automation trigger/action form: label at left, control at right, hint or validation
@@ -15,6 +16,12 @@ Item {
 
   readonly property var currentValue: config && Object.prototype.hasOwnProperty.call(config, field.key) ? config[field.key] : field.def
   readonly property string error: Fields.validateValue(field, currentValue)
+  readonly property bool liveChoice: root.field.type === "choice" && !!root.field.source
+  readonly property string choiceLabel: {
+    if (root.liveChoice) return Automation.fieldLabel(root.field, root.currentValue);
+    const o = (root.field.options ?? []).find(o => o.value === root.currentValue);
+    return o ? o.label : "Choose";
+  }
   readonly property int labelW: 140
   width: parent?.width ?? 0
   height: 46
@@ -106,9 +113,10 @@ Item {
     onToggled: root.valueChanged(root.field.key, !on)
   }
 
-  // choice: small option lists are a Segmented control; longer ones open a picker (AutomationPage).
+  // choice: small static lists are a Segmented control; longer lists and live sources (monitors)
+  // open the picker in AutomationPage.
   Segmented {
-    visible: root.field.type === "choice" && (root.field.options?.length ?? 0) <= 5
+    visible: root.field.type === "choice" && !root.liveChoice && (root.field.options?.length ?? 0) <= 5
     x: root.labelW
     y: 0
     width: parent.width - x
@@ -120,10 +128,10 @@ Item {
     }
   }
   PillButton {
-    visible: root.field.type === "choice" && (root.field.options?.length ?? 0) > 5
+    visible: root.field.type === "choice" && (root.liveChoice || (root.field.options?.length ?? 0) > 5)
     x: root.labelW
     y: 0
-    text: ((root.field.options ?? []).find(o => o.value === root.currentValue)?.label ?? "Choose") + "  ›"
+    text: root.choiceLabel + "  ›"
     onClicked: root.chooseRequested(root.field)
   }
 }
