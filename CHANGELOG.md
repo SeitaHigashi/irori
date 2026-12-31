@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.38.0](https://github.com/SeitaHigashi/irori/compare/v0.37.0...v0.38.0) (2026-12-31)
+
+
+### Features
+
+* **automations:** add monitor, Bluetooth and idle triggers and actions ([0aeb311](https://github.com/SeitaHigashi/irori/commit/0aeb3116a0c1fcbceeb24403d0589105a8602834))
+* **automations:** add monitor, Bluetooth and idle triggers and actions ([7a6304c](https://github.com/SeitaHigashi/irori/commit/7a6304cda4cae83617cfbcb5b9c5489cee7805ed))
+
 ## [0.37.0](https://github.com/SeitaHigashi/irori/compare/v0.36.0...v0.37.0) (2026-12-31)
 
 
