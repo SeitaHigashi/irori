@@ -195,6 +195,17 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   cached as `wallLuma`; L* < 50 = dark). Use Theme tokens, never fixed white/black: `Theme.ink(a)` for overlays, `card` for
   fields/cards, `onAccent` / `onInk(a)` on accent fills (plugins: `api.theme.*`). "App color scheme" = gsettings color-scheme +
   adw-gtk3(-dark); gsettings needs gsettings-desktop-schemas on XDG_DATA_DIRS. The VM's sample wallpapers are all light (L* 67–72).
+- Automations (`services/Automation.qml`, `automation/AutomationCore.qml`, trigger QML in `automation/`, form in
+  `popups/AutomationPage.qml`/`AutomationField(s).qml`, stored in `Config.s.automations`; README "Automations"):
+  one trigger + ordered actions per rule; triggers are QML objects created per enabled rule (`AutomationTrigger.qml`,
+  built-in defs hold a Component, plugins a `plugin.json` `source` URL) emitting `triggered(payload)`; actions are
+  core `run` functions or plugin QML `run(config, ctx, reply)` (`PluginActionCall.qml`, timeout). Fields use
+  `automation/fields.js` (defaults/validation; `def` holds the default, choices are `{label, value}`). Lists loaded
+  from settings.json at startup are Qt list-like, not JS Arrays: `Automation.asList` / `actionsOf` convert them.
+  `Plugins.ready` holds triggers until the first plugin scan; `Automation.boot` fires `startup` triggers once.
+  Deleting uses `Undo.automations` + `UndoBar` in Settings. Test: `qs ipc call automation list|run <id>|last`;
+  plugin sample: copy `examples/plugins/pomodoro` (now has `triggers`/`actions`), Rescan and switch it on.
+
 - Keybind list (`popups/KeyHelp.qml`, IPC `keyhelp open|close|toggle|release <tap>`): Hyprland's `long_press` bind on SUPER_L shows it,
   the release bind closes it or runs the tap action (leader / launcher). Reads `hyprctl binds -j` once per show (Super binds, current
   submap, `description` = "Category: text"). VM: ALT+/ toggles; only Super binds appear, so the guest has few rows.

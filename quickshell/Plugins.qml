@@ -4,11 +4,13 @@ import QtQuick
 import QtQml
 import Quickshell
 import Quickshell.Io
+import "automation/fields.js" as AutoFields
 
 // User plugins: ~/.config/irori/plugins/<id>/plugin.json + QML. Read once at startup and on
 // rescan() (Settings > Plugins, `qs ipc call plugins rescan`); the folder is not watched.
 // A plugin is off until switched on (Config.s.plugins[id] = true); IRORI_NO_PLUGINS=1 loads none.
-// A plugin may also define AI tools (`tools` in plugin.json, validated here, run by services/AiTools.qml).
+// A plugin may also define AI tools (`tools` in plugin.json, validated here, run by services/AiTools.qml)
+// and Automation triggers / actions (`triggers` / `actions`, run by services/Automation.qml).
 // Parts are keyed "<id>/<name>" ("<id>/tile:<name>" for tiles, "<id>/slider:<name>" for sliders): island elements join
 // Config.defaults.left/center/right, tiles and sliders join Config.defaults.tiles, panels join Bar's panel registry. Every part gets a PluginApi.
 // Power: nothing of a plugin is created while it is off; panels and tiles only while on screen.
@@ -19,8 +21,12 @@ Singleton {
   readonly property string dir: Config.dir + "/plugins"
   readonly property bool off: Quickshell.env("IRORI_NO_PLUGINS") === "1"
 
-  // Every plugin found: { id, name, dir, error, items: [part], state: url | "" }
+  // Every plugin found: { id, name, dir, error, items: [part], triggers: [def], actions: [def], state: url | "" }
   property var found: []
+  // The first scan has finished (or plugins are off): Automation waits for this before building triggers,
+  // so a startup trigger never runs before a plugin action it uses is known.
+  property bool ready: false
+  Component.onCompleted: if (root.off) root.ready = true
   // Load errors seen by hosts, "<id>/<name>" or "<id>" -> message.
   property var errors: ({})
 
@@ -68,7 +74,7 @@ Singleton {
 
   function validate(dir, m) {
     const id = dir.replace(/\/$/, "").split("/").pop();
-    const p = { id, name: m?.name || id, dir, error: "", items: [], tools: [], state: "", settings: [], page: "", launcher: null, calendar: false };
+    const p = { id, name: m?.name || id, dir, error: "", items: [], tools: [], triggers: [], actions: [], state: "", settings: [], page: "", launcher: null, calendar: false };
     const rel = s => typeof s === "string" && /^[\w.\/-]+\.qml$/.test(s) && !s.split("/").includes("..");
     if (!m || typeof m !== "object") { p.error = "plugin.json is not valid JSON"; return p; }
     if (m.id !== undefined && m.id !== id) { p.error = `id "${m.id}" does not match the folder name`; return p; }
@@ -117,6 +123,37 @@ Singleton {
         timeoutMs: ms >= 1000 && ms <= 120000 ? ms : 10000, url: "file://" + dir + t.source
       });
     }
+    // Automation triggers / actions (services/Automation.qml): the same `fields` rows as Settings, plus
+    // a QML `source` (trigger: signal triggered(payload); action: run(config, ctx, reply)).
+    for (const t of Array.isArray(m.triggers) ? m.triggers : []) {
+      const bad = why => { p.error = `trigger ${t?.name ?? "?"}: ${why}`; return p; };
+      if (typeof t?.name !== "string" || !/^[a-z][a-z0-9_]{0,39}$/.test(t.name) || t.name.includes("__")) return bad("name must be snake_case (a-z, 0-9, _), no __");
+      if (typeof t.title !== "string" || !t.title.trim()) return bad("title is required");
+      if (typeof t.description !== "string" || !t.description.trim()) return bad("description is required");
+      if (!rel(t.source)) return bad("source must be a .qml file in the plugin");
+      if (p.triggers.some(o => o.name === t.name)) return bad("two triggers with this name");
+      const fs = AutoFields.normalizeFields(t.fields);
+      if (!fs.ok) return bad(fs.error);
+      p.triggers.push({
+        key: id + "." + t.name, name: t.name, plugin: id, title: t.title.trim(), description: t.description.trim(),
+        fields: fs.fields, url: "file://" + dir + t.source
+      });
+    }
+    for (const a of Array.isArray(m.actions) ? m.actions : []) {
+      const bad = why => { p.error = `action ${a?.name ?? "?"}: ${why}`; return p; };
+      if (typeof a?.name !== "string" || !/^[a-z][a-z0-9_]{0,39}$/.test(a.name) || a.name.includes("__")) return bad("name must be snake_case (a-z, 0-9, _), no __");
+      if (typeof a.title !== "string" || !a.title.trim()) return bad("title is required");
+      if (typeof a.description !== "string" || !a.description.trim()) return bad("description is required");
+      if (!rel(a.source)) return bad("source must be a .qml file in the plugin");
+      if (p.actions.some(o => o.name === a.name)) return bad("two actions with this name");
+      const fs = AutoFields.normalizeFields(a.fields);
+      if (!fs.ok) return bad(fs.error);
+      const ms = Number(a.timeoutMs ?? 10000);
+      p.actions.push({
+        key: id + "." + a.name, name: a.name, plugin: id, title: a.title.trim(), description: a.description.trim(),
+        fields: fs.fields, timeoutMs: ms >= 1000 && ms <= 120000 ? ms : 10000, url: "file://" + dir + a.source
+      });
+    }
     // Settings (Settings > Plugins > the plugin): rows irori draws, then an optional QML page.
     for (const r of Array.isArray(m.settings) ? m.settings : []) {
       const row = settingRow(r);
@@ -140,7 +177,7 @@ Singleton {
       const ask = typeof m.launcher?.ask === "string" ? m.launcher.ask : "";
       p.launcher = { keyword: k, ask: k ? ask : "", icon: typeof m.launcher?.icon === "number" ? m.launcher.icon : 0xF048A };
     }
-    if (!p.items.length && !p.tools.length && !p.launcher && !p.calendar) p.error = "no items";
+    if (!p.items.length && !p.tools.length && !p.triggers.length && !p.actions.length && !p.launcher && !p.calendar) p.error = "no items";
     return p;
   }
 
@@ -224,6 +261,7 @@ Singleton {
         }
         root.errors = Object.assign({}, root.errors, clash);
         root.found = out;
+        root.ready = true;
       }
     }
   }

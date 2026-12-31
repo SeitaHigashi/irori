@@ -8,6 +8,8 @@ import qs
 // History = server.trackedNotifications; `toast` is the one shown in the top-right corner.
 Singleton {
   id: root
+  // Every notification the daemon receives, before Do Not Disturb keeps it out of the toast.
+  signal received(var n)
 
   readonly property bool dnd: Config.s.dnd
   function setDnd(on) { Config.set("dnd", on); }
@@ -50,6 +52,7 @@ Singleton {
       n.tracked = true;
       root.times = Object.assign({}, root.times, { [n.id]: Date.now() });
       root.unread++;
+      root.received(n);
       // History limit: drop the oldest beyond it.
       const all = server.trackedNotifications.values;
       for (let i = 0; i < all.length - Config.s.history; i++) all[i].dismiss();

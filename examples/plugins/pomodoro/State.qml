@@ -13,6 +13,7 @@ QtObject {
   property bool running: false
   property double endsAt: 0                // running: when it ends (ms since epoch)
   property double left: focusMin * 60000   // paused / stopped: ms left
+  signal finished(string mode)             // a focus or break period just ended (Automation trigger)
 
   // A new length from Settings shows at once unless the timer is running.
   onFocusMinChanged: if (!running && mode === "focus") reset()
@@ -35,9 +36,11 @@ QtObject {
     running: s.running
     interval: Math.max(1, s.endsAt - Date.now())
     onTriggered: {
-      const next = s.mode === "focus" ? "break" : "focus";
+      const done = s.mode;
+      const next = done === "focus" ? "break" : "focus";
       Quickshell.execDetached(["notify-send", "-a", "Pomodoro",
         next === "break" ? "Focus done" : "Break over", next === "break" ? "Take a break." : "Back to it."]);
+      s.finished(done);
       s.setMode(next);
     }
   }
