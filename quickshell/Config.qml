@@ -164,6 +164,8 @@ Singleton {
       // AI tools: tool name ("<plugin>.<tool>", "irori.<tool>") -> "auto" | "ask" | "off"; missing = by its annotations
       property var aiTools: ({})
       property bool aiMcp: false
+      // Automations (services/Automation.qml): [{ id, name, enabled, trigger: { key, config }, actions: [{ key, config }] }]
+      property var automations: []
     }
   }
 

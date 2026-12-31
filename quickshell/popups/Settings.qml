@@ -183,6 +183,7 @@ Item {
       seg("clipSize", "Clipboard history size", same([100, 200, 500])),
       dir("shotDir", "Screenshot folder")
     ],
+    "Automations": [],   // AutomationPage below the rows
     "Plugins": [],   // PluginList below the title
     "AI tools": [],  // ToolList below the title
     "About": [
@@ -266,6 +267,7 @@ Item {
 
     // The rows scroll once they are taller than the panel (a long list such as AI tools); the title stays.
     ScrollColumn {
+      id: contentScroll
       x: -pad
       pad: 6
       width: parent.width + 2 * pad
@@ -468,6 +470,7 @@ Item {
             }
             if (modelData.calendar) out.push("Calendar");
             if (modelData.launcher) out.push("Launcher");
+            if (modelData.triggers.length || modelData.actions.length) out.push("Automation");
             return out.join(" · ");
           }
           width: parent.width
@@ -618,6 +621,24 @@ Item {
           }
         }
       }
+
+      // Automations: list, editor and picker (popups/AutomationPage.qml, services/Automation.qml).
+      AutomationPage {
+        visible: root.sec === "Automations"
+        width: parent.width
+        focusSink: keys
+        onScrollTopRequested: contentScroll.contentY = 0
+      }
     }
+  }
+
+  // Deleted automations can be brought back for 5 s from the foot of the panel.
+  UndoBar {
+    visible: root.open && root.sec === "Automations" && Undo.automations.pending
+    z: 10
+    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 10 }
+    width: 320
+    job: Undo.automations
+    text: Undo.automations.text
   }
 }

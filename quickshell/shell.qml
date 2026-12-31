@@ -11,6 +11,8 @@ ShellRoot {
   ToolConfirm {}   // AI tool calls that need a yes, shown on the focused monitor
   AiMcp {}   // the AI tools over MCP on a socket (off until Settings > AI tools)
   KeyHelp {}   // keybind list while Super is held (Hyprland long_press -> keyhelp open)
+  // The automation engine: runs from login, not only while Settings > Automations is open.
+  QtObject { readonly property var engine: Automation }
 
   Variants {
     model: Quickshell.screens

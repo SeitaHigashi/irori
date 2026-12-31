@@ -25,5 +25,23 @@
       "keywords": ["タイマー", "集中", "開始", "timer", "focus"],
       "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true }
     }
+  ],
+  "triggers": [
+    {
+      "name": "finished", "title": "Pomodoro timer finished",
+      "description": "A focus or break period ended.",
+      "source": "automation/Finished.qml",
+      "fields": [
+        { "key": "mode", "label": "Mode", "type": "choice", "default": "",
+          "options": [["Any", ""], ["Focus", "focus"], ["Break", "break"]] }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "start", "title": "Start the Pomodoro timer",
+      "description": "Starts or resumes the timer in its current mode.",
+      "source": "automation/Start.qml"
+    }
   ]
 }

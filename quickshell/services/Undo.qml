@@ -59,6 +59,8 @@ Singleton {
 
   readonly property Job tiles: Job { read: () => [Config.s.order["tiles"], Config.s.controls] }
   readonly property Job dashboard: Job { read: () => Config.s.dashboard }
+  // Deleted automations (Settings > Automations): already removed; Undo puts the rule back at its place.
+  readonly property Job automations: Job { commit: list => {} }
   // "Forget" on the Wi-Fi / Bluetooth pages: the saved entry is removed only when the countdown ends.
   readonly property Job wifi: Job { commit: list => { for (const n of list) n?.forget(); } }
   readonly property Job bluetooth: Job { commit: list => { for (const d of list) d?.forget(); } }

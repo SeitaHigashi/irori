@@ -47,6 +47,9 @@ They are drawn in translucent white, with an accent color taken from the wallpap
 - **Theme sync**: matugen generates a palette from the wallpaper and applies it to Hyprland borders,
   GTK, Qt, terminals, Neovim and more
 - **Settings panel**: every setting lives in a single JSON file
+- **Automations**: in Settings > Automations, pick a trigger (a time, a notification, network, media, a window,
+  the Pomodoro timer…) and the actions to run (Do Not Disturb, night light, volume, a command, a plugin action…);
+  plugins can add triggers and actions (see [Automations](#automations))
 - **Plugins**: island elements, Control Center tiles and panels from `~/.config/irori/plugins`
   (see [Plugins](#plugins))
 
@@ -143,6 +146,7 @@ IPC (`qs ipc call <target> <function>`):
 | `display` | `cycle`, `set <extend\|mirror\|external\|internal>`, `side <left\|right\|up\|down>`, `source <output>` (mirror that display), `status` (`extend right`, `mirror eDP-1`, …) |
 | `audio` | `outputs`, `inputs` (`*` marks the default), `output <id or part of the name>`, `input <id or part of the name>`, `mute <toggle\|on\|off\|status>`, `mic <toggle\|on\|off\|status>` (bind `XF86AudioMute` / `XF86AudioMicMute` to `audio mute toggle` / `audio mic toggle`) |
 | `plugins` | `toggle <id>/<panel>`, `rescan` |
+| `automation` | `list`, `run <id>`, `last` (run an automation now; `last` prints its result) |
 | `sheet` | `toggle <id>/<name>`, `open <id>/<name>`, `close`, `size <half\|full>` (a plugin's bottom island, on the focused monitor) |
 
 Keybind list: holding Super shows the Super binds of the current submap from `hyprctl binds -j`, grouped by the
@@ -161,6 +165,55 @@ All settings are in `~/.config/irori/settings.json`. Change them from the Settin
 Control Center), or edit the file by hand: changes apply live. Caches go to `~/.cache/irori/`.
 
 Plugin secrets (tokens, API keys) are kept in the keyring, never in settings.json.
+
+## Automations
+
+Settings > Automations builds rules of the form "when something happens, do these actions": one trigger and
+one or more actions that run in order. Rules live in `settings.json` (`automations`) and run while irori is
+running; every change applies at once. While editing, **Run** runs the actions without waiting for the trigger
+and the result stays under the header. If the plugin behind a trigger or action is turned off, the rule stays
+(with a hint) and does not run until the plugin is on again.
+
+<table>
+<tr><td width="50%"><img src="docs/media/automation-list.webp" alt="Settings > Automations: the list of automations"><br><sub>Settings > Automations</sub></td><td width="50%"><img src="docs/media/automation-editor.webp" alt="Automation editor: when something happens, do these actions"><br><sub>The editor: one trigger, then the actions in order</sub></td></tr>
+<tr><td width="50%"><img src="docs/media/automation-picker.webp" alt="Choose a trigger, with a plugin's trigger under its name"><br><sub>Triggers from irori and its plugins</sub></td><td width="50%"><img src="docs/media/automation-dark.webp" alt="Automations in dark mode"><br><sub>Dark mode</sub></td></tr>
+</table>
+
+The built-in triggers and actions (all trigger fields are configuration, not conditions; leave an optional
+text filter empty for any):
+
+| Trigger | Fields | Fires when |
+| --- | --- | --- |
+| `irori.time` | `at` (HH:MM), `days` (`everyday` / `weekdays` / `weekends`) | at the next local occurrence |
+| `irori.startup` | — | once after irori (and its plugins) has started |
+| `irori.notification` | `app` (optional, part of the app name) | a notification arrives (also in Do Not Disturb) |
+| `irori.network_connected` / `network_disconnected` | — | the network connects / disconnects |
+| `irori.media_playing` / `media_paused` | — | media starts playing / pauses |
+| `irori.workspace_changed` | — | the focused workspace changes |
+| `irori.window_opened` | `app` (optional, class or title) | a new window opens |
+| `irori.audio_output_changed` | — | the default sound output changes |
+| `irori.battery_plugged` / `battery_unplugged` | — | the charger is plugged in / unplugged |
+| `irori.battery_level` | `percent` (1–100) | the battery falls to this level or below |
+
+| Action | Fields |
+| --- | --- |
+| `irori.notify` | `title`, `body` |
+| `irori.command` | `command` (run with `sh -c` in the background) |
+| `irori.dnd` | `on` |
+| `irori.night_light` | `on` |
+| `irori.volume` | `percent` (0–100) |
+| `irori.mute` | `muted` |
+| `irori.brightness` | `percent` (1–100) |
+| `irori.low_battery` | `on` |
+| `irori.stay_awake` | `on` |
+| `irori.media` | `action` (`play` / `pause` / `toggle` / `next` / `previous`) |
+| `irori.workspace` | `workspace` |
+| `irori.lock` | — |
+
+A field's `type` is `text`, `number`, `switch`, `choice` or `time`; every field has `key`, `label` and
+`default`, plus optional `hint`, `placeholder`, `required`, `mono` (text), `min` / `max` / `step` / `unit`
+(number) or `options` (`"a"` or `["Label", value]` pairs, choice). The same fields describe plugin triggers
+and actions. Deleting an automation shows **Undo** for 5 seconds.
 
 ## Plugins
 
@@ -249,6 +302,60 @@ Power: parts of a plugin that is off are never created, a panel exists only whil
 while the Control Center is open. Island elements stay loaded, so tick only while `api.active`; prefer
 events (`--watch` style commands, D-Bus, `FileView.watchChanges`) to polling. Plugin list changes apply on
 Rescan; edits to a plugin's QML apply after the shell restarts.
+
+### Automation triggers and actions
+
+A plugin can add triggers and actions to Settings > Automations with `triggers` and `actions` in `plugin.json`.
+They are listed only while the plugin is on. `name` is snake_case (the key becomes `<id>.<name>`), `title` and
+`description` are shown in the picker, `source` is a QML file in the plugin, and `fields` are the same form rows as
+the built-in ones (or omitted for none):
+
+```json
+"triggers": [{
+  "name": "finished", "title": "Pomodoro timer finished",
+  "description": "A focus or break period ended.", "source": "automation/Finished.qml",
+  "fields": [{ "key": "mode", "label": "Mode", "type": "choice", "default": "",
+    "options": [["Any", ""], ["Focus", "focus"], ["Break", "break"]] }]
+}],
+"actions": [{
+  "name": "start", "title": "Start the Pomodoro timer",
+  "description": "Starts or resumes the timer in its current mode.", "source": "automation/Start.qml"
+}]
+```
+
+A **trigger** is created once per enabled automation that uses it, gets `api` (the same PluginApi as parts) and
+`config` (the user's field values) and emits `triggered(payload)` — the payload reaches the actions as `ctx.payload`:
+
+```qml
+QtObject {
+  id: root
+  required property var api
+  required property var config
+  signal triggered(var payload)
+  property Connections conn: Connections {
+    target: root.api.state
+    function onFinished(mode) {
+      if (root.config.mode && root.config.mode !== mode) return;
+      root.triggered({ mode: mode });
+    }
+  }
+}
+```
+
+An **action** gets `api` and defines `run(config, ctx, reply)`; call `reply({ text })` or `reply({ error })` once
+(`ctx` holds `automationId`, `automationName` and the trigger's `payload`). `timeoutMs` (default 10000) limits how
+long it may take. Do event-driven work in the plugin's `state` and only listen to it in the trigger QML; a trigger
+is recreated when the automation changes.
+
+```qml
+QtObject {
+  required property var api
+  function run(config, ctx, reply) {
+    api.state.start();
+    reply({ text: "Pomodoro started" });
+  }
+}
+```
 
 ### AI tools
 
@@ -347,7 +454,8 @@ quickshell/          the shell
   Config.qml         settings (reads and writes settings.json)
   Plugins.qml        plugin loader; PluginApi.qml is what a plugin sees
   state/             event bus (Peek)
-  services/          singletons (audio, notifications, media, theme generation, ...)
+  automation/        Automations: built-in triggers, trigger/action hosts, field schema
+  services/          singletons (audio, notifications, media, theme generation, automation, ...)
   bar/               windows and islands
   popups/            panels that open below an island
   matugen/templates/ theme sync templates
