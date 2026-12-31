@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.35.0](https://github.com/SeitaHigashi/irori/compare/v0.34.0...v0.35.0) (2026-12-31)
+
+
+### Features
+
+* scroll the volume icon to adjust volume ([29b27d9](https://github.com/SeitaHigashi/irori/commit/29b27d98226522cdadd3844852f5048b37d25f13))
+* scroll the volume icon to adjust volume ([75989ab](https://github.com/SeitaHigashi/irori/commit/75989ab6244c11dd4f2763fe6a6f1d27d8e26343))
+
 ## [0.34.0](https://github.com/SeitaHigashi/irori/compare/v0.33.1...v0.34.0) (2026-12-30)
 
 
