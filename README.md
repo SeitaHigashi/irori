@@ -352,27 +352,38 @@ quickshell/          the shell
   popups/            panels that open below an island
   matugen/templates/ theme sync templates
 qs-dev.nix           dev VM (guest NixOS config)
+nix/qsdev.nix        host-side qsdev command (boot / reload / screenshot / drive the VM)
 hyprland.lua         Hyprland config for the dev VM (Lua, 0.57; mod = ALT)
-flake.nix            nixosConfigurations.qs-dev, homeManagerModules.default, lib.mkPlugin
+flake.nix            nixosConfigurations.qs-dev, packages.qsdev / qmllint, devShell, homeManagerModules.default, lib.mkPlugin
 nix/hm-module.nix    programs.irori (enable: user service; plugins)
 examples/plugins/    sample plugins
 ```
 
 ## Development
 
-irori is developed inside a NixOS VM (`qs-dev`). `quickshell/` is 9p-mounted at the guest's
-`~/.config/quickshell`, and the screen is served over VNC on port 5900. The host-side `qsdev` command
-lives in a dotfiles module that references this repository by path.
+For pure development (lint / edit, no VM):
 
 ```sh
-qsdev up            # boot the VM (rebuilds if the guest config changed)
-qsdev reload        # needed after every QML edit (9p does not forward file change events)
-qsdev log [n]       # logs and errors
-qsdev shot [path]   # screenshot
-qsdev click x y     # also type / key / ipc / hypr to drive it
-qsdev ssh <cmd>     # run a command in the guest
-qsdev down          # power off
+nix develop         # Qt QML tools (qmllint, qmlls, qmlformat), python3, jq, irori-qmllint
+nix run .#qmllint   # shared-component / type-scale check + qmllint over quickshell/
 ```
+
+For verifying changes, irori runs inside a NixOS VM (`qs-dev`). `quickshell/` is 9p-mounted at the
+guest's `~/.config/quickshell`, and the screen is served over VNC on port 5900. The host-side `qsdev`
+command lives in this flake (`nix/qsdev.nix`):
+
+```sh
+nix run .#qsdev -- up      # boot the VM from this checkout (rebuilds if the guest config changed)
+nix run .#qsdev -- reload  # needed after every QML edit (9p does not forward file change events)
+nix run .#qsdev -- log [n] # logs and errors
+nix run .#qsdev -- shot [path]  # screenshot
+nix run .#qsdev -- click x y    # also type / key / ipc / hypr to drive it
+nix run .#qsdev -- ssh <cmd>    # run a command in the guest
+nix run .#qsdev -- down         # power off
+```
+
+Install it once with `nix profile install .#qsdev` (then use `qsdev` directly; run it from the repo
+or set `QSDEV_FLAKE` to the checkout), or add the package to a NixOS module's `environment.systemPackages`.
 
 Changes to the look or behaviour go through the design doc and canvas first, then the QML.
 The detailed workflow and gotchas are in [`CLAUDE.md`](CLAUDE.md).
