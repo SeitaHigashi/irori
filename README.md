@@ -40,7 +40,8 @@ They are drawn in translucent white, with an accent color taken from the wallpap
   vim insert-mode keys pick results (Ctrl+N / Ctrl+P, Ctrl+Y runs, Ctrl+E closes, Ctrl+W / Ctrl+U / Ctrl+H edit)
 - **Mouse only**: the left island lists open windows (go to, maximize, close, send to a workspace), the Overview
   closes and drags windows, the launcher shows every app with pinned ones first, right click on the wallpaper (or an
-  island's empty space) opens a menu, and the wheel over an island row switches workspaces (Settings > Mouse & windows)
+  island's empty space) opens a menu, the wheel over an island row switches workspaces (Settings > Mouse & windows),
+  and the wheel over the volume raises or lowers the volume
 - **Clipboard history** (cliphist) and **screenshots / screen recording** (grim, slurp, wf-recorder)
 - **Polkit agent**
 - **Theme sync**: matugen generates a palette from the wallpaper and applies it to Hyprland borders,
