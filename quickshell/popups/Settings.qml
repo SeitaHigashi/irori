@@ -5,6 +5,7 @@ import Quickshell.Io
 import qs
 import qs.bar
 import qs.services
+import qs.state
 
 // irori Settings: the large panel the center island grows into (820×780 with its row), opened
 // from the Control Center gear. Sections on the left, rows on the right; every change is written
@@ -46,11 +47,16 @@ Item {
     if (!(name in sections)) return;
     sec = name;
     pluginId = plugin ?? "";
+    pickIsland = "";
     flash = label ?? "";
     if (flash) flashTimer.restart();
   }
   // Settings > Plugins: the plugin whose page is shown ("" = the list).
   property string pluginId: ""
+  // Settings > Islands: the island whose row panel is being chosen ("" = the Islands page).
+  property string pickIsland: ""
+  readonly property var pickTitles: ({ left: "Left island row", center: "Center island row", right: "Right island row" })
+  function pickTitle(island) { return root.pickTitles[island] ?? ""; }
   readonly property var plugin: sec === "Plugins" && Plugins.hasSettings(pluginId) ? Plugins.plugin(pluginId) : null
   readonly property var pluginRows: plugin ? pluginSettingRows(plugin).map(r => pluginRow(plugin.id, r)).filter(r => r) : []
   // The plugin's rows, after irori's own "Show in launcher" for one that adds to the launcher.
@@ -84,10 +90,10 @@ Item {
     return (r.opts?.length ?? 0) * (n > 6 ? Math.max(88, n * 7 + 16) : 64);
   }
   // Room a plugin row's control takes, so its label and hint stop short of it.
-  function controlWidth(r) { return r.t === "seg" ? segWidth(r) : ({ sw: 44, num: 130, str: 240, secret: 300 })[r.t] ?? 0; }
+  function controlWidth(r) { return r.t === "seg" ? segWidth(r) : ({ sw: 44, num: 130, str: 240, secret: 300, pick: 220 })[r.t] ?? 0; }
   Timer { id: flashTimer; interval: 1200; onTriggered: root.flash = "" }
-  onOpenChanged: if (open) keys.forceActiveFocus(); else openGroups = ({})
-  Item { id: keys; focus: true; Keys.onEscapePressed: root.closeRequested() }
+  onOpenChanged: { if (open) keys.forceActiveFocus(); else { openGroups = ({}); pickIsland = ""; } }
+  Item { id: keys; focus: true; Keys.onEscapePressed: root.pickIsland ? root.pickIsland = "" : root.closeRequested() }
 
   readonly property string qsVersion: qsv.text.trim().split(" (")[0].replace(/^Quickshell /, "")
   Process { running: true; command: ["qs", "--version"]; stdout: StdioCollector { id: qsv } }
@@ -132,7 +138,12 @@ Item {
       sw("wallpaperNames", "Wallpaper file names", "Show file names under the thumbnails in the wallpaper panel"),
       { t: "link", label: "Wallpaper and theme targets", hint: "GTK, Qt, terminal, Neovim, VS Code", value: "Open", panel: "picker" }
     ],
-    "Islands": [],   // IslandOrder columns below the rows
+    "Islands": [
+      head("ISLAND ROW CLICK"),
+      { t: "pick", island: "left", label: "Left island row", hint: "Empty space in the row, and the active workspace dot" },
+      { t: "pick", island: "center", label: "Center island row", hint: "Empty space in the row" },
+      { t: "pick", island: "right", label: "Right island row", hint: "Empty space in the row" }
+    ],   // IslandOrder columns below the rows
     "Mouse & windows": [
       head("WORKSPACES"),
       seg("wsShown", "Workspaces shown", same([3, 5, 7, 10]), "At least this many; one in use past it still shows"),
@@ -229,7 +240,7 @@ Item {
             color: parent.on ? Theme.onAccent : Theme.fg
           }
           // allow-raw: section list row
-          MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pluginId = ""; root.sec = parent.modelData; } }
+          MouseArea { id: hit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.pluginId = ""; root.pickIsland = ""; root.sec = parent.modelData; } }
         }
       }
     }
@@ -246,15 +257,20 @@ Item {
       width: parent.width
       height: 40
       IconButton {
-        visible: !!root.plugin
+        visible: !!root.plugin || !!root.pickIsland
         anchors.verticalCenter: parent.verticalCenter
         size: 30
         color: Theme.ink(0.05)
         code: 0xF0141   // back
         tip: "Back"
-        onClicked: root.pluginId = ""
+        onClicked: { if (root.plugin) root.pluginId = ""; else root.pickIsland = ""; }
       }
-      Label { x: root.plugin ? 40 : 0; anchors.verticalCenter: parent.verticalCenter; text: root.plugin?.name ?? root.sec; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
+      Label {
+        x: root.plugin || root.pickIsland ? 40 : 0
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.plugin?.name ?? (root.pickIsland ? root.pickTitle(root.pickIsland) : root.sec)
+        font.pixelSize: Theme.textXl; font.weight: Font.DemiBold
+      }
       IconButton {
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
         size: 30
@@ -274,7 +290,7 @@ Item {
       spacing: 0
       maxHeight: root.height - 22 - 40 - 20
       Repeater {
-        model: root.plugin ? root.pluginRows : root.sections[root.sec]
+        model: root.plugin ? root.pluginRows : root.pickIsland ? [] : root.sections[root.sec]
         Item {
           id: row
           required property var modelData
@@ -301,7 +317,7 @@ Item {
           Column {
             visible: !row.isHead
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - (row.r.p ? root.controlWidth(row.r) + 16 : row.r.t === "dir" ? 300 : 240)
+            width: parent.width - (row.r.p || row.r.t === "pick" ? root.controlWidth(row.r) + 16 : row.r.t === "dir" ? 300 : 240)
             spacing: 2
             Label { text: row.r.label; font.pixelSize: Theme.textLg; font.weight: Font.Medium }
             Label { visible: !!row.r.hint; width: parent.width; elide: Text.ElideRight; text: row.r.hint ?? ""; font.pixelSize: Theme.textSm; color: Theme.fgDim }
@@ -388,6 +404,40 @@ Item {
               text: row.r.value ?? ""
               onClicked: root.panelRequested(row.r.panel)
             }
+            PillButton {
+              visible: row.r.t === "pick"
+              anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+              text: Panels.label(Panels.resolvedRow(row.r.island))
+              onClicked: root.pickIsland = row.r.island
+            }
+          }
+        }
+      }
+
+      // Settings > Islands: choose the panel opened by clicking an island's empty row.
+      Column {
+        visible: !!root.pickIsland
+        width: parent.width
+        spacing: 2
+        Label {
+          width: parent.width
+          topPadding: 4
+          bottomPadding: 8
+          wrapMode: Text.WordWrap
+          text: root.pickIsland === "left"
+            ? "Opened by clicking empty space in the left island's row or its active workspace dot."
+            : "Opened by clicking empty space in the " + root.pickIsland + " island's row."
+          font.pixelSize: Theme.textSm
+          color: Theme.fgDim
+        }
+        Repeater {
+          model: root.pickIsland ? [""].concat(Panels.choices(root.pickIsland)) : []
+          MenuRow {
+            required property string modelData
+            width: parent.width
+            text: Panels.label(modelData)
+            checked: Panels.resolvedRow(root.pickIsland) === modelData
+            onClicked: { Config.setRowPanel(root.pickIsland, modelData); root.pickIsland = ""; }
           }
         }
       }
@@ -402,11 +452,11 @@ Item {
 
       // Islands: one column per island, side by side like the bar; rows move between them.
       IslandOrder {
-        visible: root.sec === "Islands"
+        visible: root.sec === "Islands" && !root.pickIsland
         width: parent.width
       }
       Item {
-        visible: root.sec === "Islands"
+        visible: root.sec === "Islands" && !root.pickIsland
         width: parent.width
         height: 56
         Divider { y: 6 }

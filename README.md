@@ -28,7 +28,8 @@ They are drawn in translucent white, with an accent color taken from the wallpap
 - **Three islands**: left, center and right hang from the top edge. How they reveal (all together or
   one per island) and how long they stay are configurable
 - **Peek on events**: workspace switches, the playing track, the volume OSD, notification toasts and more
-- **Panels**: click an island to open a panel below it
+- **Panels**: click an island to open a panel below it; Settings > Islands picks which panel each island's empty row opens
+  (Overview, Dashboard, Control Center by default, any standalone panel of that island, or none)
   - Control Center (Wi-Fi, Bluetooth, night light, volume and mic, brightness, Do Not Disturb); an edit mode
     reorders and hides its tiles and rows
   - Media player (MPRIS, artwork) and an audio visualizer (cava)

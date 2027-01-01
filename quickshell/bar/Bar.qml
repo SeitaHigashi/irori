@@ -92,48 +92,8 @@ PanelWindow {
   property var peekBlocks: ({})
   // The open panel ("" = none): a name in `panels`.
   property string popup: ""
-  // Panel registry: name -> the island that shows it, whether it takes the keyboard (keys: wantsKeys),
-  // whether its island's row (empty space) opens it on hover (row) and whether Hover open is on by default (hover)
-  // and whether it keeps the bar up without hover (held). Enabled plugins' panels ("<id>/<name>",
-  // PluginPanel in each island) follow the built-in ones. A panel opened by a button that can move
-  // between islands (Settings > Islands) is shown by the island that button is placed in (`openers`).
-  readonly property var builtinPanels: ({
-    "overview": { island: "left", keys: true, held: true, row: true },
-    "dashboard": { island: "center", keys: true, row: true },
-    "alttab": { island: "center" },
-    "picker": { island: "center", hover: true },
-    "launcher": { island: "center", keys: true, held: true },
-    "calendar": { island: "center" },
-    "clipboard": { island: "center", keys: true, held: true },
-    "media": { island: "center" },
-    "battery": { island: "right" },
-    "capture": { island: "center", held: true },
-    "settings": { island: "center", keys: true, held: true },
-    "control": { island: "right", row: true, hover: true },
-    "power": { island: "right", keys: true },
-    "traymenu": { island: "right", keys: true },
-    "winmenu": { island: "left", held: true },
-    "notif": { island: "right" },
-    "rec": { island: "right" }
-  })
-  readonly property var openers: ({
-    "picker": "Wallpaper button", "launcher": "Launcher button", "calendar": "Date and calendar",
-    "clipboard": "Clipboard button", "capture": "Capture button", "notif": "Notifications", "traymenu": "System tray",
-    "battery": "Battery", "winmenu": "Windows"
-  })
-  readonly property var panels: {
-    const o = {};
-    for (const n in builtinPanels)
-      o[n] = Object.assign({}, builtinPanels[n], openers[n] ? { island: Config.placeOf(openers[n]) } : {});
-    const elements = Plugins.keys("island");
-    for (const k of Plugins.keys("panel")) {
-      const p = Plugins.part(k);
-      // A plugin panel opened by one of its plugin's elements follows that element.
-      const opener = elements.find(e => Plugins.part(e).panel === k);
-      o[k] = { island: opener ? Config.placeOf(opener) : p.island, keys: p.keys, held: p.held };
-    }
-    return o;
-  }
+  // Panel registry: state/Panels.qml (the island that shows it, keys, hover, held).
+  readonly property var panels: Panels.registry
   // A calendar's gear opens the one calendar plugin's settings page, otherwise Settings > Plugins.
   function calendarSettings() {
     const c = Plugins.calendarPlugins;
@@ -190,6 +150,8 @@ PanelWindow {
     if (!panels[name] || (popup !== name && toSheet(name, "toggle"))) return;
     popup = popup === name ? "" : name;
   }
+  // Click on an island's empty row (and the left island's active workspace dot): its row panel.
+  function clickRow(island) { const n = Panels.resolvedRow(island); if (n) toggle(n); }
   // A panel set to "Always open here" on its bottom island opens (toggle: or closes) that instead.
   function toSheet(name, mode) {
     const key = BarState.sheetFor(name), m = monitor?.name ?? "";
@@ -270,13 +232,13 @@ PanelWindow {
     return hover.hovered && p.x >= i.x && p.x < i.x + i.width && p.y < i.y + i.height;
   }
   // Hover open, per panel (hoverOn, toggled by the button left of the pin): resting 0.4 s on a panel's
-  // button opens it, unpinned; from an unpinned open panel it switches. A `row` panel (Overview, Control Center)
-  // opens from its island's row. After a panel opens the target has to change (the pointer leaves it)
-  // before hover opens anything again, so Esc / a click doesn't reopen it.
-  // The row panel (registry `row`) of the island under the pointer.
+  // button opens it, unpinned; from an unpinned open panel it switches. An island's row panel (Settings >
+  // Islands, state/Panels.qml) opens from its island's row. After a panel opens the target has to change
+  // (the pointer leaves it) before hover opens anything again, so Esc / a click doesn't reopen it.
+  // The row panel of the island under the pointer.
   readonly property string rowHover: {
     for (const i of [left, center, right]) if (i.show && over(i))
-      return panelNames(p => p.row && p.island === (i === left ? "left" : i === right ? "right" : "center"))[0] ?? "";
+      return Panels.resolvedRow(i === left ? "left" : i === right ? "right" : "center");
     return "";
   }
   readonly property string hoverButton: left.hoverPanel || center.hoverPanel || right.hoverPanel
@@ -565,7 +527,7 @@ PanelWindow {
       onHoverClicked: bar.toggleHover()
       canExpand: !!bar.sheetOf
       onExpandClicked: BarState.openSheet(bar.sheetOf, "", bar.monitor?.name)
-      onOverviewClicked: bar.toggle("overview")
+      onClicked: bar.clickRow("left")
       onPanelRequested: name => bar.toggle(name)
       onTrayMenuRequested: item => bar.trayMenu(item)
       onWindowMenuRequested: address => bar.windowMenu(address)
@@ -615,7 +577,7 @@ PanelWindow {
       // Only while on screen (until faded out): a hidden island would rebuild its path every frame.
       wave: Visualizer.active && !bar.quiet && center.opacity > 0 ? Visualizer.vals : []
       waveAmp: Visualizer.amp
-      onClicked: bar.toggle("dashboard")
+      onClicked: bar.clickRow("center")
       onPanelRequested: name => bar.toggle(name)
       onTrayMenuRequested: item => bar.trayMenu(item)
       onWindowMenuRequested: address => bar.windowMenu(address)
@@ -681,7 +643,7 @@ PanelWindow {
       onHoverClicked: bar.toggleHover()
       canExpand: !!bar.sheetOf
       onExpandClicked: BarState.openSheet(bar.sheetOf, "", bar.monitor?.name)
-      onClicked: bar.toggle("control")
+      onClicked: bar.clickRow("right")
       onPanelRequested: name => bar.toggle(name)
       onTrayMenuRequested: item => bar.trayMenu(item)
       onWindowMenuRequested: address => bar.windowMenu(address)

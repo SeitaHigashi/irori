@@ -81,6 +81,7 @@ Singleton {
       property bool autoHide: true
       property var hoverPanels: ({})    // panel name -> true: resting ~0.4 s on its button opens it (toggled on the panel)
       property var panelPins: ({})      // panel name -> pin 0 (closes on leave) / 1 (outside click, Esc) / 2 (only its button)
+      property var rowPanels: ({})      // island -> panel opened by clicking its row's empty space, "" = none (missing = default)
       property var sheetSizes: ({})     // plugin sheet key -> "half" / "full", the size it last had
       property var sheetFirst: ({})     // plugin sheet key -> true: its panel opens there instead ("Always open here")
       property string reveal: "All islands"   // or "Per island": the top edge in thirds, one island each
@@ -171,6 +172,7 @@ Singleton {
 
   function island(name) { return isSeparator(name) || root.s.islands[name] !== false; }
   function setIsland(name, on) { root.set("islands", Object.assign({}, root.s.islands, { [name]: on })); }
+  function setRowPanel(island, name) { root.set("rowPanels", Object.assign({}, root.s.rowPanels, { [island]: name })); }
 
   // Reorderable elements per group, in the default order (Settings > Islands lists these).
   // Enabled plugins' elements and tiles ("<id>/<name>") follow the built-in ones, so they start last.

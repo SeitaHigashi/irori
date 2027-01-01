@@ -3,6 +3,7 @@ import QtQuick
 import qs
 import qs.popups
 import qs.services
+import qs.state
 
 // Center: the elements placed here (default: wallpaper / launcher / clipboard / capture / calendar buttons)
 // and the media group (title opens the player), in the user's order (Settings > Islands; bar/Element.qml).
@@ -12,7 +13,7 @@ Island {
   readonly property bool media: Media.player !== null && Config.island("Now playing")
 
   name: "center"
-  rowClick: true   // empty space in the row: the Dashboard
+  rowClick: Panels.resolvedRow("center") !== ""   // empty space in the row: center island's row panel
   ownParts: ({ "Now playing": nowPlaying })
   leftPad: compact ? 14 : 3
   rightPad: compact ? 14 : 6

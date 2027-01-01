@@ -111,9 +111,9 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   Speakers' › opens `popups/SoundPage.qml` (output / input devices, `Pipewire.preferredDefaultAudioSink`; IPC `audio`, AI tools
   `irori.audio_outputs` / `set_audio_output`). A second test sink (guest has no pactl): `pw-cli create-node adapter "{ factory.name=support.null-audio-sink node.name=t2 node.description=HDMI-Test media.class=Audio/Sink object.linger=true }"`.
   Mute: click the right-island volume or the speaker icon (CC / Sound page); IPC `audio mute|mic toggle|on|off|status`.
-  Hover open is per panel (`Bar.hoverOn(name)`, `Config.s.hoverPanels`, else the registry's `hover` default: control and picker; `row` panels, Overview / CC, open from their island's row),
-  toggled by `popups/HoverButton.qml` left of the pin: resting 0.4 s on the panel's button (Overview / CC: their island row) opens it
-  (`Bar.hoverTarget` / `openHover`, re-armed when the target changes).
+  Hover open is per panel (`Bar.hoverOn(name)`, `Config.s.hoverPanels`, else the registry's `hover` default: control and picker),
+  toggled by `popups/HoverButton.qml` left of the pin: resting 0.4 s on the panel's button (or on the island's row while it is
+  that island's row panel) opens it (`Bar.hoverTarget` / `openHover`, re-armed when the target changes).
 - Panel pin (design doc: panel pin): `Bar.pin` 0 closes on leave, 1 on outside click / Esc, 2 only by its button; remembered in
   `Config.s.panelPins` (default 1 for `held` panels). `popups/PinButton.qml` sits in a 24px strip above the open panel (`Island.pinH`).
   Panels close themselves with `closeRequested` -> `bar.closeReq()` (ignored at pin 2); IPC `panel pin <name> 0|1|2|cycle`.
@@ -142,9 +142,12 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   Folder rows (Wallpaper folder, Screenshot folder) are text fields: Enter or leaving the field saves, Esc reverts.
   On the VM, moving the wallpaper folder off ~/Pictures/wallpapers hides the 9p-mounted samples.
 - Clicks (design doc: click behaviour): `Island.qml` swallows clicks on its own surface (empty space in an open panel does
-  nothing) and, with `rowClick`, sends row empty space to `clicked` (left: Overview, right: Control Center). Held panels
-  and CC edit mode raise `Bar.catchOutside`: a transparent layer in the (already full-height) window (dimmed for Settings)
-  closes the panel on an outside click without passing it on; other panels let it through and close on pointer leave.
+  nothing) and, with `rowClick`, sends row empty space to `clicked`: the island's row panel (`state/Panels.qml` registry,
+  `Config.s.rowPanels`; Settings > Islands picks any standalone panel of that island or None; defaults Overview / Dashboard /
+  Control Center; the left active workspace dot does the same as the row, other dots switch; an unavailable choice falls back
+  to the island's default). Held panels and CC edit mode raise `Bar.catchOutside`: a transparent layer in the (already
+  full-height) window (dimmed for Settings) closes the panel on an outside click without passing it on; other panels let it
+  through and close on pointer leave.
 - Power menu: lock = hyprlock (guest user `dev`, password `dev`; ssh stays key-only). The bar grabs the keyboard
   (Exclusive) only while the power menu or launcher is open; OnDemand misses the click that opens it.
 - Don't loop a very short mpv track (e.g. lavfi `sine` without a real duration): it spins mpv, floods MPRIS

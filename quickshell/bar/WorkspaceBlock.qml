@@ -4,13 +4,13 @@ import Quickshell.Hyprland
 import qs
 import qs.popups
 import qs.services
+import qs.state
 
 // Left: workspaces + monitor name, and any element moved here (Settings > Islands; bar/Element.qml).
 // Edge islands "Vertical" stacks them in one column hanging from the top-left corner (the island shape
 // is unchanged) and opens its panels to the right of the column; Peek's "prev → active" turns downward.
 Island {
   id: root
-  signal overviewClicked()
   required property HyprlandMonitor monitor
   property int prevWs: 0
   readonly property var list: Workspaces.forMonitor(monitor?.name)
@@ -20,8 +20,7 @@ Island {
   vertical: Config.s.edgeLayout === "Vertical"
   panelBeside: vertical
   edge: -1
-  rowClick: true   // empty space in the row toggles the Overview, like the active dot
-  onClicked: overviewClicked()
+  rowClick: Panels.resolvedRow("left") !== ""   // empty space in the row: left island's row panel, like the active dot
   leftPad: vertical ? 9 : 12
   rightPad: vertical ? 9 : 12
   rowHeight: vertical ? grid.implicitHeight : Theme.islandHeight
@@ -100,8 +99,8 @@ Island {
             id: dotHit
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            // The active dot opens the workspace overview; the others switch as before.
-            onClicked: parent.modelData.active ? root.overviewClicked() : Workspaces.go(parent.modelData.id)
+            // The active dot does the same as the row's empty space; the others switch as before.
+            onClicked: parent.modelData.active ? root.clicked() : Workspaces.go(parent.modelData.id)
           }
         }
       }
