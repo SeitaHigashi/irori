@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.41.1](https://github.com/SeitaHigashi/irori/compare/v0.41.0...v0.41.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **windows:** bring the selected window to the front ([859d2d0](https://github.com/SeitaHigashi/irori/commit/859d2d05bf9499a72ab10cb156d2e5d848458c62))
+* **windows:** bring the selected window to the front ([2f23e5a](https://github.com/SeitaHigashi/irori/commit/2f23e5a9aeaab5ccde3035cf13a59353229feffd))
+
 ## [0.41.0](https://github.com/SeitaHigashi/irori/compare/v0.40.0...v0.41.0) (2027-01-01)
 
 
