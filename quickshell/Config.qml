@@ -129,6 +129,7 @@ Singleton {
       property var sheetFirst: ({})     // plugin sheet key -> true: its panel opens there instead ("Always open here")
       property string reveal: "All islands"   // or "Per island": the top edge in thirds, one island each
       property int trigger: 2          // px, 1 / 2 / 4
+      property int showDelay: 0        // ms resting on the edge before the islands appear
       property int hideDelay: 400      // ms
       property int peek: 2500          // ms
       property bool emptyShow: true

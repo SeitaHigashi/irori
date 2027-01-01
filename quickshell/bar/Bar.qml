@@ -202,7 +202,21 @@ PanelWindow {
   // Outside clicks close these panels and don't reach the app; other panels let them through and
   // close on their own once the pointer has left.
   readonly property bool catchOutside: pin === 1
-  readonly property bool held: triggerHovered || (hover.hovered && !toast.hovered && !sideOnly()) || stay || remoteOpen || hinting
+  // Direct holds show the bar at once: pointer over the revealed bar, a panel kept up without hover, a hint.
+  readonly property bool directHeld: (hover.hovered && !toast.hovered && !sideOnly()) || stay || remoteOpen || hinting
+  // Top-edge hover shows the islands after Show delay while hidden; once shown it keeps them up (stops Hide delay).
+  property bool topReady: false
+  onTriggerHoveredChanged: if (!triggerHovered) topReady = false
+  // Per island has its own edge dwell in each Reveal; this covers All islands.
+  readonly property bool topEdge: !perIsland && triggerHovered
+  readonly property bool topActive: topEdge && (shown || pinned || topReady || Theme.showMs <= 0)
+  Timer {
+    id: topShow
+    interval: Theme.showMs
+    running: bar.topEdge && !bar.directHeld && !bar.shown && !bar.pinned && !bar.topReady && Theme.showMs > 0
+    onTriggered: if (bar.topEdge) bar.topReady = true
+  }
+  readonly property bool held: directHeld || topActive
   readonly property bool focused: Hyprland.focusedMonitor === monitor
   // No regular window on this monitor's workspace: the islands stay up (no exclusive zone).
   readonly property bool empty: (workspace?.toplevels?.values.length ?? 1) === 0
@@ -267,15 +281,27 @@ PanelWindow {
     }
   }
   component Reveal: Item {
-    property bool held
+    property bool held          // non-edge hold: pointer on the island, hint, held panel
+    property bool edge          // pointer on the edge strip that reveals this island
+    property bool edgeReady: false
     property bool shown
     property var popups: []
+    // Edge hover reveals only after Show delay; while shown (during Hide delay) it holds at once.
+    readonly property bool active: held || (edge && (shown || edgeReady || Theme.showMs <= 0))
+    onEdgeChanged: if (!edge) edgeReady = false
+    Timer {
+      id: showDelay
+      interval: Theme.showMs
+      running: parent.edge && !parent.shown && !parent.held && !parent.edgeReady && Theme.showMs > 0
+      onTriggered: if (parent.edge) parent.edgeReady = true
+    }
     // Per island / the side-edge reveal switching off (the desktop became empty, so the bar is pinned)
-    // also drops `held`: reset without the delay, which would close an open panel still under the cursor.
+    // also drops `active`: reset without the delay, which would close an open panel still under the cursor.
     // While either is on, keep the delay: moving from a side-edge strip onto its island drops `sideL/R`
     // before the bar sees the pointer, and an instant reset hid the island before it could be entered.
-    onHeldChanged: {
-      if (held) { shown = true; delay.stop(); }
+    onActiveChanged: {
+      if (active) { shown = true; delay.stop(); }
+      else if (!shown) delay.stop();
       else if (bar.perIsland || bar.sideReveal) delay.restart();
       else { delay.stop(); shown = false; }
     }
@@ -292,22 +318,25 @@ PanelWindow {
   Reveal {
     id: revL
     popups: bar.leftPopups
-    held: bar.hinting || (bar.perIsland && (bar.zone === "left" || bar.over(left)
+    edge: (bar.perIsland && bar.zone === "left") || (bar.sideReveal && bar.sideL)
+    held: bar.hinting || (bar.perIsland && (bar.over(left)
       || (bar.leftPopups.includes(bar.popup) && (bar.stay || bar.remoteOpen))))
-      || (bar.sideReveal && (bar.sideL || (revL.shown && bar.over(left))))
+      || (bar.sideReveal && revL.shown && bar.over(left))
       || ((bar.perIsland || bar.sideReveal) && bar.stay && bar.leftPopups.includes(bar.popup))
   }
   Reveal {
     id: revC
     popups: bar.centerPopups
-    held: bar.hinting || bar.perIsland && (bar.zone === "center" || bar.over(center)
+    edge: bar.perIsland && bar.zone === "center"
+    held: bar.hinting || bar.perIsland && (bar.over(center)
       || (bar.centerPopups.includes(bar.popup) && (bar.stay || bar.remoteOpen)))
   }
   Reveal {
     id: revR
     popups: bar.rightPopups
-    held: bar.hinting || (bar.perIsland && (bar.zone === "right" || (bar.over(right) && !toast.hovered)))
-      || (bar.sideReveal && (bar.sideR || (revR.shown && bar.over(right) && !toast.hovered)))
+    edge: (bar.perIsland && bar.zone === "right") || (bar.sideReveal && bar.sideR)
+    held: bar.hinting || (bar.perIsland && (bar.over(right) && !toast.hovered))
+      || (bar.sideReveal && revR.shown && bar.over(right) && !toast.hovered)
       || (bar.perIsland && bar.rightPopups.includes(bar.popup) && bar.remoteOpen)
       || ((bar.perIsland || bar.sideReveal) && bar.stay && bar.rightPopups.includes(bar.popup))
   }

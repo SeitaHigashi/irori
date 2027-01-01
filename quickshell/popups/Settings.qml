@@ -119,6 +119,8 @@ Item {
       sw("autoHide", "Auto-hide", "Show islands only on hover or events"),
       seg("reveal", "Reveal", same(["All islands", "Per island"]), "Per island: the top edge is split into thirds"),
       seg("trigger", "Hover trigger", [["1px", 1], ["2px", 2], ["4px", 4]], "Height of the top-edge strip"),
+      seg("showDelay", "Show delay", [["0ms", 0], ["100ms", 100], ["200ms", 200], ["400ms", 400]],
+        "How long the pointer rests on the edge before the islands appear"),
       seg("hideDelay", "Hide delay", [["200ms", 200], ["400ms", 400], ["800ms", 800]]),
       seg("peek", "Peek duration", [["1.5s", 1500], ["2.5s", 2500], ["4s", 4000]], "How long event peeks stay"),
       sw("emptyShow", "Show islands on empty desktop", "Keep all three islands when no window is open"),
