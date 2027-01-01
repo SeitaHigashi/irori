@@ -4,21 +4,21 @@ import qs
 import qs.services
 import qs.state
 
-// Right: REC first, the elements placed here in the user's order (Settings > Islands; bar/Element.qml;
-// default: privacy dot, tray, IME, network, bluetooth, volume, battery, clock, bell), power last.
+// Right: the elements placed on it (Settings > Islands; bar/Element.qml; default: REC, the privacy
+// dot, tray, IME, network, bluetooth, volume, battery, clock, bell, then power).
 // Click on the island's empty space toggles its row panel (default: Control Center); buttons open their panels.
-// While recording the island stays up; with the bar hidden it shows only REC, the clock and power.
-// No Stop there: reaching for it hovers the island, which expands it and swaps in the REC chip;
-// stopping is "Stop and save" in the REC panel.
-// Edge islands "Vertical": the same items in one column, reversed so power stays at the corner,
-// values under their icons, and the panels open to the left of the column.
+// While recording the island holding REC stays up; with the bar hidden it shows only its REC, clock
+// and power. No Stop there: reaching for it hovers the island, which expands it and swaps in the REC
+// chip; stopping is "Stop and save" in the REC panel.
+// Edge islands "Vertical": the same items in one column, reversed so the bottom item stays at the
+// corner, values under their icons, and the panels open to the left of the column.
 Island {
   id: root
 
   name: "right"
   vertical: Config.s.edgeLayout === "Vertical"
   edge: 1
-  leftPad: vertical ? 4 : Capture.recording && !recOnly ? 4 : 14
+  leftPad: vertical ? 4 : Capture.recording && Config.placeOf("REC") === "right" && !recOnly ? 4 : 14
   rightPad: vertical ? 4 : 3
   rowHeight: vertical ? grid.implicitHeight : Theme.islandHeight
   panelBeside: vertical
@@ -35,10 +35,10 @@ Island {
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
-    // One Loader per element, in the user's order (REC first, power last), reversed in the column.
+    // One Loader per element, in the user's order, reversed in the column.
     // A new order rebuilds the Loaders; nothing is reparented.
     Repeater {
-      model: root.vertical ? root.slots.slice().reverse() : root.slots
+      model: root.vertical ? Config.ordered("right").slice().reverse() : Config.ordered("right")
       Element {
         required property string modelData
         name: modelData
@@ -46,6 +46,4 @@ Island {
       }
     }
   }
-
-  readonly property var slots: ["REC"].concat(Config.ordered("right"), ["Power"])
 }

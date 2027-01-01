@@ -8,7 +8,7 @@
     { "type": "number", "key": "breakMin", "label": "Break", "min": 1, "max": 30, "unit": "min", "default": 5 }
   ],
   "items": [
-    { "kind": "island", "island": "right", "name": "Pomodoro", "source": "Widget.qml", "panel": "Timer" },
+    { "kind": "island", "name": "Pomodoro", "source": "Widget.qml", "panel": "Timer" },
     { "kind": "tile", "name": "Pomodoro", "source": "Tile.qml" },
     { "kind": "panel", "island": "right", "name": "Timer", "source": "Panel.qml", "size": "1x2" }
   ],

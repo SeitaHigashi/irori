@@ -13,22 +13,23 @@ Item {
   id: island
   property bool show: true
   property string monitorName: ""   // for plugin elements (api.monitor)
+  property var monitor: null       // HyprlandMonitor of this bar (Workspaces, prevWs)
+  property int prevWs: 0           // Peek's prev workspace (Workspaces compact form)
   property int edge: 0
   property int leftPad: 12
   property int rightPad: 12
   property alias spacing: row.spacing
   default property alias content: row.data
-  readonly property alias contentRow: row   // InfoBlock reorders its children
+  readonly property alias contentRow: row   // the elements' row
   property alias panels: holder.data
   readonly property alias panelHolder: holder   // Bar reparents a moved button's panel here
   // Shared by the elements (bar/Element.qml), whichever island they are placed in.
   property string name: ""          // "left" / "center" / "right"
   property string popup: ""         // Bar.popup, to light up the matching button
   property bool compact: false      // Peek's short form: buttons and indicators hide
-  property bool recOnly: false      // right island hidden while recording: REC, clock and power only
+  property bool recOnly: false      // while recording with the bar hidden: REC, Clock, Power only
   property bool vertical: false     // Edge islands "Vertical" (left / right): elements in their column form
   property string hoverPanel: ""    // the panel of the element button under the pointer (Hover open "All panels")
-  property var ownParts: ({})       // elements only this island builds (Workspaces, Now playing): name -> Component
   signal panelRequested(string name)   // an element's button: toggle that panel
   signal trayMenuRequested(var item)
   signal windowMenuRequested(string address)

@@ -16,6 +16,7 @@ Singleton {
   // Never write over a file we couldn't parse (a hand edit with a typo): changes stay in memory until
   // it is fixed, and reloading it then replaces them.
   property bool broken: false
+  property bool loaded: false
   function set(key, value) { check(file.text()); root.s[key] = value; if (!broken) file.writeAdapter(); }
   Component.onCompleted: check(file.text())
   function check(text) {
@@ -111,9 +112,11 @@ Singleton {
     printErrors: false   // missing on first run; the first set() creates it
     onFileChanged: reload()
     onLoaded: {
+      root.loaded = true;
       root.check(text());
       Qt.callLater(root.migrateNotion);
       Qt.callLater(root.migrateAutomations);
+      Qt.callLater(root.migrateIslands);
     }
     JsonAdapter {
       id: store
@@ -159,11 +162,13 @@ Singleton {
       property string contrast: "Standard"   // Standard / High
       property string edgeLayout: "Horizontal"   // or "Vertical": left / right island contents in one column, also revealed from the side edges
       property string centerWidth: "Fit"   // or "1/3 screen": center island (and its visualizer) at least a third of the screen wide
-      // Islands: element name -> shown (missing = shown)
-      property var islands: ({})
-      // Element order per island ("left" / "center" / "right") and of the Control Center "tiles":
-      // names from `defaults` (missing = default order)
+      // Elements placed on each island ("left" / "center" / "right"); an element in none of them is
+      // not on an island. The lists are seeded once by migrateIslands() (builtins only); later
+      // elements are unplaced until the user puts them on an island. Tiles use their own defaults.
       property var order: ({})
+      // Old ON/OFF map (name -> shown); read once by migrateIslands() and emptied.
+      property var islands: ({})
+      property int islandsVersion: 0   // 1 = explicit island placement, plugin elements start unplaced
       property var dashboard: ({})      // { columns, cards: [{ name, col, span }] }; empty = default (popups/Dashboard.qml)
       // Control Center tiles and rows: name -> shown (missing = shown)
       property var controls: ({})
@@ -213,69 +218,79 @@ Singleton {
     }
   }
 
-  function island(name) { return isSeparator(name) || root.s.islands[name] !== false; }
-  function setIsland(name, on) { root.set("islands", Object.assign({}, root.s.islands, { [name]: on })); }
   function setRowPanel(island, name) { root.set("rowPanels", Object.assign({}, root.s.rowPanels, { [island]: name })); }
 
-  // Reorderable elements per group, in the default order (Settings > Islands lists these).
-  // Enabled plugins' elements and tiles ("<id>/<name>") follow the built-in ones, so they start last.
-  readonly property var builtins: ({
+  readonly property var islandGroups: ["left", "center", "right"]
+  // Builtin initial layout (fresh install / Reset only; elements have no home island).
+  readonly property var initialIslands: ({
     "left": ["Workspaces", "Windows", "Monitor name"],
     "center": ["Dashboard button", "Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
-    "right": ["Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"],
+    "right": ["REC", "Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications", "Power"]
+  })
+  readonly property var builtinIslands: initialIslands.left.concat(initialIslands.center, initialIslands.right)
+  // Reorderable elements: builtin island elements follow the built-in initial order; enabled plugins'
+  // island elements ("<id>/<name>") follow. Tiles keep their own defaults (Control Center).
+  readonly property var builtins: ({
     "tiles": CcTiles.names   // popups/tiles/, one file per tile
   })
   readonly property var defaults: ({
-    "left": builtins.left.concat(Plugins.keys("island", "left")),
-    "center": builtins.center.concat(Plugins.keys("island", "center")),
-    "right": builtins.right.concat(Plugins.keys("island", "right")),
     // Sliders start after every tile, as they sat below the tiles before they could be moved.
     "tiles": builtins.tiles.concat(Plugins.keys("tile"), CcTiles.sliderNames, Plugins.keys("slider"))
   })
-  // Elements that stay in their own island (reorder only); everything else in left / center / right
-  // can move to another island (Settings > Islands). REC and power are not listed: they are fixed.
-  readonly property var stay: ({ "Workspaces": "left", "Now playing": "center", "Dashboard button": "center" })
-  readonly property var islandGroups: ["left", "center", "right"]
-  function home(name) { return islandGroups.find(g => root.defaults[g].includes(name)) ?? ""; }
-  // The island an element is in: the first saved island list that holds it (left, center, right),
-  // else its default island. A fixed element saved in another island's list stays home.
+  // Every island-capable element known now (builtins + enabled plugins), in a stable order.
+  readonly property var islandNames: builtinIslands.concat(Plugins.keys("island")).filter((n, i, a) => a.indexOf(n) === i)
+
+  // The island an element is put on, or "" when it is not on an island. There is no default island.
   function placeOf(name) {
-    if (isSeparator(name)) return islandGroups.find(g => (root.s.order[g] ?? []).includes(name)) ?? "";
-    const h = home(name);
-    if (!h) return "";
-    if (stay[name]) return h;
-    return islandGroups.find(g => (root.s.order[g] ?? []).includes(name)) ?? h;
+    return islandGroups.find(g => (root.s.order[g] ?? []).includes(name)) ?? "";
   }
-  // The saved order of `group`: unknown names dropped, names it lacks (added later) at their default place.
-  // For an island: the elements placed there (placeOf), in the saved order; ones saved nowhere go
-  // to their default place among their home island's defaults.
+  // The elements placed on `group` in saved order (known elements and separators only), or the tile order.
   function ordered(group) {
-    if (!islandGroups.includes(group)) {
-      const def = root.defaults[group];
-      const out = (root.s.order[group] ?? []).filter((n, i, a) => def.includes(n) && a.indexOf(n) === i);
-      def.forEach((n, i) => {
-        if (out.includes(n)) return;
-        const prev = def.slice(0, i).reverse().find(p => out.includes(p));
-        out.splice(prev === undefined ? 0 : out.indexOf(prev) + 1, 0, n);
-      });
-      return out;
+    if (islandGroups.includes(group)) {
+      return (root.s.order[group] ?? []).filter((n, i, a) => a.indexOf(n) === i
+        && (root.isSeparator(n) || root.islandNames.includes(n)));
     }
-    const def = root.defaults[group];
-    const out = (root.s.order[group] ?? []).filter((n, i, a) => a.indexOf(n) === i && placeOf(n) === group);
+    const def = root.defaults[group] ?? [];
+    const out = (root.s.order[group] ?? []).filter((n, i, a) => def.includes(n) && a.indexOf(n) === i);
     def.forEach((n, i) => {
-      if (out.includes(n) || placeOf(n) !== group) return;
+      if (out.includes(n)) return;
       const prev = def.slice(0, i).reverse().find(p => out.includes(p));
       out.splice(prev === undefined ? 0 : out.indexOf(prev) + 1, 0, n);
     });
     return out;
   }
+  // Elements not placed on any island (shown in Settings > Islands as "Not on an island").
+  function unassigned() { return root.islandNames.filter(n => root.placeOf(n) === ""); }
+
+  // Raw island lists with `name` removed; disabled plugins' saved placements are kept in the lists.
+  function withoutIsland(name) {
+    const lists = {};
+    for (const g of islandGroups) lists[g] = (root.s.order[g] ?? []).filter(n => n !== name);
+    return lists;
+  }
+  function saveIslands(lists) {
+    const o = Object.assign({}, root.s.order);
+    for (const g of islandGroups) o[g] = lists[g];
+    root.set("order", o);
+  }
   // Settings > Islands drop: `name` goes to `group` at `index`; all three island lists are written at once.
   function moveItem(name, group, index) {
-    if (stay[name] && stay[name] !== group) return;
-    const o = Object.assign({}, root.s.order);
-    for (const g of islandGroups) o[g] = ordered(g).filter(n => n !== name);
-    o[group].splice(Math.max(0, Math.min(index, o[group].length)), 0, name);
-    root.set("order", o);
+    if (!islandGroups.includes(group)) return;
+    const lists = root.withoutIsland(name);
+    const target = lists[group];
+    const shown = target.filter(n => root.isSeparator(n) || root.islandNames.includes(n));
+    let at = target.length;
+    if (index >= 0 && index < shown.length) {
+      const raw = target.indexOf(shown[index]);
+      if (raw >= 0) at = raw;
+    }
+    target.splice(at, 0, name);
+    root.saveIslands(lists);
+  }
+  // Take an element off the islands (it is not stored in any island's list).
+  function unplace(name) {
+    if (root.isSeparator(name)) return;
+    root.saveIslands(root.withoutIsland(name));
   }
   // Separators ("Separator#<n>"): added by the user in Settings > Islands (as many as wanted), they live
   // only in the saved island lists, so Reset removes them all. Drawn by bar/Element.qml.
@@ -287,14 +302,62 @@ Singleton {
     moveItem("Separator#" + n, group, ordered(group).length);
   }
   function removeSeparator(name) {
-    const o = Object.assign({}, root.s.order);
-    for (const g of islandGroups) o[g] = ordered(g).filter(n => n !== name);
-    root.set("order", o);
+    if (root.isSeparator(name)) root.saveIslands(root.withoutIsland(name));
   }
+  // Restore the builtin initial layout; plugin elements and separators end up not on an island.
   function resetIslands() {
     const o = Object.assign({}, root.s.order);
-    for (const g of islandGroups) delete o[g];
+    for (const g of islandGroups) o[g] = (root.initialIslands[g] ?? []).slice();
     root.set("order", o);
+  }
+
+  // One-time migration from the old ON/OFF map (islands: name -> shown) to explicit placement:
+  // materialise the old effective order into order.left/center/right; hidden elements are left out
+  // (not on an island); REC / Power were never hidden by the switch. Needs Plugins.ready for the
+  // old plugin island declarations.
+  Connections { target: Plugins; function onReadyChanged() { root.migrateIslands(); } }
+  function migrateIslands() {
+    if (root.broken || !root.loaded || !Plugins.ready || Number(root.s.islandsVersion ?? 0) >= 1) return;
+    const oldBuiltins = ({
+      "left": ["Workspaces", "Windows", "Monitor name"],
+      "center": ["Dashboard button", "Wallpaper button", "Launcher button", "Clipboard button", "Capture button", "Date and calendar", "Now playing"],
+      "right": ["Stay awake", "Privacy indicators", "System tray", "Input method", "Network", "Bluetooth", "Volume", "Battery", "Clock", "Notifications"]
+    });
+    const oldStay = ({ "Workspaces": "left", "Now playing": "center", "Dashboard button": "center" });
+    const oldSaved = root.s.order ?? {};
+    const oldDefaults = {}, oldHome = {};
+    for (const g of islandGroups) {
+      oldDefaults[g] = oldBuiltins[g].concat(Plugins.keys("island", g));
+      for (const n of oldDefaults[g]) oldHome[n] = g;
+    }
+    const oldPlaceOf = name => {
+      if (root.isSeparator(name)) return islandGroups.find(g => (oldSaved[g] ?? []).includes(name)) ?? "";
+      const h = oldHome[name] ?? "";
+      if (!h) return "";
+      if (oldStay[name]) return h;
+      return islandGroups.find(g => (oldSaved[g] ?? []).includes(name)) ?? h;
+    };
+    const oldOrdered = g => {
+      const def = oldDefaults[g];
+      const out = (oldSaved[g] ?? []).filter((n, i, a) => a.indexOf(n) === i && oldPlaceOf(n) === g);
+      def.forEach((n, i) => {
+        if (out.includes(n) || oldPlaceOf(n) !== g) return;
+        const prev = def.slice(0, i).reverse().find(p => out.includes(p));
+        out.splice(prev === undefined ? 0 : out.indexOf(prev) + 1, 0, n);
+      });
+      return out;
+    };
+    // REC / Power / Clock had no switch: the old map never hid them.
+    const hidden = n => root.s.islands?.[n] === false && n !== "REC" && n !== "Power" && n !== "Clock";
+    const o = Object.assign({}, oldSaved);
+    o.left = oldOrdered("left").filter(n => !hidden(n));
+    o.center = oldOrdered("center").filter(n => !hidden(n));
+    o.right = ["REC"].concat(oldOrdered("right").filter(n => !hidden(n) && n !== "REC" && n !== "Power"), ["Power"])
+      .filter((n, i, a) => a.indexOf(n) === i);
+    root.s.order = o;
+    root.s.islands = {};
+    root.s.islandsVersion = 1;
+    if (!root.broken) file.writeAdapter();
   }
   function control(name) { return root.s.controls[name] !== false; }
   function setControl(name, on) { root.set("controls", Object.assign({}, root.s.controls, { [name]: on })); }

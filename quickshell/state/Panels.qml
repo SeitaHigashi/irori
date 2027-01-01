@@ -5,9 +5,9 @@ import qs
 
 // Panel registry: name -> the island that shows it, whether it takes the keyboard (keys: wantsKeys),
 // whether Hover open is on by default (hover) and whether it keeps the bar up without hover (held).
-// Enabled plugins' panels ("<id>/<name>", PluginPanel in each island) follow the built-in ones. A panel
-// opened by a button that can move between islands (Settings > Islands) is shown by the island that
-// button is placed in (`openers`).
+// A panel opened by an element follows the island that element is placed on; when the element is
+// not on an island, the panel falls back to its builtin island (plugin: `island` in plugin.json,
+// else center) so keybinds / IPC still open it. No island element belongs to an island itself.
 // Also the island row panels (Settings > Islands): clicking an island's empty row, and the left
 // island's active workspace dot, opens that island's configured panel (Config.s.rowPanels), or none.
 Singleton {
@@ -35,18 +35,27 @@ Singleton {
   readonly property var openers: ({
     "picker": "Wallpaper button", "launcher": "Launcher button", "calendar": "Date and calendar",
     "clipboard": "Clipboard button", "capture": "Capture button", "notif": "Notifications", "traymenu": "System tray",
-    "battery": "Battery", "winmenu": "Windows"
+    "battery": "Battery", "winmenu": "Windows", "dashboard": "Dashboard button", "media": "Now playing",
+    "power": "Power", "rec": "REC"
   })
+  function fallbackIsland(name) {
+    const p = Plugins.part(name);
+    if (p) return ["left", "center", "right"].includes(p.island) ? p.island : "center";
+    return builtinPanels[name]?.island ?? "center";
+  }
   readonly property var registry: {
     const o = {};
-    for (const n in builtinPanels)
-      o[n] = Object.assign({}, builtinPanels[n], openers[n] ? { island: Config.placeOf(openers[n]) } : {});
+    for (const n in builtinPanels) {
+      const at = openers[n] ? Config.placeOf(openers[n]) : "";
+      o[n] = Object.assign({}, builtinPanels[n], openers[n] ? { island: at || builtinPanels[n].island } : {});
+    }
     const elements = Plugins.keys("island");
     for (const k of Plugins.keys("panel")) {
       const p = Plugins.part(k);
-      // A plugin panel opened by one of its plugin's elements follows that element.
-      const opener = elements.find(e => Plugins.part(e).panel === k);
-      o[k] = { island: opener ? Config.placeOf(opener) : p.island, keys: p.keys, held: p.held };
+      // A plugin panel opened by one of its plugin's elements follows that element's island (any
+      // placed opener if several name it).
+      const at = elements.filter(e => Plugins.part(e).panel === k).map(e => Config.placeOf(e)).find(Boolean) ?? "";
+      o[k] = { island: at || fallbackIsland(k), keys: p.keys, held: p.held };
     }
     return o;
   }

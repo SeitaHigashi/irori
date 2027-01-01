@@ -6,10 +6,10 @@ import qs.services
 import qs.popups
 
 // One island element by name, built the same way in whichever island it is placed (Settings > Islands
-// can move buttons and indicators between islands). Each part has two forms: the row form, and the
-// column form (40px wide, values under their icons) when the island is a Vertical edge column
-// (`island.vertical`). Peek (`island.compact`) and the hidden recording strip (`island.recOnly`) hide
-// everything except what the island itself keeps (the clock and power while recording).
+// can put any element on any island, or leave it not on an island). Each part has two forms: the row
+// form, and the column form (40px wide, values under their icons) when the island is a Vertical edge
+// column (`island.vertical`). Peek (`island.compact`) and the recording strip (`island.recOnly`) hide
+// most elements; the recording keeps REC, Clock and Power.
 // Buttons ask the island for their panel (`island.panelRequested`); Bar opens it in that island.
 // A plugin element ("<id>/<name>") is a PluginElement instead. A separator ("Separator#<n>") is a hairline.
 Loader {
@@ -20,10 +20,11 @@ Loader {
   // Peek and the recording strip hide buttons and indicators.
   readonly property bool reduced: island.compact || island.recOnly
   visible: item?.shown ?? false   // each part sets `shown`
-  sourceComponent: Config.isSeparator(name) ? partSeparator : island.ownParts[name] ?? parts[name] ?? null
-  Component.onCompleted: if (!Config.isSeparator(name) && !island.ownParts[name] && !parts[name]) setSource(Qt.resolvedUrl("PluginElement.qml"), { key: name, island: island })
+  sourceComponent: Config.isSeparator(name) ? partSeparator : parts[name] ?? null
+  Component.onCompleted: if (!Config.isSeparator(name) && !parts[name]) setSource(Qt.resolvedUrl("PluginElement.qml"), { key: name, island: island })
 
   readonly property var parts: ({
+    "Workspaces": partWorkspaces,
     "Windows": partWindows,
     "Monitor name": partMonitor,
     "Dashboard button": partDashboard,
@@ -32,6 +33,7 @@ Loader {
     "Clipboard button": partClipboard,
     "Capture button": partCapture,
     "Date and calendar": partDate,
+    "Now playing": partNowPlaying,
     "REC": partRec,
     "Stay awake": partStayAwake,
     "Privacy indicators": partPrivacy,
@@ -135,16 +137,191 @@ Loader {
     }
   }
 
+  // Workspaces: the full dot list, or in Peek the prev → active indicator.
+  Component {
+    id: partWorkspaces
+    Item {
+      id: wsRoot
+      property bool shown: !el.island.recOnly
+      readonly property var list: Workspaces.forMonitor(el.island.monitorName)
+      implicitWidth: el.island.compact ? compactWs.implicitWidth : fullWs.implicitWidth
+      implicitHeight: el.island.compact ? compactWs.implicitHeight : fullWs.implicitHeight
+      Grid {
+        id: fullWs
+        visible: !el.island.compact
+        columns: el.vertical ? 1 : 99
+        spacing: 6
+        horizontalItemAlignment: Grid.AlignHCenter
+        verticalItemAlignment: Grid.AlignVCenter
+        Repeater {
+          model: fullWs.visible ? wsRoot.list : []
+          Rectangle {
+            required property var modelData
+            width: 22; height: 22; radius: 11
+            color: modelData.active ? Theme.accent : modelData.used ? Theme.ink(0.07) : "transparent"
+            border.width: 1
+            border.color: modelData.active ? Theme.accent : modelData.used ? "transparent" : Theme.ink(0.25)
+            Label {
+              anchors.centerIn: parent
+              text: parent.modelData.id
+              font.pixelSize: Theme.textSm
+              font.weight: Font.DemiBold
+              color: parent.modelData.active ? Theme.onAccent : parent.modelData.used ? Theme.fg : Theme.fgDim
+            }
+            StateLayer { area: dotHit; accent: parent.modelData.active }
+            // allow-raw: workspace dot in the island row
+            MouseArea {
+              id: dotHit
+              anchors.fill: parent
+              cursorShape: Qt.PointingHandCursor
+              // The active dot does the same as the row's empty space; the others switch as before.
+              onClicked: parent.modelData.active ? el.island.clicked() : Workspaces.go(parent.modelData.id)
+            }
+          }
+        }
+      }
+      Grid {
+        id: compactWs
+        visible: el.island.compact
+        columns: el.vertical ? 1 : 99
+        spacing: 6
+        horizontalItemAlignment: Grid.AlignHCenter
+        verticalItemAlignment: Grid.AlignVCenter
+        Label {
+          text: el.island.prevWs
+          font.pixelSize: Theme.textMd
+          color: Theme.fgDim
+        }
+        Icon { code: el.vertical ? 0xF0045 : 0xF0054; font.pixelSize: Theme.iconSm }
+        Rectangle {
+          width: 22; height: 22; radius: 11
+          color: Theme.accent
+          Label {
+            anchors.centerIn: parent
+            text: el.island.monitor?.activeWorkspace?.id ?? ""
+            font.pixelSize: Theme.textSm
+            font.weight: Font.DemiBold
+            color: Theme.onAccent
+          }
+        }
+      }
+    }
+  }
+
+  // Now playing: the media group (title opens the player). Peek shows the compact NOW PLAYING form.
+  Component {
+    id: partNowPlaying
+    Item {
+      id: npRoot
+      readonly property bool shown: Media.player !== null && !el.island.recOnly
+      implicitWidth: el.vertical ? 40 : npRow.implicitWidth
+      implicitHeight: el.vertical ? npCol.implicitHeight : npRow.implicitHeight
+      // On screen (full form): polls the player's progress.
+      Viewer { target: Media; active: el.island.opacity > 0 && Media.player !== null && !el.island.compact && !el.island.recOnly }
+      Row {
+        id: npRow
+        visible: !el.vertical
+        spacing: 10
+        Icon {
+          code: 0xF075A; font.pixelSize: Theme.iconMd; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter
+          // allow-raw: island row item opens the player
+          MouseArea { id: noteHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: el.island.panelRequested("media") }
+          Halo { area: noteHit; tip: "Player" }
+        }
+        Label {
+          visible: el.island.compact
+          anchors.verticalCenter: parent.verticalCenter
+          text: "NOW PLAYING"
+          font.pixelSize: Theme.textSm
+          font.weight: Font.DemiBold
+          font.letterSpacing: 0.66
+          color: Theme.dim(0.6)
+        }
+        Label {
+          anchors.verticalCenter: parent.verticalCenter
+          width: Math.min(implicitWidth, 200)
+          elide: Text.ElideRight
+          text: Media.title
+          font.weight: Font.Medium
+          color: el.island.popup === "media" ? Theme.accent : Theme.fg
+          // allow-raw: island row item opens the player
+          MouseArea { id: titleHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: el.island.panelRequested("media") }
+          Halo { area: titleHit }
+        }
+        Label {
+          visible: Media.artist !== ""
+          anchors.verticalCenter: parent.verticalCenter
+          width: Math.min(implicitWidth, 120)
+          elide: Text.ElideRight
+          text: Media.artist
+          color: Theme.fgDim
+          // allow-raw: island row item opens the player
+          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: el.island.panelRequested("media") }
+        }
+        Rectangle {
+          visible: !el.island.compact
+          width: 72; height: 3; radius: 2
+          anchors.verticalCenter: parent.verticalCenter
+          color: Theme.ink(0.1)
+          Rectangle { width: parent.width * Media.progress; height: 3; radius: 2; color: Theme.accent }
+          // allow-raw: progress bar in the island row opens the player (taller hit area than the 3px bar)
+          MouseArea { anchors.fill: parent; anchors.topMargin: -11; anchors.bottomMargin: -11; cursorShape: Qt.PointingHandCursor; onClicked: el.island.panelRequested("media") }
+        }
+        Rectangle {
+          visible: !el.island.compact
+          width: 26; height: 26; radius: Theme.radiusSm
+          anchors.verticalCenter: parent.verticalCenter
+          color: Theme.subtle
+          Icon { anchors.centerIn: parent; code: Media.playing ? 0xF03E4 : 0xF040A; font.pixelSize: Theme.iconMd }
+          // allow-raw: media button in the island row
+          MouseArea { id: playHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.togglePlaying() }
+          StateLayer { area: playHit; tip: "Play / Pause" }
+        }
+        Rectangle {
+          visible: !el.island.compact
+          width: 26; height: 26; radius: Theme.radiusSm
+          anchors.verticalCenter: parent.verticalCenter
+          color: "transparent"
+          Icon { anchors.centerIn: parent; code: 0xF04AD; font.pixelSize: Theme.iconMd }
+          // allow-raw: media button in the island row
+          MouseArea { id: nextHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.player.next() }
+          StateLayer { area: nextHit; tip: "Next" }
+        }
+      }
+      Column {
+        id: npCol
+        visible: el.vertical
+        width: 40
+        spacing: 2
+        Icon {
+          anchors.horizontalCenter: parent.horizontalCenter
+          code: 0xF075A; font.pixelSize: Theme.iconMd; color: Theme.accent
+          // allow-raw: island column item opens the player
+          MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: el.island.panelRequested("media") }
+        }
+        Label {
+          width: parent.width
+          elide: Text.ElideRight
+          horizontalAlignment: Text.AlignHCenter
+          text: Media.title
+          font.pixelSize: Theme.textSm
+          // allow-raw: island column item opens the player
+          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: el.island.panelRequested("media") }
+        }
+      }
+    }
+  }
+
   Component {
     id: partWindows
-    WindowList { property bool shown: !el.reduced && windows.length > 0 && Config.island("Windows"); island: el.island }
+    WindowList { property bool shown: !el.reduced && windows.length > 0; island: el.island }
   }
 
   // Turned 90° in the column, where it would not fit across.
   Component {
     id: partMonitor
     Item {
-      property bool shown: !el.reduced && Config.island("Monitor name")
+      property bool shown: !el.reduced
       width: el.vertical ? monName.implicitHeight : monName.implicitWidth + 4
       height: el.vertical ? monName.implicitWidth + 4 : monName.implicitHeight
       Label {
@@ -160,11 +337,11 @@ Loader {
     }
   }
 
-  Component { id: partDashboard; Btn { property bool shown: !el.reduced && Config.island("Dashboard button"); code: 0xF056E; panel: "dashboard"; tip: "Dashboard"; on: el.island.popup === "dashboard"; onClicked: el.island.panelRequested("dashboard") } }
+  Component { id: partDashboard; Btn { property bool shown: !el.reduced; code: 0xF056E; panel: "dashboard"; tip: "Dashboard"; on: el.island.popup === "dashboard"; onClicked: el.island.panelRequested("dashboard") } }
   Component {
     id: partWallpaper
     Btn {
-      property bool shown: !el.reduced && Config.island("Wallpaper button")
+      property bool shown: !el.reduced
       code: 0xF02E9
       tip: "Wallpaper"
       panel: "picker"
@@ -172,15 +349,15 @@ Loader {
       onClicked: el.island.panelRequested("picker")
     }
   }
-  Component { id: partLauncher; Btn { property bool shown: !el.reduced && Config.island("Launcher button"); code: 0xF0349; panel: "launcher"; tip: "Search"; on: el.island.popup === "launcher"; onClicked: el.island.panelRequested("launcher") } }
-  Component { id: partClipboard; Btn { property bool shown: !el.reduced && Config.island("Clipboard button"); code: 0xF014C; panel: "clipboard"; tip: "Clipboard"; on: el.island.popup === "clipboard"; onClicked: el.island.panelRequested("clipboard") } }
-  Component { id: partCapture; Btn { property bool shown: !el.reduced && Config.island("Capture button"); code: 0xF0100; panel: "capture"; tip: "Capture"; on: el.island.popup === "capture"; onClicked: el.island.panelRequested("capture") } }
+  Component { id: partLauncher; Btn { property bool shown: !el.reduced; code: 0xF0349; panel: "launcher"; tip: "Search"; on: el.island.popup === "launcher"; onClicked: el.island.panelRequested("launcher") } }
+  Component { id: partClipboard; Btn { property bool shown: !el.reduced; code: 0xF014C; panel: "clipboard"; tip: "Clipboard"; on: el.island.popup === "clipboard"; onClicked: el.island.panelRequested("clipboard") } }
+  Component { id: partCapture; Btn { property bool shown: !el.reduced; code: 0xF0100; panel: "capture"; tip: "Capture"; on: el.island.popup === "capture"; onClicked: el.island.panelRequested("capture") } }
 
   // Date: "Sat 12/13" in the button, or a calendar button with "12/13" under it in the column.
   Component {
     id: partDate
     Column {
-      property bool shown: !el.reduced && Config.island("Date and calendar")
+      property bool shown: !el.reduced
       spacing: 1
       SystemClock { id: dclock; precision: SystemClock.Minutes }
       Btn {
@@ -200,7 +377,7 @@ Loader {
     }
   }
 
-  // Recording: bare "● REC mm:ss" while hidden, a chip opening the details when shown (right island only).
+  // Recording: bare "● REC mm:ss" in the strip, a chip opening the details when shown.
   Component {
     id: partRec
     Rectangle {
@@ -233,7 +410,7 @@ Loader {
   Component {
     id: partStayAwake
     Icon {
-      property bool shown: !el.reduced && Controls.inhibit && Config.island("Stay awake")
+      property bool shown: !el.reduced && Controls.inhibit
       code: 0xF0176
       color: Theme.accent
     }
@@ -243,7 +420,7 @@ Loader {
   Component {
     id: partPrivacy
     Grid {
-      property bool shown: !el.island.compact && !Capture.recording && (Privacy.mic || Privacy.video) && Config.island("Privacy indicators")
+      property bool shown: !el.island.compact && !Capture.recording && (Privacy.mic || Privacy.video)
       columns: el.vertical ? 1 : 2
       spacing: 4
       Rectangle { visible: Privacy.mic; width: 8; height: 8; radius: 4; color: "#D9822B" }
@@ -253,18 +430,18 @@ Loader {
 
   Component {
     id: partTray
-    Tray { property bool shown: !el.reduced && items.length > 0 && Config.island("System tray"); vertical: el.vertical; onMenuRequested: i => el.island.trayMenuRequested(i) }
+    Tray { property bool shown: !el.reduced && items.length > 0; vertical: el.vertical; onMenuRequested: i => el.island.trayMenuRequested(i) }
   }
 
   Component {
     id: partIme
     Rectangle {
-      property bool shown: !el.reduced && Ime.present && Config.island("Input method")
+      property bool shown: !el.reduced && Ime.present
       width: 20; height: 20; radius: Theme.radiusXs
       color: "transparent"
       border.color: Theme.ink(0.3)
       // Ime polls fcitx5 only while an island shows it.
-      Viewer { target: Ime; active: el.island.show && !el.reduced && Config.island("Input method") }
+      Viewer { target: Ime; active: el.island.show && !el.reduced }
       Label { anchors.centerIn: parent; text: Ime.active ? "あ" : "A"; font.pixelSize: Theme.textSm; font.weight: Font.DemiBold }
       // allow-raw: input method box in the island row
       MouseArea { id: imeHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ime.toggle() }
@@ -275,7 +452,7 @@ Loader {
   Component {
     id: partNetwork
     Pair {
-      property bool shown: !el.reduced && Config.island("Network")
+      property bool shown: !el.reduced
       code: !Network.connected ? 0xF092D
           : !Network.isWifi ? 0xF0200
           : [0xF091F, 0xF0922, 0xF0925, 0xF0928][Math.min(3, Math.floor(Network.strength / 25))]
@@ -286,7 +463,7 @@ Loader {
   Component {
     id: partBluetooth
     Icon {
-      property bool shown: !el.reduced && Controls.btOn && Config.island("Bluetooth")
+      property bool shown: !el.reduced && Controls.btOn
       code: Controls.btDevice ? 0xF00B1 : 0xF00AF
     }
   }
@@ -294,7 +471,7 @@ Loader {
   Component {
     id: partVolume
     Item {
-      property bool shown: !el.reduced && Config.island("Volume")
+      property bool shown: !el.reduced
       implicitWidth: vol.implicitWidth
       implicitHeight: vol.implicitHeight
       Pair {
@@ -330,7 +507,7 @@ Loader {
   Component {
     id: partBattery
     Item {
-      property bool shown: !el.reduced && Battery.present && Config.island("Battery")
+      property bool shown: !el.reduced && Battery.present
       implicitWidth: batt.implicitWidth
       implicitHeight: batt.implicitHeight
       // Filled while its panel is open.
@@ -392,11 +569,11 @@ Loader {
     }
   }
 
-  // The clock stays in the right island's recording strip; Peek hides it like the rest.
+  // The clock stays in the recording strip; Peek hides it like the rest.
   Component {
     id: partClock
     Label {
-      property bool shown: !el.island.compact
+      property bool shown: !el.island.compact || el.island.recOnly
       SystemClock { id: clock; precision: SystemClock.Minutes }
       text: Qt.formatDateTime(clock.date, "HH:mm")
       font.family: Theme.mono
@@ -408,7 +585,7 @@ Loader {
   Component {
     id: partNotifications
     Btn {
-      property bool shown: !el.reduced && Config.island("Notifications")
+      property bool shown: !el.reduced
       code: 0xF009A
       tip: "Notifications"
       panel: "notif"

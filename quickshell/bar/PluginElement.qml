@@ -3,8 +3,8 @@ import qs
 import qs.state
 
 // A plugin's island element, loaded by bar/Element.qml for a "<id>/<name>" slot.
-// Shown like built-in parts: its Settings > Islands switch, the island's full (not Peek) form,
-// and the plugin's own `shown` (default true). Sized by the plugin, capped to the island:
+// Shown like built-in parts: it is loaded only while placed on an island (Settings > Islands),
+// in the island's full (not Peek) form, and the plugin's own `shown` (default true). Sized by the plugin, capped to the island:
 // at most 240px wide (40px in the Vertical column) and the island row's height.
 // With a `panel` in plugin.json a click anywhere the plugin doesn't handle toggles it.
 Item {
@@ -12,7 +12,7 @@ Item {
   required property string key
   required property Island island
   readonly property bool vertical: island.vertical
-  readonly property bool shown: Config.island(key) && !island.compact && !island.recOnly
+  readonly property bool shown: !island.compact && !island.recOnly
     && part.ready && (part.item?.shown ?? true)
 
   implicitWidth: Math.min(part.implicitWidth, vertical ? 40 : 240)
