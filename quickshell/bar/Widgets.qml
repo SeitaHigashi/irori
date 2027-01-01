@@ -21,6 +21,10 @@ Scope {
   readonly property string name: monitor?.name ?? screen?.name ?? ""
   readonly property int screenW: screen?.width ?? 0
   readonly property int screenH: screen?.height ?? 0
+  // Fixed desktop grid: widget top-left positions (and new widgets) snap to the standard grid (380px,
+  // the Dashboard column / default panel width) or halfway between lines (190px); edit mode draws both.
+  readonly property int standard: 380
+  readonly property int grid: standard / 2
 
   readonly property var saved: Config.s.widgets ?? ({})
   function asList(v) {
@@ -81,37 +85,36 @@ Scope {
   function sizeOf(name) {
     return root.sizes[name] ?? { w: PanelCatalog.width(name), h: PanelCatalog.height(name) };
   }
-  function clampX(x, w) { return Math.max(0, Math.min(x, Math.max(0, root.screenW - w))); }
-  function clampY(y, h) { return Math.max(0, Math.min(y, Math.max(0, root.screenH - h))); }
+  function maxGrid(v, size) { return Math.max(0, Math.floor(Math.max(0, v - size) / root.grid) * root.grid); }
+  // Nearest fixed grid line, kept inside the screen (the last whole cell that still fits).
+  function snapAxis(v, max) {
+    const top = Math.floor(Math.max(0, max) / root.grid) * root.grid;
+    return Math.max(0, Math.min(top, Math.round(v / root.grid) * root.grid));
+  }
   function rectOf(e) {
     const s = root.sizeOf(e.name);
-    return { x: root.clampX(e.x, s.w), y: root.clampY(e.y, s.h), w: s.w, h: s.h };
+    return { x: root.snapAxis(e.x, root.screenW - s.w), y: root.snapAxis(e.y, root.screenH - s.h), w: s.w, h: s.h };
   }
   readonly property var rects: {
     const out = {};
     for (const e of root.entries) out[e.name] = root.rectOf(e);
     return out;
   }
-  function snapAxis(v, max) {
-    const edge = 12, m = Math.max(0, max);
-    if (Math.abs(v - edge) <= 8) return Math.min(edge, m);
-    if (Math.abs(v - (m - edge)) <= 8) return Math.max(0, m - edge);
-    return Math.max(0, Math.min(m, Math.round(v / 8) * 8));
-  }
   function placeNew(name) {
     const s = root.sizeOf(name);
     const w = Math.min(s.w, root.screenW), h = Math.min(s.h, root.screenH);
     if (w <= 0 || h <= 0) return { x: 0, y: 0 };
     const taken = root.entries.map(e => root.rectOf(e));
-    for (let y = 96; y + h <= root.screenH - 12; y += 32) {
-      for (let x = 24; x + w <= root.screenW - 12; x += 32) {
-        if (taken.some(t => x < t.x + t.w + 12 && x + w + 12 > t.x && y < t.y + t.h + 12 && y + h + 12 > t.y)) continue;
-        return { x: root.snapAxis(x, Math.max(0, root.screenW - w)), y: root.snapAxis(y, Math.max(0, root.screenH - h)) };
+    const maxX = root.maxGrid(root.screenW, w), maxY = root.maxGrid(root.screenH, h);
+    const y0 = Math.min(maxY, root.grid * 2);   // leave the edit palette at the top clear
+    for (let y = y0; y <= maxY; y += root.grid) {
+      for (let x = root.grid; x <= maxX; x += root.grid) {
+        if (taken.some(t => x < t.x + t.w && x + w > t.x && y < t.y + t.h && y + h > t.y)) continue;
+        return { x: x, y: y };
       }
     }
     const n = root.entries.length;
-    return { x: root.snapAxis(24 + (n % 8) * 32, Math.max(0, root.screenW - w)),
-             y: root.snapAxis(96 + (n % 8) * 32, Math.max(0, root.screenH - h)) };
+    return { x: Math.min(maxX, root.grid * (1 + (n % 8))), y: Math.min(maxY, root.grid * (2 + (n % 8))) };
   }
   function add(name) {
     if (!root.name || !PanelCatalog.placeable.includes(name) || root.rawList().some(w => w?.name === name)) return;
@@ -217,6 +220,32 @@ Scope {
         // allow-raw: a click on bare desktop leaves edit mode
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: root.stopEdit() }
 
+        // Grid guidelines: the standard 380px lines are stronger, the halfway 190px lines lighter.
+        Repeater {
+          model: root.grid > 0 ? Math.floor(editRoot.width / root.grid) + 1 : 0
+          Rectangle {
+            required property int index
+            readonly property bool major: index % 2 === 0
+            x: index * root.grid
+            y: 0
+            width: 1
+            height: editRoot.height
+            color: Theme.ink(major ? 0.30 : 0.14)
+          }
+        }
+        Repeater {
+          model: root.grid > 0 ? Math.floor(editRoot.height / root.grid) + 1 : 0
+          Rectangle {
+            required property int index
+            readonly property bool major: index % 2 === 0
+            x: 0
+            y: index * root.grid
+            width: editRoot.width
+            height: 1
+            color: Theme.ink(major ? 0.30 : 0.14)
+          }
+        }
+
         Repeater {
           model: root.names
           Item {
@@ -224,6 +253,7 @@ Scope {
             required property string modelData
             readonly property var r: root.rects[modelData] ?? ({ x: 0, y: 0, w: PanelCatalog.width(modelData), h: PanelCatalog.height(modelData) })
             readonly property bool dragging: dragArea.drag.active
+            property bool moved: false
             x: r.x
             y: r.y
             width: r.w
@@ -258,15 +288,27 @@ Scope {
               drag.maximumX: Math.max(0, root.screenW - cell.width)
               drag.minimumY: 0
               drag.maximumY: Math.max(0, root.screenH - cell.height)
-              onReleased: {
+              // Snap the outline to the grid while dragging; the release commits the snapped position.
+              onPositionChanged: {
                 if (!drag.active) return;
+                cell.moved = true;
                 const nx = root.snapAxis(cell.x, Math.max(0, root.screenW - cell.width));
                 const ny = root.snapAxis(cell.y, Math.max(0, root.screenH - cell.height));
+                if (cell.x !== nx) cell.x = nx;
+                if (cell.y !== ny) cell.y = ny;
+              }
+              onReleased: {
+                if (!cell.moved) return;
+                const nx = root.snapAxis(cell.x, Math.max(0, root.screenW - cell.width));
+                const ny = root.snapAxis(cell.y, Math.max(0, root.screenH - cell.height));
+                cell.moved = false;
+                const name = cell.modelData;
                 cell.x = Qt.binding(() => cell.r.x);
                 cell.y = Qt.binding(() => cell.r.y);
-                root.move(cell.modelData, nx, ny);
+                root.move(name, nx, ny);
               }
               onCanceled: {
+                cell.moved = false;
                 cell.x = Qt.binding(() => cell.r.x);
                 cell.y = Qt.binding(() => cell.r.y);
               }

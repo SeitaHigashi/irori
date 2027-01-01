@@ -221,7 +221,8 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
 - Desktop widgets (`bar/Widgets.qml`, `bar/WidgetPanel.qml`, `services/PanelCatalog.qml`, `Config.s.widgets` monitor -> `[{ name, x, y }]`):
   existing placeable panels (Calendar, Now playing, Notifications, Clipboard, Capture + plugin panels an island element opens)
   on the wallpaper below normal windows, one small Bottom layer surface per widget. `Desktop.qml` right-click "Desktop widgets…"
-  sets `BarState.widgetEdit`; the edit overlay drags (8px grid, 12px edges), removes (Undo.widgets), adds. Fullscreen
+  sets `BarState.widgetEdit`; the edit overlay snaps to the 380px standard grid or its 190px halfway lines (guidelines drawn
+  while editing), removes (Undo.widgets), adds. Fullscreen
   (`Hypr.shown` / `BarState.sheetFull`), `LowBattery.stopWidgets` (measure `widgets`, default on) and `Capture.busy` hide/unload;
   a widget's `WidgetPanel.live` drives `open` and plugin `api.active` (`api.island = "desktop"`). Widget surface is `Theme.panel`;
   `WidgetPanel` reuses the panels as-is (closeRequested ignored, small min-height buffer to avoid layer resize squeeze).
