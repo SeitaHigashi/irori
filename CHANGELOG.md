@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.43.0](https://github.com/SeitaHigashi/irori/compare/v0.42.0...v0.43.0) (2027-01-01)
+
+
+### Features
+
+* **islands:** add Show delay for edge reveal ([0b2ced6](https://github.com/SeitaHigashi/irori/commit/0b2ced63fa3ea7e178f1df9871edc332c2d00bd4))
+* **islands:** add Show delay for edge reveal ([038b3ba](https://github.com/SeitaHigashi/irori/commit/038b3ba8e0c379adb8d7319e3cd790ddef2651db))
+
 ## [0.42.0](https://github.com/SeitaHigashi/irori/compare/v0.41.1...v0.42.0) (2027-01-01)
 
 
