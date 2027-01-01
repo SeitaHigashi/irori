@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.42.0](https://github.com/SeitaHigashi/irori/compare/v0.41.1...v0.42.0) (2027-01-01)
+
+
+### Features
+
+* **islands:** let elements be placed on any island or none ([bcb007a](https://github.com/SeitaHigashi/irori/commit/bcb007a61d678242e34d424a49552049cece369f))
+
 ## [0.41.1](https://github.com/SeitaHigashi/irori/compare/v0.41.0...v0.41.1) (2027-01-01)
 
 
