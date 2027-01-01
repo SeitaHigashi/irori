@@ -11,8 +11,11 @@ import "automation/fields.js" as AutoFields
 // A plugin is off until switched on (Config.s.plugins[id] = true); IRORI_NO_PLUGINS=1 loads none.
 // A plugin may also define AI tools (`tools` in plugin.json, validated here, run by services/AiTools.qml)
 // and Automation triggers / actions (`triggers` / `actions`, run by services/Automation.qml).
-// Parts are keyed "<id>/<name>" ("<id>/tile:<name>" for tiles, "<id>/slider:<name>" for sliders): island elements join
-// Config.defaults.left/center/right, tiles and sliders join Config.defaults.tiles, panels join Bar's panel registry. Every part gets a PluginApi.
+// Parts are keyed "<id>/<name>" ("<id>/tile:<name>" for tiles, "<id>/slider:<name>" for sliders). Island elements
+// are known to Config.islandNames (placed only when the user puts them on an island), tiles and sliders join
+// Config.defaults.tiles, panels join Bar's panel registry. Every part gets a PluginApi.
+// A plugin item's `island` is optional: for an island element it is only legacy metadata (the user
+// places it), for a panel it is the fallback opening island when no opener is placed (default center).
 // Power: nothing of a plugin is created while it is off; panels and tiles only while on screen.
 // A calendar plugin (`"calendar": true`) hands events to irori's calendar through its State's `calendarEvents`.
 Singleton {
@@ -89,7 +92,11 @@ Singleton {
       if (!["island", "tile", "slider", "panel", "sheet"].includes(it.kind)) { p.error = `unknown kind "${it.kind}"`; return p; }
       if (typeof it.name !== "string" || !/^[\w .-]+$/.test(it.name)) { p.error = `bad name "${it.name}"`; return p; }
       const sheet = it.kind === "sheet";   // bottom island (bar/Sheet.qml)
-      if (!cc && !sheet && !where) { p.error = `${it.name}: island must be left, center or right`; return p; }
+      // An island element has no island of its own (the user places it, or not). A panel's island is
+      // only a fallback when no element opens it or its opener is not on an island; default center.
+      if ((it.kind === "island" || it.kind === "panel") && it.island !== undefined && !where) {
+        p.error = `${it.name}: island must be left, center or right`; return p;
+      }
       if (!rel(it.source)) { p.error = `${it.name}: source must be a .qml file in the plugin`; return p; }
       if (p.items.some(o => o.kind === it.kind && o.name === it.name)) {
         p.error = `${it.name}: two items with this name`; return p;
@@ -107,7 +114,7 @@ Singleton {
         // Tiles, sliders and sheets get their own key spaces ("<id>/tile:<name>", …), so they may share
         // an element's name.
         kind: it.kind, name: it.name, key: id + "/" + (cc || sheet ? it.kind + ":" : "") + it.name, plugin: id,
-        island: cc ? "right" : sheet ? "bottom" : it.island, url: "file://" + dir + it.source,
+        island: cc ? "right" : sheet ? "bottom" : where ? it.island : "", url: "file://" + dir + it.source,
         panel: typeof it.panel === "string" ? id + "/" + it.panel : "",
         sheet: typeof it.sheet === "string" ? id + "/sheet:" + it.sheet : "",   // panel: the sheet its expand button opens
         size: it.size === "full" ? "full" : "half",                            // sheet: its first size

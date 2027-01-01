@@ -396,14 +396,17 @@ PanelWindow {
   // panel closes or narrows. Islands all hang from the top edge, so only the horizontal spans are compared,
   // fillets included, at the widths the islands are heading for. Only an island with an open panel covers.
   // Plain bindings: nothing polls.
-  readonly property bool wantL: shownL || pinned || !!peekBlocks.left || restAt === "left"
-  readonly property bool wantC: shownC || !!peekBlocks.center || (pinned && !osd.show) || (restAt === "center" && !osd.show)
-  readonly property bool wantR: shownR || !!peekBlocks.right || Capture.recording || (pinned && !toast.show) || (restAt === "right" && !toast.show)
+  // The island holding REC while recording ("" when REC is not on an island): its hidden row shows
+  // only its REC, clock and power.
+  readonly property string recAt: Capture.recording ? Config.placeOf("REC") : ""
+  readonly property bool wantL: shownL || pinned || !!peekBlocks.left || restAt === "left" || recAt === "left"
+  readonly property bool wantC: shownC || !!peekBlocks.center || (pinned && !osd.show) || (restAt === "center" && !osd.show) || recAt === "center"
+  readonly property bool wantR: shownR || !!peekBlocks.right || recAt === "right" || (pinned && !toast.show) || (restAt === "right" && !toast.show)
   // A covering island is read without the toast / OSD swap (they never hold a panel), so the bindings don't loop.
   function covers(by, edge, w) {
     const up = by === left ? wantL
-      : by === center ? shownC || !!peekBlocks.center || pinned || restAt === "center"
-      : shownR || !!peekBlocks.right || Capture.recording || pinned || restAt === "right";
+      : by === center ? shownC || !!peekBlocks.center || pinned || restAt === "center" || recAt === "center"
+      : shownR || !!peekBlocks.right || recAt === "right" || pinned || restAt === "right";
     if (!up || !by.openPanel) return false;
     const a = span(by.edge, by.targetWidth), b = span(edge, w);
     return a[0] < b[1] && b[0] < a[1];
@@ -433,7 +436,7 @@ PanelWindow {
   onActiveWsChanged: {
     prevWs = lastWs;
     lastWs = activeWs;
-    if (prevWs > 0 && monitor) BarState.peek("left", monitor.name);
+    if (prevWs > 0 && monitor) BarState.peekItem("Workspaces", monitor.name);
   }
 
   // Stay Awake (Controls.inhibit): idle-inhibit on this surface; hypridle etc. honour it.
@@ -520,6 +523,7 @@ PanelWindow {
       prevWs: bar.prevWs
       show: bar.wantL && !bar.coveredL
       compact: !(bar.shownL || bar.pinned)
+      recOnly: bar.recAt === "left" && !(bar.shownL || bar.pinned) && !bar.peekBlocks.left && bar.restAt !== "left"
       popup: bar.popup
       pin: bar.popup && bar.popupAt === "left" ? bar.pin : -1
       onPinClicked: bar.cyclePin()
@@ -561,11 +565,14 @@ PanelWindow {
       id: center
       x: Math.round((parent.width - width) / 2)
       monitorName: bar.monitor?.name ?? ""
+      monitor: bar.monitor
+      prevWs: bar.prevWs
       minWidth: bar.centerMin
       // On an empty desktop the OSD takes its place while it shows.
       // The tool confirm card (popups/ToolConfirm.qml) hangs from the same spot on the focused monitor.
       show: bar.wantC && !bar.coveredC && !(bar.focused && AiTools.asks.length > 0)
       compact: !(bar.shownC || bar.pinned)
+      recOnly: bar.recAt === "center" && !(bar.shownC || bar.pinned) && !bar.peekBlocks.center && bar.restAt !== "center"
       rowHidden: compact && bar.restRow && bar.restAt === "center"
       popup: bar.popup
       pin: bar.popup && bar.popupAt === "center" && bar.popup !== "alttab" ? bar.pin : -1
@@ -585,18 +592,6 @@ PanelWindow {
       onWheeled: n => { if (Config.s.wheelWs) Workspaces.step(bar.monitor, n); }
 
       panels: [
-        Dashboard {
-          x: Math.round((parent.width - width) / 2)
-          monitorName: bar.monitor?.name ?? ""
-          open: bar.popup === "dashboard"
-          onCloseRequested: bar.closeReq()
-          onCalendarSettingsRequested: bar.calendarSettings()
-          onTyped: ch => { launcher.prefill = ch; bar.popup = "launcher"; }
-        },
-        MediaPlayer {
-          x: Math.round((parent.width - width) / 2)
-          open: bar.popup === "media"
-        },
         AltTab {
           x: Math.round((parent.width - width) / 2)
           screenW: bar.screen.width
@@ -632,10 +627,12 @@ PanelWindow {
       id: right
       x: parent.width - width
       monitorName: bar.monitor?.name ?? ""
-      // A recording keeps it up; with the bar hidden it shrinks to REC, the clock and power.
-      // On an empty desktop a toast takes its place while it shows.
+      monitor: bar.monitor
+      prevWs: bar.prevWs
+      // A recording keeps the island holding REC up; with the bar hidden it shrinks to that
+      // island's REC, clock and power. On an empty desktop a toast takes its place while it shows.
       show: bar.wantR && !bar.coveredR
-      recOnly: !(bar.shownR || bar.pinned) && !bar.peekBlocks.right && bar.restAt !== "right"
+      recOnly: bar.recAt === "right" && !(bar.shownR || bar.pinned) && !bar.peekBlocks.right && bar.restAt !== "right"
       popup: bar.popup
       pin: bar.popup && bar.popupAt === "right" ? bar.pin : -1
       onPinClicked: bar.cyclePin()
@@ -658,16 +655,6 @@ PanelWindow {
           onSettingsRequested: bar.popup = "settings"
           onCloseRequested: bar.closeReq()
         },
-        PowerMenu {
-          x: parent.width - width
-          open: bar.popup === "power"
-          onCloseRequested: bar.closeReq()
-        },
-        RecordingPanel {
-          x: parent.width - width
-          open: bar.popup === "rec" && Capture.recording
-          onCloseRequested: bar.closeReq()
-        },
         Repeater {
           model: Plugins.keys("panel").filter(k => bar.panels[k]?.island === "right")
           PluginPanel {
@@ -683,8 +670,35 @@ PanelWindow {
       ]
     }
 
-    // Panels opened by a button that can move between islands (Settings > Islands): each lives in the
-    // panel holder of its button's island and is reparented when the button moves (only then).
+    // Panels whose element can move between islands (or off the islands): each lives in the panel
+    // holder of its element's current island (Panels.openers) and is reparented when it moves
+    // (only then). When the element is not on an island, the panel falls back to its builtin island.
+    Dashboard {
+      parent: bar.holderOf("dashboard")
+      x: bar.alignX(parent, width)
+      monitorName: bar.monitor?.name ?? ""
+      open: bar.popup === "dashboard"
+      onCloseRequested: bar.closeReq()
+      onCalendarSettingsRequested: bar.calendarSettings()
+      onTyped: ch => { launcher.prefill = ch; bar.popup = "launcher"; }
+    }
+    MediaPlayer {
+      parent: bar.holderOf("media")
+      x: bar.alignX(parent, width)
+      open: bar.popup === "media"
+    }
+    PowerMenu {
+      parent: bar.holderOf("power")
+      x: bar.alignX(parent, width)
+      open: bar.popup === "power"
+      onCloseRequested: bar.closeReq()
+    }
+    RecordingPanel {
+      parent: bar.holderOf("rec")
+      x: bar.alignX(parent, width)
+      open: bar.popup === "rec" && Capture.recording
+      onCloseRequested: bar.closeReq()
+    }
     WallpaperPicker {
       id: picker
       parent: bar.holderOf("picker")
@@ -750,7 +764,7 @@ PanelWindow {
     Toast {
       id: toast
       x: parent.width - width
-      active: bar.focused && !bar.shownR && !bar.peekBlocks.right && !Capture.recording && !bar.quiet && !bar.toastCovered
+      active: bar.focused && !bar.shownR && !bar.peekBlocks.right && !bar.recAt && !bar.quiet && !bar.toastCovered
       waiting: bar.toastCovered
     }
     Osd {

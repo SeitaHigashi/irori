@@ -83,8 +83,8 @@ Singleton {
     peekRequested(monitor ?? focused(), block);
   }
 
-  // Peek the island an element is placed in (Settings > Islands can move it).
-  function peekItem(name, monitor) { peek(Config.placeOf(name), monitor); }
+  // Peek the island an element is placed on (unless it is not on an island).
+  function peekItem(name, monitor) { const at = Config.placeOf(name); if (at) peek(at, monitor); }
 
   // Panels by name (Bar.panels; plugin panels "<id>/<name>"). close: only `name` if it is the open one,
   // any open panel for "".

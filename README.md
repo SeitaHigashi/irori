@@ -26,7 +26,8 @@ They are drawn in translucent white, with an accent color taken from the wallpap
 ## Features
 
 - **Three islands**: left, center and right hang from the top edge. How they reveal (all together or
-  one per island) and how long they stay are configurable
+  one per island) and how long they stay are configurable; Settings > Islands puts builtin and plugin
+  elements on any island, or on none ("Not on an island")
 - **Peek on events**: workspace switches, the playing track, the volume OSD, notification toasts and more
 - **Panels**: click an island to open a panel below it; Settings > Islands picks which panel each island's empty row opens
   (Overview, Dashboard, Control Center by default, any standalone panel of that island, or none)
@@ -242,23 +243,27 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   "id": "pomodoro", "name": "Pomodoro", "api": 1,
   "state": "State.qml",
   "items": [
-    { "kind": "island", "island": "right", "name": "Pomodoro", "source": "Widget.qml", "panel": "Timer" },
+    { "kind": "island", "name": "Pomodoro", "source": "Widget.qml", "panel": "Timer" },
     { "kind": "tile", "name": "Pomodoro", "source": "Tile.qml" },
-    { "kind": "panel", "island": "right", "name": "Timer", "source": "Panel.qml", "size": "1x2", "keys": false, "held": false }
+    { "kind": "panel", "name": "Timer", "source": "Panel.qml", "size": "1x2", "keys": false, "held": false }
   ]
 }
 ```
 
-- `id` must match the folder name. `island` is `left`, `center` or `right`.
-- `island` items show in the island and in Settings > Islands, where they can be reordered and hidden. With
-  `panel`, a click toggles that panel. An element can set `shown: false` to hide itself.
+- `id` must match the folder name.
+- `island` items are island elements with no island of their own: they start under **Not on an island** in
+  Settings > Islands and appear on an island only after you drag them there. With `panel`, a click toggles
+  that panel. An element can set `shown: false` to hide itself. (`island` on an element is accepted for
+  older plugins but not used for placement.)
 - `tile` items give `code` (a Material Design Icons code point in the Nerd Font), `on`, `sub` and `toggle()`;
   irori draws the tile. Optional: `label` replaces the plugin.json name on the tile, and `shown: false` leaves
   the tile out of the Control Center (also out of its Hidden list), e.g. a slot the plugin has nothing to put in.
 - `slider` items (`{ "kind": "slider", "name": "Aircon", "source": "Slider.qml" }`) give `code`, `value` (0–100),
   `moved(v)` and optionally `sub`, `label`, `iconClicked()` (makes the icon a button) and `shown: false`; irori draws a
   full-width slider row that reorders and hides among the tiles in Control Center edit mode.
-- `panel` items open under their island, on the shared widget grid (columns 380px, rows 100px, gap 10px):
+- `panel` items open on the shared widget grid (columns 380px, rows 100px, gap 10px) under the island of
+  the element that opens them; if that element is not on an island (or no element opens it), optional
+  `island` (`left`, `center` or `right`, default `center`) is where it opens when called by keybind or IPC:
   `size` is `"colsxrows"` (cols 1–3, rows 1–8; default `"1x4"`), e.g. `"1x2"` = 380×210. The host gives the item
   its width and height and the item fills it (lists scroll inside; content that is shorter sits at the top). An
   item with `flush: true` gets no padding. `keys: true` gives them the keyboard (irori closes on Esc: a plugin accepts Esc only to dismiss something of its own, e.g. a menu or a confirm card),

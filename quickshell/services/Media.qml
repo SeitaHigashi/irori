@@ -22,7 +22,7 @@ Singleton {
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   }
 
-  onTitleChanged: if (title) BarState.peek("center")
+  onTitleChanged: if (title) BarState.peekItem("Now playing")
 
   // MprisPlayer.position is not pushed; poll it while playing and something shows it.
   onViewersChanged: if (viewers > 0 && player) player.positionChanged()
