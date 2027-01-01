@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.47.0](https://github.com/SeitaHigashi/irori/compare/v0.46.0...v0.47.0) (2027-01-01)
+
+
+### Features
+
+* **panels:** align every panel and widget with the 380px grid ([103b6f7](https://github.com/SeitaHigashi/irori/commit/103b6f733dc83bc4707bfc014471ddd055f88c06))
+* **panels:** align every panel and widget with the 380px grid ([16c6ca7](https://github.com/SeitaHigashi/irori/commit/16c6ca7e3a6ae45f139f4644dbd714dd48a6e88a))
+
 ## [0.46.0](https://github.com/SeitaHigashi/irori/compare/v0.45.0...v0.46.0) (2027-01-01)
 
 
