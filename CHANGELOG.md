@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.40.0](https://github.com/SeitaHigashi/irori/compare/v0.39.0...v0.40.0) (2027-01-01)
+
+
+### Features
+
+* **automations:** move stay awake and low battery rules into automations ([54b51a5](https://github.com/SeitaHigashi/irori/commit/54b51a5f0c059b94bff58caf590d9a853607c2f2))
+* **automations:** move stay awake and low battery rules into automations ([5a41ec6](https://github.com/SeitaHigashi/irori/commit/5a41ec61236464a788b0c9803c16efda38352626))
+
 ## [0.39.0](https://github.com/SeitaHigashi/irori/compare/v0.38.0...v0.39.0) (2027-01-01)
 
 
