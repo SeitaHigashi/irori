@@ -7,7 +7,7 @@ import qs.services
 Popup {
   id: root
   signal closeRequested()
-  width: 440
+  sizeKey: "capture"
   spacing: 12
 
   property string mode: "Screenshot"
@@ -24,9 +24,10 @@ Popup {
     Toggle { width: (parent.width - 8) / 2; text: "Microphone"; on: Capture.mic; onClicked: Capture.mic = !Capture.mic }
   }
   Item {
+    visible: !root.isRec
     width: parent.width
     height: 16
-    Label { text: root.isRec ? "~/Videos/Recordings" : Config.s.shotDir; font.family: Theme.mono; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
+    Label { text: Config.s.shotDir; font.family: Theme.mono; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
     Label { anchors.right: parent.right; text: "Copy to clipboard"; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
   }
   Rectangle {

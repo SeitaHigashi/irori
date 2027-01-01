@@ -11,8 +11,7 @@ Popup {
   id: root
   signal settingsRequested()
   signal closeRequested()
-  width: 340
-  spacing: 12
+  sizeKey: "control"
 
   onOpenChanged: if (open) { Controls.refreshBrightness(); Display.refresh(); } else { editing = false; page = ""; }
 
@@ -221,7 +220,7 @@ Popup {
   Item {
     id: tiles
     visible: root.main
-    readonly property int gap: 8
+    readonly property int gap: 6
     readonly property int tileH: 48
     readonly property int sliderH: 34
     readonly property int sliderGap: 12   // around a slider row, as between the panel's other rows

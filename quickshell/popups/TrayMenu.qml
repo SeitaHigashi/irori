@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Widgets
 import qs
 import qs.bar
+import qs.state
 
 // A tray item's menu (right click on its icon), drawn as a right-island panel instead of a platform menu.
 // Submenus add a column on the left (the island grows left), from the top, headed by the submenu's name.
@@ -14,11 +15,11 @@ Item {
   property var item: null          // SystemTrayItem
   signal closeRequested()
 
-  readonly property int colW: 240
-  readonly property int subW: 220
-  readonly property int pad: 8
+  readonly property var panelSize: PanelSizes.of("traymenu")
+  readonly property int colW: Theme.widgetCol
+  readonly property int subW: Theme.widgetCol
+  readonly property int pad: Theme.panelPadList
   readonly property int headerH: 30
-  readonly property int maxH: 480
 
   // Open submenus, outermost first.
   property var chain: []
@@ -55,13 +56,8 @@ Item {
   function plain(t) { return t.replace(/__/g, "\u0000").replace(/_/g, "").replace(/\u0000/g, "_"); }
   function trigger(entry) { entry.triggered(); closeRequested(); }
 
-  width: colW + chain.length * (subW + 1)
-  implicitHeight: {
-    let h = pad + headerH;
-    for (const c of cols.children) if (c.colBottom !== undefined) h = Math.max(h, c.colBottom);
-    return Math.min(h, maxH) + pad;
-  }
-  height: implicitHeight
+  width: Theme.widgetW(chain.length + 1)
+  height: Theme.widgetH(panelSize.rows)
   visible: open
   opacity: open ? 1 : 0
   Behavior on opacity { NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutCubic } }
@@ -84,7 +80,6 @@ Item {
         id: level
         required property int index
         readonly property var handle: index === 0 ? root.item?.menu ?? null : root.chain[index - 1] ?? null
-        readonly property real colBottom: flick.y + flick.height
         layoutDirection: Qt.RightToLeft
         height: root.height
 
@@ -112,7 +107,7 @@ Item {
             x: root.pad
             y: root.pad + root.headerH
             width: parent.width - 2 * root.pad
-            height: Math.min(entries.implicitHeight, root.maxH - y)
+            height: Math.max(0, root.height - root.pad - root.headerH - root.pad)
             contentHeight: entries.implicitHeight
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
@@ -225,12 +220,12 @@ Item {
           }
         }
 
-        // Hairline between this column and the one to its left.
-        Rectangle {
+        // Hairline in the gap between this column and the one to its left.
+        Item {
           visible: level.index < root.chain.length
-          width: 1
+          width: Theme.widgetGap
           height: root.height
-          color: Theme.outline
+          Rectangle { anchors.centerIn: parent; width: 1; height: parent.height; color: Theme.outline }
         }
       }
     }

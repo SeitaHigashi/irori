@@ -7,7 +7,7 @@ import qs.bar
 import qs.services
 import qs.state
 
-// irori Settings: the large panel the center island grows into (820×780 with its row), opened
+// irori Settings: the large panel the center island grows into (770×760 on the panel grid), opened
 // from the Control Center gear. Sections on the left, rows on the right; every change is written
 // to Config at once. Esc or the × closes it.
 Item {
@@ -16,9 +16,10 @@ Item {
   signal closeRequested()
   signal panelRequested(string name)   // "picker" (Appearance link row), "control-edit" (Islands)
 
-  width: 820
+  readonly property var panelSize: PanelSizes.of("settings")
+  width: Theme.widgetW(panelSize.cols)
   property real fitHeight: 100000   // Island: the usable height below the row (shrinks on short screens)
-  implicitHeight: Math.min(780 - Theme.islandHeight - 1, fitHeight)
+  implicitHeight: Math.min(Theme.widgetH(panelSize.rows), fitHeight)
   height: implicitHeight
   visible: open
   opacity: open ? 1 : 0

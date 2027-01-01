@@ -59,6 +59,14 @@ QtObject {
     readonly property int motionSlow: Theme.motionSlow
     readonly property var moveCurve: Theme.moveCurve   // easing.bezierCurve for things that move
     readonly property int islandHeight: Theme.islandHeight
+    // Panel / widget grid: hosts give a widget widgetW(cols) × widgetH(rows), standard pad panelPad (lists panelPadList).
+    readonly property int widgetCol: Theme.widgetCol
+    readonly property int widgetRow: Theme.widgetRow
+    readonly property int widgetGap: Theme.widgetGap
+    readonly property int panelPad: Theme.panelPad
+    readonly property int panelPadList: Theme.panelPadList
+    function widgetW(cols) { return Theme.widgetW(cols); }
+    function widgetH(rows) { return Theme.widgetH(rows); }
     // Type scale (sizes in px): use these instead of numbers so plugins follow the shell.
     readonly property int textXs: Theme.textXs
     readonly property int textSm: Theme.textSm

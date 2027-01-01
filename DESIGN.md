@@ -34,6 +34,12 @@ one thing, and leaves. One accent colour from the wallpaper. No shadows, gradien
 
 - Gaps: 2 between list rows, 6 inside a control, 8 between controls, 12 between groups. **(new)**
 - Panel padding: 10 for list panels (launcher, clipboard, menus), 14 for the rest. **(new)**
+- Panel / widget grid: columns of 380, rows of 100, gap 10 (`Theme.widgetW(cols)`, `Theme.widgetH(rows)`).
+  Widths are 1–3 columns (380 / 770 / 1160); heights are rows (100, 210, 320, 430, 540, 650, 760, 870).
+  Every panel declares its `cols × rows` in `PanelSizes.qml` (plugins: `"size": "1x4"` in plugin.json).
+  Width and height include the panel's padding. A host (an island, a Dashboard card, later the Background
+  widget layer on the same grid) gives the widget its box; the widget fills it, top-aligned, and lists scroll
+  inside rather than growing the panel.
 - Row heights: 36 for one line, 48 for two. Buttons 28, the one full-width action 40. **(new)**
 - Everything clickable is at least 24 x 24, even if it is drawn smaller. **(new)**
 - Icons at the start of rows sit in a fixed-width slot, so every label starts at the same x. **(new)**

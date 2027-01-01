@@ -244,7 +244,7 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   "items": [
     { "kind": "island", "island": "right", "name": "Pomodoro", "source": "Widget.qml", "panel": "Timer" },
     { "kind": "tile", "name": "Pomodoro", "source": "Tile.qml" },
-    { "kind": "panel", "island": "right", "name": "Timer", "source": "Panel.qml", "keys": false, "held": false }
+    { "kind": "panel", "island": "right", "name": "Timer", "source": "Panel.qml", "size": "1x2", "keys": false, "held": false }
   ]
 }
 ```
@@ -258,8 +258,10 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
 - `slider` items (`{ "kind": "slider", "name": "Aircon", "source": "Slider.qml" }`) give `code`, `value` (0–100),
   `moved(v)` and optionally `sub`, `label`, `iconClicked()` (makes the icon a button) and `shown: false`; irori draws a
   full-width slider row that reorders and hides among the tiles in Control Center edit mode.
-- `panel` items open under their island, 260–560px wide (a held panel up to 60% of the screen; an item with
-  `flush: true` gets no padding). `keys: true` gives them the keyboard (irori closes on Esc: a plugin accepts Esc only to dismiss something of its own, e.g. a menu or a confirm card),
+- `panel` items open under their island, on the shared widget grid (columns 380px, rows 100px, gap 10px):
+  `size` is `"colsxrows"` (cols 1–3, rows 1–8; default `"1x4"`), e.g. `"1x2"` = 380×210. The host gives the item
+  its width and height and the item fills it (lists scroll inside; content that is shorter sits at the top). An
+  item with `flush: true` gets no padding. `keys: true` gives them the keyboard (irori closes on Esc: a plugin accepts Esc only to dismiss something of its own, e.g. a menu or a confirm card),
   `held: true` keeps them open without hover. Open one with `qs ipc call plugins toggle pomodoro/Timer`.
 - `sheet` items (`{ "kind": "sheet", "name": "Stage", "source": "Stage.qml", "size": "half" }`) open in the bottom
   island, which rises from the bottom edge at half size (70% of the screen wide, at most 1120px, half as tall as the
@@ -297,7 +299,7 @@ Every part declares `required property var api`:
 | --- | --- |
 | `active` | The part is on screen. Run timers and processes only while it is true. |
 | `compact`, `vertical` | The island shows its Peek form; the element sits in the 40px Vertical column. |
-| `theme` | `accent`, `fg`, `fgDim`, `subtle`, `outline`, `font`, `mono`, `radius`, `animMs`, corner steps `radiusXs` `radiusSm` `radiusMd` `radiusLg` (4–12), durations `motionFast` `motionBase` `motionSlow`, `moveCurve` (`easing.bezierCurve` for things that move), `islandHeight`, `dark`, `card`, `control` (switch and field edges), `onAccent`, `danger`, `ink(a)`, `onInk(a)`; sizes in px: `textXs` `textSm` `textMd` `textLg` `textXl` `textDisplay` `textHuge` `textStage` (10–56), `iconSm` `iconMd` `iconLg` `iconXl` `iconHero` (12–48) |
+| `theme` | `accent`, `fg`, `fgDim`, `subtle`, `outline`, `font`, `mono`, `radius`, `animMs`, corner steps `radiusXs` `radiusSm` `radiusMd` `radiusLg` (4–12), durations `motionFast` `motionBase` `motionSlow`, `moveCurve` (`easing.bezierCurve` for things that move), `islandHeight`, `dark`, `card`, `control` (switch and field edges), `onAccent`, `danger`, `ink(a)`, `onInk(a)`; widget grid `widgetCol` (380), `widgetRow` (100), `widgetGap` (10), `panelPad` (14), `panelPadList` (10), `widgetW(cols)`, `widgetH(rows)`; sizes in px: `textXs` `textSm` `textMd` `textLg` `textXl` `textDisplay` `textHuge` `textStage` (10–56), `iconSm` `iconMd` `iconLg` `iconXl` `iconHero` (12–48) |
 | `feedback(mouseArea, { tip, accent })` | irori's hover / press layer over the MouseArea's parent (keep it out of a `Row` / `Column` as a direct parent), plus a tooltip when `tip` is given. `tip` and `accent` (an accent-filled control) may be functions. Needs irori 0.30 or later: call it only `if (api.feedback)`. |
 | `undo(text, commit, restore)` | Deleting with a way back: hide the item, then call this. irori shows the Undo bar at the foot of the panel or bottom island, calls `commit()` 5 s later (also with the panel closed) or `restore()` on Undo. Define both in `state`. Neither runs if irori exits or the plugin is turned off. Guard with `if (api.undo)` and delete right away otherwise. |
 | `settings`, `set(key, value)` | The plugin's own settings (`pluginSettings.<id>` in settings.json). |

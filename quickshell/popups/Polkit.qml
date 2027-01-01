@@ -29,17 +29,18 @@ PanelWindow {
   onActiveChanged: if (active) { input.text = ""; input.forceActiveFocus(); }
   function submit() { if (win.flow?.isResponseRequired) win.flow.submit(input.text); input.text = ""; }
 
+  readonly property var panelSize: PanelSizes.of("polkit")
   Island {
     solidSurface: true
     x: Math.round((parent.width - width) / 2)
-    rowHeight: col.implicitHeight + 38
-    leftPad: 18
-    rightPad: 18
+    rowHeight: Theme.widgetH(win.panelSize.rows)
+    leftPad: Theme.panelPad
+    rightPad: Theme.panelPad
 
     Column {
       id: col
-      y: 20
-      width: 384
+      y: Math.max(0, Math.round((parent.height - implicitHeight) / 2))
+      width: Theme.widgetW(1) - 2 * Theme.panelPad
       spacing: 14
 
       Row {

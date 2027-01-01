@@ -79,7 +79,7 @@ Item {
   // `fitHeight` property (Settings) is given that height and shrinks itself instead of scrolling as a whole.
   readonly property real bodyTop: (side ? 0 : rowH ? rowH + 1 : 0) + pinH
   readonly property real bodyMax: Screen.height > 0 ? Math.max(120, Screen.height - bodyTop - 16) : 100000
-  readonly property real panelH: openPanel ? Math.min(openPanel.implicitHeight, bodyMax) + pinH : 0
+  readonly property real panelH: openPanel ? Math.min(openPanel.height, bodyMax) + pinH : 0
   Binding {
     target: island.openPanel; property: "fitHeight"; value: island.bodyMax
     when: island.openPanel !== null && island.openPanel["fitHeight"] !== undefined
@@ -226,7 +226,7 @@ Item {
     contentWidth: width
     contentHeight: holder.height
     boundsBehavior: Flickable.StopAtBounds
-    readonly property bool over: island.openPanel !== null && island.openPanel.implicitHeight > island.bodyMax + 0.5
+    readonly property bool over: island.openPanel !== null && island.openPanel.height > island.bodyMax + 0.5
     layer.enabled: over
     layer.effect: MultiEffect {
       maskEnabled: true
@@ -245,7 +245,7 @@ Item {
       id: holder
       readonly property int edge: island.edge   // Bar.alignX
       width: scroller.width
-      height: island.openPanel ? Math.max(island.openPanel.implicitHeight, scroller.height) : scroller.height
+      height: island.openPanel ? Math.max(island.openPanel.height, scroller.height) : scroller.height
     }
     // Keyboard focus moved inside the panel to an item out of view: scroll it in.
     Connections {

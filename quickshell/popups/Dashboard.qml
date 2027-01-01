@@ -4,6 +4,7 @@ import QtQuick.Window
 import qs
 import qs.bar
 import qs.services
+import qs.state
 
 // Center island panel that shows other panels as cards (design doc: Dashboard). The pencil turns on edit
 // mode: cards collapse to name tiles that are dragged, resized (1–3 columns), removed and added.
@@ -15,8 +16,8 @@ Popup {
   signal calendarSettingsRequested()
   signal typed(string ch)   // a character no card took: the launcher starts with it
 
-  readonly property int colW: 380
-  readonly property int gap: 10
+  readonly property int colW: Theme.widgetCol
+  readonly property int gap: Theme.widgetGap
   readonly property int tileH: 48
   readonly property var builtins: ({ calendar: "Calendar", media: "Now playing", notif: "Notifications", clipboard: "Clipboard", capture: "Capture" })
   // Panels that can be placed: the built-in ones above and plugin panels an island element opens.
@@ -48,16 +49,13 @@ Popup {
     return { name: c.name, col: Math.max(0, Math.min(c.col ?? 0, n - span)), span: span };
   }
 
-  // Recommended widths come from the panel's own width: one column always, more when it is wider than a column.
-  property var natural: ({})
-  function setNatural(name, w) { natural = Object.assign({}, natural, { [name]: w }); }
-  function bestSpan(name) { return Math.min(3, Math.max(1, Math.ceil(((natural[name] ?? colW) + gap) / (colW + gap)))); }
+  // Every card gets its declared grid size (PanelSizes): columns span the grid, rows set a fixed height.
+  function sizeOf(name) { return PanelSizes.of(name); }
+  function bestSpan(name) { return Math.min(3, Math.max(1, sizeOf(name).cols)); }
 
   property bool editing: false
   property var temp: null   // shown cards while one is dragged
   readonly property var shown: (temp ?? cards.filter(c => placeable.includes(c.name))).map(c => fit(c, columns))
-  property var heights: ({})
-  function setHeight(name, h) { if (heights[name] !== h) heights = Object.assign({}, heights, { [name]: h }); }
 
   // Each card goes under everything above it in the columns it covers.
   function layout(list) {
@@ -65,7 +63,7 @@ Popup {
     const rects = {};
     for (const c of list) {
       const y = Math.max(...bottom.slice(c.col, c.col + c.span));
-      const h = editing ? tileH : heights[c.name] ?? 0;
+      const h = editing ? tileH : Theme.widgetH(sizeOf(c.name).rows);
       rects[c.name] = { x: c.col * (colW + gap), y: y, w: c.span * (colW + gap) - gap, h: h, span: c.span };
       if (h > 0) for (let i = c.col; i < c.col + c.span; i++) bottom[i] = y + h + gap;
     }
@@ -95,7 +93,7 @@ Popup {
     temp = null;
   }
 
-  width: columns * (colW + gap) - gap + 2 * pad
+  width: Theme.widgetW(columns) + 2 * pad
   spacing: 10
   readonly property bool busy: {
     if (editing) return true;
@@ -181,40 +179,18 @@ Popup {
         Loader {
           id: view
           width: parent.width
+          height: parent.height
           active: cell.here && !root.editing && (root.open || root.opacity > 0)
           sourceComponent: cell.builtin ?? pluginCard
-          // Deferred: a card can change height while `placed` is still being evaluated (a binding loop).
-          function report() { if (item) root.setHeight(cell.modelData, height); }
-          onHeightChanged: Qt.callLater(report)
           // Cards are rebuilt when the plugin list changes, and some take the keyboard as they are built.
           onLoaded: Qt.callLater(root.takeKeys)
           Binding { target: view.item; property: "width"; value: cell.width; when: view.item !== null }
+          Binding { target: view.item; property: "height"; value: cell.height; when: view.item !== null }
           Connections {
             target: view.item
             ignoreUnknownSignals: true
             function onCloseRequested() { root.closeRequested(); }
             function onSettingsRequested() { root.calendarSettingsRequested(); }
-          }
-        }
-
-        // Edit mode: the panel is built closed (never active) only to read its own width, then shown as a tile.
-        Loader {
-          visible: false
-          active: cell.here && root.editing && !!cell.builtin
-          sourceComponent: cell.builtin ?? null
-          onLoaded: root.setNatural(cell.modelData, item.width)
-        }
-        Loader {
-          visible: false
-          active: cell.here && root.editing && !cell.builtin
-          sourceComponent: Item {
-            id: probe
-            readonly property var part: Plugins.part(cell.modelData)
-            PluginApi { id: probeApi; pluginId: probe.part?.plugin ?? ""; partName: probe.part?.name ?? ""; monitor: root.monitorName }
-            Loader {
-              Component.onCompleted: if (probe.part) setSource(probe.part.url, { api: probeApi })
-              onLoaded: root.setNatural(cell.modelData, Math.max(260, Math.min(560, (item.implicitWidth || item.width) + (item.flush === true ? 0 : 28))))
-            }
           }
         }
 

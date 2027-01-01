@@ -12,8 +12,8 @@ Popup {
   signal closeRequested()
   readonly property HyprlandToplevel win: Hyprland.toplevels.values.find(w => "0x" + w.address === address) ?? null
   readonly property var ipc: win?.lastIpcObject
-  width: 240
-  pad: 8
+  sizeKey: "winmenu"
+  pad: Theme.panelPadList
   spacing: 2
   // floating / pinned / fullscreen come from lastIpcObject: read them again on each opening.
   onOpenChanged: if (open) Hyprland.refreshToplevels()

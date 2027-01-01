@@ -10,8 +10,7 @@ import qs.services
 Popup {
   id: root
   signal settingsRequested()
-  width: 380
-  pad: 16
+  sizeKey: "calendar"
   spacing: 12
 
   SystemClock { id: clock; precision: SystemClock.Hours }
@@ -115,20 +114,25 @@ Popup {
 
   Divider {}
   Label { text: Qt.locale("en_US").toString(root.sel, "MMM d"); font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
-  Repeater {
-    model: root.selEvents
-    Row {
-      required property var modelData
-      spacing: 10
-      Rectangle { width: 3; height: 28; radius: 2; color: Theme.accent }
-      Label { width: 50; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.t; font.family: Theme.mono; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
-      Label { width: root.width - 2 * root.pad - 63; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: parent.modelData.title; font.pixelSize: Theme.textMd }
+  ScrollColumn {
+    width: parent.width
+    spacing: 12
+    maxHeight: Math.max(24, root.height - 2 * root.pad - 40 - grid.height - 1 - 15 - 4 * root.spacing)
+    Repeater {
+      model: root.selEvents
+      Row {
+        required property var modelData
+        spacing: 10
+        Rectangle { width: 3; height: 28; radius: 2; color: Theme.accent }
+        Label { width: 50; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.t; font.family: Theme.mono; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
+        Label { width: root.width - 2 * root.pad - 63; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: parent.modelData.title; font.pixelSize: Theme.textMd }
+      }
     }
-  }
-  Label {
-    visible: root.selEvents.length === 0
-    text: Plugins.calendarPlugins.length ? "No events" : "No events · turn on a calendar plugin with the gear"
-    font.pixelSize: Theme.textMd
-    color: Theme.fgDim
+    Label {
+      visible: root.selEvents.length === 0
+      text: Plugins.calendarPlugins.length ? "No events" : "No events · turn on a calendar plugin with the gear"
+      font.pixelSize: Theme.textMd
+      color: Theme.fgDim
+    }
   }
 }

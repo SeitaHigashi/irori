@@ -13,9 +13,10 @@ import qs.services
 Popup {
   id: root
   readonly property var p: Media.player
-  width: 360
+  readonly property bool multi: Media.players.length > 1
+  readonly property real artSize: Math.max(120, Math.min(220, root.height - 2 * root.pad - 38 - 24 - 52 - (multi ? 1 + 32 : 0) - spacing * (multi ? 5 : 3)))
+  sizeKey: "media"
   Viewer { target: Media; active: root.open }
-  pad: 20
   spacing: 14
 
   component Btn: Rectangle {
@@ -34,14 +35,14 @@ Popup {
 
   ClippingRectangle {
     anchors.horizontalCenter: parent.horizontalCenter
-    width: 220; height: 220; radius: Theme.radiusLg
+    width: root.artSize; height: root.artSize; radius: Theme.radiusLg
     color: Theme.subtle
     Icon { anchors.centerIn: parent; visible: art.status !== Image.Ready; code: 0xF075A; font.pixelSize: Theme.iconHero; color: Theme.fgDim }
     Image {
       id: art
       anchors.fill: parent
       source: root.p?.trackArtUrl ?? ""
-      sourceSize: Qt.size(440, 440)
+      sourceSize: Qt.size(root.artSize * 2, root.artSize * 2)
       fillMode: Image.PreserveAspectCrop
       asynchronous: true
     }
@@ -113,9 +114,9 @@ Popup {
     }
   }
 
-  Divider { visible: Media.players.length > 1 }
+  Divider { visible: root.multi }
   Item {
-    visible: Media.players.length > 1
+    visible: root.multi
     width: parent.width
     height: 32
     Label { anchors.verticalCenter: parent.verticalCenter; text: "Playing on"; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
