@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.0](https://github.com/SeitaHigashi/irori/compare/v0.38.0...v0.39.0) (2027-01-01)
+
+
+### Features
+
+* **islands:** make each island's row panel configurable ([827b1f6](https://github.com/SeitaHigashi/irori/commit/827b1f64b009ddc0fa1e05366be7460494d82367))
+* **islands:** make each island's row panel configurable ([1a52dc4](https://github.com/SeitaHigashi/irori/commit/1a52dc4a6464226d3869d882c0e85337eb68ea29))
+
 ## [0.38.0](https://github.com/SeitaHigashi/irori/compare/v0.37.0...v0.38.0) (2026-12-31)
 
 
