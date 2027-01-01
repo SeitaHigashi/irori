@@ -1,12 +1,12 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell
 import qs
 import qs.services
+import qs.state
 
 // Right: REC first, the elements placed here in the user's order (Settings > Islands; bar/Element.qml;
 // default: privacy dot, tray, IME, network, bluetooth, volume, battery, clock, bell), power last.
-// Click on the island's empty space toggles the Control Center; buttons open their panels.
+// Click on the island's empty space toggles its row panel (default: Control Center); buttons open their panels.
 // While recording the island stays up; with the bar hidden it shows only REC, the clock and power.
 // No Stop there: reaching for it hovers the island, which expands it and swaps in the REC chip;
 // stopping is "Stop and save" in the REC panel.
@@ -22,7 +22,7 @@ Island {
   rightPad: vertical ? 4 : 3
   rowHeight: vertical ? grid.implicitHeight : Theme.islandHeight
   panelBeside: vertical
-  rowClick: true   // empty space in the row toggles the Control Center
+  rowClick: Panels.resolvedRow("right") !== ""   // empty space in the row: right island's row panel
 
   Grid {
     id: grid
