@@ -56,8 +56,9 @@ PanelWindow {
 
     Column {
       id: col
+      // Design exception: modal dialogs keep their content vertically centered inside the grid box.
       y: Math.max(0, Math.round((parent.height - implicitHeight) / 2))
-      width: Theme.widgetW(1) - 2 * Theme.panelPad
+      width: Theme.widgetW(win.panelSize.cols) - 2 * Theme.panelPad
       spacing: 12
 
       Row {
@@ -77,7 +78,14 @@ PanelWindow {
             font.pixelSize: Theme.textMd
             color: Theme.fgDim
           }
-          Label { text: win.ask?.def.title ?? ""; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
+          Label {
+            width: parent.width
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
+            text: win.ask?.def.title ?? ""
+            font.pixelSize: Theme.textXl; font.weight: Font.DemiBold
+          }
         }
       }
 

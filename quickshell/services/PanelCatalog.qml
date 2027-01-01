@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs
+import qs.state
 
 // Panels that can be shown as a card (Dashboard) or a desktop widget: the built-in ones below and
 // plugin panels an island element opens. Shared by popups/Dashboard.qml and bar/Widgets.qml.
@@ -13,13 +14,10 @@ Singleton {
     return Plugins.keys("panel").filter(k => openers.includes(k));
   }
   readonly property var placeable: Object.keys(builtins).concat(pluginKeys)
-  // Natural widths and rough heights for the built-ins (bar/Widgets.qml uses the height before a panel has loaded).
-  readonly property var widths: ({ calendar: 380, media: 360, notif: 380, clipboard: 480, capture: 440 })
-  readonly property var heights: ({ calendar: 470, media: 490, notif: 360, clipboard: 420, capture: 190 })
-
+  // Grid box sizes come from PanelSizes (380x100 grid, width/height include padding).
   function isBuiltin(name) { return builtins[name] !== undefined }
-  function width(name) { return widths[name] ?? 380 }
-  function height(name) { return heights[name] ?? 320 }
+  function width(name) { return Theme.widgetW(PanelSizes.of(name).cols) }
+  function height(name) { return Theme.widgetH(PanelSizes.of(name).rows) }
   function label(name) {
     if (builtins[name]) return builtins[name];
     const p = Plugins.part(name);

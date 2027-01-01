@@ -162,7 +162,7 @@ Item {
     id: box
     visible: !!root.menu
     width: 200
-    height: items.implicitHeight + 12
+    height: items.implicitHeight + 20
     x: Math.max(0, Math.min(root.menu?.x ?? 0, root.width - width))
     y: Math.max(0, Math.min(root.menu?.y ?? 0, root.height - height))
     radius: Theme.radiusLg
@@ -172,8 +172,8 @@ Item {
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
     Column {
       id: items
-      x: 6; y: 6
-      width: parent.width - 12
+      x: 10; y: 10
+      width: parent.width - 20
       MenuRow { text: "Open"; onClicked: root.launch(root.menu.entry) }
       MenuRow {
         text: root.menu && root.isPinned(root.menu.entry.id) ? "Unpin" : "Pin to top"

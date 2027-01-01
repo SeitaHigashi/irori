@@ -8,6 +8,8 @@ Rules (CLAUDE.md "Shared components and sizes"):
   size-literal   a number in a font size (`pixelSize`, `pointSize`, `fontSize`, `iconSize`) outside Theme.qml:
                  use Theme.text* / Theme.icon* (plugins: api.theme.*).
   icon-tip       `IconButton {` without a `tip:` (the tooltip is the only label an icon button has).
+  panel-grid     built-in registry panels declare a 1-3 col x 1-8 row size in PanelSizes (Dashboard is a host
+                 exception); Popup panels carry `sizeKey:` naming a PanelSizes entry.
 Plugins (examples/plugins/) can't import irori's widgets, so only size-literal applies to them.
 
 A site that really needs the raw element (a slider, a drag handle, a list row, the island surface, a look the
@@ -140,6 +142,75 @@ def check(rel, text, plugin=None):
     return out
 
 
+def at_line(path, needle):
+    """(line, col) of the first occurrence of needle in a repo-relative file, for error output."""
+    try:
+        with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+            for i, line in enumerate(f):
+                c = line.find(needle)
+                if c >= 0:
+                    return i + 1, c + 1
+    except OSError:
+        pass
+    return 1, 1
+
+
+def panel_grid():
+    """Panel size declarations on the 380x100 widget grid (DESIGN.md: panel sizes)."""
+    out = []
+    sizes_rel = "quickshell/state/PanelSizes.qml"
+    panels_rel = "quickshell/state/Panels.qml"
+    try:
+        sizes_text = open(os.path.join(ROOT, sizes_rel), encoding="utf-8").read()
+        panels_text = open(os.path.join(ROOT, panels_rel), encoding="utf-8").read()
+    except OSError:
+        return out
+    builtins = sizes_text[sizes_text.find("builtins:"):sizes_text.find("function of")]
+    sizes = {}
+    for m in re.finditer(r'"(\w+)":\s*\{\s*cols:\s*(\d+),\s*rows:\s*(\d+)\s*\}', builtins):
+        sizes[m.group(1)] = (int(m.group(2)), int(m.group(3)))
+        cols, rows = sizes[m.group(1)]
+        if not (1 <= cols <= 3 and 1 <= rows <= 8):
+            line, col = at_line(sizes_rel, '"' + m.group(1) + '"')
+            out.append(f"Error: {sizes_rel}:{line}:{col}: [panel-grid] {m.group(1)}: size must be 1-3 cols x 1-8 rows")
+    registry = panels_text[panels_text.find("builtinPanels:"):panels_text.find("readonly property var openers")]
+    # Dashboard is a host for other widgets, not a widget itself (DESIGN.md exceptions).
+    for m in re.finditer(r'"(\w+)":\s*\{', registry):
+        name = m.group(1)
+        if name not in sizes and name != "dashboard":
+            line, col = at_line(panels_rel, '"' + name + '"')
+            out.append(f"Error: {panels_rel}:{line}:{col}: [panel-grid] {name}: no PanelSizes declaration (or add it to the exceptions)")
+    popups = os.path.join(ROOT, "quickshell/popups")
+    for name in sorted(os.listdir(popups)):
+        if not name.endswith(".qml"):
+            continue
+        rel = f"quickshell/popups/{name}"
+        text = open(os.path.join(popups, name), encoding="utf-8").read()
+        if not re.search(r'^Popup\s*\{', text, re.M):
+            continue
+        keys = re.findall(r'\bsizeKey:\s*"([^"]+)"', text)
+        if not keys and name not in ("Dashboard.qml", "PluginPanel.qml"):
+            line, col = at_line(rel, "Popup {")
+            out.append(f"Error: {rel}:{line}:{col}: [panel-grid] Popup panel needs sizeKey (or a documented host-sized exception)")
+        for key in keys:
+            if key not in sizes:
+                line, col = at_line(rel, '"' + key + '"')
+                out.append(f"Error: {rel}:{line}:{col}: [panel-grid] sizeKey {key}: not defined in PanelSizes")
+    # Explicit PanelSizes lookups must name a known entry (plugin names come from Plugins.part instead).
+    for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, "quickshell")):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        for fname in sorted(filenames):
+            if not fname.endswith(".qml"):
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, fname), ROOT)
+            text = open(os.path.join(dirpath, fname), encoding="utf-8").read()
+            for m in re.finditer(r'PanelSizes\.of\("([^"]+)"\)', text):
+                if m.group(1) not in sizes:
+                    line, col = at_line(rel, '"' + m.group(1) + '"')
+                    out.append(f"Error: {rel}:{line}:{col}: [panel-grid] PanelSizes.of({m.group(1)}): not defined in PanelSizes")
+    return out
+
+
 def main():
     errors = []
     args = sys.argv[1:]
@@ -156,6 +227,8 @@ def main():
                 rel = os.path.relpath(path, "." if plugin_mode else ROOT)
                 with open(path, encoding="utf-8") as f:
                     errors += check(rel, f.read(), True if plugin_mode else None)
+    if not plugin_mode:
+        errors += panel_grid()
     for e in errors:
         print(e)
     if errors:

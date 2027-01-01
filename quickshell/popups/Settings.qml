@@ -209,8 +209,8 @@ Item {
     width: 200
     height: parent.height
     Column {
-      x: 10; y: 18
-      width: parent.width - 20
+      x: Theme.panelPad; y: Theme.panelPad
+      width: parent.width - Theme.panelPad - 10
       spacing: 2
       Row {
         leftPadding: 10
@@ -248,8 +248,8 @@ Item {
   // Rows of the current section
   Column {
     x: nav.width + 26
-    y: 22
-    width: parent.width - x - 26
+    y: Theme.panelPad
+    width: parent.width - x - Theme.panelPad
     spacing: 0
     Item {
       width: parent.width
@@ -286,7 +286,7 @@ Item {
       pad: 6
       width: parent.width + 2 * pad
       spacing: 0
-      maxHeight: root.height - 22 - 40 - 20
+      maxHeight: root.height - Theme.panelPad - 40 - Theme.panelPad
       Repeater {
         model: root.plugin ? root.pluginRows : root.pickIsland ? [] : root.sections[root.sec]
         Item {
@@ -683,7 +683,7 @@ Item {
   UndoBar {
     visible: root.open && root.sec === "Automations" && Undo.automations.pending
     z: 10
-    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 10 }
+    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Theme.panelPad }
     width: 320
     job: Undo.automations
     text: Undo.automations.text
