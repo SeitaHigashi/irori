@@ -10,6 +10,7 @@ Item {
   readonly property alias item: loader.item
   readonly property bool ready: loader.status === Loader.Ready
   property alias api: api
+  property bool fill: false   // panel host: give the plugin item the widget's width and height
 
   implicitWidth: loader.item?.implicitWidth ?? 0
   implicitHeight: loader.item?.implicitHeight ?? 0
@@ -24,6 +25,10 @@ Item {
     id: loader
     anchors.fill: parent
     onStatusChanged: if (status === Loader.Error) Plugins.report(host.key, host.part.url)
+    onLoaded: if (host.fill && item) {
+      item.width = Qt.binding(() => host.width);
+      item.height = Qt.binding(() => host.height);
+    }
   }
   Component.onCompleted: if (part) loader.setSource(part.url, { api })
 }

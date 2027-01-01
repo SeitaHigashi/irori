@@ -6,7 +6,7 @@ import qs.services
 // Opened from the bell in the right island: history (newest first), DND, Clear all.
 Popup {
   id: root
-  width: 380
+  sizeKey: "notif"
   spacing: 10
 
   onOpenChanged: if (open) Notifications.markRead()
@@ -42,21 +42,24 @@ Popup {
     }
   }
 
-  // ponytail: no scrolling; the panel grows with the list. Cap or add a Flickable if it gets long.
-  Repeater {
-    model: Notifications.list.slice(0, 6)
-    NotificationCard { required property var modelData; notif: modelData }
-  }
-
-  Label {
-    visible: Notifications.list.length === 0
+  ScrollColumn {
     width: parent.width
-    topPadding: 24
-    bottomPadding: 24
-    horizontalAlignment: Text.AlignHCenter
-    text: "No notifications"
-    font.pixelSize: Theme.textMd
-    color: Theme.fgDim
+    spacing: 10
+    maxHeight: root.height - 2 * root.pad - 26 - root.spacing - (Undo.notifications.pending ? 40 + root.spacing : 0)
+    Repeater {
+      model: Notifications.list.slice(0, 6)
+      NotificationCard { required property var modelData; notif: modelData }
+    }
+    Label {
+      visible: Notifications.list.length === 0
+      width: parent.width
+      topPadding: 24
+      bottomPadding: 24
+      horizontalAlignment: Text.AlignHCenter
+      text: "No notifications"
+      font.pixelSize: Theme.textMd
+      color: Theme.fgDim
+    }
   }
 
   UndoBar {

@@ -11,8 +11,8 @@ import qs.services
 Popup {
   id: root
   signal closeRequested()
-  width: 480
-  pad: 10
+  sizeKey: "clipboard"
+  pad: Theme.panelPadList
   spacing: 6
 
   property var entries: []   // { id, text, kind }
@@ -22,6 +22,14 @@ Popup {
   readonly property var kept: { const gone = new Set(Undo.clipboard.items.map(e => e.id)); return entries.filter(e => !gone.has(e.id)); }
   readonly property var rows: (q ? kept.filter(e => e.text.toLowerCase().includes(q)) : kept).slice(0, 8)
   onRowsChanged: sel = 0
+  onSelChanged: Qt.callLater(revealSel)
+  function revealSel() {
+    if (listScroll.contentHeight <= listScroll.height) return;
+    const top = root.sel * 46;
+    const maxY = Math.max(0, listScroll.contentHeight - listScroll.height);
+    if (top < listScroll.contentY) listScroll.contentY = Math.min(top, maxY);
+    else if (top + 40 > listScroll.contentY + listScroll.height) listScroll.contentY = Math.max(0, Math.min(maxY, top + 40 - listScroll.height));
+  }
 
   onOpenChanged: if (open) { input.text = ""; sel = 0; list.running = true; input.forceActiveFocus(); }
 
@@ -96,58 +104,63 @@ Popup {
     }
   }
 
-  Repeater {
-    model: root.rows
-    Rectangle {
-      id: row
-      required property var modelData
-      required property int index
-      readonly property bool on: index === root.sel
-      // Colors and things that look like shell commands are set in mono, as in the design.
-      readonly property bool mono: modelData.kind === "Color" || /^(sudo|nix|git|hyprctl|systemctl|cd|ls|cat|ssh) |--|\||&&/.test(modelData.text)
-      width: parent.width
-      height: 40
-      radius: Theme.radiusMd
-      color: on ? Theme.accent : "transparent"
+  ScrollColumn {
+    id: listScroll
+    width: parent.width
+    spacing: 6
+    maxHeight: root.height - 2 * root.pad - 40 - root.spacing - (Undo.clipboard.pending ? 40 + root.spacing : 0)
+    Repeater {
+      model: root.rows
       Rectangle {
-        x: 10
-        anchors.verticalCenter: parent.verticalCenter
-        width: 44; height: 18; radius: Theme.radiusXs
-        color: row.on ? Theme.onInk(0.2) : Theme.subtle
-        Label { anchors.centerIn: parent; text: row.modelData.kind; font.pixelSize: Theme.textXs; font.weight: Font.DemiBold; color: row.on ? Theme.onAccent : Theme.fg }
-      }
-      Label {
-        x: 64
-        width: parent.width - 64 - 10
-        anchors.verticalCenter: parent.verticalCenter
-        elide: Text.ElideRight
-        maximumLineCount: 1
-        textFormat: Text.PlainText
-        text: root.pretty(row.modelData).replace(/\s+/g, " ")
-        font.family: row.mono ? Theme.mono : Theme.font
-        font.pixelSize: Theme.textMd
-        color: row.on ? Theme.onAccent : Theme.fg
-      }
-      // allow-raw: list row
-      MouseArea {
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onEntered: root.sel = row.index
-        onClicked: root.copy(row.index)
+        id: row
+        required property var modelData
+        required property int index
+        readonly property bool on: index === root.sel
+        // Colors and things that look like shell commands are set in mono, as in the design.
+        readonly property bool mono: modelData.kind === "Color" || /^(sudo|nix|git|hyprctl|systemctl|cd|ls|cat|ssh) |--|\||&&/.test(modelData.text)
+        width: parent.width
+        height: 40
+        radius: Theme.radiusMd
+        color: on ? Theme.accent : "transparent"
+        Rectangle {
+          x: 10
+          anchors.verticalCenter: parent.verticalCenter
+          width: 44; height: 18; radius: Theme.radiusXs
+          color: row.on ? Theme.onInk(0.2) : Theme.subtle
+          Label { anchors.centerIn: parent; text: row.modelData.kind; font.pixelSize: Theme.textXs; font.weight: Font.DemiBold; color: row.on ? Theme.onAccent : Theme.fg }
+        }
+        Label {
+          x: 64
+          width: parent.width - 64 - 10
+          anchors.verticalCenter: parent.verticalCenter
+          elide: Text.ElideRight
+          maximumLineCount: 1
+          textFormat: Text.PlainText
+          text: root.pretty(row.modelData).replace(/\s+/g, " ")
+          font.family: row.mono ? Theme.mono : Theme.font
+          font.pixelSize: Theme.textMd
+          color: row.on ? Theme.onAccent : Theme.fg
+        }
+        // allow-raw: list row
+        MouseArea {
+          anchors.fill: parent
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onEntered: root.sel = row.index
+          onClicked: root.copy(row.index)
+        }
       }
     }
-  }
-
-  Label {
-    visible: root.rows.length === 0
-    width: parent.width
-    topPadding: 20
-    bottomPadding: 20
-    horizontalAlignment: Text.AlignHCenter
-    text: root.q ? "No matches" : "Clipboard is empty"
-    font.pixelSize: Theme.textMd
-    color: Theme.fgDim
+    Label {
+      visible: root.rows.length === 0
+      width: parent.width
+      topPadding: 20
+      bottomPadding: 20
+      horizontalAlignment: Text.AlignHCenter
+      text: root.q ? "No matches" : "Clipboard is empty"
+      font.pixelSize: Theme.textMd
+      color: Theme.fgDim
+    }
   }
 
   UndoBar { job: Undo.clipboard; text: "Clipboard cleared" }

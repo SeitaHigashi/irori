@@ -44,19 +44,20 @@ PanelWindow {
     Keys.onEscapePressed: win.answer("deny")
   }
 
+  readonly property var panelSize: PanelSizes.of("toolconfirm")
   Island {
     id: island
     solidSurface: true
     x: Math.round((parent.width - width) / 2)
     show: win.ask !== null
-    rowHeight: col.implicitHeight + 36
-    leftPad: 18
-    rightPad: 18
+    rowHeight: Theme.widgetH(win.panelSize.rows)
+    leftPad: Theme.panelPad
+    rightPad: Theme.panelPad
 
     Column {
       id: col
-      y: 18
-      width: 384
+      y: Math.max(0, Math.round((parent.height - implicitHeight) / 2))
+      width: Theme.widgetW(1) - 2 * Theme.panelPad
       spacing: 12
 
       Row {

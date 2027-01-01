@@ -52,6 +52,16 @@ Singleton {
   readonly property int triggerHeight: Config.s.trigger   // 1–4; raise if the VM cursor can't reach row 0
   readonly property int centerMaxWidth: 480
 
+  // Panel / widget grid (design doc: panel sizes): columns of 380, rows of 100, gap 10. A widget's declared
+  // size is cols × rows; hosts (islands, Dashboard, the future Background) give it widgetW(cols) × widgetH(rows).
+  readonly property int widgetCol: 380
+  readonly property int widgetRow: 100
+  readonly property int widgetGap: 10
+  readonly property int panelPad: 14
+  readonly property int panelPadList: 10
+  function widgetW(cols) { return cols * widgetCol + Math.max(0, cols - 1) * widgetGap; }
+  function widgetH(rows) { return rows * widgetRow + Math.max(0, rows - 1) * widgetGap; }
+
   readonly property int islandRadius: Config.s.radius   // island bottom corners; +4 with a panel open
   // Motion steps [fast, base, slow]: hover and colours / knobs, tiles, opacity / islands and panels growing.
   readonly property var motionMs: LowBattery.reduceMotion || Config.s.motion === "Reduced" ? [0, 0, 0]

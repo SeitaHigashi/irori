@@ -125,7 +125,7 @@ Item {
   Flickable {
     id: scroll
     width: parent.width
-    height: Math.min(500, col.implicitHeight)
+    height: root.height > 0 ? root.height : Math.min(500, col.implicitHeight)
     contentHeight: col.implicitHeight
     clip: true
     boundsBehavior: Flickable.StopAtBounds

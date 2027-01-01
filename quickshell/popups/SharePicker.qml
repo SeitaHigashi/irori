@@ -91,17 +91,18 @@ PanelWindow {
     Keys.onEnterPressed: if (win.sel) win.answer(win.sel)
   }
 
+  readonly property var panelSize: PanelSizes.of("sharepicker")
   Island {
     solidSurface: true
     x: Math.round((parent.width - width) / 2)
-    rowHeight: col.implicitHeight + 38
-    leftPad: 18
-    rightPad: 18
+    rowHeight: Theme.widgetH(win.panelSize.rows)
+    leftPad: Theme.panelPad
+    rightPad: Theme.panelPad
 
     Column {
       id: col
-      y: 20
-      width: 480
+      y: Math.max(0, Math.round((parent.height - implicitHeight) / 2))
+      width: Theme.widgetW(1) - 2 * Theme.panelPad
       spacing: 14
 
       Label { text: "Share your screen"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
@@ -154,6 +155,7 @@ PanelWindow {
       ScrollColumn {
         visible: win.tab === "Window"
         width: parent.width
+        maxHeight: 150
         Repeater {
           model: win.windows
           Rectangle {

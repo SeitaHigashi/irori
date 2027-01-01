@@ -20,14 +20,14 @@ Popup {
   required property HyprlandMonitor monitor
   property real screenW: 1920   // logical size of this monitor
   property real screenH: 1080
-  readonly property int cardW: 176
-  readonly property int cardH: Math.round(cardW * screenH / screenW)
-  readonly property real k: cardW / screenW
+  sizeKey: "overview"
   readonly property var list: Workspaces.forMonitor(monitor?.name)
   // One more, empty, card when every workspace is in use.
   readonly property int count: list.length + (list.every(w => w.used) ? 1 : 0)
-  readonly property int cols: Math.max(1, Math.min(count, Math.floor((screenW - 80) / (cardW + 8))))
-  width: cols * cardW + (cols - 1) * 8 + 2 * pad
+  readonly property int gridCols: Math.max(1, Math.min(count, 6))
+  readonly property real cardW: (width - 2 * pad - (gridCols - 1) * 8) / gridCols
+  readonly property int cardH: Math.round(cardW * screenH / screenW)
+  readonly property real k: cardW / screenW
 
   // A thumbnail being dragged: { addr, from, item, x, y } (x, y in the cards' grid); target = card id under it.
   property var drag: null
@@ -53,9 +53,18 @@ Popup {
     active: root.open
     width: parent.width
     Keys.onEscapePressed: if (root.drag) root.cancel(); else root.closeRequested()
-    sourceComponent: Grid {
+    sourceComponent: Flickable {
+      id: scroll
+      width: root.width - 2 * root.pad
+      height: root.height - 2 * root.pad
+      contentHeight: cards.height
+      contentWidth: width
+      clip: true
+      interactive: contentHeight > height
+      boundsBehavior: Flickable.StopAtBounds
+      Grid {
       id: cards
-      columns: root.cols
+      columns: root.gridCols
       spacing: 8
       Repeater {
         model: root.count
@@ -196,6 +205,7 @@ Popup {
             color: card.current ? Theme.accent : Theme.fg
           }
         }
+      }
       }
     }
   }

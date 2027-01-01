@@ -11,9 +11,8 @@ Popup {
   id: root
   readonly property bool hovered: hover.hovered
   HoverHandler { id: hover }
-  width: 640
-  pad: 18
-  spacing: 16
+  sizeKey: "picker"
+  spacing: 12
 
   readonly property color seed: Theme.accent
   readonly property bool genContainer: ThemeGen.auto && ThemeGen.previewPath === ThemeGen.wallpaper && !!ThemeGen.previewContainer

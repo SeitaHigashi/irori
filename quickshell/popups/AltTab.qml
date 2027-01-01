@@ -12,6 +12,7 @@ import qs.services
 Popup {
   id: root
   property real screenW: 1920
+  sizeKey: "alttab"
   readonly property int cell: 56
   readonly property int gap: 6
   readonly property int thumbW: 336
@@ -19,8 +20,7 @@ Popup {
   readonly property var wins: Switcher.windows
   readonly property var sel: wins[Switcher.index] ?? null
   readonly property real rowW: wins.length * (cell + gap) - gap
-  readonly property real listW: Math.max(thumbW, Math.min(rowW, screenW - 160))
-  width: listW + 2 * pad
+  readonly property real listW: Math.min(root.width - 2 * root.pad, Math.max(thumbW, Math.min(rowW, screenW - 160)))
   spacing: 12
 
   function entry(w) { return DesktopEntries.heuristicLookup(w?.wayland?.appId ?? w?.lastIpcObject?.class ?? ""); }

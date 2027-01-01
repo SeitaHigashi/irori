@@ -7,7 +7,7 @@ import qs.services
 Popup {
   id: root
   signal closeRequested()
-  width: 360
+  sizeKey: "rec"
   spacing: 12
 
   Row {

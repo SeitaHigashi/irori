@@ -11,7 +11,7 @@ import "../services/powerseries.js" as Series
 // 6 hours and the battery's health. History and sysfs values are read once each time it opens.
 Popup {
   id: root
-  width: 340
+  sizeKey: "battery"
   spacing: 12
 
   readonly property int span: 21600

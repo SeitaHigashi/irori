@@ -11,8 +11,8 @@ import qs.services
 Popup {
   id: root
   signal closeRequested()
-  width: 260
-  pad: 8
+  sizeKey: "power"
+  pad: Theme.panelPadList
   spacing: 2
 
   readonly property color danger: Theme.danger

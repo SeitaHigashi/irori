@@ -94,6 +94,15 @@ Singleton {
       if (p.items.some(o => o.kind === it.kind && o.name === it.name)) {
         p.error = `${it.name}: two items with this name`; return p;
       }
+      // Panel size on the widget grid: "colsxrows" (cols 1–3, rows 1–8); default 1x4 for older plugins.
+      let cols = 0, rows = 0;
+      if (it.kind === "panel") {
+        if (it.size !== undefined) {
+          const m = typeof it.size === "string" && /^([1-9])x([1-9])$/.exec(it.size);
+          if (!m || +m[1] > 3 || +m[2] > 8) { p.error = `${it.name}: size must be "colsxrows" (cols 1–3, rows 1–8), e.g. "1x4"`; return p; }
+          cols = +m[1]; rows = +m[2];
+        } else { cols = 1; rows = 4; }
+      }
       p.items.push({
         // Tiles, sliders and sheets get their own key spaces ("<id>/tile:<name>", …), so they may share
         // an element's name.
@@ -102,6 +111,7 @@ Singleton {
         panel: typeof it.panel === "string" ? id + "/" + it.panel : "",
         sheet: typeof it.sheet === "string" ? id + "/sheet:" + it.sheet : "",   // panel: the sheet its expand button opens
         size: it.size === "full" ? "full" : "half",                            // sheet: its first size
+        cols: cols, rows: rows,                                                // panel: grid size (PanelSizes)
         keys: it.keys === true, held: it.held === true
       });
     }

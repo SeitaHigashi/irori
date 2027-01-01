@@ -25,9 +25,20 @@ Popup {
   signal closeRequested()
   signal settingsRequested(string sec, string label, string plugin)   // sec "" = Settings where it was left; label "" = the page only
   property var settingsIndex: []   // [{ sec, label, hint, page, plugin? }] from Settings.searchIndex
-  width: 480
-  pad: 10
+  sizeKey: "launcher"
+  pad: Theme.panelPadList
   spacing: 6
+  readonly property real bodyH: Math.max(0, root.height - 2 * root.pad - 40 - root.spacing)
+  function revealSel() {
+    if (listScroll.contentHeight <= listScroll.height) return;
+    const it = rowsRep.itemAt(root.sel);
+    if (!it) return;
+    const r = it.mapToItem(listScroll, 0, 0);
+    const maxY = Math.max(0, listScroll.contentHeight - listScroll.height);
+    if (r.y < listScroll.contentY) listScroll.contentY = Math.min(r.y, maxY);
+    else if (r.y + it.height > listScroll.contentY + listScroll.height)
+      listScroll.contentY = Math.max(0, Math.min(maxY, r.y + it.height - listScroll.height));
+  }
 
   readonly property var appIcons: Config.s.launcherIcons === "App" ? AppIcons : null   // starts the lookup with the shell, not on first open
   property int sel: 0
@@ -277,6 +288,8 @@ Popup {
   }
 
   onRowsChanged: sel = 0
+  onSelChanged: Qt.callLater(revealSel)
+  onGridModeChanged: Qt.callLater(revealSel)
   onOpenChanged: if (open) {
     Hyprland.refreshToplevels();
     input.text = prefill;
@@ -353,6 +366,7 @@ Popup {
   Loader {
     id: grid
     width: parent.width
+    height: root.bodyH
     active: root.gridMode
     visible: active
     sourceComponent: AppGrid {
@@ -364,89 +378,96 @@ Popup {
     }
   }
 
-  Repeater {
-    model: root.rows
-    Column {
-      id: rowItem
-      required property var modelData
-      required property int index
-      readonly property bool on: index === root.sel
-      width: parent.width
-      spacing: 2
-      opacity: root.waiting ? 0.5 : 1
-      // Section heading (Frequent / Windows / Apps) above the first row of its kind.
-      Label {
-        visible: !!rowItem.modelData.head
-        topPadding: rowItem.index > 0 ? 4 : 0
-        leftPadding: 4
-        text: rowItem.modelData.head ?? ""
-        font.pixelSize: Theme.textSm
-        font.weight: Font.DemiBold
-        color: Theme.fgDim
-      }
-      Rectangle {
+  ScrollColumn {
+    id: listScroll
+    width: parent.width
+    visible: !root.gridMode
+    spacing: root.spacing
+    maxHeight: root.bodyH
+    Repeater {
+      id: rowsRep
+      model: root.rows
+      Column {
+        id: rowItem
+        required property var modelData
+        required property int index
+        readonly property bool on: index === root.sel
         width: parent.width
-        height: 48
-        radius: Theme.radiusMd
-        color: rowItem.on ? Theme.accent : "transparent"
-        // The app's own icon ("Launcher icons": App) when there is one, else the tile below.
-        IconImage {
-          id: appIcon
-          visible: status === Image.Ready
-          x: 10
-          anchors.verticalCenter: parent.verticalCenter
-          implicitSize: 30
-          source: rowItem.modelData.image || (root.appIcons && rowItem.modelData.icon ? root.appIcons.url(rowItem.modelData.icon) : "")
+        spacing: 2
+        opacity: root.waiting ? 0.5 : 1
+        // Section heading (Frequent / Windows / Apps) above the first row of its kind.
+        Label {
+          visible: !!rowItem.modelData.head
+          topPadding: rowItem.index > 0 ? 4 : 0
+          leftPadding: 4
+          text: rowItem.modelData.head ?? ""
+          font.pixelSize: Theme.textSm
+          font.weight: Font.DemiBold
+          color: Theme.fgDim
         }
         Rectangle {
-          visible: !appIcon.visible
-          x: 10
-          anchors.verticalCenter: parent.verticalCenter
-          width: 30; height: 30; radius: Theme.radiusSm
-          color: rowItem.on ? Theme.onInk(0.2) : Theme.ink(0.07)
-          Label { visible: !rowItem.modelData.win && !rowItem.modelData.set && !rowItem.modelData.code; anchors.centerIn: parent; text: rowItem.modelData.letter ?? ""; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: rowItem.on ? Theme.onAccent : Theme.fg }
-          Icon { visible: !!rowItem.modelData.win || !!rowItem.modelData.set || !!rowItem.modelData.code; anchors.centerIn: parent; code: rowItem.modelData.code || (rowItem.modelData.set ? 0xF0493 : 0xF05AF); font.pixelSize: Theme.iconLg; color: rowItem.on ? Theme.onAccent : Theme.fg }
-        }
-        Column {
-          x: 52
-          width: parent.width - 52 - 70
-          anchors.verticalCenter: parent.verticalCenter
-          spacing: 1
-          Label {
-            width: parent.width
-            elide: Text.ElideRight
-            textFormat: rowItem.modelData.at?.length ? Text.StyledText : Text.PlainText
-            text: rowItem.modelData.at?.length ? root.marked(rowItem.modelData.name, rowItem.modelData.at, rowItem.on) : rowItem.modelData.name
-            font.pixelSize: Theme.textLg
-            font.weight: Font.Medium
-            color: rowItem.on ? Theme.onAccent : Theme.fg
+          width: parent.width
+          height: 48
+          radius: Theme.radiusMd
+          color: rowItem.on ? Theme.accent : "transparent"
+          // The app's own icon ("Launcher icons": App) when there is one, else the tile below.
+          IconImage {
+            id: appIcon
+            visible: status === Image.Ready
+            x: 10
+            anchors.verticalCenter: parent.verticalCenter
+            implicitSize: 30
+            source: rowItem.modelData.image || (root.appIcons && rowItem.modelData.icon ? root.appIcons.url(rowItem.modelData.icon) : "")
           }
-          Label { visible: text !== ""; width: parent.width; elide: Text.ElideRight; text: rowItem.modelData.desc; font.pixelSize: Theme.textSm; color: rowItem.on ? Theme.onInk(0.8) : Theme.fgDim }
-        }
-        Label {
-          anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-          text: rowItem.on ? "Enter" : rowItem.index < 9 ? "Alt+" + (rowItem.index + 1) : ""
-          font.family: Theme.mono
-          font.pixelSize: Theme.textSm
-          color: rowItem.on ? Theme.onInk(0.8) : Theme.fgDim
-        }
-        // allow-raw: list row
-        MouseArea {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
-          hoverEnabled: true
-          onEntered: root.sel = rowItem.index
-          onClicked: root.run(rowItem.index)
+          Rectangle {
+            visible: !appIcon.visible
+            x: 10
+            anchors.verticalCenter: parent.verticalCenter
+            width: 30; height: 30; radius: Theme.radiusSm
+            color: rowItem.on ? Theme.onInk(0.2) : Theme.ink(0.07)
+            Label { visible: !rowItem.modelData.win && !rowItem.modelData.set && !rowItem.modelData.code; anchors.centerIn: parent; text: rowItem.modelData.letter ?? ""; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold; color: rowItem.on ? Theme.onAccent : Theme.fg }
+            Icon { visible: !!rowItem.modelData.win || !!rowItem.modelData.set || !!rowItem.modelData.code; anchors.centerIn: parent; code: rowItem.modelData.code || (rowItem.modelData.set ? 0xF0493 : 0xF05AF); font.pixelSize: Theme.iconLg; color: rowItem.on ? Theme.onAccent : Theme.fg }
+          }
+          Column {
+            x: 52
+            width: parent.width - 52 - 70
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 1
+            Label {
+              width: parent.width
+              elide: Text.ElideRight
+              textFormat: rowItem.modelData.at?.length ? Text.StyledText : Text.PlainText
+              text: rowItem.modelData.at?.length ? root.marked(rowItem.modelData.name, rowItem.modelData.at, rowItem.on) : rowItem.modelData.name
+              font.pixelSize: Theme.textLg
+              font.weight: Font.Medium
+              color: rowItem.on ? Theme.onAccent : Theme.fg
+            }
+            Label { visible: text !== ""; width: parent.width; elide: Text.ElideRight; text: rowItem.modelData.desc; font.pixelSize: Theme.textSm; color: rowItem.on ? Theme.onInk(0.8) : Theme.fgDim }
+          }
+          Label {
+            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            text: rowItem.on ? "Enter" : rowItem.index < 9 ? "Alt+" + (rowItem.index + 1) : ""
+            font.family: Theme.mono
+            font.pixelSize: Theme.textSm
+            color: rowItem.on ? Theme.onInk(0.8) : Theme.fgDim
+          }
+          // allow-raw: list row
+          MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            hoverEnabled: true
+            onEntered: root.sel = rowItem.index
+            onClicked: root.run(rowItem.index)
+          }
         }
       }
     }
-  }
-
-  Label {
-    visible: root.rows.length === 0 && (root.q !== "" || !!root.kw)
-    leftPadding: 4
-    text: root.mode === "plug" ? (!root.kw.text ? (root.kw.plugin.ask ? "Type a request for " + root.kw.plugin.ask : "Type to search " + root.kw.plugin.name) : root.waiting ? "Searching…" : "No matches") : root.mode === "calc" ? "Type an expression" : root.mode === "cmd" ? "Type a command" : "No matches"
-    font.pixelSize: Theme.textMd
-    color: Theme.fgDim
+    Label {
+      visible: root.rows.length === 0 && (root.q !== "" || !!root.kw)
+      leftPadding: 4
+      text: root.mode === "plug" ? (!root.kw.text ? (root.kw.plugin.ask ? "Type a request for " + root.kw.plugin.ask : "Type to search " + root.kw.plugin.name) : root.waiting ? "Searching…" : "No matches") : root.mode === "calc" ? "Type an expression" : root.mode === "cmd" ? "Type a command" : "No matches"
+      font.pixelSize: Theme.textMd
+      color: Theme.fgDim
+    }
   }
 }
