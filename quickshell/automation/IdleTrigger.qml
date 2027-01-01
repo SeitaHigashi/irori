@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell.Wayland
 
 // "Idle for N minutes": fires when the Wayland idle timeout is reached. IdleInhibitors (Stay Awake,
-// media with Stay awake while playing) are respected, so those keep it from counting as idle.
+// e.g. the seeded Stay awake while playing automation) are respected, so those keep it from counting as idle.
 QtObject {
   id: root
   required property var config

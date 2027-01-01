@@ -8,6 +8,6 @@ CcTile {
   order: 70
   code: 0xF0176
   on: Controls.inhibit
-  sub: Controls.awake ? "On" : Controls.awakeMedia ? "Playing" : "Off"
+  sub: Controls.awake ? "On" : Controls.awakeAuto ? "Auto" : "Off"
   function toggle() { Controls.awake = !Controls.awake; }
 }

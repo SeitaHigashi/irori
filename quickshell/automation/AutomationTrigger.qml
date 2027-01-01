@@ -37,5 +37,8 @@ QtObject {
     if (!created) { error = "the trigger could not be created"; return; }
     if (!created.triggered) { error = "the trigger has no triggered(payload) signal"; return; }
     created.triggered.connect(function(payload) { host.fired(payload ?? {}); });
+    // A stateful trigger exposes `active`; tell the host the current state right away so a rule
+    // enabled while the condition already holds starts, and one that does not holds nothing.
+    if (def.state === true) host.fired({ active: !!created.active, initial: true });
   }
 }

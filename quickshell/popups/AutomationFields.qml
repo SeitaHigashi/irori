@@ -5,6 +5,7 @@ import QtQuick
 Column {
   id: root
   property var def
+  property bool stateful: false
   property var config
   property Item focusSink: null
   signal fieldChanged(string key, var value)
@@ -13,7 +14,7 @@ Column {
   spacing: 0
 
   Repeater {
-    model: root.def?.fields ?? []
+    model: root.stateful && root.def?.whileFields ? root.def.whileFields : (root.def?.fields ?? [])
     AutomationField {
       required property var modelData
       width: root.width

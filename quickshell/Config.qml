@@ -34,6 +34,42 @@ Singleton {
   function migrateNotion() {
     if (!broken && s.calDb && !s.pluginSettings["notion-calendar"]) notionMove.running = true;
   }
+  // Old "stay awake while playing" and low battery auto/charge/warning settings became
+  // Automations: seed them once with stable ids, keeping the old on/off values.
+  function migrateAutomations() {
+    if (broken || Number(s.automationsVersion ?? 0) >= 1) return;
+    const list = [];
+    const cur = s.automations;
+    if (Array.isArray(cur)) for (const a of cur) list.push(a);
+    else if (cur && typeof cur.length === "number") for (let i = 0; i < cur.length; i++) list.push(cur[i]);
+    const add = a => { if (!list.some(x => x && x.id === a.id)) list.push(a); };
+    add({
+      id: "builtin-media-awake", name: "Stay awake while playing", enabled: s.awakeMedia === true,
+      trigger: { key: "irori.media_playing_state", config: {} },
+      actions: [{ key: "irori.stay_awake", config: {} }]
+    });
+    const lb = Number(s.lbAuto ?? 20);
+    add({
+      id: "builtin-low-battery-auto", name: "Low battery mode", enabled: lb > 0,
+      trigger: { key: "irori.battery_level", config: { percent: lb > 0 ? lb : 20, onBattery: true, atStart: true } },
+      actions: [{ key: "irori.low_battery", config: { on: true } }]
+    });
+    add({
+      id: "builtin-low-battery-charge", name: "Stop low battery mode when charging", enabled: s.lbCharge !== false,
+      trigger: { key: "irori.battery_plugged", config: {} },
+      actions: [{ key: "irori.low_battery", config: { on: false } }]
+    });
+    add({
+      id: "builtin-low-battery-warn", name: "Battery critical warning", enabled: s.lbWarn !== false,
+      trigger: { key: "irori.battery_level", config: { percent: 5, onBattery: true, atStart: true } },
+      actions: [{ key: "irori.notify", config: {
+        title: "Battery at 5%", body: "Plug in the charger soon.", urgency: "critical", icon: "battery-caution"
+      } }]
+    });
+    root.s.automations = list;
+    root.s.automationsVersion = 1;
+    if (!root.broken) file.writeAdapter();
+  }
   Process {
     id: notionMove
     command: ["sh", "-c", `
@@ -74,7 +110,11 @@ Singleton {
     blockWrites: true    // an async save, once done, sets the settings back to what it wrote: a set() made meanwhile was lost
     printErrors: false   // missing on first run; the first set() creates it
     onFileChanged: reload()
-    onLoaded: { root.check(text()); Qt.callLater(root.migrateNotion); }
+    onLoaded: {
+      root.check(text());
+      Qt.callLater(root.migrateNotion);
+      Qt.callLater(root.migrateAutomations);
+    }
     JsonAdapter {
       id: store
       // General
@@ -131,13 +171,15 @@ Singleton {
       property string vizAmp: "Medium"
       property bool vizSliver: true
       property int vizFps: 30
+      // Old media / low battery settings, only read by migrateAutomations()
       property bool awakeMedia: false
       // Displays (services/Display.qml): external monitor ("make model serial") -> { mode, side, res, scale },
       // and the built-in's { res, scale }, kept for when it comes back on after External only
       property var displays: ({})
       property var displayInternal: ({})
-      // Battery: low battery mode (services/LowBattery.qml). lbAuto = % that turns it on (0 = never);
-      // lbMeasures = measure -> on / dim % (missing = LowBattery.defaults)
+      // Battery: low battery mode (services/LowBattery.qml). lbAuto / lbCharge / lbWarn are old
+      // settings, only read by migrateAutomations(); lbMeasures = measure -> on / dim %
+      // (missing = LowBattery.defaults)
       property int lbAuto: 20
       property bool lbCharge: true
       property bool lbWarn: true
@@ -166,6 +208,7 @@ Singleton {
       property bool aiMcp: false
       // Automations (services/Automation.qml): [{ id, name, enabled, trigger: { key, config }, actions: [{ key, config }] }]
       property var automations: []
+      property int automationsVersion: 0   // 1 = built-in rules seeded by migrateAutomations()
     }
   }
 

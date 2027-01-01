@@ -7,11 +7,11 @@ import qs
 import qs.state
 
 // Low battery mode (design doc: low battery mode): turned on by hand (Control Center tile,
-// `qs ipc call lowbattery toggle`) or when the battery falls to Config.s.lbAuto % on battery power.
-// While on, each measure enabled in Settings > Battery is applied once; the values it replaced are
-// kept in `saved` (and ~/.cache/irori/lowbattery.json, so a restart can still put them back) and
-// restored when the mode or the measure turns off. Only UPower change signals drive it: no polling,
-// and nothing keeps running while the mode is on.
+// `qs ipc call lowbattery toggle`) or by an Automation (Settings > Automations). While on, each
+// measure enabled in Settings > Battery is applied once; the values it replaced are kept in
+// `saved` (and ~/.cache/irori/lowbattery.json, so a restart can still put them back) and restored
+// when the mode or the measure turns off. Only changes drive it: no polling, and nothing keeps
+// running while the mode is on.
 Singleton {
   id: root
 
@@ -22,10 +22,7 @@ Singleton {
 
   property bool manual: false
   property bool auto: false
-  property bool suppressed: false   // turned off by hand after an automatic start: no auto again until charged
-  property bool warned: false       // the 5% warning was sent this discharge
   readonly property bool active: manual || auto
-  readonly property bool onBattery: Battery.present && UPower.onBattery
 
   // What the rest of the shell reads.
   readonly property bool stopViz: active && measure("viz")
@@ -33,36 +30,23 @@ Singleton {
   readonly property bool pauseSync: active && measure("cal")
   readonly property int applied: active ? Object.keys(defaults).filter(k => !!measure(k)).length : 0
 
-  function setOn(on) {
+  // source "auto" = an Automation turned it on (the toast below, tile "Auto"); default is manual.
+  function setOn(on, source) {
     if (on === active) return;
-    if (on) { manual = true; return; }
-    if (auto && onBattery) suppressed = true;
+    if (on) {
+      if (source === "auto") {
+        auto = true;
+        notifier.command = ["notify-send", "-a", "irori", "-i", "battery-low", "-A", "off=Turn off", "-A", "settings=Settings",
+          "Low battery mode on", Battery.percent + "%" + (Battery.eta ? " · " + Battery.eta : "") + ". " + applied + " measures applied."];
+        notifier.running = true;
+      } else {
+        manual = true;
+      }
+      return;
+    }
     manual = auto = false;
   }
   function toggle() { setOn(!active); }
-
-  function check() {
-    if (!onBattery) {
-      if (Battery.present && Config.s.lbCharge) manual = auto = false;
-      suppressed = warned = false;
-      return;
-    }
-    const p = Battery.percent;
-    if (Config.s.lbAuto > 0 && p <= Config.s.lbAuto && !active && !suppressed) {
-      auto = true;
-      notifier.command = ["notify-send", "-a", "irori", "-i", "battery-low", "-A", "off=Turn off", "-A", "settings=Settings",
-        "Low battery mode on", p + "%" + (Battery.eta ? " · " + Battery.eta : "") + ". " + applied + " measures applied."];
-      notifier.running = true;
-    }
-    if (Config.s.lbWarn && p <= 5 && !warned) {
-      warned = true;
-      Quickshell.execDetached(["notify-send", "-a", "irori", "-u", "critical", "-i", "battery-caution",
-        "Battery at " + p + "%", "Plug in the charger soon."]);
-    }
-  }
-  Connections { target: Battery; function onPercentChanged() { root.check(); } function onPresentChanged() { root.check(); } }
-  Connections { target: UPower; function onOnBatteryChanged() { root.check(); } }
-  Connections { target: Config.s; function onLbAutoChanged() { root.check(); } }
 
   // The auto toast: notify-send waits for an action and prints its key.
   Process {
@@ -203,7 +187,6 @@ Singleton {
   Component.onCompleted: {
     try { saved = JSON.parse(store.text() || "{}"); } catch (e) { saved = {}; }
     if (saved.profile !== undefined) saved = Object.assign({}, saved, { profile: Number(saved.profile) });
-    check();
     ready = true;
     for (const k of ["profile", "dim", "kbd", "hypr", "hz"]) sync(k);
   }

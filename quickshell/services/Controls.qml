@@ -43,11 +43,19 @@ Singleton {
   function damage() { repaint = true; repaintTimer.restart(); }
   Timer { id: repaintTimer; interval: 700; onTriggered: root.repaint = false }
 
-  // Stay Awake: the tile (not saved, so a restart turns it off) or, with "Stay awake while playing",
-  // media playing. Bar windows hold an IdleInhibitor on `inhibit`; nothing runs while it is off.
+  // Stay Awake: the tile sets `awake` (not saved, so a restart turns it off); automations hold it
+  // while their condition is true (e.g. media playing), each under its own token. Bar windows hold
+  // an IdleInhibitor on `inhibit`; nothing runs while it is off.
   property bool awake: false
-  readonly property bool awakeMedia: Config.s.awakeMedia && Media.playing
-  readonly property bool inhibit: awake || awakeMedia
+  property var awakeHolds: ({})
+  function setAwakeHold(key, on) {
+    const k = String(key);
+    const h = Object.assign({}, awakeHolds);
+    if (on) h[k] = true; else delete h[k];
+    awakeHolds = h;
+  }
+  readonly property bool awakeAuto: Object.keys(awakeHolds).length > 0
+  readonly property bool inhibit: awake || awakeAuto
 
   // Brightness via brightnessctl; -1 = no backlight (the VM), the slider hides.
   property int brightness: -1
