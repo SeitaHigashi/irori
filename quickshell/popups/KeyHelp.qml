@@ -140,6 +140,8 @@ PanelWindow {
     return names.map(n => ({ name: n, rows: cats[n] }));
   }
 
+  readonly property var panelSize: PanelSizes.of("keyhelp")
+
   // Two columns, filled by row count so they come out about even.
   readonly property var columns: {
     const total = groups.reduce((s, g) => s + g.rows.length + 2, 0);
@@ -158,8 +160,8 @@ PanelWindow {
   Rectangle {
     id: panel
     anchors.centerIn: parent
-    width: Math.min(parent.width - 80, cols.implicitWidth + 64)
-    height: Math.min(parent.height - 80, body.implicitHeight + 48)
+    width: Math.min(Theme.widgetW(win.panelSize.cols), parent.width - 80)
+    height: Math.min(Theme.widgetH(win.panelSize.rows), parent.height - 80)
     radius: 18
     color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Theme.panelAlpha)
     border.width: 1
@@ -170,15 +172,18 @@ PanelWindow {
 
     Column {
       id: body
-      x: 32
-      y: 24
-      spacing: 16
+      x: Theme.panelPad
+      y: Theme.panelPad
+      width: panel.width - 2 * Theme.panelPad
+      spacing: 12
 
       Item {
-        width: cols.implicitWidth
-        height: title.implicitHeight
+        id: head
+        width: parent.width
+        height: Math.max(title.implicitHeight, hint.implicitHeight)
         Label { id: title; text: "Keybinds"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
         Label {
+          id: hint
           anchors { right: parent.right; baseline: title.baseline }
           text: "Release Super to close"
           font.pixelSize: Theme.textSm
@@ -186,51 +191,67 @@ PanelWindow {
         }
       }
 
-      Row {
-        id: cols
-        spacing: 40
-        Repeater {
-          model: win.columns
-          Column {
-            required property var modelData
-            spacing: 18
-            Repeater {
-              model: modelData
-              Column {
-                required property var modelData
-                spacing: 4
-                SectionLabel { text: modelData.name.toUpperCase(); color: Theme.accent }
-                Repeater {
-                  model: modelData.rows
-                  Row {
-                    required property var modelData
-                    spacing: 12
-                    height: 28
-                    Item {
-                      width: Math.max(190, chip.width)
-                      height: parent.height
-                      Rectangle {
-                        id: chip
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: keyText.implicitWidth + 16
-                        height: 22
-                        radius: Theme.radiusSm
-                        color: Theme.card
-                        border.width: 1
-                        border.color: Theme.outline
-                        Label {
-                          id: keyText
-                          anchors.centerIn: parent
-                          text: modelData.keys
-                          font.family: Theme.mono
-                          font.pixelSize: Theme.textSm
+      ScrollColumn {
+        id: keysScroll
+        width: parent.width
+        spacing: 0
+        maxHeight: Math.max(0, panel.height - 2 * Theme.panelPad - head.height - body.spacing)
+        Row {
+          id: cols
+          width: parent.width
+          spacing: 40
+          Repeater {
+            model: win.columns
+            Column {
+              required property var modelData
+              width: (cols.width - cols.spacing * (win.columns.length - 1)) / win.columns.length
+              spacing: 18
+              Repeater {
+                model: modelData
+                Column {
+                  required property var modelData
+                  width: parent.width
+                  spacing: 4
+                  SectionLabel { text: modelData.name.toUpperCase(); color: Theme.accent }
+                  Repeater {
+                    model: modelData.rows
+                    Row {
+                      required property var modelData
+                      width: parent.width
+                      spacing: 12
+                      height: 28
+                      Item {
+                        id: keySlot
+                        width: Math.min(Math.max(190, keyText.implicitWidth + 16), Math.max(60, parent.width - 80))
+                        height: parent.height
+                        Rectangle {
+                          id: chip
+                          anchors.verticalCenter: parent.verticalCenter
+                          width: Math.min(keyText.implicitWidth + 16, keySlot.width)
+                          height: 22
+                          radius: Theme.radiusSm
+                          color: Theme.card
+                          border.width: 1
+                          border.color: Theme.outline
+                          Label {
+                            id: keyText
+                            anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
+                            text: modelData.keys
+                            font.family: Theme.mono
+                            font.pixelSize: Theme.textSm
+                          }
                         }
                       }
-                    }
-                    Label {
-                      anchors.verticalCenter: parent.verticalCenter
-                      text: modelData.text
-                      font.pixelSize: Theme.textMd
+                      Label {
+                        width: Math.max(0, parent.width - keySlot.width - parent.spacing)
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: modelData.text
+                        font.pixelSize: Theme.textMd
+                      }
                     }
                   }
                 }

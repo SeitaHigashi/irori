@@ -16,10 +16,11 @@ Item {
   signal closeRequested()
 
   readonly property var panelSize: PanelSizes.of("traymenu")
-  readonly property int colW: Theme.widgetCol
-  readonly property int subW: Theme.widgetCol
   readonly property int pad: Theme.panelPadList
   readonly property int headerH: 30
+  // The panel keeps 1-3 grid columns (default 1); deeper submenus squeeze the columns to stay within 3.
+  readonly property int columnCount: root.chain.length + 1
+  readonly property real columnW: (root.width - Theme.widgetGap * (root.columnCount - 1)) / root.columnCount
 
   // Open submenus, outermost first.
   property var chain: []
@@ -56,7 +57,7 @@ Item {
   function plain(t) { return t.replace(/__/g, "\u0000").replace(/_/g, "").replace(/\u0000/g, "_"); }
   function trigger(entry) { entry.triggered(); closeRequested(); }
 
-  width: Theme.widgetW(chain.length + 1)
+  width: Theme.widgetW(Math.min(3, root.columnCount))
   height: Theme.widgetH(panelSize.rows)
   visible: open
   opacity: open ? 1 : 0
@@ -86,7 +87,7 @@ Item {
         QsMenuOpener { id: opener; menu: level.handle }
 
         Item {
-          width: level.index === 0 ? root.colW : root.subW
+          width: root.columnW
           height: root.height
 
           Label {

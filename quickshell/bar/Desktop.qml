@@ -63,7 +63,7 @@ Scope {
         x: Math.max(4, Math.min(BarState.desk?.x ?? 0, win.width - width - 4))
         y: Math.max(4, Math.min(BarState.desk?.y ?? 0, win.height - height - 4))
         width: 220
-        height: col.implicitHeight + 12
+        height: col.implicitHeight + 20
         radius: Theme.radiusLg
         color: Theme.card
         border.color: Theme.outline
@@ -71,8 +71,8 @@ Scope {
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         Column {
           id: col
-          x: 6; y: 6
-          width: parent.width - 12
+          x: 10; y: 10
+          width: parent.width - 20
           Repeater {
             model: win.apps
             Item {

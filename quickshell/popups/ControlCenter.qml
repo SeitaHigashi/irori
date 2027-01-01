@@ -198,269 +198,283 @@ Popup {
     }
   }
 
-  Item {
+  ScrollColumn {
+    id: mainScroll
     visible: root.main
     width: parent.width
-    height: 28
-    Label { anchors.verticalCenter: parent.verticalCenter; text: "irori"; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold }
-    Row {
-      anchors.right: parent.right
-      spacing: 6
-      // Edit mode: Reset and Done; otherwise the pencil that starts it.
-      PillButton { visible: root.editing; height: 28; flat: true; pad: 16; text: "Reset"; onClicked: root.reset() }
-      PillButton { visible: root.editing; height: 28; primary: true; text: "Done"; onClicked: root.editing = false }
-      IconButton { visible: !root.editing; tip: "Edit tiles"; code: 0xF03EB; onClicked: root.editing = true }   // pencil
-      IconButton { tip: "Settings"; code: 0xF0493; onClicked: root.settingsRequested() }                       // cog
-    }
-  }
-
-  // Tiles and sliders in the user's order. Tiles go two per row; a slider takes a whole row, and a tile left
-  // alone on its row (before a slider, or the last one) spans both columns. Placed by hand (not a Grid) so a
-  // dragged item can float while the others slide into their new slots.
-  Item {
-    id: tiles
-    visible: root.main
-    readonly property int gap: 6
-    readonly property int tileH: 48
-    readonly property int sliderH: 34
-    readonly property int sliderGap: 12   // around a slider row, as between the panel's other rows
-    readonly property real colW: (width - gap) / 2
-    property var temp: null   // shown items' order while one is dragged
-    readonly property var shown: temp ?? Config.ordered("tiles").filter(n => Config.control(n) && root.usable(n))
-    readonly property var rects: layout(shown)
-    width: parent.width
-    height: rects.length ? Math.max(...rects.map(r => r.y + r.h)) : 0
-
-    // One rect { x, y, w, h } per name of `list`.
-    function layout(list) {
-      const rows = [];
-      for (const n of list) {
-        const last = rows[rows.length - 1];
-        if (!root.isSlider(n) && last && !last.slider && last.names.length === 1) last.names.push(n);
-        else rows.push({ slider: root.isSlider(n), names: [n] });
+    spacing: 10
+    maxHeight: root.height - 2 * root.pad - (Undo.tiles.pending ? 40 + mainScroll.spacing : 0)
+    Item {
+      visible: root.main
+      width: parent.width
+      height: 28
+      Label { anchors.verticalCenter: parent.verticalCenter; text: "irori"; font.pixelSize: Theme.textLg; font.weight: Font.DemiBold }
+      Row {
+        anchors.right: parent.right
+        spacing: 6
+        // Edit mode: Reset and Done; otherwise the pencil that starts it.
+        PillButton { visible: root.editing; height: 28; flat: true; pad: 16; text: "Reset"; onClicked: root.reset() }
+        PillButton { visible: root.editing; height: 28; primary: true; text: "Done"; onClicked: root.editing = false }
+        IconButton { visible: !root.editing; tip: "Edit tiles"; code: 0xF03EB; onClicked: root.editing = true }   // pencil
+        IconButton { tip: "Settings"; code: 0xF0493; onClicked: root.settingsRequested() }                       // cog
       }
-      const out = [];
-      let y = 0;
-      rows.forEach((r, i) => {
-        if (i > 0) y += r.slider || rows[i - 1].slider ? sliderGap : gap;
-        const h = r.slider ? sliderH : tileH;
-        r.names.forEach((n, k) => out.push({ x: k * (colW + gap), y: y, w: r.names.length === 1 ? width : colW, h: h }));
-        y += h;
-      });
-      return out;
     }
-    // Drop: the shown items take their new places among the slots of all items (hidden ones stay put).
-    function commit() {
-      if (!temp) return;
-      const all = Config.ordered("tiles");
-      const queue = temp.slice();
-      const next = all.map(n => Config.control(n) && root.usable(n) ? queue.shift() : n);
-      if (next.join() !== all.join()) Config.setOrder("tiles", next);
-      temp = null;
-    }
-    // While dragging: the place whose slot lies nearest the dragged item's centre.
-    function dragTo(name, cx, cy) {
-      const rest = shown.filter(n => n !== name);
-      let best = shown, bestD = Infinity;
-      for (let k = 0; k <= rest.length; k++) {
-        const o = rest.slice();
-        o.splice(k, 0, name);
-        const r = layout(o)[k];
-        const d = Math.hypot(r.x + r.w / 2 - cx, r.y + r.h / 2 - cy);
-        if (d < bestD) { bestD = d; best = o; }
+
+    // Tiles and sliders in the user's order. Tiles go two per row; a slider takes a whole row, and a tile left
+    // alone on its row (before a slider, or the last one) spans both columns. Placed by hand (not a Grid) so a
+    // dragged item can float while the others slide into their new slots.
+    Item {
+      id: tiles
+      visible: root.main
+      readonly property int gap: 6
+      readonly property int tileH: 48
+      readonly property int sliderH: 34
+      readonly property int sliderGap: 12   // around a slider row, as between the panel's other rows
+      readonly property real colW: (width - gap) / 2
+      property var temp: null   // shown items' order while one is dragged
+      readonly property var shown: temp ?? Config.ordered("tiles").filter(n => Config.control(n) && root.usable(n))
+      readonly property var rects: layout(shown)
+      width: parent.width
+      height: rects.length ? Math.max(...rects.map(r => r.y + r.h)) : 0
+
+      // One rect { x, y, w, h } per name of `list`.
+      function layout(list) {
+        const rows = [];
+        for (const n of list) {
+          const last = rows[rows.length - 1];
+          if (!root.isSlider(n) && last && !last.slider && last.names.length === 1) last.names.push(n);
+          else rows.push({ slider: root.isSlider(n), names: [n] });
+        }
+        const out = [];
+        let y = 0;
+        rows.forEach((r, i) => {
+          if (i > 0) y += r.slider || rows[i - 1].slider ? sliderGap : gap;
+          const h = r.slider ? sliderH : tileH;
+          r.names.forEach((n, k) => out.push({ x: k * (colW + gap), y: y, w: r.names.length === 1 ? width : colW, h: h }));
+          y += h;
+        });
+        return out;
       }
-      if (best.join() !== shown.join()) temp = best;
-    }
-
-    Repeater {
-      model: Config.defaults.tiles
-      Item {
-        id: cell
-        required property string modelData
-        readonly property int slot: tiles.shown.indexOf(modelData)
-        readonly property var r: tiles.rects[slot] ?? { x: 0, y: 0, w: 0, h: 0 }
-        readonly property bool dragging: dragArea.drag.active
-        readonly property var d: root.info(modelData)
-        readonly property string label: d.label || Plugins.label(modelData)
-        visible: slot >= 0
-        x: r.x
-        y: r.y
-        z: dragging ? 2 : 0
-        width: r.w
-        height: r.h
-        Behavior on x { enabled: !cell.dragging; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
-        Behavior on y { enabled: !cell.dragging; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
-
-        Tile {
-          visible: !cell.d.slider
-          width: parent.width
-          label: cell.label
-          code: cell.d.code
-          on: cell.d.on
-          sub: cell.d.sub
-          editing: root.editing
-          more: !!cell.d.page
-          onToggled: { const p = cell.d.toggle(); if (typeof p === "string" && p) root.page = p; }
-          onMoreClicked: root.page = cell.d.page
+      // Drop: the shown items take their new places among the slots of all items (hidden ones stay put).
+      function commit() {
+        if (!temp) return;
+        const all = Config.ordered("tiles");
+        const queue = temp.slice();
+        const next = all.map(n => Config.control(n) && root.usable(n) ? queue.shift() : n);
+        if (next.join() !== all.join()) Config.setOrder("tiles", next);
+        temp = null;
+      }
+      // While dragging: the place whose slot lies nearest the dragged item's centre.
+      function dragTo(name, cx, cy) {
+        const rest = shown.filter(n => n !== name);
+        let best = shown, bestD = Infinity;
+        for (let k = 0; k <= rest.length; k++) {
+          const o = rest.slice();
+          o.splice(k, 0, name);
+          const r = layout(o)[k];
+          const d = Math.hypot(r.x + r.w / 2 - cx, r.y + r.h / 2 - cy);
+          if (d < bestD) { bestD = d; best = o; }
         }
-        // Edit mode: a frame like a tile's, so the slider reads as something to drag.
-        Rectangle {
-          visible: cell.d.slider && root.editing
-          anchors { fill: parent; margins: -6 }
-          radius: Theme.radiusMd
-          color: Theme.subtle
-          border.width: 1
-          border.color: Theme.ink(0.18)
-        }
-        Slider {
-          visible: cell.d.slider
-          width: parent.width
-          label: cell.label
-          code: cell.d.code
-          sub: cell.d.sub
-          value: cell.d.value
-          more: !!cell.d.page
-          iconClickable: !!cell.d.iconClickable
-          editing: root.editing
-          onMoved: v => cell.d.moved(v)
-          onIconClicked: cell.d.iconClicked()
-          onMoreClicked: root.page = cell.d.page
-        }
+        if (best.join() !== shown.join()) temp = best;
+      }
 
-        // allow-raw: tile / slider drag in edit mode
-        MouseArea {
-          id: dragArea
-          anchors.fill: parent
-          enabled: root.editing
-          cursorShape: cell.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-          drag.target: cell
-          drag.minimumX: 0
-          drag.maximumX: tiles.width - cell.width
-          drag.minimumY: 0
-          drag.maximumY: tiles.height - cell.height
-          onPositionChanged: if (drag.active) tiles.dragTo(cell.modelData, cell.x + cell.width / 2, cell.y + cell.height / 2)
-          onReleased: {
-            tiles.commit();
-            cell.x = Qt.binding(() => cell.r.x);
-            cell.y = Qt.binding(() => cell.r.y);
+      Repeater {
+        model: Config.defaults.tiles
+        Item {
+          id: cell
+          required property string modelData
+          readonly property int slot: tiles.shown.indexOf(modelData)
+          readonly property var r: tiles.rects[slot] ?? { x: 0, y: 0, w: 0, h: 0 }
+          readonly property bool dragging: dragArea.drag.active
+          readonly property var d: root.info(modelData)
+          readonly property string label: d.label || Plugins.label(modelData)
+          visible: slot >= 0
+          x: r.x
+          y: r.y
+          z: dragging ? 2 : 0
+          width: r.w
+          height: r.h
+          Behavior on x { enabled: !cell.dragging; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
+          Behavior on y { enabled: !cell.dragging; NumberAnimation { duration: Theme.motionBase; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.moveCurve } }
+
+          Tile {
+            visible: !cell.d.slider
+            width: parent.width
+            label: cell.label
+            code: cell.d.code
+            on: cell.d.on
+            sub: cell.d.sub
+            editing: root.editing
+            more: !!cell.d.page
+            onToggled: { const p = cell.d.toggle(); if (typeof p === "string" && p) root.page = p; }
+            onMoreClicked: root.page = cell.d.page
+          }
+          // Edit mode: a frame like a tile's, so the slider reads as something to drag.
+          Rectangle {
+            visible: cell.d.slider && root.editing
+            anchors { fill: parent; margins: -6 }
+            radius: Theme.radiusMd
+            color: Theme.subtle
+            border.width: 1
+            border.color: Theme.ink(0.18)
+          }
+          Slider {
+            visible: cell.d.slider
+            width: parent.width
+            label: cell.label
+            code: cell.d.code
+            sub: cell.d.sub
+            value: cell.d.value
+            more: !!cell.d.page
+            iconClickable: !!cell.d.iconClickable
+            editing: root.editing
+            onMoved: v => cell.d.moved(v)
+            onIconClicked: cell.d.iconClicked()
+            onMoreClicked: root.page = cell.d.page
+          }
+
+          // allow-raw: tile / slider drag in edit mode
+          MouseArea {
+            id: dragArea
+            anchors.fill: parent
+            enabled: root.editing
+            cursorShape: cell.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+            drag.target: cell
+            drag.minimumX: 0
+            drag.maximumX: tiles.width - cell.width
+            drag.minimumY: 0
+            drag.maximumY: tiles.height - cell.height
+            onPositionChanged: if (drag.active) tiles.dragTo(cell.modelData, cell.x + cell.width / 2, cell.y + cell.height / 2)
+            onReleased: {
+              tiles.commit();
+              cell.x = Qt.binding(() => cell.r.x);
+              cell.y = Qt.binding(() => cell.r.y);
+            }
+          }
+          // Minus badge: hides the item (edit mode only).
+          Rectangle {
+            visible: root.editing
+            x: parent.width - width + (cell.d.slider ? 12 : 6)
+            y: cell.d.slider ? -12 : -6
+            z: 3
+            width: 20; height: 20; radius: 10
+            color: Theme.card
+            border.color: Theme.ink(0.14)
+            Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: Theme.iconSm }   // minus
+            // allow-raw: tile minus badge (edit mode)
+            MouseArea { id: minusHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Config.setControl(cell.modelData, false) }
+            StateLayer { area: minusHit }
           }
         }
-        // Minus badge: hides the item (edit mode only).
-        Rectangle {
-          visible: root.editing
-          x: parent.width - width + (cell.d.slider ? 12 : 6)
-          y: cell.d.slider ? -12 : -6
-          z: 3
-          width: 20; height: 20; radius: 10
-          color: Theme.card
-          border.color: Theme.ink(0.14)
-          Icon { anchors.centerIn: parent; code: 0xF0374; font.pixelSize: Theme.iconSm }   // minus
-          // allow-raw: tile minus badge (edit mode)
-          MouseArea { id: minusHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Config.setControl(cell.modelData, false) }
-          StateLayer { area: minusHit }
-        }
       }
     }
-  }
 
-  // Edit mode: hidden tiles and sliders, each a chip that brings it back at the end.
-  Column {
-    id: hiddenCol
-    readonly property var hidden: Config.ordered("tiles").filter(n => !Config.control(n) && root.usable(n))
-    visible: root.main && root.editing && hidden.length > 0
-    width: parent.width
-    spacing: 6
-    SectionLabel { text: "HIDDEN" }
-    Flow {
+    // Edit mode: hidden tiles and sliders, each a chip that brings it back at the end.
+    Column {
+      id: hiddenCol
+      readonly property var hidden: Config.ordered("tiles").filter(n => !Config.control(n) && root.usable(n))
+      visible: root.main && root.editing && hidden.length > 0
       width: parent.width
       spacing: 6
-      Repeater {
-        model: hiddenCol.hidden
-        Rectangle {
-          id: chip
-          required property string modelData
-          width: chipRow.implicitWidth + 18; height: 30; radius: Theme.radiusMd
-          color: "transparent"
-          border.color: Theme.ink(0.25)
-          StateLayer { area: chipHit }
-          Row {
-            id: chipRow
-            anchors.centerIn: parent
-            spacing: 6
-            Icon { code: 0xF0415; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }   // plus
-            Label { text: root.tileLabel(chip.modelData); font.pixelSize: Theme.textMd; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
-          }
-          // allow-raw: dashed add-tile chip (edit mode)
-          MouseArea {
-            id: chipHit
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-              Config.setOrder("tiles", Config.ordered("tiles").filter(n => n !== chip.modelData).concat([chip.modelData]));
-              Config.setControl(chip.modelData, true);
+      SectionLabel { text: "HIDDEN" }
+      Flow {
+        width: parent.width
+        spacing: 6
+        Repeater {
+          model: hiddenCol.hidden
+          Rectangle {
+            id: chip
+            required property string modelData
+            width: chipRow.implicitWidth + 18; height: 30; radius: Theme.radiusMd
+            color: "transparent"
+            border.color: Theme.ink(0.25)
+            StateLayer { area: chipHit }
+            Row {
+              id: chipRow
+              anchors.centerIn: parent
+              spacing: 6
+              Icon { code: 0xF0415; font.pixelSize: Theme.iconSm; anchors.verticalCenter: parent.verticalCenter }   // plus
+              Label { text: root.tileLabel(chip.modelData); font.pixelSize: Theme.textMd; color: Theme.fgDim; anchors.verticalCenter: parent.verticalCenter }
+            }
+            // allow-raw: dashed add-tile chip (edit mode)
+            MouseArea {
+              id: chipHit
+              anchors.fill: parent
+              cursorShape: Qt.PointingHandCursor
+              onClicked: {
+                Config.setOrder("tiles", Config.ordered("tiles").filter(n => n !== chip.modelData).concat([chip.modelData]));
+                Config.setControl(chip.modelData, true);
+              }
             }
           }
         }
       }
     }
-  }
 
-  // Edit mode: the rows under the tiles, each with a switch (their order is fixed).
-  Repeater {
-    model: root.editing ? root.rowNames : []
+    // Edit mode: the rows under the tiles, each with a switch (their order is fixed).
+    Repeater {
+      model: root.editing ? root.rowNames : []
+      Item {
+        id: er
+        required property string modelData
+        readonly property bool on: Config.control(modelData)
+        width: parent.width
+        height: 28
+        Label { anchors.verticalCenter: parent.verticalCenter; text: er.modelData; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; color: er.on ? Theme.fg : Theme.fgDim }
+        Switch { anchors { right: parent.right; verticalCenter: parent.verticalCenter } on: er.on; onToggled: Config.setControl(er.modelData, !on) }
+      }
+    }
+
     Item {
-      id: er
-      required property string modelData
-      readonly property bool on: Config.control(modelData)
+      visible: root.main && !root.editing && Config.control("Audio visualizer")
       width: parent.width
-      height: 28
-      Label { anchors.verticalCenter: parent.verticalCenter; text: er.modelData; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; color: er.on ? Theme.fg : Theme.fgDim }
-      Switch { anchors { right: parent.right; verticalCenter: parent.verticalCenter } on: er.on; onToggled: Config.setControl(er.modelData, !on) }
+      height: 26
+      Label { anchors.verticalCenter: parent.verticalCenter; text: "Audio visualizer"; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
+      Switch { anchors.right: parent.right; on: Config.s.visualizer; onToggled: Config.set("visualizer", !on) }
+    }
+
+    Divider { visible: root.main && !root.editing && ((Battery.present && Config.control("Battery")) || Config.control("Power profile")) }
+
+    Item {
+      visible: root.main && !root.editing && Battery.present && Config.control("Battery")
+      width: parent.width
+      height: 16
+      Label { text: "Battery " + Battery.percent + "%"; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
+      Label { anchors.right: parent.right; text: (!PowerUse.onAc && PowerUse.rate > 0 ? PowerUse.rate.toFixed(1) + " W · " : "") + Battery.eta; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
+    }
+
+    // power-profiles-daemon may lack Performance (the VM: placeholder driver).
+    Segmented {
+      readonly property var profiles: ({ Saver: PowerProfile.PowerSaver, Balanced: PowerProfile.Balanced, Performance: PowerProfile.Performance })
+      visible: root.main && !root.editing && Config.control("Power profile")
+      height: 34
+      fontSize: Theme.textSm
+      options: Object.keys(profiles)
+      value: options.find(n => profiles[n] === PowerProfiles.profile) ?? ""
+      enabledFor: n => n !== "Performance" || PowerProfiles.hasPerformanceProfile
+      onPicked: n => PowerProfiles.profile = profiles[n]
     }
   }
 
-  Item {
-    visible: root.main && !root.editing && Config.control("Audio visualizer")
+  ScrollColumn {
+    id: pageScroll
+    visible: !root.main
     width: parent.width
-    height: 26
-    Label { anchors.verticalCenter: parent.verticalCenter; text: "Audio visualizer"; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
-    Switch { anchors.right: parent.right; on: Config.s.visualizer; onToggled: Config.set("visualizer", !on) }
-  }
-
-  Divider { visible: root.main && !root.editing && ((Battery.present && Config.control("Battery")) || Config.control("Power profile")) }
-
-  Item {
-    visible: root.main && !root.editing && Battery.present && Config.control("Battery")
-    width: parent.width
-    height: 16
-    Label { text: "Battery " + Battery.percent + "%"; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
-    Label { anchors.right: parent.right; text: (!PowerUse.onAc && PowerUse.rate > 0 ? PowerUse.rate.toFixed(1) + " W · " : "") + Battery.eta; font.pixelSize: Theme.textMd; color: Theme.dim(0.6) }
-  }
-
-  // power-profiles-daemon may lack Performance (the VM: placeholder driver).
-  Segmented {
-    readonly property var profiles: ({ Saver: PowerProfile.PowerSaver, Balanced: PowerProfile.Balanced, Performance: PowerProfile.Performance })
-    visible: root.main && !root.editing && Config.control("Power profile")
-    height: 34
-    fontSize: Theme.textSm
-    options: Object.keys(profiles)
-    value: options.find(n => profiles[n] === PowerProfiles.profile) ?? ""
-    enabledFor: n => n !== "Performance" || PowerProfiles.hasPerformanceProfile
-    onPicked: n => PowerProfiles.profile = profiles[n]
-  }
-
-  Loader {
-    id: pageLoader
-    active: root.page !== ""
-    visible: active
-    width: parent.width
-    source: active ? root.page + ".qml" : ""
-    // Set after creation, so a page sees `active` turn on (it takes the keyboard then).
-    onLoaded: item.active = Qt.binding(() => root.open && pageLoader.visible)
-    Connections {
-      target: pageLoader.item
-      ignoreUnknownSignals: true
-      function onBack() { root.page = ""; }
+    spacing: 0
+    maxHeight: root.height - 2 * root.pad
+    Loader {
+      id: pageLoader
+      active: root.page !== ""
+      visible: active
+      width: parent.width
+      source: active ? root.page + ".qml" : ""
+      // Set after creation, so a page sees `active` turn on (it takes the keyboard then).
+      onLoaded: item.active = Qt.binding(() => root.open && pageLoader.visible)
+      Connections {
+        target: pageLoader.item
+        ignoreUnknownSignals: true
+        function onBack() { root.page = ""; }
+      }
     }
   }
 

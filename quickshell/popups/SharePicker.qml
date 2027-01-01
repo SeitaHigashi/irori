@@ -101,8 +101,9 @@ PanelWindow {
 
     Column {
       id: col
+      // Design exception: modal dialogs keep their content vertically centered inside the grid box.
       y: Math.max(0, Math.round((parent.height - implicitHeight) / 2))
-      width: Theme.widgetW(1) - 2 * Theme.panelPad
+      width: Theme.widgetW(win.panelSize.cols) - 2 * Theme.panelPad
       spacing: 14
 
       Label { text: "Share your screen"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
@@ -115,38 +116,44 @@ PanelWindow {
         onPicked: n => win.tab = n
       }
 
-      Grid {
+      ScrollColumn {
         visible: win.tab === "Screen"
         width: parent.width
-        columns: 2
-        spacing: 10
-        Repeater {
-          model: win.screens
-          Rectangle {
-            id: card
-            required property var modelData
-            readonly property string key: "screen:" + modelData.name
-            width: (col.width - 10) / 2
-            height: 64
-            radius: Theme.radiusLg
-            color: Theme.ink(cma.pressed ? 0.14 : cma.containsMouse ? 0.08 : 0.04)
-            border.width: 2
-            border.color: win.sel === key ? Theme.accent : "transparent"
-            Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0379; font.pixelSize: Theme.iconLg; color: win.sel === card.key ? Theme.accent : Theme.fg }   // monitor
-            Column {
-              x: 44
-              anchors.verticalCenter: parent.verticalCenter
-              Label { text: card.modelData.name; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
-              Label { text: card.modelData.w + "×" + card.modelData.h; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.fgDim }
-            }
-            // allow-raw: picker card, click selects / double-click shares
-            MouseArea {
-              id: cma
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: win.selScreen = card.key
-              onDoubleClicked: win.answer(card.key)
+        spacing: 0
+        maxHeight: 150
+        Grid {
+          width: parent.width
+          columns: 2
+          spacing: 10
+          Repeater {
+            model: win.screens
+            Rectangle {
+              id: card
+              required property var modelData
+              readonly property string key: "screen:" + modelData.name
+              width: (col.width - 10) / 2
+              height: 64
+              radius: Theme.radiusLg
+              color: Theme.ink(cma.pressed ? 0.14 : cma.containsMouse ? 0.08 : 0.04)
+              border.width: 2
+              border.color: win.sel === key ? Theme.accent : "transparent"
+              Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; code: 0xF0379; font.pixelSize: Theme.iconLg; color: win.sel === card.key ? Theme.accent : Theme.fg }   // monitor
+              Column {
+                x: 44
+                width: parent.width - x - 10
+                anchors.verticalCenter: parent.verticalCenter
+                Label { width: parent.width; elide: Text.ElideRight; text: card.modelData.name; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
+                Label { width: parent.width; elide: Text.ElideRight; text: card.modelData.w + "×" + card.modelData.h; font.family: Theme.mono; font.pixelSize: Theme.textSm; color: Theme.fgDim }
+              }
+              // allow-raw: picker card, click selects / double-click shares
+              MouseArea {
+                id: cma
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: win.selScreen = card.key
+                onDoubleClicked: win.answer(card.key)
+              }
             }
           }
         }
