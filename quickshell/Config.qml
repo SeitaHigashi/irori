@@ -124,6 +124,8 @@ Singleton {
       // names from `defaults` (missing = default order)
       property var order: ({})
       property var dashboard: ({})      // { columns, cards: [{ name, col, span }] }; empty = default (popups/Dashboard.qml)
+      // Desktop widgets (bar/Widgets.qml): monitor name -> [{ name, x, y }]; missing = no widgets there
+      property var widgets: ({})
       // Control Center tiles and rows: name -> shown (missing = shown)
       property var controls: ({})
       // Media & visualizer

@@ -16,7 +16,7 @@ Singleton {
   id: root
 
   // Measures, in Settings order. dim = target brightness % (0 = off).
-  readonly property var defaults: ({ profile: true, dim: 30, kbd: true, hypr: true, hz: false, viz: true, motion: true, cal: true })
+  readonly property var defaults: ({ profile: true, dim: 30, kbd: true, hypr: true, hz: false, viz: true, motion: true, cal: true, widgets: true })
   function measure(k) { return Config.s.lbMeasures[k] ?? defaults[k]; }
   function setMeasure(k, v) { Config.set("lbMeasures", Object.assign({}, Config.s.lbMeasures, { [k]: v })); }
 
@@ -31,6 +31,8 @@ Singleton {
   readonly property bool stopViz: active && measure("viz")
   readonly property bool reduceMotion: active && measure("motion")
   readonly property bool pauseSync: active && measure("cal")
+  // Desktop widgets unload and unmap while this is on (bar/Widgets.qml).
+  readonly property bool stopWidgets: active && measure("widgets")
   readonly property int applied: active ? Object.keys(defaults).filter(k => !!measure(k)).length : 0
 
   function setOn(on) {

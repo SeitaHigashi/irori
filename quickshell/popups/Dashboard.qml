@@ -18,20 +18,9 @@ Popup {
   readonly property int colW: 380
   readonly property int gap: 10
   readonly property int tileH: 48
-  readonly property var builtins: ({ calendar: "Calendar", media: "Now playing", notif: "Notifications", clipboard: "Clipboard", capture: "Capture" })
-  // Panels that can be placed: the built-in ones above and plugin panels an island element opens.
-  readonly property var pluginKeys: {
-    const openers = Plugins.keys("island").map(e => Plugins.part(e).panel);
-    return Plugins.keys("panel").filter(k => openers.includes(k));
-  }
-  readonly property var placeable: Object.keys(builtins).concat(pluginKeys)
-  function label(name) {
-    if (builtins[name]) return builtins[name];
-    const p = Plugins.part(name);
-    const title = Plugins.plugin(p?.plugin ?? "")?.name ?? name;
-    return pluginKeys.filter(k => Plugins.part(k).plugin === p?.plugin).length > 1 ? title + " · " + p.name : title;
-  }
-  function source(name) { return builtins[name] ? "irori" : Plugins.part(name)?.plugin ?? ""; }
+  readonly property var placeable: PanelCatalog.placeable
+  function label(name) { return PanelCatalog.label(name); }
+  function source(name) { return PanelCatalog.source(name); }
 
   // Saved as { columns, cards: [{ name, col, span }] }. Cards of switched-off plugins stay in the list.
   readonly property var saved: Config.s.dashboard ?? ({})

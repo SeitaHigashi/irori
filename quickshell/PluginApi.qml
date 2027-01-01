@@ -9,12 +9,12 @@ QtObject {
   id: api
   required property string pluginId
   property string partName: ""
-  // On screen: the island is shown (element), the panel is open, the Control Center is open (tile),
-  // or any of the plugin's parts is (State). Run timers and processes only while this is true.
+  // On screen: the island is shown (element), the panel is open, the desktop widget is visible,
+  // the Control Center is open (tile), or any of the plugin's parts is (State). Run timers and processes only while this is true.
   property bool active: false
   property bool compact: false    // the island shows its short form (Peek)
   property bool vertical: false   // Edge islands "Vertical": the element sits in a 40px column
-  property string island: ""      // "left" / "center" / "right", "bottom" for a sheet ("" for State)
+  property string island: ""      // "left" / "center" / "right", "bottom" for a sheet, "desktop" for a desktop widget ("" for State)
   property string monitor: ""
   property bool panelOpen: false  // element: its own panel is open, or the bottom island opened in its place
   property string panel: ""       // element: the panel it opens (plugin.json "panel")
