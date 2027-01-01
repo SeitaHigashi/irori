@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.45.0](https://github.com/SeitaHigashi/irori/compare/v0.44.0...v0.45.0) (2027-01-01)
+
+
+### Features
+
+* **panels:** add an auto-size option for special plugin panels ([ebe7622](https://github.com/SeitaHigashi/irori/commit/ebe76222285498cbff3705c70892fae32c1c55ff))
+* **panels:** add an auto-size option for special plugin panels ([e0ea15f](https://github.com/SeitaHigashi/irori/commit/e0ea15f47474e2149dee1ddab9a062c5dfca30f8))
+
 ## [0.44.0](https://github.com/SeitaHigashi/irori/compare/v0.43.0...v0.44.0) (2027-01-01)
 
 
