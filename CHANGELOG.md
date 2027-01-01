@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.46.0](https://github.com/SeitaHigashi/irori/compare/v0.45.0...v0.46.0) (2027-01-01)
+
+
+### Features
+
+* **widgets:** snap desktop widgets to a coarse standard grid ([7b825a9](https://github.com/SeitaHigashi/irori/commit/7b825a9b52b30258d6f1ef6d1bd8d1de4dd46c50))
+* **widgets:** snap desktop widgets to a coarse standard grid ([3fcca25](https://github.com/SeitaHigashi/irori/commit/3fcca2590f437d870124954a3d174ba623226083))
+
 ## [0.45.0](https://github.com/SeitaHigashi/irori/compare/v0.44.0...v0.45.0) (2027-01-01)
 
 
