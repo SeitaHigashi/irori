@@ -39,7 +39,8 @@ one thing, and leaves. One accent colour from the wallpaper. No shadows, gradien
   Every panel declares its `cols × rows` in `PanelSizes.qml` (plugins: `"size": "1x4"` in plugin.json).
   Width and height include the panel's padding. A host (an island, a Dashboard card, later the Background
   widget layer on the same grid) gives the widget its box; the widget fills it, top-aligned, and lists scroll
-  inside rather than growing the panel.
+  inside rather than growing the panel. A special display opts out with `"autoSize": true` (the lyrics strip)
+  and keeps its own content size instead.
 - Row heights: 36 for one line, 48 for two. Buttons 28, the one full-width action 40. **(new)**
 - Everything clickable is at least 24 x 24, even if it is drawn smaller. **(new)**
 - Icons at the start of rows sit in a fixed-width slot, so every label starts at the same x. **(new)**
