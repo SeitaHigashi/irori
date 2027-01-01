@@ -62,6 +62,7 @@ Singleton {
   readonly property int animMs: motionBase
   readonly property var moveCurve: [0.27, 1.06, 0.18, 1, 1, 1]   // M3 standard, for things that move; no visible bounce
   readonly property int peekMs: Config.s.peek
+  readonly property int showMs: Config.s.showDelay
   readonly property int hideMs: Config.s.hideDelay
 
   readonly property string font: "Inter"
