@@ -58,7 +58,6 @@ Singleton {
     cancel();
     if (!w) return;
     Hypr.focusWindow("0x" + w.address);
-    Hypr.raiseWindow("0x" + w.address);
   }
 
   function closeSelected() {

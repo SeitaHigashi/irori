@@ -36,6 +36,8 @@ Singleton {
       calls.push(`hl.dsp.workspace.toggle_special(${q(special.replace(/^special:/, ""))})`);
     }
     calls.push(`hl.dsp.focus({ window = ${q("address:" + addr)} })`);
+    // The focus alone doesn't always bring an overlapping (floating) window to the front.
+    calls.push(`hl.dsp.window.alter_zorder({ mode = "top", window = ${q("address:" + addr)} })`);
     return calls;
   }
   function focusWindow(addr) {
@@ -53,7 +55,7 @@ Singleton {
   }
   function moveCall(x, y) { return `hl.dsp.cursor.move({ x = ${Math.round(x)}, y = ${Math.round(y)} })`; }
   function moveCursor(x, y) { Hyprland.dispatch(moveCall(x, y)); }
-  function raiseWindow(addr) { Hyprland.dispatch(`hl.dsp.window.alter_zorder({ mode = "top", window = ${q("address:" + addr)} })`); }
+  
   function closeWindow(addr) { Hyprland.dispatch(`hl.dsp.window.close({ window = ${q("address:" + addr)} })`); }
   // Window actions from the mouse UI (Windows element menu, Overview).
   function windowDo(call, args, addr) {
