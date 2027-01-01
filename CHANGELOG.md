@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.44.0](https://github.com/SeitaHigashi/irori/compare/v0.43.0...v0.44.0) (2027-01-01)
+
+
+### Features
+
+* **widgets:** add desktop widgets from existing panels ([f916a9e](https://github.com/SeitaHigashi/irori/commit/f916a9ebc306b89e262578fc17c288ac292fb508))
+* **widgets:** add desktop widgets from existing panels ([98d93cc](https://github.com/SeitaHigashi/irori/commit/98d93ccb27359b4dc3b5f8e549ef2deab12d1497))
+
 ## [0.43.0](https://github.com/SeitaHigashi/irori/compare/v0.42.0...v0.43.0) (2027-01-01)
 
 
