@@ -11,6 +11,9 @@ let
   wallpapers = env "QSDEV_WALLPAPERS" "${repo}/wallpapers";
   sshKeys = lib.filter (k: k != "") (lib.splitString "\n" (env "QSDEV_SSH_KEYS"
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA7V97P5fsrTgvgYdianroJvmghVb4chuuCgvdin1zBK seita@seita-nixos-baremetal"));
+  # Host-side forwarded ports (guest side stays 22 / 5900; wayvnc listens on 5900).
+  sshPort = lib.toInt (env "QSDEV_SSH_PORT" "2222");
+  vncPort = lib.toInt (env "QSDEV_VNC_PORT" "5900");
 in
 {
   system.stateVersion = "26.05";
@@ -183,9 +186,9 @@ in
       target = "/home/dev/Pictures/wallpapers";
     };
     forwardPorts = [
-      { from = "host"; host.address = "127.0.0.1"; host.port = 2222; guest.port = 22; }
-      # Bound on all host interfaces; the host firewall opens 5900 on tailscale0 only.
-      { from = "host"; host.port = 5900; guest.port = 5900; }
+      { from = "host"; host.address = "127.0.0.1"; host.port = sshPort; guest.port = 22; }
+      # Bound on all host interfaces; the host firewall opens the VNC port on tailscale0 only.
+      { from = "host"; host.port = vncPort; guest.port = 5900; }
     ];
     # Render on the host GPU: GTX 1660 SUPER (04:00.0) by default on baremetal;
     # qsdev up picks another render node on laptops.

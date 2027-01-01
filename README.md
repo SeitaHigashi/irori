@@ -511,7 +511,8 @@ nix run .#qmllint   # shared-component / type-scale check + qmllint over quicksh
 ```
 
 For verifying changes, irori runs inside a NixOS VM (`qs-dev`). `quickshell/` is 9p-mounted at the
-guest's `~/.config/quickshell`, and the screen is served over VNC on port 5900. The host-side `qsdev`
+guest's `~/.config/quickshell`, and the screen is served over VNC on port 5900 (host-side ports can be
+changed with `QSDEV_VNC_PORT` / `QSDEV_SSH_PORT`, kept in the state dir for later commands). The host-side `qsdev`
 command lives in this flake (`nix/qsdev.nix`):
 
 ```sh

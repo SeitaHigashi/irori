@@ -6,12 +6,15 @@
 { pkgs }:
 pkgs.writeShellScriptBin "qsdev" ''
   set -euo pipefail
+  STATE="''${QSDEV_STATE:-$HOME/.local/state/qs-dev}"
+  # Host-side port forwards; override per run or keep the last `up`'s values in $STATE.
+  ssh_port="''${QSDEV_SSH_PORT:-$(cat "$STATE/ssh_port" 2>/dev/null || echo 2222)}"
+  vnc_port="''${QSDEV_VNC_PORT:-$(cat "$STATE/vnc_port" 2>/dev/null || echo 5900)}"
   # Localhost-only VM whose host key changes on every disk reset: skip known_hosts.
-  SSH_OPTS=(-p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5)
+  SSH_OPTS=(-p "$ssh_port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5)
   ssh_() { ${pkgs.openssh}/bin/ssh "''${SSH_OPTS[@]}" dev@127.0.0.1 "$@"; }
   ENV='export XDG_RUNTIME_DIR=/run/user/$(id -u); export HYPRLAND_INSTANCE_SIGNATURE=$(ls -t $XDG_RUNTIME_DIR/hypr | head -1); export WAYLAND_DISPLAY=wayland-1;'
   LUA='lua() { [ "$(hyprctl eval "return 1" 2>/dev/null)" = ok ]; };'
-  STATE="''${QSDEV_STATE:-$HOME/.local/state/qs-dev}"
 
   # The checkout to build the guest from: QSDEV_FLAKE, the repo containing PWD,
   # the checkout used by the last `up`, or PWD.
@@ -35,6 +38,8 @@ pkgs.writeShellScriptBin "qsdev" ''
       }
       mkdir -p "$STATE"
       printf '%s' "$src" > "$STATE/flake"
+      printf '%s' "$ssh_port" > "$STATE/ssh_port"
+      printf '%s' "$vnc_port" > "$STATE/vnc_port"
       [ -e /dev/kvm ] || { echo "qsdev: /dev/kvm is missing (enable KVM)" >&2; exit 1; }
       render="''${QSDEV_RENDER:-}"
       if [ -z "$render" ]; then
@@ -64,6 +69,7 @@ pkgs.writeShellScriptBin "qsdev" ''
         mkdir -p "$wallpapers"
       fi
       vm=$(QSDEV_REPO="$src" QSDEV_RENDER="$render" QSDEV_SSH_KEYS="$keys" QSDEV_WALLPAPERS="$wallpapers" \
+        QSDEV_SSH_PORT="$ssh_port" QSDEV_VNC_PORT="$vnc_port" \
         nix build --impure "$src#nixosConfigurations.qs-dev.config.system.build.vm" --no-link --print-out-paths)
       # Clear the calling session's GL / LD_* variables: QEMU comes from the flake's
       # nixpkgs (older glibc), so host mesa / libs from /run/opengl-driver break it
