@@ -193,7 +193,11 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
 - Low battery mode (`services/LowBattery.qml`, Settings > Battery, CC tile "Low Battery", `qs ipc call lowbattery toggle|on|off|status`):
   measures with something to restore (profile, dim, kbd, hypr, hz) save the replaced value in `saved` and
   ~/.cache/irori/lowbattery.json and put it back when the mode or the measure turns off; viz / motion / cal are read as
-  `LowBattery.stopViz` / `reduceMotion` / `pauseSync`. The VM has no battery: only the manual path and hypr/viz/motion/profile can be tested.
+  `LowBattery.stopViz` / `reduceMotion` / `pauseSync`. Automatic on/off and the 5% warning are seeded automations
+  (`migrateAutomations` in Config.qml), not service code; `LowBattery.setOn(on, "auto")` shows the toast.
+  The VM has no battery: only the manual path and hypr/viz/motion/profile can be tested.
+- Stay awake (`services/Controls.qml`): the tile sets `awake`; automations hold `awakeHolds` by token
+  (`setAwakeHold`) while their While rule is active; `inhibit = awake || awakeAuto` drives the IdleInhibitor.
 - Color mode (`Config.s.colorMode`, Settings > Appearance): Auto measures the wallpaper once with `ColorQuantizer` (`ThemeGen`,
   cached as `wallLuma`; L* < 50 = dark). Use Theme tokens, never fixed white/black: `Theme.ink(a)` for overlays, `card` for
   fields/cards, `onAccent` / `onInk(a)` on accent fills (plugins: `api.theme.*`). "App color scheme" = gsettings color-scheme +
@@ -202,7 +206,9 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
   `popups/AutomationPage.qml`/`AutomationField(s).qml`, stored in `Config.s.automations`; README "Automations"):
   one trigger + ordered actions per rule; triggers are QML objects created per enabled rule (`AutomationTrigger.qml`,
   built-in defs hold a Component, plugins a `plugin.json` `source` URL) emitting `triggered(payload)`; actions are
-  core `run` functions or plugin QML `run(config, ctx, reply)` (`PluginActionCall.qml`, timeout). Fields use
+  core `run` functions or plugin QML `run(config, ctx, reply)` (`PluginActionCall.qml`, timeout). A trigger def with
+  `state: true` is a While rule: it exposes `active`, the host evaluates it on attach, and actions need `runOff`
+  (their `whileFields` replace `fields` in the editor); active runs get a token in `ctx.token`. Fields use
   `automation/fields.js` (defaults/validation; `def` holds the default, choices are `{label, value}`). Lists loaded
   from settings.json at startup are Qt list-like, not JS Arrays: `Automation.asList` / `actionsOf` convert them.
   `Plugins.ready` holds triggers until the first plugin scan; `Automation.boot` fires `startup` triggers once.

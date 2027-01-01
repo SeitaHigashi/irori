@@ -170,10 +170,13 @@ Plugin secrets (tokens, API keys) are kept in the keyring, never in settings.jso
 ## Automations
 
 Settings > Automations builds rules of the form "when something happens, do these actions": one trigger and
-one or more actions that run in order. Rules live in `settings.json` (`automations`) and run while irori is
-running; every change applies at once. While editing, **Run** runs the actions without waiting for the trigger
-and the result stays under the header. If the plugin behind a trigger or action is turned off, the rule stays
-(with a hint) and does not run until the plugin is on again.
+one or more actions that run in order. A **While** trigger stays active while its condition holds and runs the
+actions' end step when it stops (for example, stay awake while media plays). Rules live in `settings.json`
+(`automations`) and run while irori is running; every change applies at once. While editing, **Run** runs the
+actions without waiting for the trigger and the result stays under the header. If the plugin behind a trigger
+or action is turned off, the rule stays (with a hint) and does not run until the plugin is on again.
+"Stay awake while playing" and the low battery auto/charge/warning rules are seeded as ordinary automations on
+first start (or after upgrading from the old settings) and can be edited or deleted like any other rule.
 
 <table>
 <tr><td width="50%"><img src="docs/media/automation-list.webp" alt="Settings > Automations: the list of automations"><br><sub>Settings > Automations</sub></td><td width="50%"><img src="docs/media/automation-editor.webp" alt="Automation editor: when something happens, do these actions"><br><sub>The editor: one trigger, then the actions in order</sub></td></tr>
@@ -193,15 +196,16 @@ text filter empty for any):
 | `irori.bluetooth_connected` / `bluetooth_disconnected` | `device` (optional, part of the device name or address) | a Bluetooth device connects / disconnects (turning Bluetooth off disconnects its devices; nothing fires without an adapter) |
 | `irori.idle` | `minutes` (1–240) | no input for that many minutes (IdleInhibitors such as Stay Awake are respected) |
 | `irori.media_playing` / `media_paused` | — | media starts playing / pauses |
+| `irori.media_playing_state` | — | while media is playing (stateful: runs while true, ends when paused) |
 | `irori.workspace_changed` | — | the focused workspace changes |
 | `irori.window_opened` | `app` (optional, class or title) | a new window opens |
 | `irori.audio_output_changed` | — | the default sound output changes |
 | `irori.battery_plugged` / `battery_unplugged` | — | the charger is plugged in / unplugged |
-| `irori.battery_level` | `percent` (1–100) | the battery falls to this level or below |
+| `irori.battery_level` | `percent` (1–100), `onBattery` (switch), `atStart` (switch) | the battery falls to this level or below (optionally on battery power only, and also when already low at start) |
 
 | Action | Fields |
 | --- | --- |
-| `irori.notify` | `title`, `body` |
+| `irori.notify` | `title`, `body`, `urgency` (`normal` / `critical`), `icon` (optional icon name) |
 | `irori.command` | `command` (run with `sh -c` in the background) |
 | `irori.dnd` | `on` |
 | `irori.night_light` | `on` |
@@ -212,8 +216,8 @@ text filter empty for any):
 | `irori.mic_mute` | `muted` |
 | `irori.audio_output` | `device` (part of the output name or its id) |
 | `irori.brightness` | `percent` (1–100) |
-| `irori.low_battery` | `on` |
-| `irori.stay_awake` | `on` |
+| `irori.low_battery` | `on` (also reversible in a While rule) |
+| `irori.stay_awake` | `on` (also reversible in a While rule) |
 | `irori.media` | `action` (`play` / `pause` / `toggle` / `next` / `previous`) |
 | `irori.workspace` | `workspace` |
 | `irori.wait` | `seconds` (1–300, before the next action) |

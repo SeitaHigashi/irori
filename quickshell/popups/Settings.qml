@@ -165,15 +165,9 @@ Item {
       sw("visualizer", "Audio visualizer", "Island edge follows the music"),
       seg("vizAmp", "Amplitude", same(["Low", "Medium", "High"])),
       sw("vizSliver", "Sliver when hidden", "Thin wave at the top edge while playing"),
-      seg("vizFps", "Frame rate", same([30, 60]), "Lower uses less battery"),
-      sw("awakeMedia", "Stay awake while playing", "No screen-off or sleep while media plays")
+      seg("vizFps", "Frame rate", same([30, 60]), "Lower uses less battery")
     ],
     "Battery": [
-      head("LOW BATTERY MODE"),
-      seg("lbAuto", "Turn on automatically", [["Off", 0], ["10%", 10], ["20%", 20], ["30%", 30]],
-        Battery.present ? "When the battery falls to this level on battery power" : "No battery: turn it on from the Control Center"),
-      sw("lbCharge", "Turn off when charging", "Plugging in ends the mode, also when turned on by hand"),
-      sw("lbWarn", "Critical warning at 5%", "Shown even in Do Not Disturb"),
       head("MEASURES WHILE ON"),
       msw("profile", "Power profile: Saver", "The previous profile comes back afterwards"),
       mseg("dim", "Dim screen to", [["Off", 0], ["50%", 50], ["30%", 30]], "Only lowers; the previous brightness comes back"),

@@ -51,6 +51,14 @@ Singleton {
   }
   readonly property var triggerGroups: groupsFor(triggerDefs)
   readonly property var actionGroups: groupsFor(actionDefs)
+  function actionDefsFor(stateful) {
+    return actionDefs.filter(d => !stateful || typeof d.runOff === "function");
+  }
+  function actionGroupsFor(stateful) { return groupsFor(actionDefsFor(stateful)); }
+  function fieldsFor(def, stateful) {
+    return stateful && def?.whileFields ? def.whileFields : (def?.fields ?? []);
+  }
+  function triggerIsStateful(a) { return triggerDef(a?.trigger?.key)?.state === true; }
 
   // Dynamic choice fields: live options instead of static `options`. A saved value that is not
   // available now stays selectable (marked missing) at the top of the picker instead of vanishing.
@@ -146,7 +154,8 @@ Singleton {
     const def = actionDef(key);
     const a = find(id);
     if (!def || !a) return;
-    update(id, { actions: root.actionsOf(a).concat([{ key: key, config: Fields.defaults(def.fields) }]) });
+    const fields = root.fieldsFor(def, root.triggerIsStateful(a));
+    update(id, { actions: root.actionsOf(a).concat([{ key: key, config: Fields.defaults(fields) }]) });
   }
   // Replaces the action at index (keeps old values whose key the new action also has).
   function setAction(id, index, key) {
@@ -155,7 +164,7 @@ Singleton {
     if (!def || !a) return;
     const list = root.actionsOf(a).slice();
     const prev = list[index] ?? {};
-    const next = Fields.defaults(def.fields);
+    const next = Fields.defaults(root.fieldsFor(def, root.triggerIsStateful(a)));
     const old = prev.config ?? {};
     for (const k of Object.keys(next)) if (Object.prototype.hasOwnProperty.call(old, k)) next[k] = old[k];
     list[index] = { key: key, config: next };
@@ -219,18 +228,21 @@ Singleton {
       const acts = root.actionsOf(a);
       if (!acts.length) continue;
       if (acts.some(x => !actionDef(x?.key))) continue;
-      out.push({ id: a.id, def: def, config: Fields.merge(def.fields ?? [], a.trigger?.config ?? {}) });
+      out.push({ id: a.id, def: def, config: Fields.merge(def.fields ?? [], a.trigger?.config ?? {}), rule: a });
     }
     return out;
   }
   Instantiator {
     model: root.activeRules
     delegate: AutomationTrigger {
+      id: triggerHost
       required property var modelData
+      readonly property string ruleId: modelData.id
       def: modelData.def
       config: modelData.config
       Component.onCompleted: start()
-      onFired: payload => root.fire(modelData.id, payload)
+      onFired: payload => root.onTriggerFired(modelData, payload)
+      Component.onDestruction: root.triggerGone(ruleId)
     }
   }
 
@@ -256,13 +268,16 @@ Singleton {
     if (typeof r !== "object") return { ok: true, text: String(r), error: "" };
     return { ok: !r.error, text: r.text !== undefined && r.text !== null ? String(r.text) : "", error: r.error ? String(r.error) : "" };
   }
-  function runAction(def, config, ctx, cb) {
-    if (typeof def.run === "function") {
+  function runAction(def, config, ctx, cb, phase) {
+    const off = phase === "off";
+    const fn = off ? def.runOff : def.run;
+    if (typeof fn === "function") {
       let answered = false;
       const reply = r => { if (answered) return; answered = true; cb(root.normalize(r)); };
-      try { def.run(config, ctx, reply); } catch (e) { reply({ error: String(e) }); }
+      try { fn.call(def, config, ctx, reply); } catch (e) { reply({ error: String(e) }); }
       return;
     }
+    if (off) { cb(root.normalize({ error: "This action cannot be undone" })); return; }
     const call = actionCall.createObject(root, { def: def, config: config, ctx: ctx });
     call.finished.connect(r => cb(root.normalize(r)));
     call.start();
@@ -272,13 +287,16 @@ Singleton {
     setLastRun(id, { running: false, at: Date.now(), ok: res.ok, error: res.error, text: res.text });
     if (cb) cb(res);
   }
-  function execute(a, payload, cb) {
+  function execute(a, payload, cb, phase, token) {
     const id = a.id;
     if (lastRuns[id]?.running) { if (cb) cb({ ok: false, error: "This automation is already running", text: "" }); return; }
+    const stateful = root.triggerIsStateful(a);
+    const ph = phase ?? (stateful ? "on" : "run");
+    const tok = token ?? (stateful ? id + ":" + (++root.runSeq) : "");
     const actions = root.actionsOf(a);
     setLastRun(id, { running: true, ok: false, error: "", text: "" });
     if (!actions.length) { finishRun(id, cb, "This automation has no actions"); return; }
-    const ctx = { automationId: id, automationName: a.name ?? "", payload: payload ?? {} };
+    const ctx = { automationId: id, automationName: a.name ?? "", payload: payload ?? {}, phase: ph, token: tok };
     const texts = [];
     let i = 0;
     const step = () => {
@@ -286,17 +304,58 @@ Singleton {
       const act = actions[i++];
       const def = actionDef(act?.key);
       if (!def) { finishRun(id, cb, "Action unavailable: " + String(act?.key ?? "?")); return; }
-      const cfg = Fields.merge(def.fields ?? [], act.config ?? {});
-      const bad = Fields.validateConfig(def.fields ?? [], cfg);
+      const fields = root.fieldsFor(def, stateful);
+      const cfg = Fields.merge(fields, act.config ?? {});
+      const bad = Fields.validateConfig(fields, cfg);
       if (bad) { finishRun(id, cb, def.title + ": " + bad); return; }
       runAction(def, cfg, ctx, r => {
         if (!r.ok) { finishRun(id, cb, def.title + ": " + (r.error || "failed")); return; }
         if (r.text) texts.push(r.text);
         step();
-      });
+      }, ph);
     };
     step();
   }
+
+  // Stateful ("While") rules: active = the rule's condition currently holds. Each activation gets
+  // its own token so an action's hold is released by the exact run that acquired it, even when a
+  // rebuilt trigger enters before the old one is destroyed.
+  property int runSeq: 0
+  property var whileActive: ({})   // automation id -> { rule, token }
+  property var initialSeen: ({})   // "id|trigger|config": initial state already fired this session
+  function onTriggerFired(model, payload) {
+    const id = model.id, def = model.def;
+    if (def?.state === true) {
+      const active = !!payload?.active;
+      if (active === !!whileActive[id]) return;
+      if (active) {
+        const token = id + ":" + (++root.runSeq);
+        whileActive = Object.assign({}, whileActive, { [id]: { rule: model.rule, token: token } });
+        execute(model.rule, payload ?? {}, null, "on", token);
+      } else {
+        stopWhile(id, payload);
+      }
+      return;
+    }
+    // Battery-level style triggers may announce an initial match on attach; run it once per
+    // trigger/config (a name edit rebuilds the trigger but must not notify again).
+    if (payload?.initial === true) {
+      const sig = id + "|" + String(def?.key ?? "") + "|" + JSON.stringify(model.config ?? {});
+      if (initialSeen[sig]) return;
+      initialSeen = Object.assign({}, initialSeen, { [sig]: true });
+    }
+    root.fire(id, payload);
+  }
+  function stopWhile(id, payload) {
+    const cur = whileActive[id];
+    if (!cur) return;
+    const m = Object.assign({}, whileActive);
+    delete m[id];
+    whileActive = m;
+    if (cur.rule) execute(cur.rule, payload ?? {}, null, "off", cur.token);
+  }
+  function triggerGone(id) { stopWhile(id, {}); }
+
   // Fire from a trigger (only when the automation is enabled; rebuilt triggers are private to it).
   function fire(id, payload) {
     const a = find(id);
@@ -304,9 +363,18 @@ Singleton {
     execute(a, payload ?? {});
   }
   // Manual "Run now" from the editor: ignores enabled and the trigger, keeps the running guard.
+  // A While rule runs its actions once and immediately ends them again.
   function run(id, cb) {
     const a = find(id);
     if (!a) { if (cb) cb({ ok: false, error: "This automation no longer exists", text: "" }); return; }
+    if (root.triggerIsStateful(a)) {
+      const token = id + ":" + (++root.runSeq);
+      execute(a, {}, r => {
+        if (!r.ok) { if (cb) cb(r); return; }
+        execute(a, {}, cb, "off", token);
+      }, "on", token);
+      return;
+    }
     execute(a, {}, cb);
   }
   Component { id: actionCall; PluginActionCall {} }

@@ -152,11 +152,21 @@ Column {
   readonly property var pickGroups: {
     if (root.pickFor !== "trigger" && root.pickFor !== "action" && root.pickFor !== "addAction") return [];
     const q = root.pickQuery.trim().toLowerCase();
-    const src = root.pickFor === "trigger" ? Automation.triggerGroups : Automation.actionGroups;
+    const stateful = root.current ? Automation.triggerIsStateful(root.current) : false;
+    const src = root.pickFor === "trigger" ? Automation.triggerGroups
+      : (stateful ? Automation.actionGroupsFor(true) : Automation.actionGroups);
+    const match = d => !q || (d.title + " " + d.description + " " + d.key).toLowerCase().includes(q);
     const out = [];
     for (const g of src) {
-      const defs = g.defs.filter(d => !q || (d.title + " " + d.description + " " + d.key).toLowerCase().includes(q));
-      if (defs.length) out.push({ id: g.id, name: g.name, defs: defs });
+      if (root.pickFor !== "trigger") {
+        const defs = g.defs.filter(match);
+        if (defs.length) out.push({ id: g.id, name: g.name, defs: defs });
+        continue;
+      }
+      const when = g.defs.filter(d => d.state !== true && match(d));
+      const wh = g.defs.filter(d => d.state === true && match(d));
+      if (when.length) out.push({ id: g.id + ":when", name: g.id === "irori" ? "When" : g.name, defs: when });
+      if (wh.length) out.push({ id: g.id + ":while", name: g.id === "irori" ? "While" : g.name + " · While", defs: wh });
     }
     return out;
   }
@@ -334,7 +344,7 @@ Column {
       }
     }
 
-    SectionLabel { text: "When" }
+    SectionLabel { text: root.currentTrigger?.state === true ? "While" : "When" }
     Rectangle {
       width: parent.width
       height: 36
@@ -470,6 +480,7 @@ Column {
           visible: !!ablock.adef
           width: parent.width
           def: ablock.adef
+          stateful: root.currentTrigger?.state === true
           config: ablock.acfg
           focusSink: root.focusSink
           onFieldChanged: (key, value) => Automation.setActionConfig(root.automationId, ablock.index, key, value)

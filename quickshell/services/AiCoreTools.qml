@@ -55,7 +55,7 @@ Singleton {
         do_not_disturb: Notifications.dnd, night_light: Controls.night, brightness: Controls.brightness,
         battery: Battery.present ? { percent: Battery.percent, charging: Battery.charging } : null,
         network: { connected: Network.connected, name: Network.label },
-        wifi: Controls.wifiOn, bluetooth: Controls.btOn, stay_awake: Controls.awake, low_battery_mode: LowBattery.active
+        wifi: Controls.wifiOn, bluetooth: Controls.btOn, stay_awake: Controls.inhibit, low_battery_mode: LowBattery.active
       } }), ["状態", "音量", "バッテリー", "明るさ", "通知", "status"]),
 
     tool("windows", "Open windows",

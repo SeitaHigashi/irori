@@ -32,6 +32,7 @@ Singleton {
   function sumIdle(c) { return "After " + c.minutes + " min idle"; }
   function sumMediaOn() { return "When media starts playing"; }
   function sumMediaOff() { return "When media pauses"; }
+  function sumMediaWhile() { return "While media is playing"; }
   function sumWorkspace() { return "When the workspace changes"; }
   function sumWindow(c) { return c.app ? "When " + c.app + " opens" : "When a window opens"; }
   function sumAudio() { return "When the audio output changes"; }
@@ -43,7 +44,12 @@ Singleton {
   function runNotify(c, ctx, reply) {
     const title = String(c.title ?? "").trim();
     if (!title) { reply({ error: "Title is required" }); return; }
-    Quickshell.execDetached(["notify-send", "-a", "irori", "--", title, String(c.body ?? "")]);
+    const args = ["notify-send", "-a", "irori"];
+    if (c.urgency === "critical") args.push("-u", "critical");
+    const icon = String(c.icon ?? "").trim();
+    if (icon) args.push("-i", icon);
+    args.push("--", title, String(c.body ?? ""));
+    Quickshell.execDetached(args);
     reply({ text: "Notification sent" });
   }
   function runCommand(c, ctx, reply) {
@@ -101,12 +107,26 @@ Singleton {
     reply({ text: "Brightness " + p + "%" });
   }
   function runLowBattery(c, ctx, reply) {
-    LowBattery.setOn(!!c.on);
-    reply({ text: c.on ? "Low battery mode on" : "Low battery mode off" });
+    const on = ctx.phase === "on" ? true : !!c.on;
+    LowBattery.setOn(on, on ? "auto" : "manual");
+    reply({ text: on ? "Low battery mode on" : "Low battery mode off" });
+  }
+  function runOffLowBattery(c, ctx, reply) {
+    LowBattery.setOn(false, "manual");
+    reply({ text: "Low battery mode off" });
   }
   function runStayAwake(c, ctx, reply) {
+    if (ctx.phase === "on") {
+      Controls.setAwakeHold(ctx.token, true);
+      reply({ text: "Staying awake" });
+      return;
+    }
     Controls.awake = !!c.on;
     reply({ text: c.on ? "Staying awake" : "Sleep allowed" });
+  }
+  function runOffStayAwake(c, ctx, reply) {
+    Controls.setAwakeHold(ctx.token, false);
+    reply({ text: "Sleep allowed" });
   }
   function runMedia(c, ctx, reply) {
     const p = Media.player;
@@ -225,6 +245,11 @@ Singleton {
       fields: norm([]), summary: sumMediaOff, component: mediaPaused
     },
     {
+      key: "irori.media_playing_state", name: "media_playing_state", plugin: "irori", title: "While media is playing",
+      description: "Runs while the media player is playing; the actions end when it pauses or stops.",
+      fields: norm([]), summary: sumMediaWhile, component: mediaPlayingState, state: true
+    },
+    {
       key: "irori.workspace_changed", name: "workspace_changed", plugin: "irori", title: "Workspace changes",
       description: "Runs when the focused workspace changes.",
       fields: norm([]), summary: sumWorkspace, component: workspaceChanged
@@ -256,7 +281,9 @@ Singleton {
       key: "irori.battery_level", name: "battery_level", plugin: "irori", title: "Battery reaches",
       description: "Runs when the battery falls to a level or below.",
       fields: norm([
-        f("percent", "At or below", "number", 20, { min: 1, max: 100, step: 5, unit: "%" })
+        f("percent", "At or below", "number", 20, { min: 1, max: 100, step: 5, unit: "%" }),
+        f("onBattery", "On battery power only", "switch", false, { hint: "Skip while the charger is plugged in" }),
+        f("atStart", "Also when already low at start", "switch", false, { hint: "Run once when irori starts or the rule changes" })
       ]),
       summary: sumBatteryLevel, component: batteryLevel
     }
@@ -268,7 +295,9 @@ Singleton {
       description: "Shows a desktop notification.",
       fields: norm([
         f("title", "Title", "text", "irori", { required: true }),
-        f("body", "Body", "text", "", { hint: "Optional" })
+        f("body", "Body", "text", "", { hint: "Optional" }),
+        f("urgency", "Urgency", "choice", "normal", { options: [["Normal", "normal"], ["Critical", "critical"]] }),
+        f("icon", "Icon", "text", "", { hint: "Icon name, e.g. battery-caution" })
       ]),
       run: runNotify
     },
@@ -340,13 +369,15 @@ Singleton {
       key: "irori.low_battery", name: "low_battery", plugin: "irori", title: "Low battery mode",
       description: "Turns low battery mode on or off.",
       fields: norm([f("on", "On", "switch", true)]),
-      run: runLowBattery
+      whileFields: norm([]),
+      run: runLowBattery, runOff: runOffLowBattery
     },
     {
       key: "irori.stay_awake", name: "stay_awake", plugin: "irori", title: "Stay awake",
-      description: "Turns staying awake on or off.",
+      description: "Turns staying awake on or off (in a While rule: keeps it on until the condition ends).",
       fields: norm([f("on", "On", "switch", true)]),
-      run: runStayAwake
+      whileFields: norm([]),
+      run: runStayAwake, runOff: runOffStayAwake
     },
     {
       key: "irori.media", name: "media", plugin: "irori", title: "Control media",
@@ -409,6 +440,7 @@ Singleton {
   Component { id: idleTrigger; IdleTrigger {} }
   Component { id: mediaPlaying; MediaTrigger { want: true } }
   Component { id: mediaPaused; MediaTrigger { want: false } }
+  Component { id: mediaPlayingState; MediaStateTrigger {} }
   Component { id: workspaceChanged; WorkspaceTrigger {} }
   Component { id: windowOpened; WindowTrigger {} }
   Component { id: audioOutputChanged; AudioOutputTrigger {} }
