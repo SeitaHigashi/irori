@@ -119,7 +119,8 @@ Singleton {
         sheet: typeof it.sheet === "string" ? id + "/sheet:" + it.sheet : "",   // panel: the sheet its expand button opens
         size: it.size === "full" ? "full" : "half",                            // sheet: its first size
         cols: cols, rows: rows,                                                // panel: grid size (PanelSizes)
-        keys: it.keys === true, held: it.held === true
+        keys: it.keys === true, held: it.held === true,
+        autoSize: it.autoSize === true                                       // panel: sizes to its own content, not the grid
       });
     }
     // AI tools (services/AiTools.qml): MCP-shaped definitions; `source` is a QML file with run(args, reply).

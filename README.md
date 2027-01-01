@@ -270,7 +270,10 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   `island` (`left`, `center` or `right`, default `center`) is where it opens when called by keybind or IPC:
   `size` is `"colsxrows"` (cols 1–3, rows 1–8; default `"1x4"`), e.g. `"1x2"` = 380×210. The host gives the item
   its width and height and the item fills it (lists scroll inside; content that is shorter sits at the top). An
-  item with `flush: true` gets no padding. `keys: true` gives them the keyboard (irori closes on Esc: a plugin accepts Esc only to dismiss something of its own, e.g. a menu or a confirm card),
+  item with `flush: true` gets no padding. A panel with `"autoSize": true` is a special display and opts out of
+  the grid: it sizes to its own content (`implicitWidth`, 260–560px or up to 60% of the screen while held by
+  `api.hold`, and `implicitHeight`); without it the panel keeps its grid size even while held.
+  `keys: true` gives them the keyboard (irori closes on Esc: a plugin accepts Esc only to dismiss something of its own, e.g. a menu or a confirm card),
   `held: true` keeps them open without hover. Open one with `qs ipc call plugins toggle pomodoro/Timer`.
   A panel an island element opens can also be placed as a desktop widget (right click the wallpaper →
   Desktop widgets…). Its `api.active` is true while it is visible on the desktop (false under fullscreen or
@@ -324,7 +327,7 @@ Every part declares `required property var api`:
 | `busy` | Set on a panel part while it is mid-task (a form being filled): the panel stays at least at pin 1 (no close on pointer leave). |
 | `panelOpen` | The element's panel is open, or the bottom island the user set it to open in. |
 | `peek()` | Shows the part's island for the Peek duration. Call it when something changes, not on a timer. |
-| `hold(name, on, opts)` | Keeps panel `name` open under its island (in its short form, without hover) while no other panel is open, until `hold(name, false)`. `opts.row: true` puts the panel in place of the island's row while the island is in its short form. Not over fullscreen windows; for things that follow playback, like lyrics. |
+| `hold(name, on, opts)` | Keeps panel `name` open under its island (in its short form, without hover) while no other panel is open, until `hold(name, false)`. A panel with `"autoSize": true` sizes to its content meanwhile. `opts.row: true` puts the panel in place of the island's row while the island is in its short form. Not over fullscreen windows; for things that follow playback, like lyrics. |
 | `lowBattery`, `reduceMotion`, `pauseSync` | Low battery mode is on; skip animations; skip optional network fetches. |
 | `dir`, `monitor` | The plugin folder and the monitor name. |
 
