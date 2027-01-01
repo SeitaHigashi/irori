@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.41.0](https://github.com/SeitaHigashi/irori/compare/v0.40.0...v0.41.0) (2027-01-01)
+
+
+### Features
+
+* **panels:** standardize panel sizes on a shared widget grid ([62de903](https://github.com/SeitaHigashi/irori/commit/62de903e292bb49547ff2b37cf9da5d8d0addab5))
+* **panels:** standardize panel sizes on a shared widget grid ([f86fac8](https://github.com/SeitaHigashi/irori/commit/f86fac8bfac360943b82648b98e29825ace329b1))
+
 ## [0.40.0](https://github.com/SeitaHigashi/irori/compare/v0.39.0...v0.40.0) (2027-01-01)
 
 
