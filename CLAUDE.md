@@ -218,3 +218,10 @@ https://claude.ai/artifact/TahMKpgZ8ofd57Xei9ss5o: `Theme.qml` (tokens), `Config
 - Keybind list (`popups/KeyHelp.qml`, IPC `keyhelp open|close|toggle|release <tap>`): Hyprland's `long_press` bind on SUPER_L shows it,
   the release bind closes it or runs the tap action (leader / launcher). Reads `hyprctl binds -j` once per show (Super binds, current
   submap, `description` = "Category: text"). VM: ALT+/ toggles; only Super binds appear, so the guest has few rows.
+- Desktop widgets (`bar/Widgets.qml`, `bar/WidgetPanel.qml`, `services/PanelCatalog.qml`, `Config.s.widgets` monitor -> `[{ name, x, y }]`):
+  existing placeable panels (Calendar, Now playing, Notifications, Clipboard, Capture + plugin panels an island element opens)
+  on the wallpaper below normal windows, one small Bottom layer surface per widget. `Desktop.qml` right-click "Desktop widgets…"
+  sets `BarState.widgetEdit`; the edit overlay drags (8px grid, 12px edges), removes (Undo.widgets), adds. Fullscreen
+  (`Hypr.shown` / `BarState.sheetFull`), `LowBattery.stopWidgets` (measure `widgets`, default on) and `Capture.busy` hide/unload;
+  a widget's `WidgetPanel.live` drives `open` and plugin `api.active` (`api.island = "desktop"`). Widget surface is `Theme.panel`;
+  `WidgetPanel` reuses the panels as-is (closeRequested ignored, small min-height buffer to avoid layer resize squeeze).

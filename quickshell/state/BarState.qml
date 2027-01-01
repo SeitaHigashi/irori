@@ -28,6 +28,9 @@ Singleton {
   // Desktop menu (bar/Desktop.qml): { monitor, x, y } while it is open.
   property var desk: null
   function openDesk(monitor, x, y) { desk = { monitor, x, y }; }
+  // Desktop widgets (bar/Widgets.qml): the monitor whose widget edit mode is on ("" = none).
+  property string widgetEdit: ""
+  function editWidgets(monitor) { widgetEdit = monitor || focused(); }
 
   function focused() { return Hyprland.focusedMonitor?.name ?? ""; }
 
@@ -149,5 +152,18 @@ Singleton {
     target: "plugins"
     function toggle(name: string): void { root.request(name); }
     function rescan(): void { Plugins.rescan(); }
+  }
+  // Desktop widgets (bar/Widgets.qml): `widgets edit [monitor]`, `widgets done`, `widgets status`.
+  IpcHandler {
+    target: "widgets"
+    function edit(monitor: string): void { root.editWidgets(monitor); }
+    function done(): void { root.widgetEdit = ""; }
+    function status(): string {
+      const all = Config.s.widgets ?? ({});
+      let placed = 0;
+      for (const m in all) placed += all[m]?.length ?? 0;
+      return "placed=" + placed + " editing=" + (root.widgetEdit || "-")
+        + " suspended=" + (LowBattery.stopWidgets ? "low-battery" : "no");
+    }
   }
 }

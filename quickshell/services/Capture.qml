@@ -22,6 +22,8 @@ Singleton {
     const m = Math.floor(elapsed / 60), s = elapsed % 60;
     return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
   }
+  // A screenshot / recording is starting or running: desktop widgets stay out of the shot.
+  readonly property bool busy: shot.running || rec.running
   readonly property string sizeText: bytes < 1e6 ? Math.round(bytes / 1e3) + " KB" : Math.round(bytes / 1e6) + " MB"
 
   // Prints "x,y wxh" for Region / Window; empty for Screen (grim/wf-recorder then take -o <output>).

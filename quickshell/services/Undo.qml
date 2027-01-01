@@ -59,6 +59,8 @@ Singleton {
 
   readonly property Job tiles: Job { read: () => [Config.s.order["tiles"], Config.s.controls] }
   readonly property Job dashboard: Job { read: () => Config.s.dashboard }
+  // Desktop widget removed (bar/Widgets.qml): Undo puts it back while the edit mode's bar is up.
+  readonly property Job widgets: Job { read: () => Config.s.widgets }
   // Deleted automations (Settings > Automations): already removed; Undo puts the rule back at its place.
   readonly property Job automations: Job { commit: list => {} }
   // "Forget" on the Wi-Fi / Bluetooth pages: the saved entry is removed only when the countdown ends.

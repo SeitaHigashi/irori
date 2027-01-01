@@ -26,6 +26,8 @@ Singleton {
   readonly property color surface: { const c = mix(Qt.color("#FFFFFF"), Qt.color("#16161A"), k); return Qt.rgba(c.r, c.g, c.b, high ? Math.max(0.94, Config.s.opacity) : Config.s.opacity); }
   // Open panels, toasts and dialogs are at least this solid, so fgDim stays readable over any window.
   readonly property real panelAlpha: Math.max(surface.a, 0.86)
+  // The solid panel surface itself (desktop widgets, island surfaces), with the readable alpha.
+  readonly property color panel: Qt.rgba(surface.r, surface.g, surface.b, panelAlpha)
   readonly property color card: mix(Qt.color("#FFFFFF"), Qt.color("#2A2A30"), k)   // fields, cards, selected segment
   readonly property color fg: mix(Qt.color("#111111"), Qt.color("#F2F2F2"), k)
   readonly property color fgDim: dim(0.6)

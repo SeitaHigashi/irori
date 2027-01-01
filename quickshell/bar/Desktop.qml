@@ -53,6 +53,7 @@ Scope {
       }
       function close() { BarState.desk = null; }
       function panel(name) { const m = root.name; close(); BarState.panel(name, "open", m); }
+      function editWidgets() { close(); BarState.editWidgets(root.name); }
 
       Item { focus: true; Keys.onEscapePressed: win.close() }
       // allow-raw: outside click closes the menu
@@ -93,6 +94,7 @@ Scope {
           MenuRow { code: 0xF014C; text: "Clipboard history"; onClicked: win.panel("clipboard") }
           MenuRow { code: 0xF0100; text: "Screenshot…"; onClicked: win.panel("capture") }
           MenuRow { code: 0xF02E9; text: "Wallpaper…"; onClicked: win.panel("picker") }
+          MenuRow { code: 0xF056E; text: "Desktop widgets…"; onClicked: win.editWidgets() }
           MenuRow { code: 0xF0493; text: "Settings…"; onClicked: win.panel("settings") }
           Divider {}
           MenuRow { code: 0xF0425; text: "Power…"; onClicked: win.panel("power") }

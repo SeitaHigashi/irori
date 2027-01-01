@@ -34,6 +34,7 @@ ShellRoot {
         sideR: sideR.visible && sideR.hovered
       }
       Desktop { screen: perScreen.modelData }   // right click on the wallpaper
+      Widgets { screen: perScreen.modelData }   // desktop widgets behind the windows
       Sheet { screen: perScreen.modelData }   // plugins' bottom island
       WaveSliver { screen: perScreen.modelData; want: bar.sliver; minWidth: bar.centerMin }
       Repaint { screen: perScreen.modelData }

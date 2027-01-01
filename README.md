@@ -38,6 +38,9 @@ They are drawn in translucent white, with an accent color taken from the wallpap
   - Calendar (events from calendar plugins, e.g. [irori-notion-calendar](https://github.com/SeitaHigashi/irori-notion-calendar))
   - Power menu (lock with hyprlock) and system tray
   - Dashboard: a center island panel that shows other panels as cards, 1–3 columns, arranged in an edit mode
+- **Desktop widgets**: keep Calendar, Now playing, Notifications, Clipboard, Capture or plugin panels on the
+  wallpaper behind the windows, per monitor; right click the wallpaper → **Desktop widgets…** to drag, remove and
+  add them. They are paused (unloaded and hidden) by low battery mode and under fullscreen windows / captures
 - **Launcher**: launch apps, `>` runs a shell command, `=` evaluates arithmetic (Enter copies the result);
   vim insert-mode keys pick results (Ctrl+N / Ctrl+P, Ctrl+Y runs, Ctrl+E closes, Ctrl+W / Ctrl+U / Ctrl+H edit)
 - **Mouse only**: the left island lists open windows (go to, maximize, close, send to a workspace), the Overview
@@ -150,6 +153,7 @@ IPC (`qs ipc call <target> <function>`):
 | `plugins` | `toggle <id>/<panel>`, `rescan` |
 | `automation` | `list`, `run <id>`, `last` (run an automation now; `last` prints its result) |
 | `sheet` | `toggle <id>/<name>`, `open <id>/<name>`, `close`, `size <half\|full>` (a plugin's bottom island, on the focused monitor) |
+| `widgets` | `edit [monitor]` (desktop widgets edit mode), `done`, `status` (`placed=… editing=… suspended=…`) |
 
 Keybind list: holding Super shows the Super binds of the current submap from `hyprctl binds -j`, grouped by the
 `description` bind flag written as `"Category: text"` (`Apps`, `Windows`, `Focus & move`, `Workspaces`, `irori`,
@@ -268,6 +272,10 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   its width and height and the item fills it (lists scroll inside; content that is shorter sits at the top). An
   item with `flush: true` gets no padding. `keys: true` gives them the keyboard (irori closes on Esc: a plugin accepts Esc only to dismiss something of its own, e.g. a menu or a confirm card),
   `held: true` keeps them open without hover. Open one with `qs ipc call plugins toggle pomodoro/Timer`.
+  A panel an island element opens can also be placed as a desktop widget (right click the wallpaper →
+  Desktop widgets…). Its `api.active` is true while it is visible on the desktop (false under fullscreen or
+  when low battery pauses widgets), `api.island` is `"desktop"`, and `closePanel()` / `closeRequested` do not
+  remove the widget.
 - `sheet` items (`{ "kind": "sheet", "name": "Stage", "source": "Stage.qml", "size": "half" }`) open in the bottom
   island, which rises from the bottom edge at half size (70% of the screen wide, at most 1120px, half as tall as the
   screen) or over the whole screen. irori draws the title and the size / close buttons and gives the item its width and
@@ -321,7 +329,8 @@ Every part declares `required property var api`:
 | `dir`, `monitor` | The plugin folder and the monitor name. |
 
 Power: parts of a plugin that is off are never created, a panel exists only while it is open, and a tile only
-while the Control Center is open. Island elements stay loaded, so tick only while `api.active`; prefer
+while the Control Center is open. Desktop widgets are loaded only while they are on the screen (not hidden by
+fullscreen, a capture or low battery mode), and their plugin parts get `api.active = false` meanwhile. Island elements stay loaded, so tick only while `api.active`; prefer
 events (`--watch` style commands, D-Bus, `FileView.watchChanges`) to polling. Plugin list changes apply on
 Rescan; edits to a plugin's QML apply after the shell restarts.
 
@@ -478,7 +487,7 @@ quickshell/          the shell
   state/             event bus (Peek)
   automation/        Automations: built-in triggers, trigger/action hosts, field schema
   services/          singletons (audio, notifications, media, theme generation, automation, ...)
-  bar/               windows and islands
+  bar/               windows and islands (Widgets.qml / WidgetPanel.qml: desktop widgets)
   popups/            panels that open below an island
   matugen/templates/ theme sync templates
 qs-dev.nix           dev VM (guest NixOS config)
