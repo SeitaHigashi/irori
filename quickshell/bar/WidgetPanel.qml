@@ -23,14 +23,15 @@ Item {
   readonly property string pluginId: root.panelInfo?.plugin ?? ""
   readonly property var pluginPart: pluginHost.item?.item ?? null
   readonly property bool pluginFlush: root.pluginPart?.flush === true
+  readonly property bool frameless: root.panelInfo?.frameless === true
   // Only an explicit exception ("autoSize": true in plugin.json) takes its own content size, not the grid.
   readonly property bool pluginAuto: root.panelInfo?.autoSize === true
   readonly property bool undoing: !!Undo.plugins[root.pluginId]?.pending
   readonly property var panelSize: PanelSizes.of(root.name)
-  readonly property int pluginPad: root.pluginFlush ? 0 : Theme.panelPad
+  readonly property int pluginPad: (root.pluginFlush || root.frameless) ? 0 : Theme.panelPad
   readonly property real pluginContentW: {
     const raw = (root.pluginPart?.implicitWidth || root.pluginPart?.width || 0) + 2 * root.pluginPad;
-    return Math.round(Math.max(root.pluginFlush ? 0 : 260, Math.min(560, raw)));
+    return Math.round(Math.max((root.pluginFlush || root.frameless) ? 0 : 260, Math.min(560, raw)));
   }
   readonly property bool ready: root.builtin
     ? builtinLoader.status === Loader.Ready && builtinLoader.item !== null
@@ -48,6 +49,7 @@ Item {
   }
 
   Rectangle {
+    visible: !root.frameless
     anchors.fill: parent
     radius: Theme.radiusLg
     color: Theme.panel

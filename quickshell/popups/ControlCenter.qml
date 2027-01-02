@@ -40,7 +40,7 @@ Popup {
     const b = CcTiles.get(name);
     if (b) return { code: b.code, on: b.on, sub: b.sub, page: b.page, toggle: () => b.toggle(),
                     slider: b.slider, value: b.value, iconClickable: b.iconClickable, moved: v => b.moved(v), iconClicked: () => b.iconClicked() };
-    // A plugin part ("<id>/tile:<name>", "<id>/slider:<name>"): its state object, alive only while the panel is open.
+    // A plugin part ("<id>/cc:tile:<name>", "<id>/cc:slider:<name>"): its state object, alive only while the panel is open.
     const slider = isSlider(name);
     const t = pluginTile(name);
     if (t) return { code: t.code ?? 0xF0431, on: !!t.on, sub: t.sub ?? "", label: t.label, toggle: () => t.toggle?.(),
@@ -48,13 +48,13 @@ Popup {
                     moved: v => t.moved?.(v), iconClicked: () => t.iconClicked?.() };
     return { code: 0xF0431, on: false, sub: "", toggle: () => {}, slider: slider, value: 0, moved: () => {}, iconClicked: () => {} };   // puzzle
   }
-  function isSlider(name) { return CcTiles.get(name)?.slider ?? name.indexOf("/slider:") >= 0; }
+  function isSlider(name) { return CcTiles.get(name)?.slider ?? (name.indexOf("/cc:slider:") >= 0 || Plugins.part(name)?.kind === "slider"); }
   // Tiles that need an app that is not installed are left out (a CcTile's `usable`, e.g. Cast), and so are
   // plugin tiles that hide themselves (`shown: false`, e.g. a slot the plugin has nothing for).
   function usable(name) {
     const b = CcTiles.get(name);
     if (b) return b.usable;
-    if (name.indexOf("/tile:") < 0 && name.indexOf("/slider:") < 0) return true;
+    if (name.indexOf("/cc:tile:") < 0 && name.indexOf("/cc:slider:") < 0) return true;
     const t = pluginTile(name);
     return !!t && t.shown !== false;
   }
