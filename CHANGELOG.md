@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.48.1](https://github.com/SeitaHigashi/irori/compare/v0.48.0...v0.48.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **launcher:** launch apps through Hyprland so they survive restarts ([2aca3eb](https://github.com/SeitaHigashi/irori/commit/2aca3eb176f3bbbccfc40954330b392d9583a78e))
+* **launcher:** launch apps through Hyprland so they survive restarts ([01590cb](https://github.com/SeitaHigashi/irori/commit/01590cb923b13c907aa90b813807c4184958b45b))
+
 ## [0.48.0](https://github.com/SeitaHigashi/irori/compare/v0.47.1...v0.48.0) (2027-01-02)
 
 
