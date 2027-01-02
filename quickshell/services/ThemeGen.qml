@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
+import "files.js" as Files
 
 // Wallpaper -> accent via matugen, and the colour mode (design doc "Color mode"); persisted in Config
 // (~/.config/irori/settings.json).
@@ -78,7 +79,7 @@ Singleton {
   ColorQuantizer {
     id: quant
     readonly property bool measuring: root.mode === "Auto" && !!root.wallpaper && !root.lumaKnown
-    source: measuring ? "file://" + root.wallpaper : ""
+    source: measuring ? Files.url(root.wallpaper) : ""
     depth: 3
     rescaleSize: 64
     onColorsChanged: {

@@ -7,9 +7,11 @@ import Quickshell.Windows as Win
 // shortcut: only the connected Wi-Fi network is listed, map Win.Network.networks when the Wi-Fi page is ported.
 QtObject {
   id: root
-  property bool wifiEnabled: false
-  property Binding radio: Binding { root.wifiEnabled: Win.Network.wifiRadioOn }
-  onWifiEnabledChanged: if (wifiEnabled !== Win.Network.wifiRadioOn) Win.Network.setWifiRadioEnabled(wifiEnabled)
+  // Without an adapter this reads true, as NetworkManager has it: false would show as airplane mode.
+  readonly property bool radioOn: Win.Network.wifiRadioOn || !Win.Network.wifiAdapterPresent
+  property bool wifiEnabled: true
+  property Binding radio: Binding { root.wifiEnabled: root.radioOn }
+  onWifiEnabledChanged: if (wifiEnabled !== radioOn) Win.Network.setWifiRadioEnabled(wifiEnabled)
 
   readonly property var devices: ({ values: Win.Network.wifiAdapterPresent ? [wired, wifi] : [wired] })
 

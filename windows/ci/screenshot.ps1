@@ -76,6 +76,13 @@ foreach ($n in "a", "b") { Set-Content "$env:TEMP\irori-$n.txt" $n; Start-Proces
 [Win]::Click(22, 14); Start-Sleep 2; "back on workspace 1: $([Win]::Front())"
 [Win]::Click(341, 14); Start-Sleep 1; "after close: $([Win]::Front())"
 [Win]::Click(1780, 14); Start-Sleep 1; Shot "6-right"
+[Win]::Move(960, 700); Start-Sleep 2
+# Desktop widgets: add the first one (Calendar), close Notepad, turn its page to next month.
+function Ipc($call) { cmd /c "`"$Quickshell\qs.exe`" -c irori ipc call $call 2>&1" }
+Ipc "widgets edit HyperVMonitor"; Start-Sleep 1
+[Win]::Click(690, 113); Start-Sleep 1; Shot "7-widgets-edit"
+Ipc "widgets done"; Ipc "widgets status"; Get-Process notepad | Stop-Process; Start-Sleep 1
+[Win]::Click(361, 299); Start-Sleep 1; Shot "8-widgets"
 [Win]::Move(960, 700); Start-Sleep 5
 $p.Refresh(); $c = $p.TotalProcessorTime; Start-Sleep 10; $p.Refresh()
 "memory: working set $([int]($p.WorkingSet64 / 1MB)) MB, private $([int]($p.PrivateMemorySize64 / 1MB)) MB; idle CPU $([math]::Round(($p.TotalProcessorTime - $c).TotalMilliseconds / 100, 2))% of one core; exited: $($p.HasExited)"

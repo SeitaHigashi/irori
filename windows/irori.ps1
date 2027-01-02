@@ -19,10 +19,11 @@ New-Item -ItemType Directory -Force $shell | Out-Null
 Copy-Item -Recurse -Force "$repo\quickshell\*" $shell
 Copy-Item -Recurse -Force "$repo\windows\quickshell\*" $shell
 
-# What Config.qml's first run does with sh: without the file the islands are never filled.
+# What Config.qml's first run does with sh: without the file the islands are never filled. The desktop menu is off:
+# its window covers the whole desktop, above the icons and the desktop widgets, and takes their clicks.
 $config = Join-Path $env:USERPROFILE ".config\irori"
 New-Item -ItemType Directory -Force $config, "$env:USERPROFILE\.cache\irori" | Out-Null
-if (-not (Test-Path "$config\settings.json")) { Set-Content "$config\settings.json" "{}" }
+if (-not (Test-Path "$config\settings.json")) { Set-Content "$config\settings.json" '{ "deskMenu": false }' }
 
 $env:HOME = $env:USERPROFILE -replace "\\", "/"
 $env:QML_IMPORT_PATH = "$repo\windows\qml"

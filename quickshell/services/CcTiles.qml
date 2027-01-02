@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Qt.labs.folderlistmodel
 import Quickshell
+import "files.js" as Files
 
 // Built-in Control Center tiles and sliders: every file in popups/tiles/ (a CcTile), sorted by `order`.
 // Config.builtins.tiles takes its names from here, ControlCenter its state.
@@ -13,7 +14,7 @@ Singleton {
   function get(name) { return tiles.find(t => t.name === name) ?? null; }
 
   readonly property FolderListModel files: FolderListModel {
-    folder: "file://" + Quickshell.shellDir + "/popups/tiles"
+    folder: Files.url(Quickshell.shellDir + "/popups/tiles")
     nameFilters: ["*.qml"]
     showDirs: false
     onStatusChanged: if (status === FolderListModel.Ready) root.load()
