@@ -117,6 +117,7 @@ Singleton {
       Qt.callLater(root.migrateNotion);
       Qt.callLater(root.migrateAutomations);
       Qt.callLater(root.migrateIslands);
+      Qt.callLater(root.migrateCcKeys);
     }
     JsonAdapter {
       id: store
@@ -361,6 +362,34 @@ Singleton {
     root.s.islands = {};
     root.s.islandsVersion = 1;
     if (!root.broken) file.writeAdapter();
+  }
+  // Control Center plugin keys gained the "cc:" prefix ("<id>/cc:tile:<name>" / "<id>/cc:slider:<name>").
+  // Move the old order and hidden flags once, so existing plugin tiles keep their place and state.
+  function migrateCcKeys() {
+    if (root.broken || !root.loaded) return;
+    const ccKey = k => typeof k === "string" ? k.replace("/tile:", "/cc:tile:").replace("/slider:", "/cc:slider:") : k;
+    const order = root.s.order ?? {};
+    const tiles = order.tiles;
+    let orderChanged = false;
+    const nextTiles = [];
+    if (tiles) {
+      for (let i = 0; i < (tiles.length ?? 0); i++) {
+        const old = tiles[i], n = ccKey(old);
+        if (n !== old) orderChanged = true;
+        nextTiles.push(n);
+      }
+    }
+    const controls = root.s.controls ?? {};
+    let controlsChanged = false;
+    const nextControls = {};
+    for (const k in controls) {
+      const n = ccKey(k);
+      if (n !== k) controlsChanged = true;
+      nextControls[n] = controls[k];
+    }
+    if (orderChanged) root.s.order = Object.assign({}, order, { tiles: nextTiles });
+    if (controlsChanged) root.s.controls = nextControls;
+    if (orderChanged || controlsChanged) { if (!root.broken) file.writeAdapter(); }
   }
   function control(name) { return root.s.controls[name] !== false; }
   function setControl(name, on) { root.set("controls", Object.assign({}, root.s.controls, { [name]: on })); }

@@ -10,7 +10,7 @@ import qs.bar
 // Size: the panel's "size" in plugin.json ("colsxrows", cols 1–3, rows 1–8; default "1x4"); the host gives
 // the item the widget's width and height. `keys` panels get the keyboard and close on Esc; the plugin closes
 // it with api.closePanel(). A plugin item with `flush: true` gets no padding (it draws its own, e.g. a panel
-// that stands in for the row). A special display can opt out of the grid with `"autoSize": true` in
+// that stands in for the row); `frameless: true` acts like flush for a transparent form. A special display can opt out of the grid with `"autoSize": true` in
 // plugin.json: it sizes to its own content (implicitWidth, 260–560px or up to 60% of the screen while held,
 // and implicitHeight, as the lyrics strip has always done). Otherwise the panel keeps its grid size, even
 // when held by api.hold.
@@ -22,7 +22,8 @@ Popup {
   readonly property var part: Plugins.part(key)
 
   readonly property bool busy: host.item?.api?.busy ?? false
-  readonly property bool flush: host.item?.item?.flush === true
+  readonly property bool frameless: root.part?.frameless === true
+  readonly property bool flush: host.item?.item?.flush === true || root.frameless
   readonly property bool undoing: !!Undo.plugins[root.part?.plugin]?.pending
   // Only an explicit exception ("autoSize": true in plugin.json) takes its own content size, not the grid.
   readonly property bool contentSized: root.part?.autoSize === true

@@ -50,13 +50,13 @@ Scope {
   readonly property var entries: {
     const seen = new Set(), out = [];
     for (const w of root.rawList()) {
-      if (!w || typeof w.name !== "string" || seen.has(w.name) || !PanelCatalog.placeable.includes(w.name)) continue;
+      if (!w || typeof w.name !== "string" || seen.has(w.name) || !PanelCatalog.desktop.includes(w.name)) continue;
       seen.add(w.name);
       out.push({ name: w.name, x: Number(w.x) || 0, y: Number(w.y) || 0 });
     }
     return out;
   }
-  readonly property var addable: PanelCatalog.placeable.filter(n => !root.entries.some(e => e.name === n))
+  readonly property var addable: PanelCatalog.desktop.filter(n => !root.entries.some(e => e.name === n))
   readonly property var workspace: Hypr.shown(root.monitor)
   readonly property bool fullscreen: (root.workspace?.hasFullscreen ?? false) || BarState.sheetFull(root.name)
   readonly property bool suspended: root.fullscreen || LowBattery.stopWidgets
@@ -136,7 +136,7 @@ Scope {
     };
   }
   function add(name) {
-    if (!root.name || !PanelCatalog.placeable.includes(name) || root.rawList().some(w => w?.name === name)) return;
+    if (!root.name || !PanelCatalog.desktop.includes(name) || root.rawList().some(w => w?.name === name)) return;
     const p = root.placeNew(name);
     root.putRaw(root.rawList().slice().concat([{ name: name, x: p.x, y: p.y }]));
   }
@@ -190,7 +190,7 @@ Scope {
           acceptedButtons: Qt.RightButton
           onClicked: mouse => BarState.openDesk(root.name, Math.round(win.geom.x + mouse.x), Math.round(win.geom.y + mouse.y))
         }
-        WidgetPanel {
+        WidgetHost {
           id: host
           name: win.key
           monitorName: root.name
@@ -418,7 +418,7 @@ Scope {
             }
             Label {
               visible: root.addable.length === 0
-              text: "All panels are on the desktop"
+              text: "All widgets are on the desktop"
               font.pixelSize: Theme.textMd
               color: Theme.fgDim
             }

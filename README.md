@@ -38,7 +38,7 @@ They are drawn in translucent white, with an accent color taken from the wallpap
   - Calendar (events from calendar plugins, e.g. [irori-notion-calendar](https://github.com/SeitaHigashi/irori-notion-calendar))
   - Power menu (lock with hyprlock) and system tray
   - Dashboard: a center island panel that shows other panels as cards, 1–3 columns, arranged in an edit mode
-- **Desktop widgets**: keep Calendar, Now playing, Notifications, Clipboard, Capture or plugin panels on the
+- **Desktop widgets**: keep Calendar, Now playing, Notifications, Clipboard, Capture or plugin panels / widgets on the
   wallpaper behind the windows, per monitor; right click the wallpaper → **Desktop widgets…** to drag, remove and
   add them. They snap to the centered standard grid — 380px columns (190px halfway) and 110px rows (100px + 10px gap, 55px halfway) — with grid guidelines in edit mode. They are paused (unloaded and hidden) by low battery mode and under fullscreen windows / captures
 - **Launcher**: launch apps, `>` runs a shell command, `=` evaluates arithmetic (Enter copies the result);
@@ -55,7 +55,7 @@ They are drawn in translucent white, with an accent color taken from the wallpap
 - **Automations**: in Settings > Automations, pick a trigger (a time, a notification, network, media, a window,
   the Pomodoro timer…) and the actions to run (Do Not Disturb, night light, volume, a command, a plugin action…);
   plugins can add triggers and actions (see [Automations](#automations))
-- **Plugins**: island elements, Control Center tiles and panels from `~/.config/irori/plugins`
+- **Plugins**: island elements, Control Center tiles and sliders, panels, sheets and desktop widgets from `~/.config/irori/plugins`
   (see [Plugins](#plugins))
 
 ## Screenshots
@@ -238,7 +238,8 @@ plugin triggers and actions. Deleting an automation shows **Undo** for 5 seconds
 ## Plugins
 
 A plugin is a folder in `~/.config/irori/plugins/<id>/` with a `plugin.json` and QML files. It can add island
-elements, Control Center tiles and sliders, panels that open under an island, and a bottom island for big views. New plugins are off: switch them on in
+elements, Control Center tiles and sliders, panels that open under an island, a bottom island for big views,
+and standalone desktop widgets. New plugins are off: switch them on in
 Settings > Plugins. Plugins run with your rights, so install only ones you trust. `IRORI_NO_PLUGINS=1` starts
 the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodoro) for a complete one.
 
@@ -278,7 +279,19 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   A panel an island element opens can also be placed as a desktop widget (right click the wallpaper →
   Desktop widgets…). Its `api.active` is true while it is visible on the desktop (false under fullscreen or
   when low battery pauses widgets), `api.island` is `"desktop"`, and `closePanel()` / `closeRequested` do not
-  remove the widget.
+  remove the widget. `"frameless": true` removes the host card, border and padding when it is placed as a
+  desktop widget.
+- `widget` items (`{ "kind": "widget", "name": "Desktop", "source": "Desktop.qml" }`) are standalone desktop
+  widgets: they need no island element or opener and appear directly in **Desktop widgets…**. `size` is the
+  fallback grid box (`"colsxrows"`, cols 1–3, rows 1–8; default `"2x1"`); with `"autoSize": true` the widget
+  instead takes its content size from `implicitWidth` / `implicitHeight` (up to 560px wide, `size` stays the
+  edit-mode fallback). The default is the same semi-transparent card as a panel widget; `"frameless": true`
+  makes the host transparent and padding-free, so only the item's own content is shown. Its `api.active`,
+  `api.monitor`, `api.island` (`"desktop"`) and `api.openPanel()` work like a panel placed on the desktop.
+- `kind` may also be an array (`"kind": ["panel", "widget"]`) to reuse one source and definition for several
+  kinds. Each kind gets its own part and key: a panel keeps `<id>/<name>`, while the widget is
+  `<id>/widget:<name>`. `island` and `panel` still share `<id>/<name>`, so a definition needs different names
+  for those two. Control Center plugin keys are `<id>/cc:tile:<name>` and `<id>/cc:slider:<name>`.
 - `sheet` items (`{ "kind": "sheet", "name": "Stage", "source": "Stage.qml", "size": "half" }`) open in the bottom
   island, which rises from the bottom edge at half size (70% of the screen wide, at most 1120px, half as tall as the
   screen) or over the whole screen. irori draws the title and the size / close buttons and gives the item its width and
@@ -490,7 +503,7 @@ quickshell/          the shell
   state/             event bus (Peek)
   automation/        Automations: built-in triggers, trigger/action hosts, field schema
   services/          singletons (audio, notifications, media, theme generation, automation, ...)
-  bar/               windows and islands (Widgets.qml / WidgetPanel.qml: desktop widgets)
+  bar/               windows and islands (Widgets.qml / WidgetHost.qml / WidgetPanel.qml / PluginWidget.qml: desktop widgets)
   popups/            panels that open below an island
   matugen/templates/ theme sync templates
 qs-dev.nix           dev VM (guest NixOS config)

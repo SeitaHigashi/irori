@@ -11,7 +11,8 @@ import "automation/fields.js" as AutoFields
 // A plugin is off until switched on (Config.s.plugins[id] = true); IRORI_NO_PLUGINS=1 loads none.
 // A plugin may also define AI tools (`tools` in plugin.json, validated here, run by services/AiTools.qml)
 // and Automation triggers / actions (`triggers` / `actions`, run by services/Automation.qml).
-// Parts are keyed "<id>/<name>" ("<id>/tile:<name>" for tiles, "<id>/slider:<name>" for sliders). Island elements
+// Parts are keyed "<id>/<name>" ("<id>/cc:tile:<name>" for tiles, "<id>/cc:slider:<name>" for sliders,
+// "<id>/sheet:<name>" for sheets, "<id>/widget:<name>" for desktop widgets). Island elements
 // are known to Config.islandNames (placed only when the user puts them on an island), tiles and sliders join
 // Config.defaults.tiles, panels join Bar's panel registry. Every part gets a PluginApi.
 // A plugin item's `island` is optional: for an island element it is only legacy metadata (the user
@@ -43,7 +44,7 @@ Singleton {
     return out;
   }
   function part(key) { return parts[key] ?? null; }
-  // Keys of one kind ("island" / "tile" / "slider" / "panel" / "sheet"), in plugin then file order; `island` filters.
+  // Keys of one kind ("island" / "tile" / "slider" / "panel" / "sheet" / "widget"), in plugin then file order; `island` filters.
   function keys(kind, island) {
     return Object.values(parts).filter(it => it.kind === kind && (island === undefined || it.island === island)).map(it => it.key);
   }
@@ -87,41 +88,57 @@ Singleton {
       p.state = "file://" + dir + m.state;
     }
     for (const it of Array.isArray(m.items) ? m.items : []) {
-      const where = ["left", "center", "right"].includes(it.island);
-      const cc = it.kind === "tile" || it.kind === "slider";   // Control Center parts: no island
-      if (!["island", "tile", "slider", "panel", "sheet"].includes(it.kind)) { p.error = `unknown kind "${it.kind}"`; return p; }
+      const rawKinds = Array.isArray(it.kind) ? it.kind : [it.kind];
+      const kinds = [];
+      for (const k of rawKinds) if (!kinds.includes(k)) kinds.push(k);
+      if (!kinds.length || kinds.some(k => typeof k !== "string" || !["island", "tile", "slider", "panel", "sheet", "widget"].includes(k))) {
+        p.error = `unknown kind "${it.kind}"`; return p;
+      }
       if (typeof it.name !== "string" || !/^[\w .-]+$/.test(it.name)) { p.error = `bad name "${it.name}"`; return p; }
-      const sheet = it.kind === "sheet";   // bottom island (bar/Sheet.qml)
+      if (!rel(it.source)) { p.error = `${it.name}: source must be a .qml file in the plugin`; return p; }
+      const where = ["left", "center", "right"].includes(it.island);
       // An island element has no island of its own (the user places it, or not). A panel's island is
       // only a fallback when no element opens it or its opener is not on an island; default center.
-      if ((it.kind === "island" || it.kind === "panel") && it.island !== undefined && !where) {
+      if ((kinds.includes("island") || kinds.includes("panel")) && it.island !== undefined && !where) {
         p.error = `${it.name}: island must be left, center or right`; return p;
       }
-      if (!rel(it.source)) { p.error = `${it.name}: source must be a .qml file in the plugin`; return p; }
-      if (p.items.some(o => o.kind === it.kind && o.name === it.name)) {
-        p.error = `${it.name}: two items with this name`; return p;
-      }
-      // Panel size on the widget grid: "colsxrows" (cols 1–3, rows 1–8); default 1x4 for older plugins.
+      // Panel / widget size on the widget grid: "colsxrows" (cols 1–3, rows 1–8);
+      // default 1x4 for panels and 2x1 for widgets.
       let cols = 0, rows = 0;
-      if (it.kind === "panel") {
+      if (kinds.includes("panel") || kinds.includes("widget")) {
         if (it.size !== undefined) {
           const m = typeof it.size === "string" && /^([1-9])x([1-9])$/.exec(it.size);
           if (!m || +m[1] > 3 || +m[2] > 8) { p.error = `${it.name}: size must be "colsxrows" (cols 1–3, rows 1–8), e.g. "1x4"`; return p; }
           cols = +m[1]; rows = +m[2];
-        } else { cols = 1; rows = 4; }
+        } else if (kinds.includes("widget")) { cols = 2; rows = 1; }
+        else { cols = 1; rows = 4; }
       }
-      p.items.push({
-        // Tiles, sliders and sheets get their own key spaces ("<id>/tile:<name>", …), so they may share
-        // an element's name.
-        kind: it.kind, name: it.name, key: id + "/" + (cc || sheet ? it.kind + ":" : "") + it.name, plugin: id,
-        island: cc ? "right" : sheet ? "bottom" : where ? it.island : "", url: "file://" + dir + it.source,
-        panel: typeof it.panel === "string" ? id + "/" + it.panel : "",
-        sheet: typeof it.sheet === "string" ? id + "/sheet:" + it.sheet : "",   // panel: the sheet its expand button opens
-        size: it.size === "full" ? "full" : "half",                            // sheet: its first size
-        cols: cols, rows: rows,                                                // panel: grid size (PanelSizes)
-        keys: it.keys === true, held: it.held === true,
-        autoSize: it.autoSize === true                                       // panel: sizes to its own content, not the grid
-      });
+      for (const kind of kinds) {
+        if (p.items.some(o => o.kind === kind && o.name === it.name)) {
+          p.error = `${it.name}: two items with this name`; return p;
+        }
+        const cc = kind === "tile" || kind === "slider";
+        const sheet = kind === "sheet";
+        const widget = kind === "widget";
+        const key = id + "/" + (cc ? "cc:" + kind + ":" : widget ? "widget:" : sheet ? "sheet:" : "") + it.name;
+        if (p.items.some(o => o.key === key)) {
+          p.error = `${it.name}: ${kind} key is already used`; return p;
+        }
+        p.items.push({
+          // Tiles, sliders, sheets and widgets get their own key spaces ("<id>/cc:tile:<name>", …), so
+          // they may share an element's name.
+          kind: kind, name: it.name, key: key, plugin: id,
+          island: cc ? "right" : sheet ? "bottom" : (kind === "island" || kind === "panel") ? (where ? it.island : "") : "",
+          url: "file://" + dir + it.source,
+          panel: typeof it.panel === "string" ? id + "/" + it.panel : "",
+          sheet: typeof it.sheet === "string" ? id + "/sheet:" + it.sheet : "",   // panel: the sheet its expand button opens
+          size: it.size === "full" ? "full" : "half",                            // sheet: its first size
+          cols: cols, rows: rows,                                                // panel / widget: grid size (PanelSizes)
+          keys: it.keys === true, held: it.held === true,
+          autoSize: (kind === "panel" || kind === "widget") && it.autoSize === true,
+          frameless: (kind === "panel" || kind === "widget") && it.frameless === true
+        });
+      }
     }
     // AI tools (services/AiTools.qml): MCP-shaped definitions; `source` is a QML file with run(args, reply).
     for (const t of Array.isArray(m.tools) ? m.tools : []) {
