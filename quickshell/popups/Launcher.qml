@@ -310,11 +310,11 @@ Popup {
       if (!r.item) return;   // an error line
       launch(r.plugin, r.item);
     }
-    else if (mode === "cmd") Quickshell.execDetached(["sh", "-c", r.name]);
+    else if (mode === "cmd") Hypr.shell(r.name);
     else if (mode === "calc") Quickshell.clipboardText = r.name;
     else if (r.win) Hypr.focusWindow(r.win);
     else if (r.set) { settingsRequested(r.set.sec, r.set.label, r.set.plugin); return; }   // the bar swaps this panel for Settings
-    else { AppUsage.record(r.entry.id); r.entry.execute(); }
+    else { AppUsage.record(r.entry.id); Hypr.launch(r.entry.command, r.entry.workingDirectory); }
     closeRequested();
   }
 
@@ -372,7 +372,7 @@ Popup {
     sourceComponent: AppGrid {
       // entry null: the app's menu already ran an action.
       onLaunch: entry => {
-        if (entry) { AppUsage.record(entry.id); entry.execute(); }
+        if (entry) { AppUsage.record(entry.id); Hypr.launch(entry.command, entry.workingDirectory); }
         root.closeRequested();
       }
     }
