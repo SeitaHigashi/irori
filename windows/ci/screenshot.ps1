@@ -83,6 +83,9 @@ Ipc "widgets edit HyperVMonitor"; Start-Sleep 1
 [Win]::Click(690, 113); Start-Sleep 1; Shot "7-widgets-edit"
 Ipc "widgets done"; Ipc "widgets status"; Get-Process notepad | Stop-Process; Start-Sleep 1
 [Win]::Click(361, 299); Start-Sleep 1; Shot "8-widgets"
+# A plugin: the sample one and its panel.
+Copy-Item -Recurse "$PSScriptRoot\..\..\examples\plugins\pomodoro" "$env:USERPROFILE\.config\irori\plugins"
+Ipc "plugins rescan"; Start-Sleep 1; Ipc "plugins enable pomodoro"; Start-Sleep 1; Ipc "plugins toggle pomodoro/Timer"; Start-Sleep 1; Shot "9-plugin"
 [Win]::Move(960, 700); Start-Sleep 5
 $p.Refresh(); $c = $p.TotalProcessorTime; Start-Sleep 10; $p.Refresh()
 "memory: working set $([int]($p.WorkingSet64 / 1MB)) MB, private $([int]($p.PrivateMemorySize64 / 1MB)) MB; idle CPU $([math]::Round(($p.TotalProcessorTime - $c).TotalMilliseconds / 100, 2))% of one core; exited: $($p.HasExited)"

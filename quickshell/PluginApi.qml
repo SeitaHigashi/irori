@@ -116,6 +116,9 @@ QtObject {
   // two functions in State (a panel's QML is gone once it closes). Switched off meanwhile: neither runs.
   function undo(text, commit, restore) { Undo.plugin(pluginId, text, commit, restore); }
 
+  // The plugin's `secret` setting (or what it saved itself): done(value), "" when there is none.
+  function secret(done) { Secrets.read("irori-" + pluginId, done); }
+
   // Panels by their plugin.json name (default: this element's `panel`), on this monitor.
   // Tiles and State have no monitor of their own: they use the focused one.
   function key(name) { return name ? pluginId + "/" + name : panel; }

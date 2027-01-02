@@ -22,13 +22,11 @@ Copy-Item -Recurse -Force "$repo\windows\quickshell\*" $shell
 # What Config.qml's first run does with sh: without the file the islands are never filled. The desktop menu is off:
 # its window covers the whole desktop, above the icons and the desktop widgets, and takes their clicks.
 $config = Join-Path $env:USERPROFILE ".config\irori"
-New-Item -ItemType Directory -Force $config, "$env:USERPROFILE\.cache\irori" | Out-Null
+New-Item -ItemType Directory -Force "$config\plugins", "$env:USERPROFILE\.cache\irori" | Out-Null
 if (-not (Test-Path "$config\settings.json")) { Set-Content "$config\settings.json" '{ "deskMenu": false }' }
 
 $env:HOME = $env:USERPROFILE -replace "\\", "/"
 $env:QML_IMPORT_PATH = "$repo\windows\qml"
-# shortcut: the plugin scan needs sh and jq, drop this once it is done in QML.
-$env:IRORI_NO_PLUGINS = "1"
 
 if ($Log) { & "$Quickshell\qs.exe" -c irori --no-color }
 else { Start-Process "$Quickshell\qsw.exe" "-c irori" }

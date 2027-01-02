@@ -339,6 +339,7 @@ Every part declares `required property var api`:
 | `undo(text, commit, restore)` | Deleting with a way back: hide the item, then call this. irori shows the Undo bar at the foot of the panel or bottom island, calls `commit()` 5 s later (also with the panel closed) or `restore()` on Undo. Define both in `state`. Neither runs if irori exits or the plugin is turned off. Guard with `if (api.undo)` and delete right away otherwise. |
 | `settings`, `set(key, value)` | The plugin's own settings (`pluginSettings.<id>` in settings.json). |
 | `state` | The plugin's `state` object, if any. |
+| `secret(done)` | Reads the plugin's `secret` setting from the keyring and calls `done(value)`, `""` when there is none. Use it only `if (api.secret)`, and `secret-tool` otherwise; it also works on Windows. |
 | `openSettings()` | Opens irori Settings on the plugin's page. |
 | `togglePanel(name)`, `openPanel(name, where)`, `closePanel()` | The plugin's panels (name defaults to the element's `panel`). A panel set to "Always open here" opens its bottom island; `where: "panel"` opens the panel even then, for one that opens by itself. |
 | `openSheet(name, size)`, `closeSheet()`, `sheetSize` | The plugin's bottom island: `size` is `"half"` or `"full"` (default: the last one used); `sheetSize` is the current one, on the sheet part. |
