@@ -36,7 +36,10 @@ one thing, and leaves. One accent colour from the wallpaper. No shadows, gradien
 - Panel padding: 10 for list panels (launcher, clipboard, menus), 14 for the rest. **(new)**
 - Panel / widget grid: columns of 380, rows of 100, gap 10 (`Theme.widgetW(cols)`, `Theme.widgetH(rows)`).
   Widths are 1–3 columns (380 / 770 / 1160); heights are rows (100, 210, 320, 430, 540, 650, 760, 870).
-  Every panel declares its `cols × rows` in `PanelSizes.qml` (plugins: `"size": "1x4"` in plugin.json).
+  Every panel declares its `cols × rows` in `PanelSizes.qml` (plugins: `"size": "1x4"` in plugin.json); plugins
+  may also declare `minSize` / `maxSize` (built-ins `minCols` / `minRows` / `maxCols` / `maxRows`), defaulting to
+  the whole grid (1–3 columns × 1–8 rows). Dashboard cards and desktop widgets can be resized within those
+  limits on the same grid, saved per card / widget; the plugin's declared size is their default.
   Width and height include the panel's padding. A host (an island, a Dashboard card, later the Background
   widget layer on the same grid) gives the widget its box; the widget fills it, top-aligned, and lists scroll
 inside rather than growing the panel. Exceptions: a special display opts out with `"autoSize": true` (the
@@ -44,7 +47,7 @@ inside rather than growing the panel. Exceptions: a special display opts out wit
   follows its cards); the modal prompts (Polkit, tool confirm, share picker) keep their content vertically
   centered inside their grid box; plugin panels with `flush: true` draw edge to edge with no panel padding.
   Desktop widgets snap their top-left to this grid with halfway lines (190px columns / 55px rows), centered on
-  the screen so the leftover margin splits evenly on both sides.
+  the screen so the leftover margin splits evenly on both sides; drag the corner in edit mode to resize them.
 - Row heights: 36 for one line, 48 for two. Buttons 28, the one full-width action 40. **(new)**
 - Everything clickable is at least 24 x 24, even if it is drawn smaller. **(new)**
 - Icons at the start of rows sit in a fixed-width slot, so every label starts at the same x. **(new)**

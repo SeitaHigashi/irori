@@ -10,6 +10,8 @@ Item {
   required property string name
   required property string monitorName
   property bool live: true
+  property int cols: 0
+  property int rows: 0
   signal settingsRequested()
 
   readonly property bool pluginWidget: PanelCatalog.isWidget(root.name)
@@ -36,6 +38,8 @@ Item {
     WidgetPanel {
       name: root.name
       monitorName: root.monitorName
+      cols: root.cols
+      rows: root.rows
       live: root.live
       onSettingsRequested: root.settingsRequested()
     }
@@ -45,6 +49,8 @@ Item {
     PluginWidget {
       name: root.name
       monitorName: root.monitorName
+      cols: root.cols
+      rows: root.rows
       live: root.live
     }
   }

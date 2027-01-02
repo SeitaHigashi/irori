@@ -47,12 +47,15 @@ Scope {
     Config.set("widgets", all);
   }
   // Placeable entries for this monitor, without duplicates; entries of switched-off plugins stay in settings.
+  // cols / rows override the panel's declared grid size once the user resizes the widget (0 = default).
   readonly property var entries: {
     const seen = new Set(), out = [];
     for (const w of root.rawList()) {
       if (!w || typeof w.name !== "string" || seen.has(w.name) || !PanelCatalog.desktop.includes(w.name)) continue;
       seen.add(w.name);
-      out.push({ name: w.name, x: Number(w.x) || 0, y: Number(w.y) || 0 });
+      const cols = Number.isFinite(Number(w.cols)) && Number(w.cols) > 0 ? Math.round(Number(w.cols)) : 0;
+      const rows = Number.isFinite(Number(w.rows)) && Number(w.rows) > 0 ? Math.round(Number(w.rows)) : 0;
+      out.push({ name: w.name, x: Number(w.x) || 0, y: Number(w.y) || 0, cols: cols, rows: rows });
     }
     return out;
   }
@@ -87,8 +90,23 @@ Scope {
     if (cur && Math.abs(cur.w - w) < 0.5 && Math.abs(cur.h - h) < 0.5) return;
     root.sizes = Object.assign({}, root.sizes, { [name]: { w: w, h: h } });
   }
-  function sizeOf(name) {
-    return root.sizes[name] ?? { w: PanelCatalog.width(name), h: PanelCatalog.height(name) };
+  function gridSize(e) {
+    const s = PanelSizes.of(e.name);
+    return PanelSizes.clampSize(e.name, e.cols || s.cols, e.rows || s.rows);
+  }
+  // `e` is an entry from entries (or { name } for a widget not placed yet).
+  function sizeOf(e) {
+    const s = PanelSizes.of(e.name);
+    if (s.autoSize) {
+      const m = root.sizes[e.name];
+      return { w: m?.w ?? PanelCatalog.width(e.name), h: m?.h ?? PanelCatalog.height(e.name), cols: 0, rows: 0 };
+    }
+    const g = root.gridSize(e);
+    return { w: Theme.widgetW(g.cols), h: Theme.widgetH(g.rows), cols: g.cols, rows: g.rows };
+  }
+  function resizable(name) {
+    const s = PanelSizes.of(name);
+    return !s.autoSize && (s.minCols < s.maxCols || s.minRows < s.maxRows);
   }
   // Last halfway-grid line at or before max (the last whole cell that still fits).
   function lastLine(max, origin, half) {
@@ -102,11 +120,11 @@ Scope {
     return Math.max(origin, Math.min(top, origin + Math.round((v - origin) / half) * half));
   }
   function rectOf(e) {
-    const s = root.sizeOf(e.name);
+    const s = root.sizeOf(e);
     return {
       x: root.snapAxis(e.x, root.screenW - s.w, root.xOrigin, root.xHalf),
       y: root.snapAxis(e.y, root.screenH - s.h, root.yOrigin, root.yHalf),
-      w: s.w, h: s.h
+      w: s.w, h: s.h, cols: s.cols, rows: s.rows
     };
   }
   readonly property var rects: {
@@ -115,7 +133,7 @@ Scope {
     return out;
   }
   function placeNew(name) {
-    const s = root.sizeOf(name);
+    const s = root.sizeOf({ name: name });
     const w = Math.min(s.w, root.screenW), h = Math.min(s.h, root.screenH);
     if (w <= 0 || h <= 0) return { x: 0, y: 0 };
     const taken = root.entries.map(e => root.rectOf(e));
@@ -142,6 +160,15 @@ Scope {
   }
   function move(name, x, y) {
     root.putRaw(root.rawList().map(w => w?.name === name ? Object.assign({}, w, { x: x, y: y }) : w));
+  }
+  function resize(name, cols, rows) {
+    const s = PanelSizes.clampSize(name, cols, rows);
+    const w = Theme.widgetW(s.cols), h = Theme.widgetH(s.rows);
+    const cur = root.entries.find(e => e.name === name);
+    const maxX = Math.max(0, root.screenW - w), maxY = Math.max(0, root.screenH - h);
+    const x = root.snapAxis(cur?.x ?? 0, maxX, root.xOrigin, root.xHalf);
+    const y = root.snapAxis(cur?.y ?? 0, maxY, root.yOrigin, root.yHalf);
+    root.putRaw(root.rawList().map(e => e?.name === name ? Object.assign({}, e, { x: x, y: y, cols: s.cols, rows: s.rows }) : e));
   }
   function remove(name) {
     const old = Config.s.widgets;
@@ -194,6 +221,8 @@ Scope {
           id: host
           name: win.key
           monitorName: root.name
+          cols: win.geom.cols
+          rows: win.geom.rows
           live: root.live
           onSettingsRequested: root.openCalendarSettings()
         }
@@ -273,7 +302,7 @@ Scope {
           Item {
             id: cell
             required property string modelData
-            readonly property var r: root.rects[modelData] ?? ({ x: 0, y: 0, w: PanelCatalog.width(modelData), h: PanelCatalog.height(modelData) })
+            readonly property var r: root.rects[modelData] ?? ({ x: 0, y: 0, w: PanelCatalog.width(modelData), h: PanelCatalog.height(modelData), cols: 0, rows: 0 })
             readonly property bool dragging: dragArea.drag.active
             property bool moved: false
             x: r.x
@@ -347,6 +376,62 @@ Scope {
               MouseArea { id: minusHit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.remove(cell.modelData) }
               StateLayer { area: minusHit; tip: "Remove widget" }
             }
+            Rectangle {
+              visible: root.resizable(cell.modelData)
+              x: parent.width - width - 8
+              y: parent.height - height - 8
+              width: 24; height: 24; radius: 8
+              color: Theme.card
+              border.width: 1
+              border.color: Theme.ink(0.14)
+              Icon { anchors.centerIn: parent; code: 0xF045D; font.pixelSize: Theme.iconSm; color: Theme.fgDim }   // resize-bottom-right
+              // allow-raw: resizes a desktop widget in edit mode
+              MouseArea {
+                id: resizeHit
+                anchors.fill: parent
+                preventStealing: true
+                cursorShape: Qt.SizeFDiagCursor
+                property point start: Qt.point(0, 0)
+                property real startW: 0
+                property real startH: 0
+                property bool resizing: false
+                onPressed: mouse => {
+                  start = mapToItem(editRoot, mouse.x, mouse.y);
+                  startW = cell.width;
+                  startH = cell.height;
+                  resizing = true;
+                }
+                onPositionChanged: mouse => {
+                  if (!resizing) return;
+                  const p = mapToItem(editRoot, mouse.x, mouse.y);
+                  const s = PanelSizes.of(cell.modelData);
+                  const maxCols = Math.max(s.minCols, Math.min(s.maxCols,
+                    Math.floor((root.screenW - cell.x + Theme.widgetGap) / (Theme.widgetCol + Theme.widgetGap))));
+                  const maxRows = Math.max(s.minRows, Math.min(s.maxRows,
+                    Math.floor((root.screenH - cell.y + Theme.widgetGap) / (Theme.widgetRow + Theme.widgetGap))));
+                  const cols = Math.max(s.minCols, Math.min(maxCols,
+                    Math.round((startW + p.x - start.x + Theme.widgetGap) / (Theme.widgetCol + Theme.widgetGap))));
+                  const rows = Math.max(s.minRows, Math.min(maxRows,
+                    Math.round((startH + p.y - start.y + Theme.widgetGap) / (Theme.widgetRow + Theme.widgetGap))));
+                  cell.width = Theme.widgetW(cols);
+                  cell.height = Theme.widgetH(rows);
+                }
+                onReleased: {
+                  if (!resizing) return;
+                  resizing = false;
+                  const cols = Math.round((cell.width + Theme.widgetGap) / (Theme.widgetCol + Theme.widgetGap));
+                  const rows = Math.round((cell.height + Theme.widgetGap) / (Theme.widgetRow + Theme.widgetGap));
+                  cell.width = Qt.binding(() => cell.r.w);
+                  cell.height = Qt.binding(() => cell.r.h);
+                  root.resize(cell.modelData, cols, rows);
+                }
+                onCanceled: {
+                  resizing = false;
+                  cell.width = Qt.binding(() => cell.r.w);
+                  cell.height = Qt.binding(() => cell.r.h);
+                }
+              }
+            }
           }
         }
 
@@ -377,7 +462,7 @@ Scope {
                 Label { text: "Desktop widgets"; font.pixelSize: Theme.textXl; font.weight: Font.DemiBold }
                 Label {
                   visible: root.names.length > 0
-                  text: "Drag to move · Esc"
+                  text: "Drag to move · corner to resize · Esc"
                   font.pixelSize: Theme.textMd
                   color: Theme.fgDim
                 }

@@ -10,7 +10,7 @@
   "items": [
     { "kind": "island", "name": "Pomodoro", "source": "Widget.qml", "panel": "Timer" },
     { "kind": "tile", "name": "Pomodoro", "source": "Tile.qml" },
-    { "kind": "panel", "island": "right", "name": "Timer", "source": "Panel.qml", "size": "1x2" }
+    { "kind": "panel", "island": "right", "name": "Timer", "source": "Panel.qml", "size": "1x2", "minSize": "1x2", "maxSize": "2x2" }
   ],
   "tools": [
     {

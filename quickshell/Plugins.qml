@@ -103,15 +103,43 @@ Singleton {
         p.error = `${it.name}: island must be left, center or right`; return p;
       }
       // Panel / widget size on the widget grid: "colsxrows" (cols 1–3, rows 1–8);
-      // default 1x4 for panels and 2x1 for widgets.
-      let cols = 0, rows = 0;
+      // default 1x4 for panels and 2x1 for widgets. Optional "minSize" / "maxSize" (aliases "min" / "max")
+      // bound user resizing in Dashboard and desktop widgets; omitted bounds cover the whole grid
+      // (1x1 – 3x8). `size` must lie within them.
+      let cols = 0, rows = 0, minCols = 1, minRows = 1, maxCols = 3, maxRows = 8;
       if (kinds.includes("panel") || kinds.includes("widget")) {
-        if (it.size !== undefined) {
-          const m = typeof it.size === "string" && /^([1-9])x([1-9])$/.exec(it.size);
-          if (!m || +m[1] > 3 || +m[2] > 8) { p.error = `${it.name}: size must be "colsxrows" (cols 1–3, rows 1–8), e.g. "1x4"`; return p; }
-          cols = +m[1]; rows = +m[2];
+        const readSize = value => {
+          const m = typeof value === "string" && /^([1-9])x([1-9])$/.exec(value);
+          return !m || +m[1] > 3 || +m[2] > 8 ? null : { cols: +m[1], rows: +m[2] };
+        };
+        const hasSize = it.size !== undefined;
+        if (hasSize) {
+          const m = readSize(it.size);
+          if (!m) { p.error = `${it.name}: size must be "colsxrows" (cols 1–3, rows 1–8), e.g. "1x4"`; return p; }
+          cols = m.cols; rows = m.rows;
         } else if (kinds.includes("widget")) { cols = 2; rows = 1; }
         else { cols = 1; rows = 4; }
+        const minRaw = it.minSize !== undefined ? it.minSize : it.min;
+        const maxRaw = it.maxSize !== undefined ? it.maxSize : it.max;
+        if (minRaw !== undefined) {
+          const m = readSize(minRaw);
+          if (!m) { p.error = `${it.name}: minSize must be "colsxrows" (cols 1–3, rows 1–8), e.g. "1x2"`; return p; }
+          minCols = m.cols; minRows = m.rows;
+        }
+        if (maxRaw !== undefined) {
+          const m = readSize(maxRaw);
+          if (!m) { p.error = `${it.name}: maxSize must be "colsxrows" (cols 1–3, rows 1–8), e.g. "3x6"`; return p; }
+          maxCols = m.cols; maxRows = m.rows;
+        }
+        if (minCols > maxCols || minRows > maxRows) { p.error = `${it.name}: minSize must be at most maxSize`; return p; }
+        if (hasSize) {
+          if (cols < minCols || rows < minRows || cols > maxCols || rows > maxRows) {
+            p.error = `${it.name}: size must be within minSize and maxSize`; return p;
+          }
+        } else {
+          cols = Math.max(minCols, Math.min(maxCols, cols));
+          rows = Math.max(minRows, Math.min(maxRows, rows));
+        }
       }
       for (const kind of kinds) {
         if (p.items.some(o => o.kind === kind && o.name === it.name)) {
@@ -134,6 +162,7 @@ Singleton {
           sheet: typeof it.sheet === "string" ? id + "/sheet:" + it.sheet : "",   // panel: the sheet its expand button opens
           size: it.size === "full" ? "full" : "half",                            // sheet: its first size
           cols: cols, rows: rows,                                                // panel / widget: grid size (PanelSizes)
+          minCols: minCols, minRows: minRows, maxCols: maxCols, maxRows: maxRows, // panel / widget: user resize bounds
           keys: it.keys === true, held: it.held === true,
           autoSize: (kind === "panel" || kind === "widget") && it.autoSize === true,
           frameless: (kind === "panel" || kind === "widget") && it.frameless === true
