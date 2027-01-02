@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.49.0](https://github.com/SeitaHigashi/irori/compare/v0.48.1...v0.49.0) (2027-01-02)
+
+
+### Features
+
+* **plugins:** add standalone widget parts and kind arrays ([67cb057](https://github.com/SeitaHigashi/irori/commit/67cb0570e3bff53a0fff9a36e2e4c32de78406f2))
+* **plugins:** add standalone widget parts and kind arrays ([b44382f](https://github.com/SeitaHigashi/irori/commit/b44382f75511aef9fd713192798742670de62c05))
+
 ## [0.48.1](https://github.com/SeitaHigashi/irori/compare/v0.48.0...v0.48.1) (2027-01-02)
 
 
