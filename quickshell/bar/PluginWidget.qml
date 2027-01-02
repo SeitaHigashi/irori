@@ -11,12 +11,16 @@ Item {
   required property string name
   required property string monitorName
   property bool live: true
+  property int cols: 0   // grid size from the host (0 = the item's default size)
+  property int rows: 0
 
   readonly property var partInfo: Plugins.part(root.name)
   readonly property string pluginId: root.partInfo?.plugin ?? ""
   readonly property bool frameless: root.partInfo?.frameless === true
   readonly property bool autoSize: root.partInfo?.autoSize === true
   readonly property var panelSize: PanelSizes.of(root.name)
+  readonly property int gridCols: root.cols > 0 ? root.cols : root.panelSize.cols
+  readonly property int gridRows: root.rows > 0 ? root.rows : root.panelSize.rows
   readonly property int pad: root.frameless ? 0 : Theme.panelPad
   readonly property var pluginPart: pluginHost.item?.item ?? null
   readonly property real rawContentW: root.pad * 2 + (root.pluginPart?.implicitWidth || root.pluginPart?.width || 0)
@@ -25,8 +29,8 @@ Item {
   readonly property real contentH: Math.round(root.rawContentH)
   readonly property bool ready: pluginHost.status === Loader.Ready && (pluginHost.item?.ready ?? false)
 
-  implicitWidth: root.live ? (root.autoSize ? root.contentW : Theme.widgetW(root.panelSize.cols)) : 0
-  implicitHeight: root.live ? (root.autoSize ? root.contentH : Theme.widgetH(root.panelSize.rows)) : 0
+  implicitWidth: root.live ? (root.autoSize ? root.contentW : Theme.widgetW(root.gridCols)) : 0
+  implicitHeight: root.live ? (root.autoSize ? root.contentH : Theme.widgetH(root.gridRows)) : 0
   width: implicitWidth
   height: implicitHeight
 

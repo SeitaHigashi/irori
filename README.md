@@ -38,9 +38,11 @@ They are drawn in translucent white, with an accent color taken from the wallpap
   - Calendar (events from calendar plugins, e.g. [irori-notion-calendar](https://github.com/SeitaHigashi/irori-notion-calendar))
   - Power menu (lock with hyprlock) and system tray
   - Dashboard: a center island panel that shows other panels as cards, 1–3 columns, arranged in an edit mode
+    where each card can be resized in columns and rows within its panel's limits
 - **Desktop widgets**: keep Calendar, Now playing, Notifications, Clipboard, Capture or plugin panels / widgets on the
-  wallpaper behind the windows, per monitor; right click the wallpaper → **Desktop widgets…** to drag, remove and
-  add them. They snap to the centered standard grid — 380px columns (190px halfway) and 110px rows (100px + 10px gap, 55px halfway) — with grid guidelines in edit mode. They are paused (unloaded and hidden) by low battery mode and under fullscreen windows / captures
+  wallpaper behind the windows, per monitor; right click the wallpaper → **Desktop widgets…** to drag, resize
+  from the corner, remove and add them. They snap to the centered standard grid — 380px columns (190px halfway)
+  and 110px rows (100px + 10px gap, 55px halfway) — with grid guidelines in edit mode. They are paused (unloaded and hidden) by low battery mode and under fullscreen windows / captures
 - **Launcher**: launch apps, `>` runs a shell command, `=` evaluates arithmetic (Enter copies the result);
   vim insert-mode keys pick results (Ctrl+N / Ctrl+P, Ctrl+Y runs, Ctrl+E closes, Ctrl+W / Ctrl+U / Ctrl+H edit)
 - **Mouse only**: the left island lists open windows (go to, maximize, close, send to a workspace), the Overview
@@ -250,7 +252,7 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   "items": [
     { "kind": "island", "name": "Pomodoro", "source": "Widget.qml", "panel": "Timer" },
     { "kind": "tile", "name": "Pomodoro", "source": "Tile.qml" },
-    { "kind": "panel", "name": "Timer", "source": "Panel.qml", "size": "1x2", "keys": false, "held": false }
+    { "kind": "panel", "name": "Timer", "source": "Panel.qml", "size": "1x2", "minSize": "1x2", "maxSize": "2x2", "keys": false, "held": false }
   ]
 }
 ```
@@ -269,11 +271,14 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
 - `panel` items open on the shared widget grid (columns 380px, rows 100px, gap 10px) under the island of
   the element that opens them; if that element is not on an island (or no element opens it), optional
   `island` (`left`, `center` or `right`, default `center`) is where it opens when called by keybind or IPC:
-  `size` is `"colsxrows"` (cols 1–3, rows 1–8; default `"1x4"`), e.g. `"1x2"` = 380×210. The host gives the item
-  its width and height and the item fills it (lists scroll inside; content that is shorter sits at the top). An
-  item with `flush: true` gets no padding. A panel with `"autoSize": true` is a special display and opts out of
-  the grid: it sizes to its own content (`implicitWidth`, 260–560px or up to 60% of the screen while held by
-  `api.hold`, and `implicitHeight`); without it the panel keeps its grid size even while held.
+  `size` is `"colsxrows"` (cols 1–3, rows 1–8; default `"1x4"`), e.g. `"1x2"` = 380×210. Optional `minSize`
+  and `maxSize` (`"colsxrows"`, default the whole grid 1×1–3×8) bound how far the user can resize the panel
+  as a Dashboard card or desktop widget; `size` must lie within them (`minSize` / `maxSize` are also accepted
+  as `min` / `max`). The host gives the item its width and height and the item fills it (lists scroll inside;
+  content that is shorter sits at the top). An item with `flush: true` gets no padding. A panel with
+  `"autoSize": true` is a special display and opts out of the grid: it sizes to its own content
+  (`implicitWidth`, 260–560px or up to 60% of the screen while held by `api.hold`, and `implicitHeight`);
+  without it the panel keeps its grid size even while held.
   `keys: true` gives them the keyboard (irori closes on Esc: a plugin accepts Esc only to dismiss something of its own, e.g. a menu or a confirm card),
   `held: true` keeps them open without hover. Open one with `qs ipc call plugins toggle pomodoro/Timer`.
   A panel an island element opens can also be placed as a desktop widget (right click the wallpaper →
@@ -283,7 +288,8 @@ the shell without any. See [`examples/plugins/pomodoro`](examples/plugins/pomodo
   desktop widget.
 - `widget` items (`{ "kind": "widget", "name": "Desktop", "source": "Desktop.qml" }`) are standalone desktop
   widgets: they need no island element or opener and appear directly in **Desktop widgets…**. `size` is the
-  fallback grid box (`"colsxrows"`, cols 1–3, rows 1–8; default `"2x1"`); with `"autoSize": true` the widget
+  fallback grid box (`"colsxrows"`, cols 1–3, rows 1–8; default `"2x1"`), and the same optional `minSize` /
+  `maxSize` bound user resizing (default the whole grid); with `"autoSize": true` the widget
   instead takes its content size from `implicitWidth` / `implicitHeight` (up to 560px wide, `size` stays the
   edit-mode fallback). The default is the same semi-transparent card as a panel widget; `"frameless": true`
   makes the host transparent and padding-free, so only the item's own content is shown. Its `api.active`,

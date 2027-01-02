@@ -167,12 +167,34 @@ def panel_grid():
         return out
     builtins = sizes_text[sizes_text.find("builtins:"):sizes_text.find("function of")]
     sizes = {}
-    for m in re.finditer(r'"(\w+)":\s*\{\s*cols:\s*(\d+),\s*rows:\s*(\d+)\s*\}', builtins):
-        sizes[m.group(1)] = (int(m.group(2)), int(m.group(3)))
-        cols, rows = sizes[m.group(1)]
+    for m in re.finditer(r'"(\w+)":\s*\{([^{}]*)\}', builtins):
+        name, body = m.group(1), m.group(2)
+
+        def field(key):
+            mm = re.search(r'\b' + key + r':\s*(\d+)', body)
+            return int(mm.group(1)) if mm else None
+
+        cols, rows = field("cols"), field("rows")
+        if cols is None or rows is None:
+            line, col = at_line(sizes_rel, '"' + name + '"')
+            out.append(f"Error: {sizes_rel}:{line}:{col}: [panel-grid] {name}: needs cols and rows")
+            continue
+        sizes[name] = (cols, rows)
         if not (1 <= cols <= 3 and 1 <= rows <= 8):
-            line, col = at_line(sizes_rel, '"' + m.group(1) + '"')
-            out.append(f"Error: {sizes_rel}:{line}:{col}: [panel-grid] {m.group(1)}: size must be 1-3 cols x 1-8 rows")
+            line, col = at_line(sizes_rel, '"' + name + '"')
+            out.append(f"Error: {sizes_rel}:{line}:{col}: [panel-grid] {name}: size must be 1-3 cols x 1-8 rows")
+        min_cols = field("minCols"); min_cols = 1 if min_cols is None else min_cols
+        max_cols = field("maxCols"); max_cols = 3 if max_cols is None else max_cols
+        min_rows = field("minRows"); min_rows = 1 if min_rows is None else min_rows
+        max_rows = field("maxRows"); max_rows = 8 if max_rows is None else max_rows
+        for key, value, lo, hi in (("minCols", min_cols, 1, 3), ("maxCols", max_cols, 1, 3),
+                                   ("minRows", min_rows, 1, 8), ("maxRows", max_rows, 1, 8)):
+            if not (lo <= value <= hi):
+                line, col = at_line(sizes_rel, '"' + name + '"')
+                out.append(f"Error: {sizes_rel}:{line}:{col}: [panel-grid] {name}: {key} must be {lo}-{hi}")
+        if min_cols > max_cols or min_rows > max_rows or not (min_cols <= cols <= max_cols) or not (min_rows <= rows <= max_rows):
+            line, col = at_line(sizes_rel, '"' + name + '"')
+            out.append(f"Error: {sizes_rel}:{line}:{col}: [panel-grid] {name}: min/max must contain the declared size")
     registry = panels_text[panels_text.find("builtinPanels:"):panels_text.find("readonly property var openers")]
     # Dashboard is a host for other widgets, not a widget itself (DESIGN.md exceptions).
     for m in re.finditer(r'"(\w+)":\s*\{', registry):

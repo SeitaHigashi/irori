@@ -7,8 +7,8 @@ import qs.services
 import qs.state
 
 // Center island panel that shows other panels as cards (design doc: Dashboard). The pencil turns on edit
-// mode: cards collapse to name tiles that are dragged, resized (1–3 columns), removed and added.
-// Card contents exist only while the Dashboard is open and not being edited.
+// mode: cards collapse to name tiles that are dragged, resized (columns and rows within PanelSizes limits),
+// removed and added. Card contents exist only while the Dashboard is open and not being edited.
 Popup {
   id: root
   required property string monitorName
@@ -23,7 +23,8 @@ Popup {
   function label(name) { return PanelCatalog.label(name); }
   function source(name) { return PanelCatalog.source(name); }
 
-  // Saved as { columns, cards: [{ name, col, span }] }. Cards of switched-off plugins stay in the list.
+  // Saved as { columns, cards: [{ name, col, span, rows }] }; span is the width in columns and rows is the
+  // height in rows (both clamped to PanelSizes' min/max). Cards of switched-off plugins stay in the list.
   readonly property var saved: Config.s.dashboard ?? ({})
   readonly property var cards: saved.cards ?? [{ name: "calendar", col: 0, span: 1 }, { name: "media", col: 1, span: 1 }, { name: "notif", col: 1, span: 1 }]
   readonly property int maxCols: Math.max(1, Math.min(3, Math.floor((Screen.width - 2 * pad - 40 + gap) / (colW + gap))))
@@ -33,12 +34,33 @@ Popup {
     const old = Config.s.dashboard;
     Undo.dashboard.reset(() => Config.set("dashboard", {}), () => Config.set("dashboard", old));
   }
+  function colRange(name, n) {
+    const s = PanelSizes.of(name);
+    const max = Math.max(1, Math.min(n, s.maxCols));
+    const min = Math.max(1, Math.min(max, s.minCols));
+    return { min: min, max: max };
+  }
+  function rowRange(name) {
+    const s = PanelSizes.of(name);
+    return { min: s.minRows, max: s.maxRows };
+  }
   function fit(c, n) {
-    const span = Math.max(1, Math.min(c.span ?? 1, n));
-    return { name: c.name, col: Math.max(0, Math.min(c.col ?? 0, n - span)), span: span };
+    const s = PanelSizes.of(c.name);
+    const cr = colRange(c.name, n), rr = rowRange(c.name);
+    const wantSpan = Number(c.span ?? c.cols ?? s.cols);
+    const wantRows = Number(c.rows ?? s.rows);
+    const span = Math.max(cr.min, Math.min(cr.max, Number.isFinite(wantSpan) ? Math.round(wantSpan) : s.cols));
+    const rows = Math.max(rr.min, Math.min(rr.max, Number.isFinite(wantRows) ? Math.round(wantRows) : s.rows));
+    const wantCol = Number(c.col ?? 0);
+    return {
+      name: c.name,
+      col: Math.max(0, Math.min(Number.isFinite(wantCol) ? Math.round(wantCol) : 0, n - span)),
+      span: span, rows: rows
+    };
   }
 
-  // Every card gets its declared grid size (PanelSizes): columns span the grid, rows set a fixed height.
+  // Every card gets its declared grid size (PanelSizes) by default; its saved span / rows override it
+  // within the panel's min/max bounds.
   function sizeOf(name) { return PanelSizes.of(name); }
   function bestSpan(name) { return Math.min(3, Math.max(1, sizeOf(name).cols)); }
 
@@ -52,8 +74,9 @@ Popup {
     const rects = {};
     for (const c of list) {
       const y = Math.max(...bottom.slice(c.col, c.col + c.span));
-      const h = editing ? tileH : Theme.widgetH(sizeOf(c.name).rows);
-      rects[c.name] = { x: c.col * (colW + gap), y: y, w: c.span * (colW + gap) - gap, h: h, span: c.span };
+      const rows = c.rows ?? sizeOf(c.name).rows;
+      const h = editing ? tileH : Theme.widgetH(rows);
+      rects[c.name] = { x: c.col * (colW + gap), y: y, w: c.span * (colW + gap) - gap, h: h, span: c.span, rows: rows };
       if (h > 0) for (let i = c.col; i < c.col + c.span; i++) bottom[i] = y + h + gap;
     }
     return { rects: rects, bottom: bottom, height: Math.max(0, ...bottom.map(b => b - gap)) };
@@ -64,11 +87,12 @@ Popup {
   function remove(name) { save(cards.filter(c => c.name !== name)); }
   function add(name) {
     const col = placed.bottom.indexOf(Math.min(...placed.bottom));
-    save(cards.concat([{ name: name, col: col, span: 1 }]));
+    const s = root.sizeOf(name);
+    save(cards.concat([fit({ name: name, col: col, span: s.cols, rows: s.rows }, columns)]));
   }
   function dragTo(name, x, y) {
     const me = shown.find(c => c.name === name);
-    const moved = { name: name, col: Math.max(0, Math.min(columns - me.span, Math.round(x / (colW + gap)))), span: me.span };
+    const moved = { name: name, col: Math.max(0, Math.min(columns - me.span, Math.round(x / (colW + gap)))), span: me.span, rows: me.rows };
     const rest = shown.filter(c => c.name !== name);
     const r = layout(rest).rects;
     const at = rest.findIndex(c => c.col < moved.col + moved.span && moved.col < c.col + c.span && r[c.name].y + tileH / 2 > y);
@@ -209,7 +233,7 @@ Popup {
           Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; code: 0xF01DD; font.pixelSize: Theme.iconMd; color: Theme.fgDim }   // drag-vertical
           Column {
             x: 30
-            width: parent.width - x - 10 - (widths.visible ? widths.width + 10 : 0)
+            width: parent.width - x - 10 - (controls.width + 10)
             anchors.verticalCenter: parent.verticalCenter
             spacing: 1
             Label { width: parent.width; elide: Text.ElideRight; text: root.label(cell.modelData); font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
@@ -242,17 +266,60 @@ Popup {
             cell.y = Qt.binding(() => cell.r?.y ?? 0);
           }
         }
-        Segmented {
-          id: widths
-          visible: root.editing && root.columns > 1
+        Row {
+          id: controls
+          visible: root.editing
           anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-          width: root.columns * 28 + 6
+          width: implicitWidth
           height: 28
-          fontSize: Theme.textSm
-          options: ["1", "2", "3"].slice(0, root.columns)
-          value: String(cell.r?.span ?? 1)
-          weak: n => Number(n) > root.bestSpan(cell.modelData)
-          onPicked: n => root.update(cell.modelData, { span: Number(n) })
+          spacing: 6
+          Segmented {
+            id: widths
+            visible: root.columns > 1
+            width: root.columns * 28 + 6
+            height: 28
+            fontSize: Theme.textSm
+            options: ["1", "2", "3"].slice(0, root.columns)
+            value: String(cell.r?.span ?? 1)
+            enabledFor: n => {
+              const r = root.colRange(cell.modelData, root.columns);
+              return Number(n) >= r.min && Number(n) <= r.max;
+            }
+            weak: n => Number(n) > root.bestSpan(cell.modelData)
+            onPicked: n => root.update(cell.modelData, { span: Number(n) })
+          }
+          Row {
+            id: heightCtrl
+            readonly property var range: root.rowRange(cell.modelData)
+            readonly property int rows: cell.r?.rows ?? 1
+            width: 24 + 2 + 48 + 2 + 24
+            height: 28
+            spacing: 2
+            IconButton {
+              anchors.verticalCenter: parent.verticalCenter
+              size: 24; flat: true; iconSize: Theme.iconSm
+              code: 0xF0374   // minus
+              tip: "Fewer rows"
+              enabled: heightCtrl.rows > heightCtrl.range.min
+              onClicked: root.update(cell.modelData, { rows: heightCtrl.rows - 1 })
+            }
+            Label {
+              anchors.verticalCenter: parent.verticalCenter
+              width: 48
+              horizontalAlignment: Text.AlignHCenter
+              text: "Rows " + heightCtrl.rows
+              font.pixelSize: Theme.textSm
+              color: Theme.fgDim
+            }
+            IconButton {
+              anchors.verticalCenter: parent.verticalCenter
+              size: 24; flat: true; iconSize: Theme.iconSm
+              code: 0xF0415   // plus
+              tip: "More rows"
+              enabled: heightCtrl.rows < heightCtrl.range.max
+              onClicked: root.update(cell.modelData, { rows: heightCtrl.rows + 1 })
+            }
+          }
         }
         // Minus badge: removes the card.
         Rectangle {

@@ -7,15 +7,17 @@ import qs.services
 import qs.state
 
 // One Panel hosted as a desktop widget (bar/Widgets.qml): the panel itself, unchanged, on the same solid
-// surface as an open panel. The widget gets the panel's declared grid box (PanelSizes: widgetW(cols) x
-// widgetH(rows), padding 14 unless `flush`). `live` turns the panel on: when false the panel's QML is
-// destroyed, its `open` is false and a plugin part's api.active is false, so timers and processes stop
-// while widgets are paused or under a fullscreen window.
+// surface as an open panel. The widget gets its host's grid box (PanelSizes: widgetW(cols) x widgetH(rows),
+// padding 14 unless `flush`), or the panel's declared box when no override is given. `live` turns the panel
+// on: when false the panel's QML is destroyed, its `open` is false and a plugin part's api.active is false,
+// so timers and processes stop while widgets are paused or under a fullscreen window.
 Item {
   id: root
   required property string name
   required property string monitorName
   property bool live: true
+  property int cols: 0   // grid size from the host (0 = the panel's default size)
+  property int rows: 0
   signal settingsRequested()
 
   readonly property bool builtin: PanelCatalog.isBuiltin(name)
@@ -28,6 +30,8 @@ Item {
   readonly property bool pluginAuto: root.panelInfo?.autoSize === true
   readonly property bool undoing: !!Undo.plugins[root.pluginId]?.pending
   readonly property var panelSize: PanelSizes.of(root.name)
+  readonly property int gridCols: root.cols > 0 ? root.cols : root.panelSize.cols
+  readonly property int gridRows: root.rows > 0 ? root.rows : root.panelSize.rows
   readonly property int pluginPad: (root.pluginFlush || root.frameless) ? 0 : Theme.panelPad
   readonly property real pluginContentW: {
     const raw = (root.pluginPart?.implicitWidth || root.pluginPart?.width || 0) + 2 * root.pluginPad;
@@ -37,10 +41,10 @@ Item {
     ? builtinLoader.status === Loader.Ready && builtinLoader.item !== null
     : pluginHost.status === Loader.Ready && (pluginHost.item?.ready ?? false)
 
-  implicitWidth: root.builtin ? (builtinLoader.item?.width ?? 0)
-    : (root.live ? (root.pluginAuto ? root.pluginContentW : Theme.widgetW(root.panelSize.cols)) : 0)
-  implicitHeight: root.builtin ? (builtinLoader.item?.height ?? 0)
-    : (root.live ? (root.pluginAuto ? Math.round(root.pluginPad * 2 + pluginCol.implicitHeight) : Theme.widgetH(root.panelSize.rows)) : 0)
+  implicitWidth: root.live ? (root.builtin ? (builtinLoader.item?.width ?? 0)
+    : (root.pluginAuto ? root.pluginContentW : Theme.widgetW(root.gridCols))) : 0
+  implicitHeight: root.live ? (root.builtin ? (builtinLoader.item?.height ?? 0)
+    : (root.pluginAuto ? Math.round(root.pluginPad * 2 + pluginCol.implicitHeight) : Theme.widgetH(root.gridRows))) : 0
   width: implicitWidth
   height: implicitHeight
 
@@ -70,11 +74,11 @@ Item {
       function onSettingsRequested() { root.settingsRequested(); }
     }
   }
-  Component { id: calendarCard; Calendar { open: root.live } }
-  Component { id: mediaCard; MediaPlayer { open: root.live } }
-  Component { id: notifCard; NotificationCenter { open: root.live } }
-  Component { id: clipboardCard; Clipboard { open: root.live } }
-  Component { id: captureCard; CapturePanel { open: root.live } }
+  Component { id: calendarCard; Calendar { open: root.live; sizeCols: root.gridCols; sizeRows: root.gridRows } }
+  Component { id: mediaCard; MediaPlayer { open: root.live; sizeCols: root.gridCols; sizeRows: root.gridRows } }
+  Component { id: notifCard; NotificationCenter { open: root.live; sizeCols: root.gridCols; sizeRows: root.gridRows } }
+  Component { id: clipboardCard; Clipboard { open: root.live; sizeCols: root.gridCols; sizeRows: root.gridRows } }
+  Component { id: captureCard; CapturePanel { open: root.live; sizeCols: root.gridCols; sizeRows: root.gridRows } }
 
   Column {
     id: pluginCol
