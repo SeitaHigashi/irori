@@ -14,8 +14,22 @@ let
   # Host-side forwarded ports (guest side stays 22 / 5900; wayvnc listens on 5900).
   sshPort = lib.toInt (env "QSDEV_SSH_PORT" "2222");
   vncPort = lib.toInt (env "QSDEV_VNC_PORT" "5900");
+  # Plugin checkouts to mount at ~/.config/irori/plugins/<id>: "id=host/path" entries, colon separated
+  # (set by qsdev or a plugin's dev flake). The source is a string, not copied to the store, so host
+  # edits stay visible over 9p (run `qsdev reload` after changing QML).
+  pluginSpecs = lib.filter (s: s != "") (lib.splitString ":" (env "QSDEV_PLUGINS" ""));
+  plugin = spec:
+    let m = builtins.match "([A-Za-z0-9._-]+)=(.+)" spec;
+    in if m == null then throw "qs-dev: QSDEV_PLUGINS: expected id=path, got '${spec}'"
+       else { id = builtins.elemAt m 0; path = builtins.elemAt m 1; };
+  plugins = map plugin pluginSpecs;
+  # Extra NixOS modules from a plugin's dev flake (colon-separated host paths).
+  extraModules = map (m: import m)
+    (lib.filter (s: s != "") (lib.splitString ":" (env "QSDEV_EXTRA_MODULES" "")));
 in
 {
+  imports = extraModules;
+
   system.stateVersion = "26.05";
   networking.hostName = "qs-dev";
   time.timeZone = "Asia/Tokyo";
@@ -160,6 +174,8 @@ in
   # (matugen writing ~/.config/gtk-4.0 etc.) need them to be the user's.
   systemd.tmpfiles.rules = [
     "d /home/dev/.config 0755 dev users -"
+    "d /home/dev/.config/irori 0755 dev users -"
+    "d /home/dev/.config/irori/plugins 0755 dev users -"
     "d /home/dev/Pictures/Screenshots 0755 dev users -"
     "d /home/dev/Videos/Recordings 0755 dev users -"
   ];
@@ -176,14 +192,20 @@ in
     cores = 4;
     diskSize = 8192;
     graphics = true;  # false adds -nographic, which overrides -display egl-headless
-    sharedDirectories.qs = {
-      source = "${repo}/quickshell";
-      target = "/home/dev/.config/quickshell";
-    };
-    # Sample wallpapers for the picker (generated on the host, not committed).
-    sharedDirectories.wallpapers = {
-      source = wallpapers;
-      target = "/home/dev/Pictures/wallpapers";
+    # Plugin checkouts from QSDEV_PLUGINS, mounted at the folder name irori loads (<id> == plugin.json id).
+    sharedDirectories = lib.listToAttrs (map (p: lib.nameValuePair "plugin-${p.id}" {
+      source = p.path;
+      target = "/home/dev/.config/irori/plugins/${p.id}";
+    }) plugins) // {
+      qs = {
+        source = "${repo}/quickshell";
+        target = "/home/dev/.config/quickshell";
+      };
+      # Sample wallpapers for the picker (generated on the host, not committed).
+      wallpapers = {
+        source = wallpapers;
+        target = "/home/dev/Pictures/wallpapers";
+      };
     };
     forwardPorts = [
       { from = "host"; host.address = "127.0.0.1"; host.port = sshPort; guest.port = 22; }

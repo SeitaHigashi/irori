@@ -70,6 +70,7 @@ pkgs.writeShellScriptBin "qsdev" ''
       fi
       vm=$(QSDEV_REPO="$src" QSDEV_RENDER="$render" QSDEV_SSH_KEYS="$keys" QSDEV_WALLPAPERS="$wallpapers" \
         QSDEV_SSH_PORT="$ssh_port" QSDEV_VNC_PORT="$vnc_port" \
+        QSDEV_PLUGINS="''${QSDEV_PLUGINS:-}" QSDEV_EXTRA_MODULES="''${QSDEV_EXTRA_MODULES:-}" \
         nix build --impure "$src#nixosConfigurations.qs-dev.config.system.build.vm" --no-link --print-out-paths)
       # Clear the calling session's GL / LD_* variables: QEMU comes from the flake's
       # nixpkgs (older glibc), so host mesa / libs from /run/opengl-driver break it
@@ -92,10 +93,18 @@ pkgs.writeShellScriptBin "qsdev" ''
     # Hyprland 0.57 (Lua config) runs `dispatch X` as hl.dispatch(X); 0.55 (hyprlang) takes the old names.
     reload) ssh_ "$ENV $LUA pkill -x .quickshell-wra; if lua; then hyprctl dispatch 'hl.dsp.exec_cmd(\"qs\")'; else hyprctl dispatch exec qs; fi" ;;
     ipc)    shift; ssh_ "$ENV qs ipc call $*" ;;
+    # Switch plugins on/off in the guest (same as Settings > Plugins): `qsdev enable ai lyrics`.
+    enable|disable)
+      cmd=$1; shift
+      [ $# -gt 0 ] || { echo "usage: qsdev enable|disable <plugin-id>..." >&2; exit 1; }
+      for id in "$@"; do
+        case "$id" in *[!A-Za-z0-9._-]*) echo "qsdev: bad plugin id '$id'" >&2; exit 1 ;; esac
+        ssh_ "$ENV qs ipc call plugins $cmd '$id'"
+      done ;;
     hypr)   shift; ssh_ "$ENV hyprctl -j $*" ;;
     click)  ssh_ "$ENV $LUA if lua; then hyprctl dispatch 'hl.dsp.cursor.move({ x = $2, y = $3 })'; else hyprctl dispatch movecursor $2 $3; fi && ydotool click 0xC0" ;;
     type)   shift; printf '%s' "$*" | ssh_ "$ENV wtype -" ;;
     key)    ssh_ "$ENV wtype -k $2" ;;
-    *) echo "usage: qsdev up|down|ssh|shot [path]|log [n]|reload|ipc ...|hypr ...|click x y|type text|key name" >&2; exit 1 ;;
+    *) echo "usage: qsdev up|down|ssh|shot [path]|log [n]|reload|ipc ...|enable|disable <id>...|hypr ...|click x y|type text|key name" >&2; exit 1 ;;
   esac
 ''
