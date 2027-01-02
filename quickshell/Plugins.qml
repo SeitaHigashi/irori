@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQml
+import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import "automation/fields.js" as AutoFields
@@ -31,7 +32,7 @@ Singleton {
   // The first scan has finished (or plugins are off): Automation waits for this before building triggers,
   // so a startup trigger never runs before a plugin action it uses is known.
   property bool ready: false
-  Component.onCompleted: if (root.off) root.ready = true
+  Component.onCompleted: if (root.off) root.ready = true; else rescan()
   // Load errors seen by hosts, "<id>/<name>" or "<id>" -> message.
   property var errors: ({})
 
@@ -298,37 +299,56 @@ Singleton {
     return out;
   }
 
-  function rescan() { errors = ({}); scan.running = true; }
-  Process {
-    id: scan
-    running: !root.off
-    // One line per folder: its path, a tab, then plugin.json on one line ("" if unreadable).
-    command: ["sh", "-c", `for d in "$1"/*/; do [ -f "$d/plugin.json" ] || continue
-      printf '%s\\t' "$d"; jq -c . "$d/plugin.json" 2>/dev/null || echo; done`, "sh", root.dir]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        const out = [];
-        for (const line of text.split("\n")) {
-          if (!line.includes("\t")) continue;
-          const [d, json] = [line.slice(0, line.indexOf("\t")), line.slice(line.indexOf("\t") + 1)];
-          let m = null;
-          try { m = JSON.parse(json); } catch (e) {}
-          out.push(root.validate(d, m));
-        }
-        out.sort((a, b) => a.id.localeCompare(b.id));
-        // A keyword belongs to the first plugin (by id) that asks for it.
-        const taken = {}, clash = {};
-        for (const p of out) {
-          const k = p.error ? "" : p.launcher?.keyword;
-          if (!k) continue;
-          if (taken[k]) { clash[p.id] = `launcher keyword "${k}" is already used by ${taken[k]}`; p.launcher.keyword = ""; }
-          else taken[k] = p.id;
-        }
-        root.errors = Object.assign({}, root.errors, clash);
-        root.found = out;
-        root.ready = true;
+  function rescan() { errors = ({}); lister.createObject(root); }
+  // One listing per scan, then gone, so the folder isn't watched. Without the folder the model lists the
+  // current directory instead, hence the check.
+  Component {
+    id: lister
+    FolderListModel {
+      readonly property string want: Files.url(root.dir)
+      folder: want
+      showFiles: false
+      onStatusChanged: {
+        if (status !== FolderListModel.Ready) return;
+        root.load(String(folder) === want ? Array.from({ length: count }, (_, i) => get(i, "fileName")) : []);
+        destroy();
       }
     }
+  }
+  Component {
+    id: manifest
+    FileView {
+      property bool missing: false
+      blockLoading: true
+      printErrors: false
+      onLoadFailed: error => missing = error === FileViewError.FileNotFound
+    }
+  }
+  function load(names) {
+    const out = [];
+    for (const n of names) {
+      const d = root.dir + "/" + n + "/";
+      const file = manifest.createObject(root, { path: d + "plugin.json" });
+      const json = file.text();
+      if (!file.missing) {
+        let m = null;
+        try { m = JSON.parse(json); } catch (e) {}
+        out.push(root.validate(d, m));
+      }
+      file.destroy();
+    }
+    out.sort((a, b) => a.id.localeCompare(b.id));
+    // A keyword belongs to the first plugin (by id) that asks for it.
+    const taken = {}, clash = {};
+    for (const p of out) {
+      const k = p.error ? "" : p.launcher?.keyword;
+      if (!k) continue;
+      if (taken[k]) { clash[p.id] = `launcher keyword "${k}" is already used by ${taken[k]}`; p.launcher.keyword = ""; }
+      else taken[k] = p.id;
+    }
+    root.errors = Object.assign({}, root.errors, clash);
+    root.found = out;
+    root.ready = true;
   }
 
   // One State object per enabled plugin that declares one, shared by all its parts and monitors.

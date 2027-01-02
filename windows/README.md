@@ -42,9 +42,25 @@ Night light and brightness go through Windows. Brightness shows on the first scr
 Right click an empty spot of an island → **Desktop widgets…**. Settings > Mouse & windows > "Desktop menu" stays off here: its
 window lies above the desktop icons and the widgets, which then get no clicks.
 
+## Plugins
+
+![Plugin widgets on the Windows desktop: contributions, Claude usage, Pomodoro and lyrics](../docs/media/windows-plugins.webp)
+
+Put a plugin's folder in `%USERPROFILE%\.config\irori\plugins\<id>` and switch it on in Settings > Plugins, as on Linux
+("Open folder" there doesn't work yet). A plugin works when it starts no Linux program. Its `secret` setting goes to the
+Credential Manager, and the plugin reads it with `api.secret()`, not `secret-tool`.
+
+| Plugin | On Windows |
+|---|---|
+| Pomodoro | works, without the notification at the end |
+| Contributions, Lyrics | work (Lyrics' visualizer needs `cava`) |
+| Claude usage | starts and finds the login file; not tried with a login, and can't renew an expired one |
+| OpenRouter, Nature Remo, Notion calendar | wait for their key forever until they use `api.secret()` |
+| Spotify | no login: it uses `sh`, `python3` and `secret-tool` |
+| AI | opens, but its agent is started with `sh` |
+
 ## Not there yet
 
-- Plugins (the scan uses `sh` and `jq`), so `irori.ps1` switches them off, and plugin widgets with them
 - Lock, suspend, restart and shut down in the power menu, clipboard history, capture, the visualizer, choosing a wallpaper
 - Wi-Fi page: only the connected network is listed
 - Blur behind the islands, the IME indicator, keybinds
