@@ -14,7 +14,7 @@ import qs.services
 //                                    overview (toggle; the shortcuts in hyprland.conf), plugins toggle <id>/<name>
 //   sheet   toggle / open <id>/<name>, close, size half|full   (a plugin's bottom island)
 //   modes   toggle / on / off        hints, lowbattery (+ status)
-//   other   capture screenshot <region|window|screen>, settings open / page <name> (Settings page), leader tap, display cycle / set / side / status, plugins rescan
+//   other   capture screenshot <region|window|screen>, settings open / page <name> (Settings page), leader tap, display cycle / set / side / status, plugins rescan / enable <id> / disable <id>
 Singleton {
   id: root
   signal peekRequested(string monitor, string block)
@@ -147,11 +147,13 @@ Singleton {
   // the next tap hint mode, a third closes both. A tap while the launcher is open closes it.
   IpcHandler { target: "leader"; function tap(): void { root.leaderRequested(root.focused()); } }
   // Plugin panels by key: `qs ipc call plugins toggle <id>/<name>` (same as `panel toggle`); `rescan`
-  // re-reads the plugin folder.
+  // re-reads the plugin folder; `enable <id>` / `disable <id>` switch a plugin on / off (Settings > Plugins).
   IpcHandler {
     target: "plugins"
     function toggle(name: string): void { root.request(name); }
     function rescan(): void { Plugins.rescan(); }
+    function enable(id: string): void { Plugins.setOn(id, true); }
+    function disable(id: string): void { Plugins.setOn(id, false); }
   }
   // Desktop widgets (bar/Widgets.qml): `widgets edit [monitor]`, `widgets done`, `widgets status`.
   IpcHandler {

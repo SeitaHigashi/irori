@@ -150,7 +150,7 @@ IPC (`qs ipc call <target> <function>`):
 | `keyhelp` | `open`, `close`, `toggle`, `release <leader\|launcher\|"">` (keybind list while Super is held; see below) |
 | `display` | `cycle`, `set <extend\|mirror\|external\|internal>`, `side <left\|right\|up\|down>`, `source <output>` (mirror that display), `status` (`extend right`, `mirror eDP-1`, …) |
 | `audio` | `outputs`, `inputs` (`*` marks the default), `output <id or part of the name>`, `input <id or part of the name>`, `mute <toggle\|on\|off\|status>`, `mic <toggle\|on\|off\|status>` (bind `XF86AudioMute` / `XF86AudioMicMute` to `audio mute toggle` / `audio mic toggle`) |
-| `plugins` | `toggle <id>/<panel>`, `rescan` |
+| `plugins` | `toggle <id>/<panel>`, `rescan`, `enable <id>`, `disable <id>` (switch a plugin on / off, as Settings › Plugins) |
 | `automation` | `list`, `run <id>`, `last` (run an automation now; `last` prints its result) |
 | `sheet` | `toggle <id>/<name>`, `open <id>/<name>`, `close`, `size <half\|full>` (a plugin's bottom island, on the focused monitor) |
 | `widgets` | `edit [monitor]` (desktop widgets edit mode), `done`, `status` (`placed=… editing=… suspended=…`) |
@@ -523,10 +523,17 @@ nix run .#qsdev -- shot [path]  # screenshot
 nix run .#qsdev -- click x y    # also type / key / ipc / hypr to drive it
 nix run .#qsdev -- ssh <cmd>    # run a command in the guest
 nix run .#qsdev -- down         # power off
+nix run .#qsdev -- enable <id>  # switch a plugin on in the guest (also disable <id>...)
 ```
 
 Install it once with `nix profile install .#qsdev` (then use `qsdev` directly; run it from the repo
 or set `QSDEV_FLAKE` to the checkout), or add the package to a NixOS module's `environment.systemPackages`.
+
+For plugin development, the VM can also mount plugin checkouts from the host: set `QSDEV_PLUGINS` to
+`id=path` entries separated by `:` (for example `lyrics=/home/me/irori-lyrics`) and each is 9p-mounted at
+the guest's `~/.config/irori/plugins/<id>` (the host folder stays editable; run `qsdev reload` after QML
+changes). `QSDEV_EXTRA_MODULES` takes colon-separated NixOS modules for extra guest packages or services.
+The plugin flake's `nix develop` sets both up for you (`qsdev up`, `qsdev enable <id>`, `plugin-lint`).
 
 Changes to the look or behaviour go through the design doc and canvas first, then the QML.
 The detailed workflow and gotchas are in [`CLAUDE.md`](CLAUDE.md).
