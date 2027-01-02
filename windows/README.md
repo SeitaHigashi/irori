@@ -29,10 +29,25 @@ windows\irori.ps1 -Quickshell $env:TEMP\irori-qs
 Nothing is installed. To stop it, end `qsw.exe` in Task Manager. To remove it, delete `%TEMP%\irori-qs`,
 `%LOCALAPPDATA%\quickshell`, `%USERPROFILE%\.config\irori` and `%USERPROFILE%\.cache\irori`.
 
+## Control Center
+
+![The Control Center on Windows](../docs/media/windows-control-center.webp)
+
+Night light and brightness go through Windows. Brightness shows on the first screen that can change it.
+
+## Desktop widgets
+
+![The calendar widget on the Windows desktop](../docs/media/windows-widgets.webp)
+
+Right click an empty spot of an island → **Desktop widgets…**. Settings > Mouse & windows > "Desktop menu" stays off here: its
+window lies above the desktop icons and the widgets, which then get no clicks.
+
 ## Not there yet
 
-- Control Center tiles and the wallpaper picker (`file://` URLs need a third slash before `C:`)
-- Plugins (the scan uses `sh` and `jq`), so `irori.ps1` switches them off
-- Lock, suspend, restart and shut down in the power menu, clipboard history, capture, night light, brightness, the visualizer
+- Plugins (the scan uses `sh` and `jq`), so `irori.ps1` switches them off, and plugin widgets with them
+- Lock, suspend, restart and shut down in the power menu, clipboard history, capture, the visualizer, choosing a wallpaper
 - Wi-Fi page: only the connected network is listed
 - Blur behind the islands, the IME indicator, keybinds
+- A settings change is lost, without a message in irori, when another program holds `settings.json` at that moment: Quickshell
+  reports a failed atomic save as saved (`FileView`, in the original too)
+- "Show desktop" (Win+D) hides the desktop widgets too

@@ -5,6 +5,7 @@ import QtQml
 import Quickshell
 import Quickshell.Io
 import "automation/fields.js" as AutoFields
+import "services/files.js" as Files
 
 // User plugins: ~/.config/irori/plugins/<id>/plugin.json + QML. Read once at startup and on
 // rescan() (Settings > Plugins, `qs ipc call plugins rescan`); the folder is not watched.
@@ -85,7 +86,7 @@ Singleton {
     if (m.api !== root.apiVersion) { p.error = `api ${m.api ?? "(none)"} is not supported (irori has ${root.apiVersion})`; return p; }
     if (m.state !== undefined) {
       if (!rel(m.state)) { p.error = `state: "${m.state}" is not a .qml file in the plugin`; return p; }
-      p.state = "file://" + dir + m.state;
+      p.state = Files.url(dir + m.state);
     }
     for (const it of Array.isArray(m.items) ? m.items : []) {
       const rawKinds = Array.isArray(it.kind) ? it.kind : [it.kind];
@@ -157,7 +158,7 @@ Singleton {
           // they may share an element's name.
           kind: kind, name: it.name, key: key, plugin: id,
           island: cc ? "right" : sheet ? "bottom" : (kind === "island" || kind === "panel") ? (where ? it.island : "") : "",
-          url: "file://" + dir + it.source,
+          url: Files.url(dir + it.source),
           panel: typeof it.panel === "string" ? id + "/" + it.panel : "",
           sheet: typeof it.sheet === "string" ? id + "/sheet:" + it.sheet : "",   // panel: the sheet its expand button opens
           size: it.size === "full" ? "full" : "half",                            // sheet: its first size
@@ -184,7 +185,7 @@ Singleton {
         key: id + "." + t.name, name: t.name, plugin: id, title: typeof t.title === "string" ? t.title : t.name,
         description: t.description, inputSchema: t.inputSchema ?? { type: "object", properties: {} },
         annotations: t.annotations ?? {}, keywords: t.keywords ?? [], always: t.always === true,
-        timeoutMs: ms >= 1000 && ms <= 120000 ? ms : 10000, url: "file://" + dir + t.source
+        timeoutMs: ms >= 1000 && ms <= 120000 ? ms : 10000, url: Files.url(dir + t.source)
       });
     }
     // Automation triggers / actions (services/Automation.qml): the same `fields` rows as Settings, plus
@@ -200,7 +201,7 @@ Singleton {
       if (!fs.ok) return bad(fs.error);
       p.triggers.push({
         key: id + "." + t.name, name: t.name, plugin: id, title: t.title.trim(), description: t.description.trim(),
-        fields: fs.fields, url: "file://" + dir + t.source
+        fields: fs.fields, url: Files.url(dir + t.source)
       });
     }
     for (const a of Array.isArray(m.actions) ? m.actions : []) {
@@ -215,7 +216,7 @@ Singleton {
       const ms = Number(a.timeoutMs ?? 10000);
       p.actions.push({
         key: id + "." + a.name, name: a.name, plugin: id, title: a.title.trim(), description: a.description.trim(),
-        fields: fs.fields, timeoutMs: ms >= 1000 && ms <= 120000 ? ms : 10000, url: "file://" + dir + a.source
+        fields: fs.fields, timeoutMs: ms >= 1000 && ms <= 120000 ? ms : 10000, url: Files.url(dir + a.source)
       });
     }
     // Settings (Settings > Plugins > the plugin): rows irori draws, then an optional QML page.
@@ -227,7 +228,7 @@ Singleton {
     }
     if (m.settingsPage !== undefined) {
       if (!rel(m.settingsPage)) { p.error = `settingsPage: "${m.settingsPage}" is not a .qml file in the plugin`; return p; }
-      p.page = "file://" + dir + m.settingsPage;
+      p.page = Files.url(dir + m.settingsPage);
     }
     p.calendar = m.calendar === true;
     if (p.calendar && !p.state) p.error = "calendar needs a state";

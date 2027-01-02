@@ -4,6 +4,7 @@ import QtQuick.Effects
 import qs
 import qs.bar
 import qs.services
+import "../services/files.js" as Files
 
 // Opened by hovering the wallpaper button in the center island (Shown only).
 // Clicking a thumbnail applies it at once; Bar closes the picker when the cursor leaves it.
@@ -24,7 +25,7 @@ Popup {
     if (!open) return;
     if (!ThemeGen.previewPath && ThemeGen.wallpaper) ThemeGen.preview(ThemeGen.wallpaper);
     // Start at the row of the current wallpaper.
-    const i = Wallpaper.model.indexOf("file://" + ThemeGen.wallpaper);
+    const i = Wallpaper.model.indexOf(Files.url(ThemeGen.wallpaper));
     if (i >= 0) thumbs.positionViewAtIndex(i, GridView.Contain);
     else thumbs.positionViewAtBeginning();
   }
@@ -94,7 +95,7 @@ Popup {
             x: 4; y: 4
             width: parent.width - 8
             height: 72
-            source: "file://" + thumb.filePath
+            source: Files.url(thumb.filePath)
             sourceSize.width: 300
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
