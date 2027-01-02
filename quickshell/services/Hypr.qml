@@ -55,7 +55,18 @@ Singleton {
   }
   function moveCall(x, y) { return `hl.dsp.cursor.move({ x = ${Math.round(x)}, y = ${Math.round(y)} })`; }
   function moveCursor(x, y) { Hyprland.dispatch(moveCall(x, y)); }
-  
+  // Launch through Hyprland, not directly from irori: children of irori.service inherit its cgroup and
+  // are killed when the service restarts, while Hyprland's live with the session. argv is shell-quoted
+  // for Hyprland's exec dispatcher; cwd is the desktop entry's Path (optional).
+  function shq(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
+  function launch(argv, cwd) {
+    if (!argv || argv.length === 0) return;
+    const args = [];
+    for (let i = 0; i < argv.length; i++) args.push(shq(argv[i]));
+    Hyprland.dispatch(`hl.dsp.exec_cmd(${q((cwd ? `cd ${shq(cwd)} && ` : "") + "exec " + args.join(" "))})`);
+  }
+  function shell(cmd) { Hyprland.dispatch(`hl.dsp.exec_cmd(${q(cmd)})`); }
+
   function closeWindow(addr) { Hyprland.dispatch(`hl.dsp.window.close({ window = ${q("address:" + addr)} })`); }
   // Window actions from the mouse UI (Windows element menu, Overview).
   function windowDo(call, args, addr) {

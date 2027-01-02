@@ -82,7 +82,7 @@ Scope {
               height: 32
               MenuRow {
                 text: ""
-                onClicked: { AppUsage.record(app.modelData.id); app.modelData.execute(); win.close(); }
+                onClicked: { AppUsage.record(app.modelData.id); Hypr.launch(app.modelData.command, app.modelData.workingDirectory); win.close(); }
               }
               AppIcon { x: 8; anchors.verticalCenter: parent.verticalCenter; size: 18; icon: app.modelData.icon; name: app.modelData.name }
               Label { x: 32; width: parent.width - 40; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: app.modelData.name }

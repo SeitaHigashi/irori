@@ -184,7 +184,7 @@ Item {
         MenuRow {
           required property var modelData
           text: modelData.name
-          onClicked: { const a = modelData, e = root.menu.entry; AppUsage.record(e.id); a.execute(); root.launch(null); }
+          onClicked: { const a = modelData, e = root.menu.entry; AppUsage.record(e.id); Hypr.launch(a.command, e.workingDirectory); root.launch(null); }
         }
       }
     }
