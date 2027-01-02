@@ -6,6 +6,8 @@ from the wallpaper. The shell itself is `quickshell/`; the rest is the dev VM it
 
 - `quickshell/` — the shell (Quickshell QML), 9p-mounted at the guest's `~/.config/quickshell`.
 - `qs-dev.nix` — guest NixOS config of the dev VM (`nixosConfigurations.qs-dev`); nixpkgs pinned to the host's rev.
+- `windows/` — what irori needs on Windows (`windows/README.md`). `windows/quickshell/` files replace the shared ones of the same
+  path there, so Linux code gets no Windows branches; a name added to a replaced file needs its Windows side too (`ci/windows.py`).
 - `hyprland.lua` — guest Hyprland config (Lua, Hyprland 0.57 from the `hyprland` flake input; mod = ALT), starts `qs` and `wayvnc 0.0.0.0 5900`.
 
 The VM keeps its tooling name `qs-dev`: the host side `qsdev` command lives in this flake
