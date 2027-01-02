@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.47.1](https://github.com/SeitaHigashi/irori/compare/v0.47.0...v0.47.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **widgets:** align grid rows with widget sizes and center the grid ([09d9c32](https://github.com/SeitaHigashi/irori/commit/09d9c3281646596012b4c88e0755f72770faec73))
+* **widgets:** align grid rows with widget sizes and center the grid ([4e4ac14](https://github.com/SeitaHigashi/irori/commit/4e4ac148daef818941ec78c4ad0e2eb15e25dfde))
+
 ## [0.47.0](https://github.com/SeitaHigashi/irori/compare/v0.46.0...v0.47.0) (2027-01-01)
 
 
