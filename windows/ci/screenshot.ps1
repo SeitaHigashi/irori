@@ -33,6 +33,9 @@ public static class Win {
   public static int Resize(int w, int h) { var m = new DEVMODE(); m.size = (short)Marshal.SizeOf(m); EnumDisplaySettings(null, -1, ref m); m.w = w; m.h = h; m.fields = 0x180000; return ChangeDisplaySettings(ref m, 0); }
   public static void Move(int x, int y) { mouse_event(0x8001, x * 65535 / (GetSystemMetrics(0) - 1), y * 65535 / (GetSystemMetrics(1) - 1), 0, IntPtr.Zero); }
   public static void Click(int x, int y) { Move(x, y); mouse_event(2, 0, 0, 0, IntPtr.Zero); mouse_event(4, 0, 0, 0, IntPtr.Zero); }
+  public static void Drag(int x, int y, int x2, int y2) { Move(x, y); System.Threading.Thread.Sleep(200); mouse_event(2, 0, 0, 0, IntPtr.Zero);
+    for (int i = 1; i <= 20; i++) { Move(x + (x2 - x) * i / 20, y + (y2 - y) * i / 20); System.Threading.Thread.Sleep(20); } System.Threading.Thread.Sleep(200); mouse_event(4, 0, 0, 0, IntPtr.Zero); }
+  public static void Right(int x, int y) { Move(x, y); mouse_event(8, 0, 0, 0, IntPtr.Zero); mouse_event(16, 0, 0, 0, IntPtr.Zero); }
   public static List<string> Windows(uint pid) { var l = new List<string>(); EnumWindows((h, _) => { uint p; GetWindowThreadProcessId(h, out p); RECT r; GetWindowRect(h, out r);
     if (IsWindowVisible(h) && p == pid && r.R > r.L && r.B > r.T) { var t = new StringBuilder(200); var c = new StringBuilder(200); GetWindowText(h, t, 200); GetClassName(h, c, 200);
       l.Add(p + " " + r.L + "," + r.T + " " + (r.R - r.L) + "x" + (r.B - r.T) + " [" + c + "] " + t); } return true; }, IntPtr.Zero); return l; }
@@ -45,6 +48,14 @@ function Shot($name) {
   $b = New-Object Drawing.Bitmap ([Win]::GetSystemMetrics(0)), ([Win]::GetSystemMetrics(1))
   [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size)
   $b.Save("$Out\$name.png")
+  if ($true) {
+    $e = New-Object Drawing.Imaging.EncoderParameters 1
+    $e.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long]90)
+    $m = New-Object IO.MemoryStream
+    $b.Save($m, ([Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq image/jpeg), $e)
+    $x = [Convert]::ToBase64String($m.ToArray())
+    for ($i = 0; $i -lt $x.Length; $i += 8000) { Write-Host "IMG $name $($x.Substring($i, [math]::Min(8000, $x.Length - $i)))" }
+  }
 }
 # The runner's own windows: an empty desktop shows the islands without hover.
 [void][Win]::Hide("CASCADIA_HOSTING_WINDOW_CLASS", [NullString]::Value); [void][Win]::Hide("#32770", "System Properties")

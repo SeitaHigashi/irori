@@ -4,7 +4,7 @@ name: windows
 # matches the shared one it replaces, or when irori doesn't load.
 on:
   push:
-    branches: [main]
+    branches: ["claude/windows-ci-scratch"]
     paths: ["quickshell/**", "windows/**", "ci/windows.py", ".github/workflows/windows.yml"]
   pull_request:
     paths: ["quickshell/**", "windows/**", "ci/windows.py", ".github/workflows/windows.yml"]
