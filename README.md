@@ -40,7 +40,7 @@ They are drawn in translucent white, with an accent color taken from the wallpap
   - Dashboard: a center island panel that shows other panels as cards, 1–3 columns, arranged in an edit mode
 - **Desktop widgets**: keep Calendar, Now playing, Notifications, Clipboard, Capture or plugin panels on the
   wallpaper behind the windows, per monitor; right click the wallpaper → **Desktop widgets…** to drag, remove and
-  add them. They snap to a 380px grid, with half-size (190px) positions and grid guidelines in edit mode. They are paused (unloaded and hidden) by low battery mode and under fullscreen windows / captures
+  add them. They snap to the centered standard grid — 380px columns (190px halfway) and 110px rows (100px + 10px gap, 55px halfway) — with grid guidelines in edit mode. They are paused (unloaded and hidden) by low battery mode and under fullscreen windows / captures
 - **Launcher**: launch apps, `>` runs a shell command, `=` evaluates arithmetic (Enter copies the result);
   vim insert-mode keys pick results (Ctrl+N / Ctrl+P, Ctrl+Y runs, Ctrl+E closes, Ctrl+W / Ctrl+U / Ctrl+H edit)
 - **Mouse only**: the left island lists open windows (go to, maximize, close, send to a workspace), the Overview
