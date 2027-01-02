@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.50.0](https://github.com/SeitaHigashi/irori/compare/v0.49.0...v0.50.0) (2027-01-02)
+
+
+### Features
+
+* **panels:** resize panels and widgets within recommended bounds ([d7df246](https://github.com/SeitaHigashi/irori/commit/d7df246e09bbe28e3910bba9df90c80053a29c81))
+* **panels:** resize panels and widgets within recommended bounds ([51d7e1f](https://github.com/SeitaHigashi/irori/commit/51d7e1f807aba96b078a9a8f3458ec7f0b17f3cc))
+
 ## [0.49.0](https://github.com/SeitaHigashi/irori/compare/v0.48.1...v0.49.0) (2027-01-02)
 
 
