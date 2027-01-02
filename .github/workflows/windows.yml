@@ -1,0 +1,35 @@
+name: windows
+
+# Starts irori on a Windows runner and uploads pictures of it. Fails when a file in windows/quickshell/ no longer
+# matches the shared one it replaces, or when irori doesn't load.
+on:
+  push:
+    branches: [main]
+    paths: ["quickshell/**", "windows/**", "ci/windows.py", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["quickshell/**", "windows/**", "ci/windows.py", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bar:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: powershell   # Windows PowerShell 5.1, what a PC has
+    steps:
+      - uses: actions/checkout@v7
+      - name: Windows files match the shared ones
+        run: python ci/windows.py
+      - name: Quickshell for Windows
+        run: windows\get-quickshell.ps1 -Out "$env:RUNNER_TEMP\qs"
+      - name: Start irori
+        run: windows\ci\screenshot.ps1 -Quickshell "$env:RUNNER_TEMP\qs" -Out "$env:RUNNER_TEMP\out"
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: irori-windows
+          path: ${{ runner.temp }}/out
