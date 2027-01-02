@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.48.0](https://github.com/SeitaHigashi/irori/compare/v0.47.1...v0.48.0) (2027-01-02)
+
+
+### Features
+
+* **dev-vm:** mount plugin checkouts and control plugins from qsdev ([3045d0c](https://github.com/SeitaHigashi/irori/commit/3045d0cf60539637f989ca716bcfb3bf100eaadb))
+* **dev-vm:** mount plugin checkouts and control plugins from qsdev ([6182081](https://github.com/SeitaHigashi/irori/commit/618208155d3fa9df93889820fa756ed279bcea95))
+
 ## [0.47.1](https://github.com/SeitaHigashi/irori/compare/v0.47.0...v0.47.1) (2027-01-02)
 
 
