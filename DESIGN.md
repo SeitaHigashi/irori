@@ -43,6 +43,8 @@ inside rather than growing the panel. Exceptions: a special display opts out wit
   lyrics strip) and keeps its own content size instead; Dashboard is a host for the widgets it shows (its box
   follows its cards); the modal prompts (Polkit, tool confirm, share picker) keep their content vertically
   centered inside their grid box; plugin panels with `flush: true` draw edge to edge with no panel padding.
+  Desktop widgets snap their top-left to this grid with halfway lines (190px columns / 55px rows), centered on
+  the screen so the leftover margin splits evenly on both sides.
 - Row heights: 36 for one line, 48 for two. Buttons 28, the one full-width action 40. **(new)**
 - Everything clickable is at least 24 x 24, even if it is drawn smaller. **(new)**
 - Icons at the start of rows sit in a fixed-width slot, so every label starts at the same x. **(new)**

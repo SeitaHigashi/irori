@@ -21,10 +21,15 @@ Scope {
   readonly property string name: monitor?.name ?? screen?.name ?? ""
   readonly property int screenW: screen?.width ?? 0
   readonly property int screenH: screen?.height ?? 0
-  // Fixed desktop grid: widget top-left positions (and new widgets) snap to the standard grid (380px,
-  // the Dashboard column / default panel width) or halfway between lines (190px); edit mode draws both.
-  readonly property int standard: 380
-  readonly property int grid: standard / 2
+  // Fixed desktop grid: widget top-left positions (and new widgets) snap to the standard grid — columns
+  // of 380px (halfway 190px) and rows of 100px + 10px gap = 110px (halfway 55px) — centered on the screen
+  // with the leftover margin split evenly on both sides. Edit mode draws both line sets.
+  readonly property int xPitch: Theme.widgetCol
+  readonly property int xHalf: root.xPitch / 2
+  readonly property int yPitch: Theme.widgetRow + Theme.widgetGap
+  readonly property int yHalf: root.yPitch / 2
+  readonly property int xOrigin: Math.round((root.screenW % root.xPitch) / 2)
+  readonly property int yOrigin: Math.round((root.screenH % root.yPitch) / 2)
 
   readonly property var saved: Config.s.widgets ?? ({})
   function asList(v) {
@@ -85,15 +90,24 @@ Scope {
   function sizeOf(name) {
     return root.sizes[name] ?? { w: PanelCatalog.width(name), h: PanelCatalog.height(name) };
   }
-  function maxGrid(v, size) { return Math.max(0, Math.floor(Math.max(0, v - size) / root.grid) * root.grid); }
-  // Nearest fixed grid line, kept inside the screen (the last whole cell that still fits).
-  function snapAxis(v, max) {
-    const top = Math.floor(Math.max(0, max) / root.grid) * root.grid;
-    return Math.max(0, Math.min(top, Math.round(v / root.grid) * root.grid));
+  // Last halfway-grid line at or before max (the last whole cell that still fits).
+  function lastLine(max, origin, half) {
+    return origin + Math.floor(Math.max(0, Math.max(0, max) - origin) / half) * half;
+  }
+  // Nearest grid line (major or halfway), kept inside the screen.
+  function snapAxis(v, max, origin, half) {
+    const m = Math.max(0, max);
+    if (m < origin) return 0;
+    const top = root.lastLine(m, origin, half);
+    return Math.max(origin, Math.min(top, origin + Math.round((v - origin) / half) * half));
   }
   function rectOf(e) {
     const s = root.sizeOf(e.name);
-    return { x: root.snapAxis(e.x, root.screenW - s.w), y: root.snapAxis(e.y, root.screenH - s.h), w: s.w, h: s.h };
+    return {
+      x: root.snapAxis(e.x, root.screenW - s.w, root.xOrigin, root.xHalf),
+      y: root.snapAxis(e.y, root.screenH - s.h, root.yOrigin, root.yHalf),
+      w: s.w, h: s.h
+    };
   }
   readonly property var rects: {
     const out = {};
@@ -105,16 +119,21 @@ Scope {
     const w = Math.min(s.w, root.screenW), h = Math.min(s.h, root.screenH);
     if (w <= 0 || h <= 0) return { x: 0, y: 0 };
     const taken = root.entries.map(e => root.rectOf(e));
-    const maxX = root.maxGrid(root.screenW, w), maxY = root.maxGrid(root.screenH, h);
-    const y0 = Math.min(maxY, root.grid * 2);   // leave the edit palette at the top clear
-    for (let y = y0; y <= maxY; y += root.grid) {
-      for (let x = root.grid; x <= maxX; x += root.grid) {
+    const maxX = root.screenW - w, maxY = root.screenH - h;
+    const topX = root.lastLine(maxX, root.xOrigin, root.xHalf);
+    const topY = root.lastLine(maxY, root.yOrigin, root.yHalf);
+    const y0 = Math.min(topY, root.yOrigin + 2 * root.yPitch);   // leave the edit palette at the top clear
+    for (let y = y0; y <= topY; y += root.yHalf) {
+      for (let x = root.xOrigin; x <= topX; x += root.xHalf) {
         if (taken.some(t => x < t.x + t.w && x + w > t.x && y < t.y + t.h && y + h > t.y)) continue;
         return { x: x, y: y };
       }
     }
     const n = root.entries.length;
-    return { x: Math.min(maxX, root.grid * (1 + (n % 8))), y: Math.min(maxY, root.grid * (2 + (n % 8))) };
+    return {
+      x: root.snapAxis(root.xOrigin + root.xHalf * (1 + (n % 8)), maxX, root.xOrigin, root.xHalf),
+      y: root.snapAxis(y0 + root.yHalf * (n % 8), maxY, root.yOrigin, root.yHalf)
+    };
   }
   function add(name) {
     if (!root.name || !PanelCatalog.placeable.includes(name) || root.rawList().some(w => w?.name === name)) return;
@@ -220,13 +239,15 @@ Scope {
         // allow-raw: a click on bare desktop leaves edit mode
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: root.stopEdit() }
 
-        // Grid guidelines: the standard 380px lines are stronger, the halfway 190px lines lighter.
+        // Grid guidelines: the standard lines (380px columns / 110px rows) are stronger, the halfway
+        // lines (190px / 55px) lighter; both follow the centered grid origin.
         Repeater {
-          model: root.grid > 0 ? Math.floor(editRoot.width / root.grid) + 1 : 0
+          model: root.xHalf > 0 && editRoot.width >= root.xOrigin
+            ? Math.floor((editRoot.width - root.xOrigin) / root.xHalf) + 1 : 0
           Rectangle {
             required property int index
             readonly property bool major: index % 2 === 0
-            x: index * root.grid
+            x: root.xOrigin + index * root.xHalf
             y: 0
             width: 1
             height: editRoot.height
@@ -234,12 +255,13 @@ Scope {
           }
         }
         Repeater {
-          model: root.grid > 0 ? Math.floor(editRoot.height / root.grid) + 1 : 0
+          model: root.yHalf > 0 && editRoot.height >= root.yOrigin
+            ? Math.floor((editRoot.height - root.yOrigin) / root.yHalf) + 1 : 0
           Rectangle {
             required property int index
             readonly property bool major: index % 2 === 0
             x: 0
-            y: index * root.grid
+            y: root.yOrigin + index * root.yHalf
             width: editRoot.width
             height: 1
             color: Theme.ink(major ? 0.30 : 0.14)
@@ -292,15 +314,15 @@ Scope {
               onPositionChanged: {
                 if (!drag.active) return;
                 cell.moved = true;
-                const nx = root.snapAxis(cell.x, Math.max(0, root.screenW - cell.width));
-                const ny = root.snapAxis(cell.y, Math.max(0, root.screenH - cell.height));
+                const nx = root.snapAxis(cell.x, Math.max(0, root.screenW - cell.width), root.xOrigin, root.xHalf);
+                const ny = root.snapAxis(cell.y, Math.max(0, root.screenH - cell.height), root.yOrigin, root.yHalf);
                 if (cell.x !== nx) cell.x = nx;
                 if (cell.y !== ny) cell.y = ny;
               }
               onReleased: {
                 if (!cell.moved) return;
-                const nx = root.snapAxis(cell.x, Math.max(0, root.screenW - cell.width));
-                const ny = root.snapAxis(cell.y, Math.max(0, root.screenH - cell.height));
+                const nx = root.snapAxis(cell.x, Math.max(0, root.screenW - cell.width), root.xOrigin, root.xHalf);
+                const ny = root.snapAxis(cell.y, Math.max(0, root.screenH - cell.height), root.yOrigin, root.yHalf);
                 cell.moved = false;
                 const name = cell.modelData;
                 cell.x = Qt.binding(() => cell.r.x);
